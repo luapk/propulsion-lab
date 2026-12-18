@@ -145,6 +145,27 @@ body.keys-off #keystog{bottom:14px}body.keys-off #keystog b{transform:rotate(180
 #say.on{opacity:1;transform:translate(-50%,0)}
 #say b{font-size:11px;background:var(--cy);color:#1a1030;border-radius:999px;padding:5px 8px;white-space:nowrap}
 #say span{font:500 15px/1.3 "Space Grotesk",sans-serif;color:var(--ink)}
+/* S.C. shooting gallery */
+#gal{position:fixed;inset:0;display:none;z-index:40;cursor:none}
+#gal.on{display:block}
+body.gal-on #hud,body.gal-on #keys,body.gal-on #keystog,body.gal-on #rpanels,body.gal-on #brand,body.gal-on #say,body.gal-on #bars{display:none!important}
+.galhud{position:absolute;left:18px;top:18px;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:14px}
+.galhud b{font:400 13px/1 "Rubik Mono One",sans-serif;background:var(--cy);color:#1a1030;border-radius:8px;padding:8px 10px}
+.galhud span{font:500 11px/1 "Space Grotesk",sans-serif;letter-spacing:.16em;color:var(--dim)}
+.galhud em{font:400 26px/1 "Rubik Mono One",sans-serif;font-style:normal;color:var(--ink)}
+.galhud em.pop{animation:galpop .3s ease-out}
+@keyframes galpop{0%{transform:scale(1.35);color:var(--cy)}100%{transform:scale(1)}}
+#galmsg{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);padding:22px 30px;border-radius:18px;text-align:center;display:none;flex-direction:column;gap:8px;align-items:center}
+#galmsg.on{display:flex}
+#galmsg b{font:400 clamp(26px,4vw,44px)/1 "Rubik Mono One",sans-serif;color:var(--ink)}
+#galmsg span{font:500 16px/1.3 "Space Grotesk",sans-serif;color:var(--ink)}
+#galmsg i{font:500 12px/1.3 "Space Grotesk",sans-serif;font-style:normal;color:var(--dim);letter-spacing:.06em}
+#galx{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+#galx i{position:absolute;left:-18px;top:-18px;width:36px;height:36px;border:2px solid #9ff8ff;border-radius:50%;box-shadow:0 0 12px #4fd8ffaa}
+#galx i::before,#galx i::after{content:"";position:absolute;background:#9ff8ff}
+#galx i::before{left:16px;top:-8px;width:2px;height:50px;clip-path:polygon(0 0,100% 0,100% 30%,0 30%,0 70%,100% 70%,100% 100%,0 100%)}
+#galx i::after{top:16px;left:-8px;height:2px;width:50px;clip-path:polygon(0 0,30% 0,30% 100%,0 100%,0 0,70% 0,100% 0,100% 100%,70% 100%,70% 0)}
+.galhint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;font:500 12px/1 "Space Grotesk",sans-serif;color:var(--dim)}
 /* biohack flash when Karen becomes the cat */
 #povflash{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 60%,#e8feffcc,#4fd8ff66 40%,#1a103000 75%);mix-blend-mode:screen}
 #povflash.go{animation:povf .7s ease-out}
@@ -211,6 +232,7 @@ body.keys-off #keystog{bottom:14px}body.keys-off #keystog b{transform:rotate(180
  <div id="unlock" class="glass"><div class="mark"><span id="ukey">3</span></div><div class="word"><b>DANCE UNLOCKED</b><span class="kana dot" id="uname">ALL NIGHT · ダンス解放</span></div><div class="chips"><i id="uc1"></i><i id="uc2"></i><i id="uc3"></i></div></div>
  <div id="say" class="glass"><b class="dot">猫 CAT</b><span id="sayt"></span></div>
  <div id="povflash"></div>
+ <div id="gal"><div class="glass galhud"><b class="dot">S.C.</b><span>SKULLS</span><em id="galn">0 / 10</em></div><div id="galmsg" class="glass"></div><div id="galx"><i></i></div><div class="galhint glass dot">Aim: mouse · Fire: click or Space · Leave: Esc</div></div>
  <div id="pickp" class="glass"><kbd>E</kbd><span class="dot" id="pickt">Pick up data chip 拾う</span></div>
  <div id="rpanels">
  <div id="music" class="glass min">
@@ -1069,6 +1091,201 @@ const catPlay = (n, f = .25) => { const a = cat.act[n]; if (!a || cat.cur === a)
 const catTarget = () => { for (let k = 0; k < 12; k++) { cat.target.set(rnd(-14, 14), 0, rnd(-14, 14)); if (!waterAt(cat.target.x, cat.target.z) && !solids.some(s => cat.target.x > s.x0 - .5 && cat.target.x < s.x1 + .5 && cat.target.z > s.z0 - .5 && cat.target.z < s.z1 + .5)) break; } };
 const catSay = () => { if (!cat.bag.length) { cat.bag = shuffle([...QUIPS.keys()]); } const i = cat.bag.pop(); document.querySelector('#say b').textContent = '猫 CAT'; $('sayt').textContent = QUIPS[i]; $('say').classList.add('on'); cat.sayT = 3.2;
   if (voiceBuf['x_cat_' + (i + 1)]) { const at = cat.g.position.clone(); at.y += .3; playSfx('cat_' + (i + 1), at, 1, .5, [1, 9]); } };
+// ---------- the shop dog: sits on the counter at the back, snarls when Karen comes near ----------
+const dog = { g: new THREE.Group(), ready: false, state: 'sit', t: 0, growlT: 0, lunge: 0, calm: 0, yaw: Math.PI / 2 };
+dog.g.position.set(SHOP.x0 + .45, 1.0, SHOP.z0 + (SHOP.z1 - SHOP.z0) / 2 + 1.87); dog.g.rotation.y = dog.yaw; scene.add(dog.g);
+const loadDog = () => loadB64('dog-model.txt').then(b => loader.parse(b, '', gltf => {
+  const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), k = .42 / Math.max(sz.x, sz.z); m.scale.setScalar(k); m.position.y = -bb.min.y * k;
+  m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); dog.m = m; dog.g.add(m);
+  dog.mixer = new THREE.AnimationMixer(m); dog.act = {}; for (const c of gltf.animations) dog.act[c.name] = dog.mixer.clipAction(c);
+  // the sitting pose: the lowest moment of the squat clip, held
+  let hips = null; m.traverse(o => { if (!hips && o.isBone) hips = o; }); const s = dog.act.sit; s.play(); let best = { y: 1e9, t: 0 }; const hp = new THREE.Vector3();
+  for (let i = 0; i <= 60; i++) { const t = s.getClip().duration * i / 60; s.time = t; dog.mixer.update(0); m.updateMatrixWorld(true); hips.getWorldPosition(hp); if (hp.y < best.y) best = { y: hp.y, t }; }
+  s.time = best.t; s.paused = true; dog.sitHold = best.t; dog.cur = s; dog.mixer.update(0); dog.ready = true;
+}, e => console.error('dog', e))).catch(e => console.error('dog', e));
+const dogPlay = (n, f = .3) => { const a = dog.act[n]; if (!a || dog.cur === a) return; a.reset(); a.paused = false; a.play(); if (n === 'sit') { a.time = dog.sitT ?? a.time; } a.crossFadeFrom(dog.cur, f, false); dog.cur = a; };
+function updateDog(dt) {
+  if (!dog.ready) return; dog.mixer.update(dt); dog.t += dt;
+  const P = dog.g.position, dx = player.position.x - P.x, dz = player.position.z - P.z, d = Math.hypot(dx, dz), near = inShop(player.position) && d < 3.4;
+  if (near && dog.state === 'sit') { dog.state = 'snarl'; dog.t = 0; dog.growlT = .15; dogPlay('idle', .25); }
+  if (dog.state === 'snarl') {
+    dog.calm = near ? 0 : dog.calm + dt; if (dog.calm > 2.2) { dog.state = 'sit'; dog.t = 0; const s = dog.act.sit; s.reset(); s.play(); s.paused = true; s.time = dog.sitHold ?? s.time; s.crossFadeFrom(dog.cur, .5, false); dog.cur = s; }
+    dog.growlT -= dt; if (dog.growlT <= 0 && near) { const at = P.clone(); at.y += .2; const bark = Math.random() < .3; playSfx(bark ? 'dog_bark' : 'dog_growl_' + (1 + (Math.random() * 3 | 0)), at, rnd(.95, 1.08), 1, [.5, 6]); dog.lunge = bark ? 1 : .6; dog.growlT = rnd(1.6, 2.8); }
+    const want = Math.atan2(dx, dz); let dy = want - dog.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); dog.yaw += dy * Math.min(1, dt * 6); }
+  // the snarl: a hunched lean, a lunge on each bark, a tremble while growling
+  dog.lunge = Math.max(0, dog.lunge - dt * 2.6); const L = dog.lunge * dog.lunge, sn = dog.state === 'snarl' ? 1 : 0, tr = sn * (.5 + L) * .004;
+  dog.m.position.z = L * .07 + Math.sin(dog.t * 47) * tr; dog.m.position.x = Math.cos(dog.t * 53) * tr; dog.m.rotation.x = sn * (.12 + L * .1);
+  dog.g.rotation.y = dog.yaw;
+}
+
+// ---------- the S.C. barrel: kick it and the Captain's shooting gallery opens ----------
+const SCB = { pos: new THREE.Vector3(5.6, 0, 9.4), g: new THREE.Group(), ready: false, wob: 0, cd: 0 };
+SCB.g.position.copy(SCB.pos); scene.add(SCB.g); solid(SCB.pos.x, SCB.pos.z, .8, .8);
+{ const ring = new THREE.Mesh(new THREE.RingGeometry(.62, .7, 48), new THREE.MeshBasicMaterial({ color: 0x4fd8ff, transparent: true, opacity: .35, depthWrite: false, toneMapped: false }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = .015; SCB.g.add(ring); SCB.ring = ring; }
+const loadSCBarrel = () => loadB64('sc_barrel-model.txt').then(b => loader.parse(b, '', g => { const m = fitModel(g.scene, 1.05, 'y'); m.position.y += .525; SCB.m = m; SCB.g.add(m); SCB.ready = true; }, e => console.error('barrel', e))).catch(e => console.error('barrel', e));
+const kickSCBarrel = (m, fwdV) => { if (!SCB.ready || SCB.cd > 0 || gal.on) return false; tmp.subVectors(SCB.pos, player.position); tmp.y = 0; const d = tmp.length();
+  if (d > m.reach + .6 || d < .01 || tmp.normalize().dot(fwdV) < .25) return false;
+  SCB.cd = 3; SCB.wob = 1; const at = SCB.pos.clone(); at.y += .6; playSfx(pickOne(['headhit_1', 'headhit_2']), at, .8, 1); setTimeout(openGallery, 650); return true; };
+const updateSCBarrel = dt => { SCB.cd -= dt; if (SCB.m) { SCB.wob = Math.max(0, SCB.wob - dt * 1.4); const w = SCB.wob * SCB.wob; SCB.m.rotation.z = Math.sin(performance.now() * .03) * .18 * w; SCB.m.rotation.x = Math.cos(performance.now() * .027) * .12 * w; }
+  SCB.ring.material.opacity = .22 + .18 * Math.sin(performance.now() * .003); };
+
+const gal = { on: false, built: false, building: false, state: 'off', t: 0, hits: 0, shots: 0, spawned: 0, active: [], spawnT: 0, cd: 0, aim: new THREE.Vector2(0, 0), aimPt: new THREE.Vector3(0, 1.5, -15), recoil: 0, fx: [], time: 0 };
+const GAL_N = 10;
+const galRay = new THREE.Raycaster();
+function buildGallery() {
+  gal.building = true;
+  const S = gal.scene = new THREE.Scene(); S.background = new THREE.Color(0x000000); S.fog = new THREE.FogExp2(0x000000, .02);
+  S.environment = scene.environment; S.environmentIntensity = .5;
+  const C = gal.cam = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, .05, 200); C.position.set(.55, 2.3, 3.3); C.lookAt(-.2, 1.3, -14);
+  gal.camBase = C.position.clone();
+  // the mirror floor: a true reflection under a thin smoked layer, fading into the black
+  const mir = new Reflector(new THREE.PlaneGeometry(400, 400), { textureWidth: Math.round(innerWidth * .6), textureHeight: Math.round(innerHeight * .6), color: 0x6f747c }); mir.rotation.x = -Math.PI / 2; S.add(mir); gal.mir = mir;
+  const smoke = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: 0x050608, roughness: .25, metalness: .2, transparent: true, opacity: .5 })); smoke.rotation.x = -Math.PI / 2; smoke.position.y = .004; S.add(smoke);
+  S.add(new THREE.HemisphereLight(0x8fb4ff, 0x000000, .35));
+  const key = new THREE.SpotLight(0xfff1dc, 60, 22, .55, .6, 1.6); key.position.set(1.5, 7, 3); key.target.position.set(0, 0, -1); S.add(key, key.target);
+  const rim = new THREE.PointLight(0x4fd8ff, 14, 14, 1.8); rim.position.set(-2.5, 2.2, -2.5); S.add(rim);
+  const far = new THREE.PointLight(0xff3b6b, 10, 30, 1.6); far.position.set(0, 3, -16); S.add(far);
+  // the old pistola: walnut grip, brass furniture, long barrel; the muzzle holds a laser emitter
+  const pg = gal.pistol = new THREE.Group(), wood = new THREE.MeshStandardMaterial({ color: 0x4a2a16, roughness: .55 }), brass = new THREE.MeshStandardMaterial({ color: 0xc9a14a, roughness: .25, metalness: 1 }), iron = new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: .3, metalness: 1 });
+  const P = (geo, mat, x, y, z, rx = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.rotation.x = rx; pg.add(o); return o; };
+  P(new THREE.CylinderGeometry(.016, .02, .34, 14), iron, 0, 0, -.2, Math.PI / 2);
+  P(new THREE.CylinderGeometry(.024, .024, .03, 14), brass, 0, 0, -.36, Math.PI / 2);
+  P(new THREE.CylinderGeometry(.022, .022, .05, 14), brass, 0, 0, -.06, Math.PI / 2);
+  P(new THREE.BoxGeometry(.04, .05, .13), wood, 0, -.012, -.03);
+  const grip = P(new THREE.BoxGeometry(.036, .13, .05), wood, 0, -.07, .045, -.55); grip.rotation.x = .55;
+  P(new THREE.SphereGeometry(.028, 12, 10), brass, 0, -.125, .085);
+  P(new THREE.TorusGeometry(.022, .004, 6, 16, Math.PI), brass, 0, -.045, -.01, Math.PI / 2);
+  P(new THREE.BoxGeometry(.01, .03, .02), iron, 0, .03, .03);
+  const glow = P(new THREE.SphereGeometry(.014, 10, 8), new THREE.MeshBasicMaterial({ color: 0x9ff8ff, toneMapped: false }), 0, 0, -.375);
+  gal.muzzleGlow = glow; S.add(pg);
+  // shared bits for shots
+  gal.beamCore = new THREE.MeshBasicMaterial({ color: 0xe8ffff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+  gal.beamGlow = new THREE.MeshBasicMaterial({ color: 0x2fd0ff, transparent: true, opacity: .35, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+  gal.flashTex = wrGlow.material.map;
+  // composer
+  const comp = gal.composer = new EffectComposer(renderer); comp.addPass(new RenderPass(S, C));
+  comp.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), .9, .5, .7)); comp.addPass(new OutputPass());
+  // skull target art: the giant Head, photographed flat and cut out like a fairground card
+  gal.skullTex = makeSkullCard();
+  // the Captain
+  return loadB64('corsair-model.txt').then(b => new Promise((res, rej) => loader.parse(b, '', res, rej))).then(gltf => {
+    const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), sc = 1.85 / (bb.max.y - bb.min.y); m.scale.setScalar(sc); m.position.y = -bb.min.y * sc;
+    m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } });
+    const cap = gal.cap = { g: new THREE.Group(), m, mixer: new THREE.AnimationMixer(m), act: {} }; cap.g.add(m); cap.g.position.x = -1.1; S.add(cap.g);
+    for (const c of gltf.animations) cap.act[c.name] = cap.mixer.clipAction(c);
+    let hips = null, rh = null, lh = null, hd0 = null; m.traverse(o => { if (!o.isBone) return; const n = o.name.toLowerCase(); if (!hips && n.includes('hips')) hips = o; if (!rh && /right.?hand$|righthand$/.test(n)) rh = o; if (!lh && /left.?hand$|lefthand$/.test(n)) lh = o; if (!hd0 && /head$/.test(n)) hd0 = o; });
+    // find the moment in the side-shot where an arm is most extended: that is his aiming pose
+    const hp = new THREE.Vector3(), hd = new THREE.Vector3(), hh = new THREE.Vector3(); let best = { s: -1e9 };
+    for (const nm of ['sideshot', 'quickdraw', 'drawleft', 'walkshoot']) { const act = cap.act[nm]; if (!act) continue; act.reset().play(); act.weight = 1; const dur = act.getClip().duration;
+      for (let i = 0; i <= 80; i++) { const t = dur * i / 80; act.time = t; cap.mixer.update(0); m.updateMatrixWorld(true);
+        hips.getWorldPosition(hp); hd0.getWorldPosition(hh); const tall = hh.y; // a standing pose keeps the head high
+        for (const hb of [rh, lh]) { if (!hb) continue; hb.getWorldPosition(hd); const dx = hd.x - hp.x, dz = hd.z - hp.z, reach = Math.hypot(dx, dz), sh = hd.y - (hh.y - .25);
+          const s = reach * 1.2 - Math.abs(sh) * 1.5 + tall * 1.6; if (s > best.s) best = { s, t, nm, ang: Math.atan2(dx, dz), bone: hb }; } }
+      act.stop(); }
+    const a = cap.act[best.nm]; a.reset().play(); a.time = best.t; a.paused = true; cap.mixer.update(0); cap.aimAct = a; cap.hand = best.bone; cap.armAng = best.ang; gal.pose = best.nm + '@' + best.t.toFixed(2);
+    gal.built = true; gal.building = false;
+  });
+}
+function makeSkullCard() {
+  const N = 512, rt = new THREE.WebGLRenderTarget(N, N); rt.texture.colorSpace = THREE.SRGBColorSpace;
+  const ts = new THREE.Scene(), tc = new THREE.PerspectiveCamera(26, 1, .1, 50); ts.environment = scene.environment; ts.environmentIntensity = 1.2;
+  ts.add(new THREE.HemisphereLight(0xffffff, 0x404050, 1.4)); const dl = new THREE.DirectionalLight(0xffffff, 2.2); dl.position.set(2, 3, 5); ts.add(dl);
+  if (head.srcScene) { const s = head.srcScene.clone(true), bb = new THREE.Box3().setFromObject(s), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3()), k = 2 / sz.y; s.scale.setScalar(k); s.position.copy(c).multiplyScalar(-k); ts.add(s); }
+  tc.position.set(0, 0, 4.6); tc.lookAt(0, 0, 0);
+  const prevT = renderer.getRenderTarget(), prevC = renderer.getClearColor(new THREE.Color()), prevA = renderer.getClearAlpha(), tm = renderer.toneMapping;
+  renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(ts, tc); const px = new Uint8Array(N * N * 4); renderer.readRenderTargetPixels(rt, 0, 0, N, N, px);
+  renderer.setRenderTarget(prevT); renderer.setClearColor(prevC, prevA); rt.dispose();
+  const cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d');
+  const sk = document.createElement('canvas'); sk.width = sk.height = N; const sg = sk.getContext('2d'), id = sg.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const s = ((N - 1 - y) * N + x) * 4, d = (y * N + x) * 4; let r = px[s], gg = px[s + 1], b = px[s + 2];
+    const l = (r + gg + b) / 3, q = Math.round(Math.min(255, l * 1.05) / 51) * 51 * .8; id.data[d] = q * .98 + 8; id.data[d + 1] = q * .96 + 6; id.data[d + 2] = q * .92 + 4; id.data[d + 3] = px[s + 3] > 30 ? 255 : 0; }
+  sg.putImageData(id, 0, 0);
+  // white card border, then a dark keyline, then the posterised skull, then a red bullseye on the brow
+  g.save(); for (let a = 0; a < 24; a++) { const ang = a / 24 * Math.PI * 2; g.drawImage(sk, Math.cos(ang) * 14, Math.sin(ang) * 14); } g.globalCompositeOperation = 'source-in'; g.fillStyle = '#efe9dc'; g.fillRect(0, 0, N, N); g.restore();
+  const ol = document.createElement('canvas'); ol.width = ol.height = N; const og = ol.getContext('2d'); for (let a = 0; a < 16; a++) { const ang = a / 16 * Math.PI * 2; og.drawImage(sk, Math.cos(ang) * 4, Math.sin(ang) * 4); } og.globalCompositeOperation = 'source-in'; og.fillStyle = '#16121c'; og.fillRect(0, 0, N, N);
+  g.drawImage(ol, 0, 0); g.drawImage(sk, 0, 0);
+  g.globalCompositeOperation = 'source-atop'; g.strokeStyle = '#e8203f'; g.lineWidth = 9; for (const r of [26, 54]) { g.beginPath(); g.arc(N / 2, N * .36, r, 0, Math.PI * 2); g.stroke(); } g.fillStyle = '#e8203f'; g.beginPath(); g.arc(N / 2, N * .36, 9, 0, Math.PI * 2); g.fill();
+  g.globalCompositeOperation = 'source-over';
+  gal.alpha = g.getImageData(0, 0, N, N).data; gal.alphaN = N;
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+const galSpawn = () => {
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 2.1), new THREE.MeshStandardMaterial({ map: gal.skullTex, alphaTest: .5, side: THREE.DoubleSide, roughness: .8, emissive: 0xffffff, emissiveMap: gal.skullTex, emissiveIntensity: .07 }));
+  card.position.y = 1.2; const pivot = new THREE.Group(); pivot.add(card);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .5, 8), new THREE.MeshStandardMaterial({ color: 0x2a2b2e, metalness: 1, roughness: .3 })); pole.position.y = .25;
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(.28, .32, .06, 20), new THREE.MeshStandardMaterial({ color: 0x15161a, metalness: .8, roughness: .35 })); base.position.y = .03;
+  const g = new THREE.Group(); g.add(base, pole); pivot.position.y = .5; g.add(pivot);
+  const lvl = gal.hits / GAL_N, x = rnd(-6.5, 6.5), z = -rnd(7, 12 + lvl * 7); g.position.set(x, 0, z); g.lookAt(gal.cam.position.x, 0, gal.cam.position.z);
+  pivot.rotation.x = -Math.PI / 2; gal.scene.add(g);
+  const T = { g, pivot, card, t: 0, life: rnd(3.6, 4.4) - lvl * 1.4, state: 'up', vx: gal.hits >= 3 && Math.random() < .55 ? rnd(1.2, 2.4 + lvl * 2) * (Math.random() < .5 ? -1 : 1) : 0, spin: 0 };
+  gal.active.push(T); gal.spawned++; playSfx('wood_' + (1 + (Math.random() * 3 | 0)), camera.position, rnd(1.2, 1.5), .35);
+};
+const galLaserSound = () => { if (!ac || muted) return; const t = ac.currentTime, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter();
+  o.type = 'sawtooth'; o2.type = 'square'; o.frequency.setValueAtTime(2400, t); o.frequency.exponentialRampToValueAtTime(160, t + .16); o2.frequency.setValueAtTime(1210, t); o2.frequency.exponentialRampToValueAtTime(90, t + .16);
+  f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = .8; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.22, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + .2);
+  o.connect(f); o2.connect(f); f.connect(g).connect(ac.destination); o.start(t); o2.start(t); o.stop(t + .22); o2.stop(t + .22); };
+function galFire() {
+  if (gal.state !== 'play' || gal.cd > 0) return; gal.cd = .24; gal.shots++; gal.recoil = 1; galLaserSound();
+  galRay.setFromCamera(gal.aim, gal.cam); let hitT = null, hitP = null;
+  for (const T of gal.active) { if (T.state === 'hit' || T.state === 'down') continue; const h = galRay.intersectObject(T.card, false)[0]; if (!h) continue;
+    const u = Math.floor(h.uv.x * gal.alphaN), v = Math.floor((1 - h.uv.y) * gal.alphaN), a = gal.alpha[(v * gal.alphaN + u) * 4 + 3]; if (a < 128) continue;
+    if (!hitP || h.distance < hitP.distance) { hitP = h; hitT = T; } }
+  const end = hitP ? hitP.point.clone() : galRay.ray.at(60, new THREE.Vector3());
+  const from = gal.muzzle.clone(), len = from.distanceTo(end), mid = from.clone().lerp(end, .5);
+  const mk = (mat, r) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 8, 1, true), mat.clone()); b.position.copy(mid); b.lookAt(end); b.rotateX(Math.PI / 2); gal.scene.add(b); return b; };
+  const core = mk(gal.beamCore, .012), glowB = mk(gal.beamGlow, .05);
+  const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: gal.flashTex, color: 0x9ff8ff, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); fl.position.copy(from); fl.scale.setScalar(.5); gal.scene.add(fl);
+  gal.fx.push({ o: [core, glowB, fl], t: 0, life: .16 });
+  if (hitT) { hitT.state = 'hit'; hitT.t = 0; hitT.spin = (Math.random() < .5 ? -1 : 1) * rnd(8, 14); gal.hits++; playSfx(pickOne(['headhit_1', 'headhit_2', 'headhit_3', 'headhit_4']), camera.position, rnd(1.1, 1.3), .8);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: gal.flashTex, color: 0xff4a6a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); sp.position.copy(end); sp.scale.setScalar(1.6); gal.scene.add(sp); gal.fx.push({ o: [sp], t: 0, life: .35, grow: 3 });
+    $('galn').textContent = `${gal.hits} / ${GAL_N}`; $('galn').classList.remove('pop'); void $('galn').offsetWidth; $('galn').classList.add('pop');
+    if (gal.hits >= GAL_N) { gal.state = 'clear'; gal.t = 0; const acc = Math.round(gal.hits / gal.shots * 100); galMsg('LEVEL CLEAR', `${gal.time.toFixed(1)} s · ${acc}% accuracy`, 'Click or press Space to return'); playSfx('ui_right', camera.position, 1, .9); setTimeout(() => playSfx('scan', camera.position, .9, .8), 250); } }
+}
+const galMsg = (a, b = '', c = '') => { $('galmsg').innerHTML = `<b>${a}</b>${b ? `<span>${b}</span>` : ''}${c ? `<i>${c}</i>` : ''}`; $('galmsg').classList.toggle('on', !!a); };
+function openGallery() {
+  if (gal.on) return; if ($('gal').parentElement !== document.body) document.body.appendChild($('gal')); gal.on = true; endMove(); state.mode = 'loco'; state.speed = 0; keys.clear();
+  if (rainGain && ac) rainGain.gain.setTargetAtTime(0, ac.currentTime, .2);
+  document.body.classList.add('gal-on'); $('gal').classList.add('on'); galMsg('S.C.', 'Loading the Captain…');
+  const start = () => { gal.active.forEach(T => gal.scene.remove(T.g)); gal.active = []; gal.fx.forEach(f => f.o.forEach(o => gal.scene.remove(o))); gal.fx = []; gal.hits = gal.shots = gal.spawned = 0; gal.time = 0; gal.spawnT = 1.2; gal.cd = 0; $('galn').textContent = `0 / ${GAL_N}`;
+    gal.state = 'intro'; gal.t = 0; galMsg('S.C.', `Shoot ${GAL_N} skulls`, 'Mouse to aim · click or Space to fire · Esc to leave'); playSfx('scan', camera.position, 1.1, .7); };
+  if (gal.built) start(); else (gal.building ? gal.buildP : (gal.buildP = buildGallery())).then(start).catch(e => { console.error('gallery', e); closeGallery(); });
+}
+function closeGallery() { gal.on = false; gal.state = 'off'; document.body.classList.remove('gal-on'); $('gal').classList.remove('on'); galMsg(''); clock.getDelta(); }
+function updateGallery(dt) {
+  if (!gal.built) return; gal.t += dt; gal.cd -= dt; const cap = gal.cap;
+  if (gal.state === 'intro' && gal.t > 2.2) { gal.state = 'play'; galMsg(''); }
+  if (gal.state === 'play') { gal.time += dt; gal.spawnT -= dt; const maxA = gal.hits < 4 ? 1 : gal.hits < 8 ? 2 : 3;
+    const live = gal.active.filter(T => T.state === 'up' || T.state === 'stand').length; if (gal.spawnT <= 0 && live < maxA && gal.hits + live < GAL_N) { galSpawn(); gal.spawnT = rnd(.6, 1.3); } }
+  // targets: pop up, hold (some slide), drop if missed, spin down when hit
+  for (const T of gal.active) { T.t += dt;
+    if (T.state === 'up') { T.pivot.rotation.x = -Math.PI / 2 * (1 - Math.min(1, T.t / .22)) ** 2; if (T.t >= .22) { T.state = 'stand'; T.t = 0; } }
+    else if (T.state === 'stand') { if (T.vx) { T.g.position.x += T.vx * dt; if (Math.abs(T.g.position.x) > 8) T.vx *= -1; } if (T.t > T.life) { T.state = 'drop'; T.t = 0; } }
+    else if (T.state === 'drop') { T.pivot.rotation.x = -Math.PI / 2 * Math.min(1, T.t / .3); if (T.t > .3) { T.state = 'down'; T.t = 0; } }
+    else if (T.state === 'hit') { T.pivot.rotation.x = Math.max(-Math.PI / 2, T.pivot.rotation.x - dt * 9); T.card.rotation.z += T.spin * dt; T.spin *= Math.exp(-dt * 3); if (T.t > .9) { T.state = 'down'; T.t = 0; } } }
+  gal.active = gal.active.filter(T => { if (T.state === 'down' && T.t > .2) { gal.scene.remove(T.g); return false; } return true; });
+  // aim: the Captain turns his gun arm onto the point under the crosshair
+  galRay.setFromCamera(gal.aim, gal.cam); gal.aimPt.copy(galRay.ray.at(18, new THREE.Vector3())); gal.aimPt.y = Math.max(.3, gal.aimPt.y);
+  const want = Math.atan2(gal.aimPt.x - cap.g.position.x, gal.aimPt.z - cap.g.position.z) - cap.armAng; let dy = want - cap.g.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); cap.g.rotation.y += dy * Math.min(1, dt * 14);
+  cap.mixer.update(0); cap.m.updateMatrixWorld(true);
+  const hand = cap.hand.getWorldPosition(new THREE.Vector3()), dir = gal.aimPt.clone().sub(hand).normalize();
+  gal.recoil = Math.max(0, gal.recoil - dt * 7); const rc = gal.recoil * gal.recoil;
+  gal.pistol.position.copy(hand).addScaledVector(dir, .05 - rc * .06); gal.pistol.position.y += .02 + rc * .03; gal.pistol.lookAt(gal.pistol.position.clone().sub(dir)); gal.pistol.rotateX(-rc * .5);
+  gal.muzzle = gal.pistol.localToWorld(new THREE.Vector3(0, 0, -.39));
+  gal.muzzleGlow.scale.setScalar(1 + rc * 3 + .3 * Math.sin(gal.t * 9));
+  // camera: a gentle drift toward the aim
+  gal.cam.position.set(gal.camBase.x + gal.aim.x * .35, gal.camBase.y + gal.aim.y * .2 + rc * .02, gal.camBase.z); gal.cam.lookAt(-.2 + gal.aim.x * 2.4, 1.3 + gal.aim.y * 1.2, -14);
+  // shot effects
+  gal.fx = gal.fx.filter(f => { f.t += dt; const k = 1 - f.t / f.life; f.o.forEach(o => { o.material.opacity = Math.max(0, k) * (o.isSprite ? 1 : o.material === undefined ? 1 : (o.geometry.parameters.radiusTop > .03 ? .35 : 1)); if (f.grow && o.isSprite) o.scale.multiplyScalar(1 + dt * f.grow); });
+    if (f.t >= f.life) { f.o.forEach(o => { gal.scene.remove(o); o.geometry && o.geometry.dispose(); o.material.dispose(); }); return false; } return true; });
+  if (gal.state === 'clear' && gal.t > 9) closeGallery();
+  // crosshair
+  const xh = $('galx'); xh.style.transform = `translate(${(gal.aim.x * .5 + .5) * innerWidth}px, ${(-gal.aim.y * .5 + .5) * innerHeight}px)`;
+}
+addEventListener('pointermove', e => { if (!gal.on) return; gal.aim.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); });
+addEventListener('pointerdown', e => { if (!gal.on) return; gal.aim.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); if (gal.state === 'clear' && gal.t > 1) { closeGallery(); return; } galFire(); }, true);
+addEventListener('resize', () => { if (!gal.built) return; gal.cam.aspect = innerWidth / innerHeight; gal.cam.updateProjectionMatrix(); gal.composer.setSize(innerWidth, innerHeight); gal.mir.getRenderTarget().setSize(Math.round(innerWidth * .6), Math.round(innerHeight * .6)); });
+
 // ---------- sweep the cat: Karen is biohacked into it for 20 seconds, seen from pavement height ----------
 const POV_QUIPS = ["Nice kick. You've biohacked us both. Happy now?", "Welcome to ankle height. Everything smells of feet and regret.", "Congratulations. You kicked a cat into a firmware update.",
   "You've got my eyes now. I've got your terrible taste in trainers.", "Twenty seconds as a cat. Knock something off a table. It's tradition."];
@@ -1412,7 +1629,7 @@ const fail = err => { $('ptext').textContent = 'Something failed to load. Reload
 // models ship as base64 text and the Head's voice as mp3s; read them all with real byte progress
 const VOICE = ['greet', 'stakes', 'two', 'death', 'yelp_1', 'yelp_2', 'yelp_3', 'yelp_4', 'correct_1', 'correct_2', 'correct_3',
   ...Array.from({ length: 20 }, (_, i) => 'riddle_' + String(i + 1).padStart(2, '0')), ...Array.from({ length: 20 }, (_, i) => 'wrong_' + String(i + 1).padStart(2, '0'))];
-const SFX = ['headhit_1', 'headhit_2', 'headhit_3', 'headhit_4', 'crash', 'glitch', 'wood_1', 'wood_2', 'wood_3', 'can_1', 'can_2', 'karen_kick_1', 'karen_kick_2', 'karen_kick_3', 'karen_kick_4', 'karen_kick_5', 'karen_hurt_1', 'karen_hurt_2', 'str_fx_1', 'str_fx_2', 'str_fx_3', 'rain', 'catstep_1', 'catstep_2', 'data', 'scan', 'purr', 'monk', 'catpov_1', 'catpov_2', 'catpov_3', 'catpov_4', 'catpov_5', 'ui_right', 'ui_wrong', 'head_melt', 'punch_1', 'punch_2', 'punch_3', 'crunch_1', 'crunch_2', 'cartoon', 'whoosh', 'fall_1', 'fall_2', ...Array.from({ length: 20 }, (_, i) => 'cat_' + (i + 1))];
+const SFX = ['headhit_1', 'headhit_2', 'headhit_3', 'headhit_4', 'crash', 'glitch', 'wood_1', 'wood_2', 'wood_3', 'can_1', 'can_2', 'karen_kick_1', 'karen_kick_2', 'karen_kick_3', 'karen_kick_4', 'karen_kick_5', 'karen_hurt_1', 'karen_hurt_2', 'str_fx_1', 'str_fx_2', 'str_fx_3', 'rain', 'catstep_1', 'catstep_2', 'data', 'scan', 'purr', 'dog_growl_1', 'dog_growl_2', 'dog_growl_3', 'dog_bark', 'monk', 'catpov_1', 'catpov_2', 'catpov_3', 'catpov_4', 'catpov_5', 'ui_right', 'ui_wrong', 'head_melt', 'punch_1', 'punch_2', 'punch_3', 'crunch_1', 'crunch_2', 'cartoon', 'whoosh', 'fall_1', 'fall_2', ...Array.from({ length: 20 }, (_, i) => 'cat_' + (i + 1))];
 const STR_VOICE = ['mutter_1', 'mutter_2', 'mutter_3', 'mutter_4', 'mutter_5', 'mutter_6', 'reply_1', 'reply_2', 'reply_3', 'reply_4', 'reply_5', 'ko'];
 const voiceRaw = {}, voiceBuf = {};
 let gotAll = 0; const totalAll = 1300000 + 2749724 + 4454220 + 2412792 + 2458344 + 3001149 + 1150000 + 872780 + 996872;
@@ -1420,6 +1637,7 @@ const grab = async url => {
   const res = await fetch(url); if (!res.ok) throw new Error(url + ' HTTP ' + res.status);
   const rd = res.body.getReader(), parts = [];
   for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); gotAll += value.length;
+    if (!$('prog') || !$('ptext')) continue; // the start screen has gone: later loads stay quiet
     $('prog').style.width = Math.min(99, Math.round(gotAll / totalAll * 100)) + '%'; $('ptext').textContent = `Loading Karen, the Stranger, the Head and the garden… ${(gotAll / 1e6).toFixed(1)} of ${(totalAll / 1e6).toFixed(1)} MB`; }
   return new Blob(parts).arrayBuffer();
 };
@@ -1428,6 +1646,7 @@ const loadB64 = async url => { const b64 = new TextDecoder().decode(await grab(u
   try {
     const voiceP = Promise.all([...VOICE.map(n => ['head_' + n, n]), ...STR_VOICE.map(n => ['str_' + n, 's_' + n]), ...SFX.map(n => ['sfx_' + n, 'x_' + n])].map(async ([f, n]) => { try { voiceRaw[n] = await grab(`audio/${f}.mp3`); } catch (e) { console.error(e); } }));
     const [kb, ob, sb, tp, tm, cb] = await Promise.all([loadB64('karen-model.txt'), loadB64('oni-model.txt'), loadB64('skull-model.txt'), loadB64('tree_pine-model.txt'), loadB64('tree_maple-model.txt'), loadB64('cat-model.txt')]);
+    loadSCBarrel(); loadDog();
     Promise.all(['crate', 'drum', 'car', 'hand'].map(n => loadB64('prop_' + n + '-model.txt'))).then(bs => Promise.all(bs.map(b => new Promise((res, rej) => loader.parse(b, '', res, rej))))).then(onProps).catch(e => console.error('props', e));
     loader.parse(cb, '', onCat, e => console.error('cat', e));
     loadB64('sammy-model.txt').then(b => loader.parse(b, '', onSammy, e => console.error('sammy', e)));
@@ -1560,6 +1779,7 @@ const headLight = new THREE.PointLight(0xff3d6e, 0, 10, 1.8); headLight.position
 const headShadow = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: .35, depthWrite: false }));
 headShadow.rotation.x = -Math.PI / 2; headShadow.position.set(head.base.x, .015, head.base.z); scene.add(headShadow);
 function onHead(gltf) {
+  head.srcScene = gltf.scene.clone(true);
   const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), size = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
   const sc = 2.4 / size.y; m.scale.setScalar(sc); m.position.copy(c).multiplyScalar(-sc);
   m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.material = o.material.clone(); o.material.emissive = new THREE.Color(0xff2a4a); o.material.emissiveIntensity = 0; head.mats.push(o.material); } });
@@ -2068,6 +2288,7 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
   if (e.repeat) return;
   if (cineOn) { if ([' ', 'escape', 'enter'].includes(k)) $('cine')._end && $('cine')._end(); return; }
+  if (gal.on) { if (k === 'escape') closeGallery(); else if (k === ' ' || k === 'j' || k === 'enter') { if (gal.state === 'clear' && gal.t > 1) closeGallery(); else galFire(); } return; }
   keys.add(k);
   if (head.qs === 'question' && /^[1-4]$/.test(k)) { pick(+k - 1); return; }
   if (k === 'r' && state.mode === 'down') { getUp(); return; }
@@ -2188,6 +2409,7 @@ function update(dt) {
       if (kickWraith(state.move, fwd)) any = true;
       if (kickSammy(state.move, fwd)) { any = true; shake = .3; }
       if (kickCat(state.move, fwd)) { any = true; }
+      if (kickSCBarrel(state.move, fwd)) { any = true; shake = .25; }
       if (kickShards(player.position, fwd, state.move.reach, state.move.power * .7)) any = true;
       if (waterKick(player.position, fwd, state.move.power)) any = true;
       if (any) { thud(state.move.power); shake = .18; $('hits').textContent = state.hits; }
@@ -2229,6 +2451,8 @@ function update(dt) {
   updateChips(dt);
   updateTrip(dt);
   updatePov(dt);
+  updateSCBarrel(dt);
+  updateDog(dt);
   updateCat(dt); updateWraith(dt); updateSammy(dt);
   updateMusicMix(dt);
   updateShards(dt, [[player.position, state.speed], [npc.g.position, npc.speed]]);
@@ -2260,7 +2484,7 @@ function update(dt) {
 }
 
 const clock = new THREE.Clock();
-renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 1 / 20); update(dt);
+renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 1 / 20); if (gal.on) { if (gal.built) { updateGallery(dt); gal.composer.render(dt); } return; } update(dt);
   mosh.enabled = false; composer.render(dt); }); // the glitch now lives on the Head alone
 camera.position.set(0, 3, -6); camera.lookAt(0, 1, 0);
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
@@ -2270,7 +2494,7 @@ const hot = window.claude?.hot;
 hot?.snapshot(() => ({ x: player.position.x, z: player.position.z, yaw: state.yaw, cam }));
 const restore = d => { if (d && typeof d.x === 'number') { player.position.set(d.x, 0, d.z); state.yaw = d.yaw || 0; if (d.cam) Object.assign(cam, d.cam); } };
 hot ? hot.ready(restore) : restore(hot?.data);
-window.__k = { pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
+window.__k = { dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
 }
 </script>
 </body></html>

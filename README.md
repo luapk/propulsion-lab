@@ -16,7 +16,9 @@ A playable 3D street playground for Karen Dio, built with three.js. It runs as a
 - **The Stranger**: mutters, and fights back if kicked.
 - **The robot cat**: sardonic. Sweep it and you see the world as the cat for 20 seconds.
 - **Sammy**: tells jokes outside the Found Sound record shop.
-- **The Cyan Wraith**: haunts the plaza.
+- **The Cyan Wraith**: haunts the plaza once Karen has taken the Stranger's trip.
+- **The shop dog**: a chihuahua on the Found Sound counter that snarls when Karen comes close.
+- **The S.C. barrel**: kick it to open the Captain's shooting gallery: ten skull targets in a black mirrored void, shot with a laser pistola.
 
 ## Files
 
@@ -25,6 +27,7 @@ A playable 3D street playground for Karen Dio, built with three.js. It runs as a
 - `audio/`: voices, sound effects and music.
 - `tex/`, `img/`: textures, billboards and posters.
 - `video/`: the Head's defeat cinematic.
+- `assets/models/`: source models kept for later use (not deployed; see `.vercelignore`). Includes the Nebula Sentinel spaceship.
 
 ## Running locally
 
