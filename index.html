@@ -1451,8 +1451,8 @@ function updateSammy(dt) {
   if (sam.pendHi != null) { sam.pendT -= dt; if (samFighting() || sam.state === 'ko' || inShop(player.position)) sam.pendHi = null; else if (sam.pendT <= 0) { const i = sam.pendHi; sam.pendHi = null; samSay(SAM_HI[i], 4, 'sam_hi_' + (i + 1)); sam.next = Math.max(sam.next, sam.sayT + rnd(2, 3)); } }
   if (dK > 10) sam.away += dt; if (sam.away > 8) { sam.met = false; sam.away = 0; }
   if (sam.state === 'idle' || sam.state === 'joke' || sam.state === 'bow') {
-    if (dK < 7) turnTo(toK, 3); else turnTo(Math.PI, 1.5);
     const karenIn = inShop(player.position); // quiet while Karen is inside the shop
+    if (karenIn) turnTo(Math.PI, 2.5); else if (dK < 7) turnTo(toK, 3); else turnTo(Math.PI, 1.5); // back to the shop while she's inside
     if (karenIn && samSrc) { try { samSrc.stop(); } catch (e) {} samSrc = null; sam.pendHi = null; }
     if (sam.state === 'idle' && !karenIn) {
       if (dK < 5.5 && !sam.met) { sam.met = true; sam.away = 0; sam.state = 'bow'; sam.t = 0; samPlay('bow', .3); samSay('Good day to you, madam!', 2.4, 'sam_madam'); sam.pendHi = samPick(sam.his, SAM_HI); sam.pendT = Math.max(2.4, sam.sayT - .2); sam.next = rnd(6, 8); }
