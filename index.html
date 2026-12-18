@@ -1170,11 +1170,13 @@ function updateSammy(dt) {
   if (sam.knock.lengthSq() > .001) { P.addScaledVector(sam.knock, dt); sam.knock.multiplyScalar(Math.exp(-dt * 7)); }
   // a newcomer: someone who wasn't around for a while walks up
   // after the bow line, one of his welcome quips
-  if (sam.pendHi != null) { sam.pendT -= dt; if (samFighting() || sam.state === 'ko') sam.pendHi = null; else if (sam.pendT <= 0) { const i = sam.pendHi; sam.pendHi = null; samSay(SAM_HI[i], 4, 'sam_hi_' + (i + 1)); sam.next = Math.max(sam.next, sam.sayT + rnd(2, 3)); } }
+  if (sam.pendHi != null) { sam.pendT -= dt; if (samFighting() || sam.state === 'ko' || inShop(player.position)) sam.pendHi = null; else if (sam.pendT <= 0) { const i = sam.pendHi; sam.pendHi = null; samSay(SAM_HI[i], 4, 'sam_hi_' + (i + 1)); sam.next = Math.max(sam.next, sam.sayT + rnd(2, 3)); } }
   if (dK > 10) sam.away += dt; if (sam.away > 8) { sam.met = false; sam.away = 0; }
   if (sam.state === 'idle' || sam.state === 'joke' || sam.state === 'bow') {
     if (dK < 7) turnTo(toK, 3); else turnTo(Math.PI, 1.5);
-    if (sam.state === 'idle') {
+    const karenIn = inShop(player.position); // quiet while Karen is inside the shop
+    if (karenIn && samSrc) { try { samSrc.stop(); } catch (e) {} samSrc = null; sam.pendHi = null; }
+    if (sam.state === 'idle' && !karenIn) {
       if (dK < 5.5 && !sam.met) { sam.met = true; sam.away = 0; sam.state = 'bow'; sam.t = 0; samPlay('bow', .3); samSay('Good day to you, madam!', 2.4, 'sam_madam'); sam.pendHi = samPick(sam.his, SAM_HI); sam.pendT = Math.max(2.4, sam.sayT - .2); sam.next = rnd(6, 8); }
       else if (dK < 7 && sam.met) { sam.next -= dt; if (sam.next <= 0) { sam.state = 'joke'; sam.t = 0; samPlay(Math.random() < .5 ? 'talk1' : 'talk2', .3); { const i = samPick(sam.jokes, SAM_JOKES); samSay(SAM_JOKES[i], 4.6, 'sam_joke_' + (i + 1)); } sam.next = Math.max(rnd(7, 10), sam.sayT + rnd(2, 3.5)); } }
     } else if (sam.t > (sam.state === 'bow' ? 4.2 : 4.0)) { sam.state = 'idle'; sam.t = 0; samPlay('idle', .5); }
@@ -1288,7 +1290,7 @@ const kickWraith = (move, fwd) => { if (!wr.ready || wr.vis < .3 || wr.state ===
   if (d < move.reach + .5 && tmp.normalize().dot(fwd) > .3) { wrVanish(false); return true; } return false; };
 function updateWraith(dt) {
   if (!wr.ready) return; wr.t += dt; const P = wr.g.position, dK = Math.hypot(player.position.x - P.x, player.position.z - P.z), inside = inShop(player.position);
-  if (wr.state === 'gone') { wr.wait -= dt; if (wr.wait <= 0 && !inside && !cineOn) { const sp = wrSpot(); if (sp) { P.set(sp[0], 0, sp[1]); wr.yaw = Math.atan2(player.position.x - P.x, player.position.z - P.z); wr.state = 'appear'; wr.t = 0; wr.life = rnd(12, 20); wr.g.visible = true; wrPlay('idle', 0); wrSound(); wrWhoosh(true); } else wr.wait = 2; } }
+  if (wr.state === 'gone') { if (wr.unlocked) wr.wait -= dt; if (wr.unlocked && wr.wait <= 0 && !inside && !cineOn) { const sp = wrSpot(); if (sp) { P.set(sp[0], 0, sp[1]); wr.yaw = Math.atan2(player.position.x - P.x, player.position.z - P.z); wr.state = 'appear'; wr.t = 0; wr.life = rnd(12, 20); wr.g.visible = true; wrPlay('idle', 0); wrSound(); wrWhoosh(true); } else wr.wait = 2; } }
   else if (wr.state === 'appear') { if (wr.t > 2.2) { wr.state = 'watch'; wr.t = 0; } }
   else if (wr.state === 'watch' || wr.state === 'drift') {
     wr.life -= dt; const toK = Math.atan2(player.position.x - P.x, player.position.z - P.z); wr.yaw += Math.atan2(Math.sin(toK - wr.yaw), Math.cos(toK - wr.yaw)) * Math.min(1, dt * 1.5);
@@ -1899,7 +1901,7 @@ const trip = new ShaderPass({ uniforms: { tDiffuse: { value: null }, amt: { valu
       gl_FragColor = vec4(max(c, 0.), 1.); }` });
 trip.enabled = false; composer.addPass(trip);
 let tripT = 0, tripLen = 30;
-function startTrip() { tripT = tripLen; trip.enabled = true; playSfx('glitch', player.position, .45, .9); showKO('', 'Something in the bag…', 2.5); }
+function startTrip() { if (!wr.unlocked) { wr.unlocked = true; wr.wait = rnd(8, 14); } tripT = tripLen; trip.enabled = true; playSfx('glitch', player.position, .45, .9); showKO('', 'Something in the bag…', 2.5); }
 function updateTrip(dt) {
   if (tripT <= 0) return;
   tripT = Math.max(0, tripT - dt); const el = tripLen - tripT, t = performance.now() / 1000;
