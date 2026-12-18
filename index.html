@@ -1035,7 +1035,7 @@ const chips = CHIP_SPOTS.map(([x, z, dance]) => { const g = new THREE.Group(); g
   return { g, body, beam, mat: cm, dance: mv, home: new THREE.Vector3(x, 0, z), live: false, held: false, t: Infinity }; });
 for (const c of chips) { c.g.visible = false; c.beam.visible = false; }
 let chipsOpen = false;
-const releaseChips = () => { if (chipsOpen) return; chipsOpen = true; $('chipn').textContent = '0/5'; chips.forEach((c, i) => { if (!c.got) c.t = .6 + i * .45; }); showKO('', 'Data chips released · 5 signals on the plaza', 2.4); playSfx('scan', player.position, 1, .8); };
+const releaseChips = () => { if (chipsOpen) return; chipsOpen = true; karenThink('chips', { pri: 2, wait: 14, once: 'player' }); $('chipn').textContent = '0/5'; chips.forEach((c, i) => { if (!c.got) c.t = .6 + i * .45; }); showKO('', 'Data chips released · 5 signals on the plaza', 2.4); playSfx('scan', player.position, 1, .8); };
 const unlockDance = m => { if (!m || unlocked.has(m.id)) return; unlocked.add(m.id); const el = document.querySelector(`.k[data-k="${m.key}"]`); el && el.classList.remove('locked');
   setTimeout(() => { playSfx('scan', player.position, 1, 1); const u = $('unlock'); u.style.setProperty('--uc', '#' + m.col.toString(16).padStart(6, '0'));
     $('ukey').textContent = m.key; const hx = m.col.toString(16).padStart(6, '0').toUpperCase();
@@ -1101,7 +1101,7 @@ function onCat(gltf) {
 const catPlay = (n, f = .25) => { const a = cat.act[n]; if (!a || cat.cur === a) return; a.reset().play(); if (cat.cur) a.crossFadeFrom(cat.cur, f, false); cat.cur = a; };
 const catTarget = () => { for (let k = 0; k < 12; k++) { cat.target.set(rnd(-14, 14), 0, rnd(-14, 14)); if (!waterAt(cat.target.x, cat.target.z) && !solids.some(s => cat.target.x > s.x0 - .5 && cat.target.x < s.x1 + .5 && cat.target.z > s.z0 - .5 && cat.target.z < s.z1 + .5)) break; } };
 const catSay = () => { if (!cat.bag.length) { cat.bag = shuffle([...QUIPS.keys()]); } const i = cat.bag.pop(); document.querySelector('#say b').textContent = '猫 CAT'; $('sayt').textContent = QUIPS[i]; $('say').classList.add('on'); cat.sayT = 3.2;
-  if (voiceBuf['x_cat_' + (i + 1)]) { const at = cat.g.position.clone(); at.y += .3; playSfx('cat_' + (i + 1), at, 1, .5, [1, 9]); } };
+  if (voiceBuf['x_cat_' + (i + 1)]) { const at = cat.g.position.clone(); at.y += .3; playSfx('cat_' + (i + 1), at, 1, .5, [1, 9]); karHold(voiceBuf['x_cat_' + (i + 1)].duration + .3); if (Math.random() < .5) karenThink('catbump', { pri: 0, wait: 6 }); } };
 // ---------- the shop dog: sits on the counter at the back, snarls when Karen comes near ----------
 const dog = { g: new THREE.Group(), ready: false, state: 'sit', t: 0, growlT: 0, lunge: 0, calm: 0, yaw: Math.PI / 2 };
 dog.g.position.set(SHOP.x0 + .45, 1.0, SHOP.z0 + (SHOP.z1 - SHOP.z0) / 2 + 1.87); dog.g.rotation.y = dog.yaw; scene.add(dog.g);
@@ -1273,7 +1273,7 @@ function openGallery() {
     gal.cap.g.position.set(0, 0, 2); gal.cap.vel = new THREE.Vector3(); gal.lastShot = -9; gal.state = 'play'; gal.t = 0; galMsg(''); };
   if (gal.built) start(); else (gal.building ? gal.buildP : (gal.buildP = buildGallery())).then(start).catch(e => { console.error('gallery', e); closeGallery(); });
 }
-function closeGallery() { gal.on = false; gal.state = 'off'; document.body.classList.remove('gal-on'); $('gal').classList.remove('on'); galMsg(''); clock.getDelta(); }
+function closeGallery() { karenThink('galback', { pri: 1, delay: 1.2, once: 'session' }); gal.on = false; gal.state = 'off'; document.body.classList.remove('gal-on'); $('gal').classList.remove('on'); galMsg(''); clock.getDelta(); }
 function updateGallery(dt) {
   if (!gal.built) return; gal.t += dt; gal.cd -= dt; const cap = gal.cap;
   if (gal.state === 'play') { gal.time += dt; gal.spawnT -= dt; const maxA = gal.hits < 4 ? 1 : gal.hits < 8 ? 2 : 3;
@@ -1328,7 +1328,7 @@ const POV_QUIPS = ["Nice kick. You've biohacked us both. Happy now?", "Welcome t
   "You've got my eyes now. I've got your terrible taste in trainers.", "Twenty seconds as a cat. Knock something off a table. It's tradition."];
 const POV_LEN = 20; const pov = { t: 0, bag: [], next: 0, mix: 0 };
 const povSay = () => { if (!pov.bag.length) pov.bag = shuffle([...POV_QUIPS.keys()]); const i = pov.bag.pop(); document.querySelector('#say b').textContent = '猫 CAT'; $('sayt').textContent = POV_QUIPS[i]; $('say').classList.add('on'); cat.sayT = 4.6;
-  if (voiceBuf['x_catpov_' + (i + 1)]) playSfx('catpov_' + (i + 1), camera.position, 1, .8); };
+  if (voiceBuf['x_catpov_' + (i + 1)]) playSfx('catpov_' + (i + 1), camera.position, 1, .8); karHold(voiceBuf['x_catpov_' + (i + 1)].duration + .4); };
 const kickCat = (m, fwdV) => { if (!m.low || !cat.ready || pov.t > 0) return false; tmp.subVectors(cat.g.position, player.position); tmp.y = 0; const d = tmp.length();
   if (d > m.reach + .3 || d < .01 || tmp.normalize().dot(fwdV) < .3) return false;
   setTimeout(() => { if (pov.t > 0) return; pov.t = POV_LEN; pov.next = 1.2; endMove(); state.mode = 'loco'; state.speed = 0; player.position.set(cat.g.position.x, 0, cat.g.position.z); if (model) model.visible = false;
@@ -1347,7 +1347,7 @@ function updateCat(dt) {
   if (cat.state === 'possessed') { P.set(player.position.x, 0, player.position.z); cat.yaw = state.yaw; cat.g.rotation.y = cat.yaw; cat.g.visible = pov.mix < .5; // you are the cat: its eyes, not its head
     if (state.speed > .2) { catPlay('walk', .15); cat.act.walk.timeScale = THREE.MathUtils.clamp(state.speed / .75, .6, 3); } else catPlay('idle', .2); return; }
   // purrs now and then when it strolls close by
-  cat.purrT = (cat.purrT ?? rnd(4, 8)) - dt; if (cat.purrT <= 0) { cat.purrT = rnd(6, 12); if (dK < 3.5 && (cat.state === 'walk' || cat.state === 'idle')) { const at = P.clone(); at.y += .3; playSfx('purr', at, rnd(.95, 1.05), .7, [.6, 5]); } }
+  cat.purrT = (cat.purrT ?? rnd(4, 8)) - dt; if (cat.purrT <= 0) { cat.purrT = rnd(6, 12); if (dK < 3.5 && (cat.state === 'walk' || cat.state === 'idle')) { const at = P.clone(); at.y += .3; playSfx('purr', at, rnd(.95, 1.05), .7, [.6, 5]); karenThink('purr', { pri: 0, delay: 1.5, once: 'session' }); } }
   // Karen walks into it
   if (dK < .62 && state.speed > .4 && cat.cd <= 0) { cat.cd = 4; catSay(); const dx = P.x - player.position.x, dz = P.z - player.position.z, l = Math.hypot(dx, dz) || 1;
     cat.push.set(dx / l, 0, dz / l).multiplyScalar(2.6); cat.yaw = Math.atan2(-dx, -dz); cat.state = 'glare'; cat.t = 0; catPlay('idle', .1); }
@@ -1666,7 +1666,7 @@ const fail = err => { $('ptext').textContent = 'Something failed to load. Reload
 // models ship as base64 text and the Head's voice as mp3s; read them all with real byte progress
 const VOICE = ['greet', 'stakes', 'two', 'death', 'yelp_1', 'yelp_2', 'yelp_3', 'yelp_4', 'correct_1', 'correct_2', 'correct_3',
   ...Array.from({ length: 20 }, (_, i) => 'riddle_' + String(i + 1).padStart(2, '0')), ...Array.from({ length: 20 }, (_, i) => 'wrong_' + String(i + 1).padStart(2, '0'))];
-const SFX = ['headhit_1', 'headhit_2', 'headhit_3', 'headhit_4', 'crash', 'glitch', 'wood_1', 'wood_2', 'wood_3', 'can_1', 'can_2', 'karen_kick_1', 'karen_kick_2', 'karen_kick_3', 'karen_kick_4', 'karen_kick_5', 'karen_hurt_1', 'karen_hurt_2', 'str_fx_1', 'str_fx_2', 'str_fx_3', 'rain', 'catstep_1', 'catstep_2', 'data', 'scan', 'laser_1', 'laser_2', 'laser_3', 'purr', 'dog_growl_1', 'dog_growl_2', 'dog_growl_3', 'dog_bark', 'monk', 'catpov_1', 'catpov_2', 'catpov_3', 'catpov_4', 'catpov_5', 'ui_right', 'ui_wrong', 'head_melt', 'punch_1', 'punch_2', 'punch_3', 'crunch_1', 'crunch_2', 'cartoon', 'whoosh', 'fall_1', 'fall_2', ...Array.from({ length: 20 }, (_, i) => 'cat_' + (i + 1))];
+const SFX = ['barrel_hit', 'barrel_roll_1', 'barrel_roll_2', 'headhit_1', 'headhit_2', 'headhit_3', 'headhit_4', 'crash', 'glitch', 'wood_1', 'wood_2', 'wood_3', 'can_1', 'can_2', 'karen_kick_1', 'karen_kick_2', 'karen_kick_3', 'karen_kick_4', 'karen_kick_5', 'karen_hurt_1', 'karen_hurt_2', 'str_fx_1', 'str_fx_2', 'str_fx_3', 'rain', 'catstep_1', 'catstep_2', 'data', 'scan', 'laser_1', 'laser_2', 'laser_3', 'purr', 'dog_growl_1', 'dog_growl_2', 'dog_growl_3', 'dog_bark', 'monk', 'catpov_1', 'catpov_2', 'catpov_3', 'catpov_4', 'catpov_5', 'ui_right', 'ui_wrong', 'head_melt', 'punch_1', 'punch_2', 'punch_3', 'crunch_1', 'crunch_2', 'cartoon', 'whoosh', 'fall_1', 'fall_2', ...Array.from({ length: 20 }, (_, i) => 'cat_' + (i + 1))];
 const STR_VOICE = ['mutter_1', 'mutter_2', 'mutter_3', 'mutter_4', 'mutter_5', 'mutter_6', 'reply_1', 'reply_2', 'reply_3', 'reply_4', 'reply_5', 'ko'];
 const voiceRaw = {}, voiceBuf = {};
 let gotAll = 0; const totalAll = 1300000 + 2749724 + 4454220 + 2412792 + 2458344 + 3001149 + 1150000 + 872780 + 996872;
@@ -1700,7 +1700,7 @@ const loadB64 = async url => { const b64 = new TextDecoder().decode(await grab(u
 let rHand = null;
 // after a win she stands about with a bit of swagger
 const SWAGGER = { id: 'swagger', key: '', label: 'Swagger', emote: true };
-const victory = () => { setTimeout(() => { if (state.mode === 'loco' && state.speed < .5 && actions.swagger) startMove(SWAGGER); }, 1600); };
+const victory = () => { karenThink('victory', { pri: 1, delay: 3.2 }); setTimeout(() => { if (state.mode === 'loco' && state.speed < .5 && actions.swagger) startMove(SWAGGER); }, 1600); };
 const startMove = m => {
   if (!mixer || pov.t > 0) return;
   if (m.dance && !unlocked.has(m.id)) { showKO('', m.trip ? 'Locked. Something the Stranger carries…' : (chipsOpen ? `Locked. Find the ${m.colName} data chip` : 'Locked. Destroy the Head to release the data chips'), 1.6); return; }
@@ -1738,10 +1738,10 @@ const hurtKaren = dmg => {
     showKO('Karen is down', 'Press R to get back up'); return;
   }
   const a = actions.hit; a.reset(); a.setEffectiveWeight(1); a.fadeIn(.08); a.play();
-  state.mode = 'move'; state.move = REACT; state.hitDone = true;
+  state.mode = 'move'; state.move = REACT; state.hitDone = true; if (Math.random() < .35) karenThink('hurt', { pri: 0, delay: .55 });
 };
 const getUp = () => {
-  actions.ko.fadeOut(.3); state.hp = 100; state.mode = 'loco'; state.move = null; hideKO();
+  actions.ko.fadeOut(.3); state.hp = 100; state.mode = 'loco'; state.move = null; hideKO(); karenThink('getup', { pri: 1, delay: .8 });
   for (const n of ['idle', 'walk', 'run']) { actions[n].reset(); actions[n].play(); actions[n].fadeIn(.3); }
 };
 let koT = 0;
@@ -1886,7 +1886,7 @@ const unlockAudio = () => {
   try {
     if (!ac) { ac = new AudioContext(); voiceGain = ac.createGain(); analyser = ac.createAnalyser(); analyser.fftSize = 512; voiceGain.connect(analyser).connect(ac.destination); strGain = ac.createGain(); strPan = ac.createPanner(); Object.assign(strPan, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 1, rolloffFactor: 2, maxDistance: 40 }); // silent beyond about 7 m
       strLp = ac.createBiquadFilter(); strLp.type = 'lowpass'; strLp.frequency.value = 16000; strGain.connect(strLp).connect(strPan).connect(ac.destination);
-      for (const [n, raw] of Object.entries(voiceRaw)) ac.decodeAudioData(raw.slice(0)).then(b => voiceBuf[n] = b).catch(e => console.error(n, e)); }
+      for (const [n, raw] of Object.entries(voiceRaw)) ac.decodeAudioData(raw.slice(0)).then(b => voiceBuf[n] = b).catch(e => console.error(n, e)); karLoad(); }
     ac.resume();
   } catch (e) { ac = null; }
 };
@@ -1906,6 +1906,16 @@ const playSfx = (name, pos, rate = 1, vol = 1, near = null) => {
   const p = pos || camera.position; pn.positionX.value = p.x; pn.positionY.value = p.y; pn.positionZ.value = p.z;
   src.connect(g).connect(pn).connect(ac.destination); src.start();
 };
+// a kicked steel drum: a metal rolling loop that rides along with it and dies away as it slows
+const barrelRoll = b => { const buf = voiceBuf['x_barrel_roll_' + (1 + (Math.random() < .5))]; if (!ac || !buf) return;
+  if (b.roll) { try { b.roll.src.stop(); } catch (e) {} }
+  const src = ac.createBufferSource(); src.buffer = buf; src.playbackRate.value = rnd(.9, 1.1); const g = ac.createGain(); g.gain.value = 0; const pn = ac.createPanner();
+  Object.assign(pn, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 2.5, rolloffFactor: 1.3, maxDistance: 60 });
+  src.connect(g).connect(pn).connect(ac.destination); src.start(ac.currentTime + .08, rnd(0, .4)); b.roll = { src, g, pn, t: 0 }; src.onended = () => { if (b.roll && b.roll.src === src) b.roll = null; }; };
+const barrelRollUpdate = (b, dt) => { const r = b.roll, p = b.m.position; r.t += dt; r.pn.positionX.value = p.x; r.pn.positionY.value = p.y; r.pn.positionZ.value = p.z;
+  const sp = Math.hypot(b.v.x, b.v.z), grounded = p.y < b.half + .05, want = grounded ? Math.min(1, sp / 3.2) * .85 : .15;
+  r.g.gain.setTargetAtTime(want, ac.currentTime, want > r.g.gain.value ? .05 : .25);
+  if (r.t > .4 && sp < .12) { r.g.gain.setTargetAtTime(0, ac.currentTime, .12); try { r.src.stop(ac.currentTime + .6); } catch (e) {} b.roll = null; } };
 // music: streamed, looped; on/off and volume remembered in this browser
 const music = new Audio('audio/music_gravity_assist.mp3'); music.loop = true; music.preload = 'auto';
 let musicOn = true, musicVol = .6;
@@ -1925,7 +1935,7 @@ const shopMusic = new Audio('audio/music_faces.mp3'); shopMusic.loop = true; sho
 function updateMusicMix(dt) {
   const dancing = state.mode === 'move' && !!state.move && !!state.move.dance;
   danceMix = THREE.MathUtils.clamp(danceMix + (dancing ? 1 : -1) * dt / .7, 0, 1);
-  const base = Math.min(1, musicVol * musicVol) * (cineOn ? .15 : 1);
+  const base = Math.min(1, musicVol * musicVol) * (cineOn ? .15 : 1) * karDuck;
   shopMusicMix = THREE.MathUtils.clamp(shopMusicMix + (inShop(player.position) ? 1 : -1) * dt / 2.2, 0, 1);
   const sm = shopMusicMix * shopMusicMix * (3 - 2 * shopMusicMix), outW = 1 - danceMix;
   music.volume = base * outW * (1 - sm); shopMusic.volume = Math.min(1, base * SHOP_GAIN) * outW * sm; danceMusic.volume = Math.min(1, base * 1.35) * danceMix; // the dance section sits a little louder
@@ -1991,8 +2001,101 @@ const playStranger = name => {
   const b = voiceBuf['s_' + name]; if (!ac || !b || muted) return;
   try { strSrc?.stop(); } catch (e) {}
   const src = ac.createBufferSource(); src.buffer = b; src.connect(strGain); src.onended = () => { if (strSrc === src) strSrc = null; };
-  strSrc = src; src.start();
+  strSrc = src; src.start(); if (name.startsWith('mutter') && Math.random() < .5) karenThink('mutter', { pri: 0, wait: 9 });
 };
+// ---------- Karen's inner voice: dry, close, inside her head (not placed in the space); never talks over anyone ----------
+const KAR_LINES = {"start_1": "Wet stone, neon, a giant skull. Thursday, then.", "start_2": "Somebody designed this place on purpose. Bold.", "start_3": "Right. Let's see what's broken.", "idle_1": "I could stand here all night. The rain certainly can.", "idle_2": "Everything here is reflective. Including, apparently, me.", "idle_3": "Waiting for a plot. Any plot.", "victory_1": "Nobody clap. Seriously, there's nobody here.", "victory_2": "That went as well as I expected. Which is to say, well.", "run_1": "Running in the rain. Very music video.", "run_2": "Why am I running? Nothing here is on time.", "rainoff_1": "Rain off. If only everything had a switch.", "rainon_1": "And the rain's back. It missed me.", "golden_1": "Sunset on demand. The future is a dimmer switch.", "golden_2": "A timelapse sky. Even the clouds are in a hurry.", "silence_1": "I'll just stand here and become architecture.", "whiff_1": "Lovely form. Shame about the target.", "whiff_2": "Kicking air. The air had it coming.", "whiff_3": "Practice. Definitely practice.", "firstkick_1": "Still works. Good.", "crate_1": "Someone's insurance just went up.", "crate_2": "It was asking for it. Silently, but asking.", "crate5_1": "Five crates. A hobby.", "crate10_1": "Ten. That's a pattern.", "crate20_1": "Twenty. That's a personality.", "drum_1": "Roll on, little drum.", "hurt_1": "Rude.", "hurt_2": "Noted.", "hurt_3": "Ow. Fine.", "lowhp_1": "Okay. Less fun now.", "lowhp_2": "Concentrate, Karen.", "down_1": "Nice sky, actually.", "down_2": "Lie here a minute. Let him think he's won.", "getup_1": "Round two. Same result, my way.", "headfirst_1": "A giant floating skull. Of course there is.", "headfirst_2": "Either it's art or a threat. Usually both.", "headkick_1": "Hello? Anyone home? Clearly not much.", "headkick_2": "Sounds hollow. Suspicious.", "riddle_1": "A riddle. From a skull. Very on brand.", "riddle_2": "Think. Don't let it see you think.", "right_1": "Obviously.", "right_2": "Keep up, big head.", "wrong_1": "That tested your riddle, not me.", "wrong_2": "In my defence, that was stupid.", "tworight_1": "One more and it's a very expensive paperweight.", "headdead_1": "Eliminated. Bit dramatic, but fair.", "headdead_2": "All that talk. Hollow, like I said.", "cine_1": "Did I just go slow motion? Embarrassing. Brilliant, but embarrassing.", "reform_1": "Oh good, it's back. Everything comes back here.", "mutter_1": "Is he humming Nirvana? Of course he is.", "mutter_2": "Grunge lyrics in the rain. He's committed to the bit.", "strfight_1": "In hindsight, he was only humming.", "strreply_1": "Quoting songs at me. Bold defence.", "strreply_2": "That's not an argument, that's a chorus.", "strko_1": "Sorry. Not sorry. Mostly sorry.", "bag_1": "A little bag. Nothing good ever came in a little bag.", "bagprompt_1": "Don't. Don't. Fine.", "bagtake_1": "What could possibly go wrong.", "trip_1": "The floor's breathing. Rude of it.", "trip_2": "Colours have opinions now.", "trip_3": "I can hear the neon.", "tripend_1": "Right. We never speak of that.", "chips_1": "Five little lights. A treasure hunt for grown-ups.", "chip_1": "Warm. Humming. Probably fine.", "chip_2": "Tiny. Heavier than it looks. Like most secrets.", "unlock_1": "My hips know something I don't.", "unlock_2": "Downloaded rhythm. The future is lazy.", "dance_1": "Nobody's watching. Hopefully.", "dance_2": "Fine. One dance.", "allchips_1": "Full set. I'd like a certificate.", "catbump_1": "Mind your own walk, tin cat.", "catbump_2": "It's sarcastic. I respect that.", "catbump_3": "Ruder than the skull. Impressive.", "purr_1": "Purring. Mechanical, but I'll allow it.", "catbecome_1": "Oh. Oh no. I'm small.", "catbecome_2": "Everything is ankles.", "catpov_1": "So this is how the floor lives.", "catpov_2": "Puddles are lakes now.", "catback_1": "Hands. Good. Never again.", "catback_2": "It deserved that. Probably.", "sambow_1": "Madam. Very theatrical for a man standing in a puddle.", "sambow_2": "Charming. Suspiciously charming.", "samjoke_1": "I'll laugh later. Inside.", "samjoke_2": "Nearly funny. He's getting closer.", "samjoke_3": "He's told that one before. To himself.", "samfight_1": "He bowed first. He can bow out first.", "samko_1": "Good day to you, sir.", "shopin_1": "Dry. Warm. Records. I could live here.", "shopin_2": "Finally, somewhere that smells like good decisions.", "dog_1": "All teeth, no altitude.", "dog_2": "Big feelings. Small dog.", "gig_1": "A gig I missed. I miss all the good ones.", "band_1": "They look like they're still waiting for soundcheck.", "mesc_1": "Mescalculators. Sounds like a maths exam I failed.", "shopout_1": "Back to the rain. It waited.", "wrfirst_1": "Is that the bag talking, or a ghost? Either way, rude.", "wrfirst_2": "Glowing cyan. Not a colour the living go for.", "wrwatch_1": "It's following me. Join the queue.", "wrscream_1": "And it screams. Fair.", "wrscream_2": "Sand. It's always sand in the end.", "wrkick_1": "Kicked a ghost. Felt nothing. Story of my life.", "wrfade_1": "Gone. I'd almost got used to it.", "hand_1": "A giant hand juggling planets. Show-off.", "hand_2": "Somebody's god got bored.", "billboard_1": "Art the size of a building. Still nobody reads the plaque.", "water_1": "Black water. Looks like it's thinking.", "cars_1": "Flying cars. Still stuck in traffic.", "barrel_1": "Every barrel has a story. This one has a captain.", "galback_1": "Where did I go? Never mind."};
+const KAR_KEYS = Object.keys(KAR_LINES), karRaw = {}, karBuf = {}; let karSrc = null, karLoaded = false, karDuck = 1, karLast = -99, karHoldUntil = 0; const karQ = [];
+const karKeyLast = {}, karSession = new Set(); let karOnce = new Set(); try { karOnce = new Set(JSON.parse(localStorage.getItem('pl-kar-once') || '[]')); } catch (e) {}
+const karLoad = () => { if (karLoaded) return; karLoaded = true; KAR_KEYS.forEach(n => fetch(`audio/kar_${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).then(a => { if (a) karRaw[n] = a; }).catch(() => {})); };
+const karBufFor = n => { if (karBuf[n] || !ac || !karRaw[n]) return karBuf[n]; const raw = karRaw[n]; delete karRaw[n]; ac.decodeAudioData(raw).then(b => karBuf[n] = b).catch(() => {}); return null; };
+const karNow = () => performance.now() / 1000;
+const karHold = s => { karHoldUntil = Math.max(karHoldUntil, karNow() + s); }; // someone else (the cat) is talking: wait for them
+const karBusy = () => !!(karSrc || voiceSrc || samSrc || strSrc || karNow() < karHoldUntil || cineOn || gal.on);
+// karenThink('headdead', { pri: 2 }) : pri 0 ambient, 1 normal, 2 story beat (ignores the cooldown, still waits for silence)
+// once: 'session' or 'player' (remembered in this browser). wait: seconds it may queue before it is dropped. delay: seconds before it may play
+const karenThink = (moment, o = {}) => {
+  const pri = o.pri ?? 1, now = karNow(), vars = KAR_KEYS.filter(k => k.replace(/_\d+$/, '') === moment); if (!vars.length) return;
+  if (o.once === 'player' && karOnce.has(moment)) return; if (o.once && karSession.has(moment)) return;
+  if (karQ.some(q => q.moment === moment)) return;
+  if (pri < 2 && now - (karKeyLast[moment] ?? -99) < 60) return;
+  const at = now + (o.delay || 0), wait = o.wait ?? (pri === 2 ? 10 : pri ? 7 : 2.5);
+  karQ.push({ moment, vars, pri, once: o.once, at, until: at + wait }); if (karQ.length > 4) { karQ.sort((a, b) => b.pri - a.pri || a.at - b.at); karQ.length = 4; }
+};
+const karPlay = p => {
+  const k = p.vars[(Math.random() * p.vars.length) | 0], now = karNow(); karLast = now; karKeyLast[p.moment] = now; karSession.add(p.moment);
+  if (p.once === 'player') { karOnce.add(p.moment); try { localStorage.setItem('pl-kar-once', JSON.stringify([...karOnce])); } catch (e) {} }
+  const b = karBufFor(k); (window.__karLog ||= []).push(k);
+  if (!ac || muted || !b) { if (!muted && !b) return; document.querySelector('#say b').textContent = 'カレン KAREN'; $('sayt').textContent = KAR_LINES[k]; $('say').classList.add('on'); cat.sayT = 3.2; return; } // subtitles only when voices are muted
+  const src = ac.createBufferSource(); src.buffer = b; const g = ac.createGain(); g.gain.value = .95;
+  src.connect(g).connect(ac.destination); karSrc = src; src.onended = () => { if (karSrc === src) karSrc = null; }; src.start();
+};
+// watches the game for the moments in the handoff doc and queues a thought when one happens
+const KW = { idleT: 0, runT: 0, crates: 0, lowHp: false, mode: '', rain: null, gold: null, inShop: false, npc: '', sam: '', wr: '', wrSeen: false, chips: 0, unl: 0, dance: false, trip: 0, bag: false, bagPrompt: false, pov: 0, kicks: 0, carT: 90, started: false, headSeen: false };
+function karenUpdate(dt) {
+  if (ac && Object.keys(karRaw).length) KAR_KEYS.forEach(karBufFor);
+  karDuck = THREE.MathUtils.damp(karDuck, karSrc ? .7 : 1, 6, dt); // music dips while she thinks
+  if (!mixer || gal.on) return;
+  const P = player.position, now = karNow(), inside = inShop(P);
+  if (!KW.started) { KW.started = true; karenThink('start', { pri: 2, once: 'session', delay: 2.5 }); KW.rain = rainOn; KW.gold = golden; }
+  // idle, standing about, running
+  if (state.mode === 'loco' && state.speed < .2 && pov.t <= 0) { KW.idleT += dt; if (KW.idleT > 9 && KW.idleT - dt <= 9) karenThink('idle', { pri: 0 }); if (KW.idleT > 35 && KW.idleT - dt <= 35) karenThink('silence', { pri: 0 }); } else KW.idleT = 0;
+  if (state.speed > 3.6 && pov.t <= 0) { KW.runT += dt; if (KW.runT > 3.5 && KW.runT - dt <= 3.5) karenThink('run', { pri: 0 }); } else KW.runT = 0;
+  if (KW.rain !== rainOn) { KW.rain = rainOn; karenThink(rainOn ? 'rainon' : 'rainoff', { pri: 0 }); }
+  if (KW.gold !== golden) { KW.gold = golden; if (golden) karenThink('golden', { pri: 0 }); }
+  // down and back up; health
+  if (KW.mode !== state.mode) { if (state.mode === 'down') karenThink('down', { pri: 1, delay: 1.2 }); KW.mode = state.mode; }
+  if (state.hp < 25 && state.hp > 0 && !KW.lowHp) { KW.lowHp = true; karenThink('lowhp', { pri: 1, delay: .6 }); } if (state.hp >= 100) KW.lowHp = false;
+  // the Head
+  if (head.ready && !KW.headSeen && karSession.has('start') && now - karLast > 6 && head.qs !== 'dead' && P.distanceTo(head.g.position) < 13) { KW.headSeen = true; karenThink('headfirst', { pri: 2, once: 'player' }); }
+  // the Stranger
+  if (KW.npc !== npc.state) { const was = KW.npc; KW.npc = npc.state;
+    if (npc.state === 'hostile' && was === 'wander') karenThink('strfight', { pri: 1, delay: .4 });
+    if (npc.state === 'ko') karenThink('strko', { pri: 1, delay: 2.4 }); }
+  if (bag.live !== KW.bag) { KW.bag = bag.live; if (bag.live && !bag.held) karenThink('bag', { pri: 2, delay: 2 }); }
+  { const nc = state.mode === 'loco' ? nearChip() : null, bp = !!(nc && nc.kind === 'bag'); if (bp && !KW.bagPrompt) karenThink('bagprompt', { pri: 1, once: 'session' }); KW.bagPrompt = bp; }
+  if (tripT > 0 && KW.trip <= 0) karenThink('bagtake', { pri: 2, delay: .6 });
+  if (tripT > 0) { const mid = tripLen * .55; if (tripT < mid && tripT + dt >= mid) karenThink('trip', { pri: 2 }); if (tripT < 22 && tripT + dt >= 22) karenThink('trip', { pri: 1 }); }
+  if (tripT <= 0 && KW.trip > 0) karenThink('tripend', { pri: 2, delay: .8 }); KW.trip = tripT;
+  // data chips and dances
+  { const got = items.filter(c => c.kind !== 'bag' && c.got).length; if (got > KW.chips) { karenThink(got >= 5 ? 'allchips' : 'chip', { pri: got >= 5 ? 2 : 1, delay: .4, once: got >= 5 ? 'player' : undefined }); } KW.chips = got; }
+  if (unlocked.size > KW.unl) { if (KW.unl > 0 || unlocked.size > 0) karenThink('unlock', { pri: 1, delay: 1.6 }); KW.unl = unlocked.size; }
+  { const d = state.mode === 'move' && !!state.move?.dance; if (d && !KW.dance) karenThink('dance', { pri: 0, delay: .8 }); KW.dance = d; }
+  // the cat's body
+  if (pov.t > 0 && KW.pov <= 0) karenThink('catbecome', { pri: 2, delay: 1.4 });
+  if (pov.t > 0 && pov.t < 11 && pov.t + dt >= 11) karenThink('catpov', { pri: 1 });
+  if (pov.t <= 0 && KW.pov > 0) karenThink('catback', { pri: 2, delay: .7 }); KW.pov = pov.t;
+  // Sammy
+  if (KW.sam !== sam.state) { const was = KW.sam; KW.sam = sam.state;
+    if (sam.state === 'bow') karenThink('sambow', { pri: 1, delay: 1, wait: 12 });
+    if (was === 'joke' && Math.random() < .4) karenThink('samjoke', { pri: 0, wait: 6 });
+    if (sam.state === 'hostile' && !['attack', 'hit'].includes(was)) karenThink('samfight', { pri: 1, delay: .4 });
+    if (sam.state === 'ko') karenThink('samko', { pri: 1, delay: 2 }); }
+  // Found Sound
+  if (inside !== KW.inShop) { KW.inShop = inside; karenThink(inside ? 'shopin' : 'shopout', { pri: 1, delay: inside ? 1.5 : .8 }); }
+  if (dog.ready && dog.state !== KW.dog) { if (dog.state === 'snarl' && inside) karenThink('dog', { pri: 1, delay: 1.2 }); KW.dog = dog.state; }
+  if (inside && P.z > SHOP.z1 - 1.3) { if (Math.abs(P.x - (SHOP.x0 + SHOP.x1) / 2 - 2.25) < .8) karenThink('gig', { pri: 0, once: 'session' }); if (Math.abs(P.x - (SHOP.x0 + SHOP.x1) / 2 + 2.3) < .8) karenThink('band', { pri: 0, once: 'session' }); }
+  if (!inside && P.z > SHOP.z0 - 1.6 && P.z < SHOP.z0 && Math.abs(P.x - (SHOP.x0 + 2.52)) < .7) karenThink('mesc', { pri: 0, once: 'session' });
+  // the wraith
+  if (KW.wr !== wr.state) { const was = KW.wr; KW.wr = wr.state;
+    if (wr.state === 'appear' && !KW.wrSeen) { KW.wrSeen = true; karenThink('wrfirst', { pri: 2, delay: 1.5 }); }
+    if (wr.state === 'scream') karenThink('wrscream', { pri: 1, delay: 1.5 });
+    if (wr.state === 'fade' && was !== 'scream' && !wr.kicked) karenThink('wrfade', { pri: 0, delay: 1.5 });
+    if (wr.state === 'gone') wr.kicked = false; }
+  if (wr.state === 'watch' && wr.t > 2.5 && wr.t - dt <= 2.5 && Math.hypot(P.x - wr.g.position.x, P.z - wr.g.position.z) < 10) karenThink('wrwatch', { pri: 0 });
+  // the plaza
+  if (!inside) {
+    if (Math.hypot(P.x - 13.8, P.z + 13.2) < 7.2) karenThink('hand', { pri: 0, once: 'session' });
+    if ([[6, -20.85], [20.85, -2], [-18.85, -8.5]].some(([x, z]) => Math.hypot(P.x - x, P.z - z) < 7)) karenThink('billboard', { pri: 0, once: 'session' });
+    if (Math.hypot(P.x - BASIN.x, P.z - BASIN.z) < 3.4) karenThink('water', { pri: 0, once: 'session' });
+    KW.carT -= dt; if (KW.carT <= 0) { KW.carT = rnd(80, 140); karenThink('cars', { pri: 0, once: 'session' }); }
+  }
+  // play when the coast is clear
+  for (let i = karQ.length - 1; i >= 0; i--) if (now > karQ[i].until) karQ.splice(i, 1);
+  if (karQ.length && !karBusy()) { // story beats first, then oldest; ordinary thoughts keep 12 s apart (8 s for pri 1) and wait for a kick to finish
+    const ready = karQ.filter(q => now >= q.at && (q.pri === 2 || (now - karLast > (q.pri ? 8 : 12) && (state.mode !== 'move' || state.move?.dance)))).sort((a, b) => b.pri - a.pri || a.at - b.at)[0];
+    if (ready) { karQ.splice(karQ.indexOf(ready), 1); karPlay(ready); } }
+}
 // ---------- the riddle quiz ----------
 const quizEl = $('quiz'), optsEl = $('opts');
 const esc = t => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -2005,7 +2108,7 @@ const askRiddle = async () => {
   const R = QUIZ[qCur], opts = shuffle([R.a, ...R.o]);
   $('qtext').textContent = muted ? R.q : `Correct answers: ${head.wins} of 3. Three destroys the Head.`;
   optsEl.innerHTML = opts.map((o, i) => `<button data-i="${i}" data-a="${esc(o)}"><kbd>${i + 1}</kbd>${esc(o)}</button>`).join('');
-  quizEl.classList.add('on'); head.qs = 'question'; state.asked++; updateSolved();
+  quizEl.classList.add('on'); head.qs = 'question'; state.asked++; updateSolved(); if (Math.random() < .45) karenThink('riddle', { pri: 0, delay: .5 });
   optsEl.querySelector('button').focus({ preventScroll: true });
 };
 const pick = async i => {
@@ -2016,6 +2119,7 @@ const pick = async i => {
   chosen.classList.add(right ? 'right' : 'wrong'); if (!right) btns.find(b => b.dataset.a === R.a)?.classList.add('right');
   playSfx(right ? 'ui_right' : 'ui_wrong', camera.position, 1, right ? .75 : .85);
   if (right) { state.solved++; head.wins++; } updateSolved(); head.flash = right ? .4 : 1;
+  if (head.wins < 3) karenThink(right ? (head.wins === 2 ? 'tworight' : 'right') : 'wrong', { pri: right && head.wins === 2 ? 2 : 1, wait: 9 });
   if (right && head.wins >= 3) { setTimeout(() => quizEl.classList.remove('on'), 700); renderer.domElement.focus(); head.qs = 'dead'; setTimeout(() => playCinematic(afterCinematic), 650); return; }
   if (right && head.wins === 2) { const v = $('cinev'); if (!v.src) { v.src = 'video/head_cinematic_manga.mp4'; v.preload = 'auto'; v.load(); } }
   setTimeout(() => { quizEl.classList.remove('on'); renderer.domElement.focus(); }, 750); // just long enough to see right or wrong; the Head keeps talking
@@ -2079,7 +2183,7 @@ const playCinematic = done => {
 };
 $('cineskip').addEventListener('click', () => $('cine')._end && $('cine')._end());
 // after the film: the Head is already in pieces, so go straight to the explosion's aftermath
-const afterCinematic = () => { head.qs = 'dead'; deathT = 9.19; glitch = 0; glitchTarget = 0; setTimeout(releaseChips, 3500); };
+const afterCinematic = () => { karenThink(Math.random() < .3 ? 'cine' : 'headdead', { pri: 2, delay: 1.8 }); head.qs = 'dead'; deathT = 9.19; glitch = 0; glitchTarget = 0; setTimeout(releaseChips, 3500); };
 const destroyHead = () => { head.qs = 'dead'; deathT = 0; head.sfx6 = false; playVoice('death'); };
 function updateDeath(dt) {
   if (deathT >= 0) {
@@ -2090,7 +2194,7 @@ function updateDeath(dt) {
     if (deathT >= 9.2 && head.boom === 0) { head.boom = .001; boomSound(); shake = .9; boomFlash.position.copy(head.g.position); boomFlash.intensity = 400; for (let i = 0; i < 8; i++) spark(head.g.position.clone().add(new THREE.Vector3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)))); showKO('ELIMINATED', '', 4); glitch = 1; victory(); playSfx('crash', head.g.position, .85, 1.6); playSfx('headhit_3', head.g.position, .6, 1.2); }
     if (head.boom > 0) { head.boom = Math.min(1, head.boom + dt * .9); head.shatter.value = head.boom; for (const mt of head.mats) { mt.transparent = true; mt.opacity = 1 - Math.max(0, head.boom - .55) / .45; } }
     boomFlash.intensity *= Math.exp(-dt * 5);
-    if (deathT > 40) { deathT = -1; reformT = 0; playSfx('glitch', head.g.position, 1.15, .8); }
+    if (deathT > 40) { deathT = -1; reformT = 0; karenThink('reform', { pri: 1, delay: 1.5 }); playSfx('glitch', head.g.position, 1.15, .8); }
   }
   if (reformT >= 0) { // reassemble in reverse, glitching
     reformT += dt; const k = Math.max(0, 1 - reformT / 3); head.shatter.value = k; glitchTarget = reformT < 3.2 ? .55 : 0;
@@ -2221,7 +2325,7 @@ const kickNpc = (m, fwdV) => {
   spark(npc.g.position.clone().add(new THREE.Vector3(0, m.low ? .4 : 1.3, 0)).addScaledVector(tmp, -.3));
   npc.yaw = Math.atan2(-tmp.x, -tmp.z);
   if (npc.hp <= 0) { npc.state = 'dizzy'; npc.t = 0; npcPlay('dizzy', .15, .9); }
-  else { npc.state = 'hit'; npcPlay('hit', .08); if (!strSrc && Math.random() < .6) { if (!npc.replies.length) npc.replies = shuffle([1, 2, 3, 4, 5]); playStranger('reply_' + npc.replies.pop()); } }
+  else { npc.state = 'hit'; npcPlay('hit', .08); if (!strSrc && Math.random() < .6) { if (!npc.replies.length) npc.replies = shuffle([1, 2, 3, 4, 5]); playStranger('reply_' + npc.replies.pop()); karenThink('strreply', { pri: 0, wait: 8 }); } }
   return true;
 };
 const npcHitKaren = (dmg, reach) => {
@@ -2437,19 +2541,20 @@ function update(dt) {
           const p = state.move.power * (1.15 - d / (state.move.reach + 1));
           b.v.addScaledVector(tmp, p).add(new THREE.Vector3(0, state.move.low ? p * .35 : p * .55, 0));
           b.av.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(p * 1.4);
-          spark(b.m.position.clone().addScaledVector(tmp, -b.r)); any = true; playSfx(b.kind === 'crate' ? pickOne(['wood_1', 'wood_2', 'wood_3']) : pickOne(['can_1', 'can_2']), b.m.position, rnd(.9, 1.1), .8);
-          if (!b.hit) { b.hit = true; state.hits++; }
+          spark(b.m.position.clone().addScaledVector(tmp, -b.r)); any = true; if (b.kind === 'crate') playSfx(pickOne(['wood_1', 'wood_2', 'wood_3']), b.m.position, rnd(.9, 1.1), .8); else { playSfx('barrel_hit', b.m.position, rnd(.92, 1.06), .9); barrelRoll(b); }
+          if (!b.hit) { b.hit = true; state.hits++; if (b.kind === 'crate') { KW.crates++; const c = KW.crates; if (c === 5 || c === 10 || c === 20) karenThink('crate' + c, { pri: 1, delay: .5 }); else if (Math.random() < .3) karenThink('crate', { pri: 0, delay: .5 }); } else if (Math.random() < .3) karenThink('drum', { pri: 0, delay: .5 }); }
         }
       }
-      if (kickHead(state.move, fwd)) { any = true; shake = .3; }
+      const headQ = head.qs; if (kickHead(state.move, fwd)) { any = true; shake = .3; if (headQ !== 'idle' && Math.random() < .5) karenThink('headkick', { pri: 0, delay: .4 }); }
       if (kickNpc(state.move, fwd)) { any = true; shake = .3; }
-      if (kickWraith(state.move, fwd)) any = true;
+      if (kickWraith(state.move, fwd)) { any = true; wr.kicked = true; karenThink('wrkick', { pri: 1, delay: 1.2 }); }
       if (kickSammy(state.move, fwd)) { any = true; shake = .3; }
       if (kickCat(state.move, fwd)) { any = true; }
-      if (kickSCBarrel(state.move, fwd)) { any = true; shake = .25; }
+      if (kickSCBarrel(state.move, fwd)) { any = true; shake = .25; karenThink('barrel', { pri: 2, wait: 1 }); }
       if (kickShards(player.position, fwd, state.move.reach, state.move.power * .7)) any = true;
       if (waterKick(player.position, fwd, state.move.power)) any = true;
       if (any) { thud(state.move.power); shake = .18; $('hits').textContent = state.hits; }
+      KW.kicks++; if (KW.kicks === 1) karenThink('firstkick', { pri: 1, delay: .5, once: 'session' }); else if (!any && Math.random() < .13) karenThink('whiff', { pri: 0, delay: .5 });
     }
   }
 
@@ -2463,11 +2568,12 @@ function update(dt) {
     b.v.y -= 20 * dt; p.addScaledVector(b.v, dt);
     b.m.rotation.x += b.av.x * dt; b.m.rotation.y += b.av.y * dt; b.m.rotation.z += b.av.z * dt;
     if (p.y < b.half) { p.y = b.half; if (b.v.y < -1.5) b.v.y *= -.32; else b.v.y = 0;
-      b.v.x *= Math.pow(.02, dt); b.v.z *= Math.pow(.02, dt); b.av.multiplyScalar(Math.pow(.01, dt));
+      const fr = b.kind === 'crate' ? .02 : .3; b.v.x *= Math.pow(fr, dt); b.v.z *= Math.pow(fr, dt); b.av.multiplyScalar(Math.pow(b.kind === 'crate' ? .01 : .12, dt));
       if (b.av.lengthSq() < .5) { // settle flat
         b.m.rotation.x = THREE.MathUtils.damp(b.m.rotation.x, Math.round(b.m.rotation.x / (Math.PI / 2)) * Math.PI / 2, 6, dt);
         b.m.rotation.z = THREE.MathUtils.damp(b.m.rotation.z, Math.round(b.m.rotation.z / (Math.PI / 2)) * Math.PI / 2, 6, dt); } }
-    const n = pushOut(p, b.r); if (n) { const vn = b.v.x * n[0] + b.v.z * n[1]; if (vn < 0) { b.v.x -= 1.6 * vn * n[0]; b.v.z -= 1.6 * vn * n[1]; } }
+    const n = pushOut(p, b.r); if (n) { const vn = b.v.x * n[0] + b.v.z * n[1]; if (vn < 0) { b.v.x -= 1.6 * vn * n[0]; b.v.z -= 1.6 * vn * n[1]; if (b.kind !== 'crate' && vn < -2) playSfx('can_' + (1 + (Math.random() < .5)), p, rnd(.7, .85), .6); } }
+    if (b.roll) barrelRollUpdate(b, dt);
     if (Math.abs(p.x) > LIM + 1) { p.x = Math.sign(p.x) * (LIM + 1); b.v.x *= -.4; }
     if (Math.abs(p.z) > LIM + 1) { p.z = Math.sign(p.z) * (LIM + 1); b.v.z *= -.4; }
   }
@@ -2521,7 +2627,7 @@ function update(dt) {
 }
 
 const clock = new THREE.Clock();
-renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 1 / 20); if (gal.on) { if (gal.built) { updateGallery(dt); gal.composer.render(dt); } return; } update(dt);
+renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 1 / 20); if (gal.on) { if (gal.built) { updateGallery(dt); gal.composer.render(dt); } return; } update(dt); karenUpdate(dt);
   mosh.enabled = false; composer.render(dt); }); // the glitch now lives on the Head alone
 camera.position.set(0, 3, -6); camera.lookAt(0, 1, 0);
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
@@ -2531,7 +2637,7 @@ const hot = window.claude?.hot;
 hot?.snapshot(() => ({ x: player.position.x, z: player.position.z, yaw: state.yaw, cam }));
 const restore = d => { if (d && typeof d.x === 'number') { player.position.set(d.x, 0, d.z); state.yaw = d.yaw || 0; if (d.cam) Object.assign(cam, d.cam); } };
 hot ? hot.ready(restore) : restore(hot?.data);
-window.__k = { dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
+window.__k = { karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
 }
 </script>
 </body></html>
