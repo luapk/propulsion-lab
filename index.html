@@ -1267,7 +1267,7 @@ function galFire() {
 const galMsg = (a, b = '', c = '') => { $('galmsg').innerHTML = `<b>${a}</b>${b ? `<span>${b}</span>` : ''}${c ? `<i>${c}</i>` : ''}`; $('galmsg').classList.toggle('on', !!a); };
 function openGallery() {
   if (gal.on) return; if ($('gal').parentElement !== document.body) document.body.appendChild($('gal')); gal.on = true; endMove(); state.mode = 'loco'; state.speed = 0; keys.clear();
-  if (rainGain && ac) rainGain.gain.setTargetAtTime(0, ac.currentTime, .2);
+  if (rainGain && ac) rainGain.gain.setTargetAtTime(0, ac.currentTime, .2); if (fountGain && ac) fountGain.gain.setTargetAtTime(0, ac.currentTime, .2);
   document.body.classList.add('gal-on'); $('gal').classList.add('on'); if (!gal.built) galMsg('<span class="galspin"></span>', 'Loading…');
   const start = () => { gal.active.forEach(T => gal.scene.remove(T.g)); gal.active = []; gal.fx.forEach(f => f.o.forEach(o => gal.scene.remove(o))); gal.fx = []; gal.hits = gal.shots = gal.spawned = 0; gal.time = 0; gal.spawnT = 1.2; gal.cd = 0; $('galn').textContent = `0 / ${GAL_N}`;
     gal.cap.g.position.set(0, 0, 2); gal.cap.vel = new THREE.Vector3(); gal.lastShot = -9; gal.state = 'play'; gal.t = 0; galMsg(''); };
@@ -1666,7 +1666,7 @@ const fail = err => { $('ptext').textContent = 'Something failed to load. Reload
 // models ship as base64 text and the Head's voice as mp3s; read them all with real byte progress
 const VOICE = ['greet', 'stakes', 'two', 'death', 'yelp_1', 'yelp_2', 'yelp_3', 'yelp_4', 'correct_1', 'correct_2', 'correct_3',
   ...Array.from({ length: 20 }, (_, i) => 'riddle_' + String(i + 1).padStart(2, '0')), ...Array.from({ length: 20 }, (_, i) => 'wrong_' + String(i + 1).padStart(2, '0'))];
-const SFX = ['barrel_hit', 'barrel_roll_1', 'barrel_roll_2', 'headhit_1', 'headhit_2', 'headhit_3', 'headhit_4', 'crash', 'glitch', 'wood_1', 'wood_2', 'wood_3', 'can_1', 'can_2', 'karen_kick_1', 'karen_kick_2', 'karen_kick_3', 'karen_kick_4', 'karen_kick_5', 'karen_hurt_1', 'karen_hurt_2', 'str_fx_1', 'str_fx_2', 'str_fx_3', 'rain', 'catstep_1', 'catstep_2', 'data', 'scan', 'laser_1', 'laser_2', 'laser_3', 'purr', 'dog_growl_1', 'dog_growl_2', 'dog_growl_3', 'dog_bark', 'monk', 'catpov_1', 'catpov_2', 'catpov_3', 'catpov_4', 'catpov_5', 'ui_right', 'ui_wrong', 'head_melt', 'punch_1', 'punch_2', 'punch_3', 'crunch_1', 'crunch_2', 'cartoon', 'whoosh', 'fall_1', 'fall_2', ...Array.from({ length: 20 }, (_, i) => 'cat_' + (i + 1))];
+const SFX = ['fountain', 'barrel_hit', 'barrel_roll_1', 'barrel_roll_2', 'headhit_1', 'headhit_2', 'headhit_3', 'headhit_4', 'crash', 'glitch', 'wood_1', 'wood_2', 'wood_3', 'can_1', 'can_2', 'karen_kick_1', 'karen_kick_2', 'karen_kick_3', 'karen_kick_4', 'karen_kick_5', 'karen_hurt_1', 'karen_hurt_2', 'str_fx_1', 'str_fx_2', 'str_fx_3', 'rain', 'catstep_1', 'catstep_2', 'data', 'scan', 'laser_1', 'laser_2', 'laser_3', 'purr', 'dog_growl_1', 'dog_growl_2', 'dog_growl_3', 'dog_bark', 'monk', 'catpov_1', 'catpov_2', 'catpov_3', 'catpov_4', 'catpov_5', 'ui_right', 'ui_wrong', 'head_melt', 'punch_1', 'punch_2', 'punch_3', 'crunch_1', 'crunch_2', 'cartoon', 'whoosh', 'fall_1', 'fall_2', ...Array.from({ length: 20 }, (_, i) => 'cat_' + (i + 1))];
 const STR_VOICE = ['mutter_1', 'mutter_2', 'mutter_3', 'mutter_4', 'mutter_5', 'mutter_6', 'reply_1', 'reply_2', 'reply_3', 'reply_4', 'reply_5', 'ko'];
 const voiceRaw = {}, voiceBuf = {};
 let gotAll = 0; const totalAll = 1300000 + 2749724 + 4454220 + 2412792 + 2458344 + 3001149 + 1150000 + 872780 + 996872;
@@ -1995,6 +1995,15 @@ const startRain = () => {
   const src = ac.createBufferSource(); src.buffer = b; src.loop = true; src.loopStart = .3; src.loopEnd = .3 + 15.438;
   const g = ac.createGain(); g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(rainOn ? .275 : 0, ac.currentTime + 3);
   src.connect(g).connect(ac.destination); src.start(0, .3); rainSrc = src; rainGain = g;
+};
+// the fountain: a looped bed placed at the basin, half volume, heard only close by (silent beyond about 10 m)
+let fountSrc = null, fountGain = null;
+const startFountain = () => {
+  const b = voiceBuf.x_fountain; if (!ac || !b || fountSrc) return;
+  const src = ac.createBufferSource(); src.buffer = b; src.loop = true; src.loopStart = .3; src.loopEnd = .3 + 15.6;
+  const g = ac.createGain(); g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(.5, ac.currentTime + 2);
+  const pn = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'linear', refDistance: 1.5, maxDistance: 10, rolloffFactor: 1, positionX: BASIN.x, positionY: .6, positionZ: BASIN.z });
+  src.connect(g).connect(pn).connect(ac.destination); src.start(0, .3); fountSrc = src; fountGain = g;
 };
 const pickOne = a => a[(Math.random() * a.length) | 0];
 const playStranger = name => {
@@ -2589,7 +2598,7 @@ function update(dt) {
   updateNpc(dt);
   updateDeath(dt);
   updateCity(dt, performance.now() / 1000);
-  if (!rainSrc) startRain();
+  if (!rainSrc) startRain(); if (!fountSrc) startFountain();
   updateWater(dt, performance.now() / 1000);
   updateChips(dt);
   updateTrip(dt);
@@ -2616,7 +2625,7 @@ function update(dt) {
     cp.lerp(eye, e); focus.lerp(look, e); camera.fov += ((50 + 26 * e) - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); if (e > .5) { camera.position.lerp(cp, 1 - Math.exp(-dt * 20)); } else camera.position.lerp(cp, 1 - Math.exp(-dt * 8)); }
   else { if (Math.abs(camera.fov - 50) > .01 && tripT === 0) { camera.fov += (50 - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); }
   camera.position.lerp(cp, 1 - Math.exp(-dt * 8)); }
-  { const inside = inShop(camera.position); rain.visible = rainOn && !inside; if (rainGain && ac) rainGain.gain.setTargetAtTime(rainOn ? (inside ? .06 : .275) : 0, ac.currentTime, .3);
+  { const inside = inShop(camera.position); rain.visible = rainOn && !inside; if (rainGain && ac) rainGain.gain.setTargetAtTime(rainOn ? (inside ? .06 : .275) : 0, ac.currentTime, .3); if (fountGain && ac) fountGain.gain.setTargetAtTime(inside ? 0 : .5, ac.currentTime, .3);
     shopMix += ((inside ? 1 : 0) - shopMix) * Math.min(1, dt * 3); const L = golden ? LOOK.gold : LOOK.night; hemi.intensity = L.hemi[2] * (1 - .6 * shopMix); sun.intensity = L.sun[1] * (1 - .75 * shopMix); rimLight.intensity = .55 * (1 - .8 * shopMix); }
   shopTick.forEach(f => f(performance.now() / 1000));
   if (shake > 0) { shake -= dt; camera.position.x += rnd(-1, 1) * shake * .4; camera.position.y += rnd(-1, 1) * shake * .4; }
@@ -2637,7 +2646,7 @@ const hot = window.claude?.hot;
 hot?.snapshot(() => ({ x: player.position.x, z: player.position.z, yaw: state.yaw, cam }));
 const restore = d => { if (d && typeof d.x === 'number') { player.position.set(d.x, 0, d.z); state.yaw = d.yaw || 0; if (d.cam) Object.assign(cam, d.cam); } };
 hot ? hot.ready(restore) : restore(hot?.data);
-window.__k = { karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
+window.__k = { getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
 }
 </script>
 </body></html>
