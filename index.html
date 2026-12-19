@@ -1226,7 +1226,8 @@ const openArcade = () => { if (ARC.on) return; ARC.on = true; keys.clear(); stat
   el.classList.add('on'); try { music.pause(); danceMusic.pause(); shopMusic.pause(); ac && ac.suspend(); } catch (e) {} setTimeout(() => { try { f.contentWindow && f.contentWindow.focus(); } catch (e) {} f.focus(); }, 50); };
 const closeArcade = () => { if (!ARC.on) return; ARC.on = false; const f = $('arcf'); f.removeAttribute('src'); $('arc').classList.remove('on'); try { ac && ac.resume(); } catch (e) {} musicLive && musicOn && music.play().catch(() => {}); clock.getDelta(); renderer.domElement.focus(); };
 $('arcx').addEventListener('click', closeArcade);
-$('arcf').addEventListener('load', () => { try { $('arcf').contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape') closeArcade(); }); } catch (e) {} });
+$('arcf').addEventListener('load', () => { try { const w = $('arcf').contentWindow, d = w.document; w.addEventListener('keydown', e => { if (e.key === 'Escape') closeArcade(); });
+  const st = d.createElement('style'); st.textContent = '#cab{max-width:min(96vw,calc((100vh - 90px) * 640 / 448))!important}'; d.head.appendChild(st); w.focus(); } catch (e) {} }); // the cabinet screen fills the window
 const tryThing = () => { if (REC.on) { setRec(false); return true; } const t = nearThing(); if (!t) return false; if (t.kind === 'deck') setRec(true); else openArcade(); return true; };
 // the top-down view of the spinning record, full screen
 const recCamera = () => { if (!REC.on || !DECK.ready) return; const C = DECK.C, h = .168 * 1.12 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.min(1, camera.aspect);
