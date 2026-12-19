@@ -44,7 +44,7 @@ canvas{display:block;touch-action:none}
 #score #pips{letter-spacing:.12em;color:var(--hot);font-size:18px}
 /* controls strip */
 #keys{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(96vw,900px);padding:8px;border-radius:22px}
-.k{display:flex;gap:7px;align-items:center;padding:4px 10px 4px 4px;border-radius:999px;font:500 13px/1 "Orbitron","DotGothic16",monospace;letter-spacing:.16em;letter-spacing:.05em;text-transform:uppercase;color:var(--ink);background:#ffffff10;box-shadow:inset 0 0 0 1px #ffffff1f;transition:background .12s,color .12s,transform .12s}
+.k{display:flex;gap:7px;align-items:center;padding:4px 10px 4px 4px;border-radius:999px;font:500 13px/1 "Orbitron","DotGothic16",monospace;letter-spacing:.05em;color:var(--ink);background:#ffffff10;box-shadow:inset 0 0 0 1px #ffffff1f;transition:background .12s,color .12s,transform .12s}
 .k kbd{font:900 11px/1 "Orbitron","DotGothic16",sans-serif;letter-spacing:.04em;color:#1a1030;background:var(--yel);border-radius:999px;padding:6px 8px;min-width:26px;text-align:center}
 .k:nth-child(n+3):nth-child(-n+5) kbd{background:var(--hot);color:#fff}
 .k:nth-child(n+6):nth-child(-n+7) kbd{background:var(--cy)}
@@ -148,7 +148,7 @@ body.keys-off #keystog{bottom:14px}body.keys-off #keystog b{transform:rotate(180
 /* S.C. shooting gallery */
 #gal{position:fixed;inset:0;display:none;z-index:40;cursor:none}
 #gal.on{display:block}
-#gal.hero .galhint{display:none}
+#gal.hero .galhint,#gal.hero #galx{display:none}
 #gal.galhit::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#ffffff14 0 2px,transparent 2px 4px);animation:galhit .45s steps(6) forwards}
 @keyframes galhit{0%{opacity:1;transform:translateX(-8px)}50%{transform:translateX(6px)}100%{opacity:0;transform:none}}
 body.gal-on #hud,body.gal-on #keys,body.gal-on #keystog,body.gal-on #rpanels,body.gal-on #brand,body.gal-on #say,body.gal-on #bars{display:none!important}
@@ -174,10 +174,7 @@ body.gal-on #hud,body.gal-on #keys,body.gal-on #keystog,body.gal-on #rpanels,bod
 .galspin{display:block;width:34px;height:34px;border:3px solid #ffffff2a;border-top-color:#fff;border-radius:50%;animation:galspin .8s linear infinite}
 #galmsg i{font:500 12px/1.3 "Orbitron","DotGothic16",sans-serif;letter-spacing:.1em;font-style:normal;color:#ffffffa0;letter-spacing:.06em}
 #galx{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
-#galx i{position:absolute;left:-18px;top:-18px;width:36px;height:36px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 10px #ffffff66}
-#galx i::before,#galx i::after{content:"";position:absolute;background:#fff}
-#galx i::before{left:16px;top:-8px;width:2px;height:50px;clip-path:polygon(0 0,100% 0,100% 30%,0 30%,0 70%,100% 70%,100% 100%,0 100%)}
-#galx i::after{top:16px;left:-8px;height:2px;width:50px;clip-path:polygon(0 0,30% 0,30% 100%,0 100%,0 0,70% 0,100% 0,100% 100%,70% 100%,70% 0)}
+#galx i{position:absolute;left:-14px;top:-13px;width:28px;height:25px;background:radial-gradient(circle at 14px 3px,#ff2b3d 2.7px,transparent 3.4px),radial-gradient(circle at 3px 22px,#ff2b3d 2.7px,transparent 3.4px),radial-gradient(circle at 25px 22px,#ff2b3d 2.7px,transparent 3.4px);filter:drop-shadow(0 0 3px #ff2b3daa)} /* three red dots, a triangle */
 .galhint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;font:500 12px/1 "Orbitron","DotGothic16",sans-serif;letter-spacing:.1em;color:#ffffffb0}
 #gal .glass{background:linear-gradient(135deg,#ffffff1a,#ffffff08);border-color:#ffffff2a}
 #gal .dot::before{background:#fff!important}
@@ -850,12 +847,15 @@ const pathA = new THREE.Vector2(16.5, -16), pathB = new THREE.Vector2(-17, 16.5)
 const pathMesh = new THREE.Mesh(new THREE.PlaneGeometry(3, pathLen), new THREE.MeshStandardMaterial({ map: perf, metalness: .85, roughness: .38 }));
 pathMesh.rotation.set(-Math.PI / 2, 0, pathAng); pathMesh.position.set((pathA.x + pathB.x) / 2, .014, (pathA.y + pathB.y) / 2);
 [-1.55, 1.55].forEach(off => { const e = new THREE.Mesh(new THREE.PlaneGeometry(.1, pathLen), brass); e.rotation.copy(pathMesh.rotation); e.position.set(pathMesh.position.x + Math.cos(pathAng) * off, .016, pathMesh.position.z - Math.sin(pathAng) * off); });
+// the priestess: stands directly under the torii, drifting between three idles
+const PRIEST = { g: new THREE.Group(), ready: false, mixer: null, acts: [], cur: -1, next: 0 };
 // a two-tier torii of weathered timber, its pillars and beams traced in orange neon and its upturned top beam in pink
 { const P = new THREE.Vector2(pathA.x + (pathB.x - pathA.x) * .9, pathA.y + (pathB.y - pathA.y) * .9), px = Math.cos(pathAng), pz = -Math.sin(pathAng);
   const timber = new THREE.MeshStandardMaterial({ map: T('timber_c', true, 1), normalMap: T('timber_n', false, 1), roughness: .55, color: 0xb07060 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x1a1214, roughness: .5 });
   const neonO = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, .55, .18), toneMapped: false }), neonP = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, .3, 1.1), toneMapped: false });
   const gate = new THREE.Group(); gate.position.set(P.x, 0, P.y); gate.rotation.y = pathAng + Math.PI / 2; scene.add(gate);
+  PRIEST.g.position.set(P.x, 0, P.y); PRIEST.g.rotation.y = Math.atan2(-P.x, -P.y); /* turned to face out over the plaza */ scene.add(PRIEST.g); solid(P.x, P.y, .6, .6); /* faces back down the path, towards whoever approaches */
   const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; gate.add(m); return m; };
   const vtube = (len, mat, x, y, z) => add(new THREE.CylinderGeometry(.04, .04, len, 6), mat, x, y, z);
   const htube = (len, mat, x, y, z) => add(new THREE.CylinderGeometry(.04, .04, len, 6).rotateZ(Math.PI / 2), mat, x, y, z);
@@ -1391,9 +1391,9 @@ function buildGallery() {
         m.traverse(o => { if (!o.isMesh) return; const e = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 28), wm); e.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); wire.add(e); }); wire.visible = false; pivot.add(wire); gal.shipWire = wire; } }, e => console.error('ship', e))).catch(e => console.error('ship', e)); }
   // the crew, waiting under the ship: Antlerpunk Guardian, Iron Sentinel, Crimson Storm Pilot and the chimp from the shop
   gal.crew = []; { const S2 = S, spots = [['crew-antler-model.txt', -3.1, 1.9, .25], ['crew-sentinel-model.txt', -1.05, 1.95, .08], ['chimp-model.txt', 1.0, 1.62, -.05], ['crew-pilot-model.txt', 3.0, 1.85, -.22]];
-    const cl = new THREE.PointLight(0xbfe0ff, 26, 12, 1.6); cl.position.set(GAL_SHIP.x, 3.2, GAL_SHIP.z + 6); S2.add(cl);
+    const cl = new THREE.PointLight(0xbfe0ff, 26, 12, 1.6); cl.position.set(GAL_SHIP.x, 3.2, GAL_SHIP.z + 6); S2.add(cl); gal.crewLight = cl;
     spots.forEach(([f, x, ht, yaw]) => loadB64(f).then(b => loader.parse(b, '', g => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), k = ht / (bb.max.y - bb.min.y); m.scale.setScalar(k); m.position.y = -bb.min.y * k;
-      m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } }); const grp = new THREE.Group(); grp.add(m); grp.position.set(GAL_SHIP.x + x, 0, GAL_SHIP.z + 2.2 + Math.abs(x) * .35); grp.rotation.y = yaw; grp.userData = { f, home: grp.position.clone(), yaw }; S2.add(grp);
+      m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; if (f === 'crew-pilot-model.txt' && o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(mt => { if (mt.emissive) { mt.emissiveIntensity = 0; } mt.envMapIntensity = .4; mt.roughness = Math.max(mt.roughness ?? .5, .62); if (mt.color) mt.color.multiplyScalar(.62); }); } } }); const grp = new THREE.Group(); grp.add(m); grp.position.set(GAL_SHIP.x + x, 0, GAL_SHIP.z + 2.2 + Math.abs(x) * .35); grp.rotation.y = yaw; grp.userData = { f, home: grp.position.clone(), yaw }; S2.add(grp);
       const mixer = new THREE.AnimationMixer(m), clip = g.animations.find(a => a.name === 'idle') || g.animations[0]; if (clip) { const a = mixer.clipAction(clip); a.play(); a.time = Math.random() * clip.duration; } gal.crew.push({ g: grp, mixer }); }, e => console.error('crew', f, e))).catch(e => console.error('crew', f, e))); }
   // the Captain
   return loadB64('corsair-model.txt').then(b => new Promise((res, rej) => loader.parse(b, '', res, rej))).then(gltf => {
@@ -1472,13 +1472,13 @@ function galFire() {
 }
 /* the finale: the crew lined up as a movie poster, the Captain in the middle, the ship hanging behind them, flickering between wireframe and solid */
 function galHero() { const z0 = GAL_SHIP.z + 3.6, cap = gal.cap; gal.hero = { t: 0, flick: .4 }; $('gal').classList.add('hero');
-  cap.g.position.set(0, 0, z0 + .35); cap.g.rotation.y = 0; cap.vel.set(0, 0, 0);
-  const order = { 'crew-antler-model.txt': [-2.75, .22], 'crew-sentinel-model.txt': [-1.4, .1], 'chimp-model.txt': [1.35, -.1], 'crew-pilot-model.txt': [2.7, -.22] };
-  gal.crew.forEach(c => { const o = order[c.g.userData.f]; if (o) { c.g.position.set(o[0], 0, z0 - Math.abs(o[0]) * .12); c.g.rotation.y = o[1]; } });
-  gal.ship.position.set(0, 5.2, GAL_SHIP.z - 3.5); if (gal.shipM) gal.shipM.rotation.y = -.3;
-  gal.cam.fov = 40; gal.cam.updateProjectionMatrix(); gal.cam.position.set(0, .8, z0 + 5.6); }
+  cap.g.position.set(0, 0, z0 + .55); cap.g.rotation.y = 0; cap.vel.set(0, 0, 0);
+  const order = { 'crew-sentinel-model.txt': [-.85, -.2, .16], 'chimp-model.txt': [.82, -.15, -.16], 'crew-antler-model.txt': [-1.7, -.95, .26], 'crew-pilot-model.txt': [1.65, -.95, -.26] }; /* a V: the Captain at the point, the crew fanning back behind him */
+  gal.crew.forEach(c => { const o = order[c.g.userData.f]; if (o) { c.g.position.set(o[0], 0, z0 + o[1]); c.g.rotation.y = o[2]; } });
+  gal.ship.position.set(0, 5.6, GAL_SHIP.z - 2.5); if (gal.shipM) gal.shipM.rotation.y = -.3;
+  gal.cam.fov = 46; gal.cam.updateProjectionMatrix(); gal.cam.position.set(0, .4, z0 + 4.4); if (gal.crewLight) gal.crewLight.intensity = 9; }
 function galHeroReset() { $('gal').classList.remove('hero'); if (!gal.hero) return; gal.hero = null; gal.crew.forEach(c => { c.g.position.copy(c.g.userData.home); c.g.rotation.y = c.g.userData.yaw; }); gal.ship.position.set(GAL_SHIP.x, GAL_SHIP.h, GAL_SHIP.z); if (gal.shipM) gal.shipM.rotation.y = -.6;
-  if (gal.shipTex) gal.shipTex.visible = true; if (gal.shipWire) gal.shipWire.visible = false; gal.cam.fov = 48; gal.cam.updateProjectionMatrix(); }
+  if (gal.shipTex) gal.shipTex.visible = true; if (gal.shipWire) gal.shipWire.visible = false; gal.cam.fov = 48; gal.cam.updateProjectionMatrix(); if (gal.crewLight) gal.crewLight.intensity = 26; }
 const galMsg = (a, b = '', c = '', low = false) => { $('galmsg').classList.toggle('low', low); $('galmsg').innerHTML = `<b>${a}</b>${b ? `<span>${b}</span>` : ''}${c ? `<i>${c}</i>` : ''}`; $('galmsg').classList.toggle('on', !!a); };
 /* the simulation's own soundtrack: fades up when the Captain's game opens, fades out when it closes */
 const galMusic = { buf: null, src: null, g: null, loading: false };
@@ -1558,8 +1558,8 @@ function updateGallery(dt) {
   // camera: a gentle drift toward the aim
   const near = THREE.MathUtils.smoothstep(40 - toGo, 0, 40); const camT = new THREE.Vector3(CP.x + .7 + gal.aim.x * .4, 2.6 + gal.aim.y * .2 + near * 1.6, CP.z + 4.4 + near * 3.5); gal.cam.position.lerp(camT, 1 - Math.exp(-dt * 6)); gal.camLook = (gal.camLook || new THREE.Vector3(0, 1.3, -10)).lerp(new THREE.Vector3(CP.x + gal.aim.x * 3, 1.2 + gal.aim.y * 1.4 + near * 2.6, CP.z - 9 - near * 4), 1 - Math.exp(-dt * 6)); gal.cam.lookAt(gal.camLook);
   if (gal.hero) { const H = gal.hero, z0 = GAL_SHIP.z + 3.6; H.t += dt; const e = 1 - Math.exp(-H.t * .6);
-    gal.cam.position.set(Math.sin(H.t * .15) * .35, .78 + e * .12, z0 + 5.6 - e * .9); gal.camLook = new THREE.Vector3(0, 2.55, z0 - 4); gal.cam.lookAt(gal.camLook);
-    H.flick -= dt; if (H.flick <= 0 && gal.shipWire && gal.shipTex) { const w = !gal.shipWire.visible; gal.shipWire.visible = w; gal.shipTex.visible = !w; H.flick = w ? rnd(.12, .35) : rnd(.5, 1.6); }
+    gal.cam.position.set(Math.sin(H.t * .15) * .3, .36 + e * .06, z0 + 4.4 - e * .7); gal.camLook = new THREE.Vector3(0, 3.1, z0 - 4); gal.cam.lookAt(gal.camLook); /* low, looking up past them at the ship */
+    H.flick -= dt; if (H.flick <= 0 && gal.shipWire && gal.shipTex) { const w = !gal.shipWire.visible; gal.shipWire.visible = w; gal.shipTex.visible = !w; if (w) playSfx(Math.random() < .5 ? 'shipglitch_1' : 'shipglitch_2', gal.cam.position, rnd(.94, 1.06), .85); H.flick = w ? rnd(.12, .35) : rnd(.5, 1.6); }
     if (gal.shipM) gal.shipM.rotation.y = -.3 + Math.sin(H.t * .2) * .06; }
   // shot effects
   gal.fx = gal.fx.filter(f => { f.t += dt; const k = 1 - f.t / f.life; f.o.forEach(o => { o.material.opacity = Math.max(0, k) * (o.isSprite ? 1 : o.material === undefined ? 1 : (o.geometry.parameters.radiusTop > .03 ? .35 : 1)); if (f.grow && o.isSprite) o.scale.multiplyScalar(1 + dt * f.grow); });
@@ -1667,6 +1667,12 @@ const kickSammy = (m, fwdV) => {
   else { sam.state = 'hit'; sam.t = 0; samPlay('hit', .08); if (Math.random() < .7) { const i = samPick(sam.fights, SAM_FIGHT); samSay(SAM_FIGHT[i], 2.4, 'sam_fight_' + (i + 1)); } }
   return true;
 };
+const loadPriest = () => loadB64('priestess-model.txt').then(b => loader.parse(b, '', g => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), k = 1.78 / (bb.max.y - bb.min.y); m.scale.setScalar(k); m.position.y = -bb.min.y * k;
+  m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } }); PRIEST.g.add(m); PRIEST.mixer = new THREE.AnimationMixer(m);
+  PRIEST.acts = ['idle1', 'idle2', 'idle3'].map(n => g.animations.find(a => a.name === n)).filter(Boolean).map(c => PRIEST.mixer.clipAction(c)); PRIEST.ready = true; }, e => console.error('priestess', e))).catch(e => console.error('priestess', e));
+function updatePriest(dt) { if (!PRIEST.ready || !PRIEST.acts.length) return; PRIEST.mixer.update(dt); PRIEST.next -= dt;
+  if (PRIEST.next <= 0) { let i = (Math.random() * PRIEST.acts.length) | 0; if (i === PRIEST.cur && PRIEST.acts.length > 1) i = (i + 1) % PRIEST.acts.length; const a = PRIEST.acts[i], prev = PRIEST.acts[PRIEST.cur];
+    a.reset().play(); if (prev && prev !== a) a.crossFadeFrom(prev, 1.2, false); PRIEST.cur = i; PRIEST.next = Math.max(5, a.getClip().duration * Math.ceil(6 / a.getClip().duration)) + rnd(0, 3); } }
 function updateSammy(dt) {
   if (!sam.ready) return; sam.mixer.update(dt); sam.t += dt; sam.cd -= dt;
   if (sam.sayT > 0) { sam.sayT -= dt; if (sam.sayT <= 0 && document.querySelector('#say b').textContent.includes('SAMMY')) $('say').classList.remove('on'); }
@@ -1934,7 +1940,7 @@ const fail = err => { $('ptext').textContent = 'Something failed to load. Reload
 // models ship as base64 text and the Head's voice as mp3s; read them all with real byte progress
 const VOICE = ['greet', 'stakes', 'two', 'death', 'yelp_1', 'yelp_2', 'yelp_3', 'yelp_4', 'correct_1', 'correct_2', 'correct_3',
   ...Array.from({ length: 20 }, (_, i) => 'riddle_' + String(i + 1).padStart(2, '0')), ...Array.from({ length: 20 }, (_, i) => 'wrong_' + String(i + 1).padStart(2, '0'))];
-const SFX = ['fountain', 'barrel_hit', 'barrel_roll_1', 'barrel_roll_2', 'headhit_1', 'headhit_2', 'headhit_3', 'headhit_4', 'crash', 'glitch', 'wood_1', 'wood_2', 'wood_3', 'can_1', 'can_2', 'karen_kick_1', 'karen_kick_2', 'karen_kick_3', 'karen_kick_4', 'karen_kick_5', 'karen_hurt_1', 'karen_hurt_2', 'str_fx_1', 'str_fx_2', 'str_fx_3', 'rain', 'catstep_1', 'catstep_2', 'data', 'scan', 'laser_1', 'laser_2', 'laser_3', 'purr', 'dog_growl_1', 'dog_growl_2', 'dog_growl_3', 'dog_bark', 'monk', 'catpov_1', 'catpov_2', 'catpov_3', 'catpov_4', 'catpov_5', 'ui_right', 'ui_wrong', 'head_melt', 'punch_1', 'punch_2', 'punch_3', 'crunch_1', 'crunch_2', 'cartoon', 'whoosh', 'fall_1', 'fall_2', ...Array.from({ length: 20 }, (_, i) => 'cat_' + (i + 1))];
+const SFX = ['shipglitch_1', 'shipglitch_2', 'fountain', 'barrel_hit', 'barrel_roll_1', 'barrel_roll_2', 'headhit_1', 'headhit_2', 'headhit_3', 'headhit_4', 'crash', 'glitch', 'wood_1', 'wood_2', 'wood_3', 'can_1', 'can_2', 'karen_kick_1', 'karen_kick_2', 'karen_kick_3', 'karen_kick_4', 'karen_kick_5', 'karen_hurt_1', 'karen_hurt_2', 'str_fx_1', 'str_fx_2', 'str_fx_3', 'rain', 'catstep_1', 'catstep_2', 'data', 'scan', 'laser_1', 'laser_2', 'laser_3', 'purr', 'dog_growl_1', 'dog_growl_2', 'dog_growl_3', 'dog_bark', 'monk', 'catpov_1', 'catpov_2', 'catpov_3', 'catpov_4', 'catpov_5', 'ui_right', 'ui_wrong', 'head_melt', 'punch_1', 'punch_2', 'punch_3', 'crunch_1', 'crunch_2', 'cartoon', 'whoosh', 'fall_1', 'fall_2', ...Array.from({ length: 20 }, (_, i) => 'cat_' + (i + 1))];
 const STR_VOICE = ['mutter_1', 'mutter_2', 'mutter_3', 'mutter_4', 'mutter_5', 'mutter_6', 'reply_1', 'reply_2', 'reply_3', 'reply_4', 'reply_5', 'ko'];
 const voiceRaw = {}, voiceBuf = {};
 let gotAll = 0; const totalAll = 1300000 + 2749724 + 4454220 + 2412792 + 2458344 + 3001149 + 1150000 + 872780 + 996872;
@@ -1951,7 +1957,7 @@ const loadB64 = async url => { const b64 = new TextDecoder().decode(await grab(u
   try {
     const voiceP = Promise.all([...VOICE.map(n => ['head_' + n, n]), ...STR_VOICE.map(n => ['str_' + n, 's_' + n]), ...SFX.map(n => ['sfx_' + n, 'x_' + n])].map(async ([f, n]) => { try { voiceRaw[n] = await grab(`audio/${f}.mp3`); } catch (e) { console.error(e); } }));
     const [kb, ob, sb, tp, tm, cb] = await Promise.all([loadB64('karen-model.txt'), loadB64('oni-model.txt'), loadB64('skull-model.txt'), loadB64('tree_pine-model.txt'), loadB64('tree_maple-model.txt'), loadB64('cat-model.txt')]);
-    loadSCBarrel(); loadDog(); loadChimp(); loadDeck(); loadArcade(); loadBench();
+    loadSCBarrel(); loadDog(); loadChimp(); loadDeck(); loadArcade(); loadBench(); loadPriest();
     Promise.all(['crate', 'drum', 'car', 'hand'].map(n => loadB64('prop_' + n + '-model.txt'))).then(bs => Promise.all(bs.map(b => new Promise((res, rej) => loader.parse(b, '', res, rej))))).then(onProps).catch(e => console.error('props', e));
     loader.parse(cb, '', onCat, e => console.error('cat', e));
     loadB64('sammy-model.txt').then(b => loader.parse(b, '', onSammy, e => console.error('sammy', e)));
@@ -2876,7 +2882,7 @@ function update(dt) {
   updatePov(dt);
   updateSCBarrel(dt);
   updateDog(dt); updateChimp(dt);
-  updateCat(dt); updateWraith(dt); updateSammy(dt);
+  updateCat(dt); updateWraith(dt); updateSammy(dt); updatePriest(dt);
   updateMusicMix(dt);
   updateShards(dt, [[player.position, state.speed], [npc.g.position, npc.speed]]);
   sculpt(dt, performance.now() / 1000, player.position);
@@ -2918,7 +2924,7 @@ const hot = window.claude?.hot;
 hot?.snapshot(() => ({ x: player.position.x, z: player.position.z, yaw: state.yaw, cam }));
 const restore = d => { if (d && typeof d.x === 'number') { player.position.set(d.x, 0, d.z); state.yaw = d.yaw || 0; if (d.cam) Object.assign(cam, d.cam); } };
 hot ? hot.ready(restore) : restore(hot?.data);
-window.__k = { voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
+window.__k = { PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
 }
 </script>
 </body></html>
