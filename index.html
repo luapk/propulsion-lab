@@ -1108,10 +1108,17 @@ function onCat(gltf) {
 }
 const catPlay = (n, f = .25) => { const a = cat.act[n]; if (!a || cat.cur === a) return; a.reset().play(); if (cat.cur) a.crossFadeFrom(cat.cur, f, false); cat.cur = a; };
 const catTarget = () => { for (let k = 0; k < 12; k++) { cat.target.set(rnd(-14, 14), 0, rnd(-14, 14)); if (!waterAt(cat.target.x, cat.target.z) && !solids.some(s => cat.target.x > s.x0 - .5 && cat.target.x < s.x1 + .5 && cat.target.z > s.z0 - .5 && cat.target.z < s.z1 + .5)) break; } };
-const catSay = () => { if (!cat.bag.length) { cat.bag = shuffle([...QUIPS.keys()]); } const i = cat.bag.pop(); document.querySelector('#say b').textContent = '猫 CAT'; $('sayt').textContent = QUIPS[i]; $('say').classList.add('on'); cat.sayT = 3.2;
-  if (voiceBuf['x_cat_' + (i + 1)]) { const at = cat.g.position.clone(); at.y += .3; playSfx('cat_' + (i + 1), at, 1, .5, [1, 9]); karHold(voiceBuf['x_cat_' + (i + 1)].duration + .3); if (Math.random() < .5) karenThink('catbump', { pri: 0, wait: 6 }); } };
+// ---------- one voice at a time: every character checks the floor before speaking, and leaves a short gap after ----------
+let voGap = 0, catVoUntil = 0; const vNow = () => performance.now() / 1000;
+const voBusy = me => !!((me !== 'karen' && karSrc) || (me !== 'head' && voiceSrc) || (me !== 'sammy' && samSrc) || (me !== 'stranger' && strSrc) || (me !== 'cat' && vNow() < catVoUntil) || vNow() < voGap || cineOn);
+const voEnded = () => { voGap = vNow() + .45; };
+const catSay = () => { if (voBusy('cat')) return false; if (!cat.bag.length) { cat.bag = shuffle([...QUIPS.keys()]); } const i = cat.bag.pop(); document.querySelector('#say b').textContent = '猫 CAT'; $('sayt').textContent = QUIPS[i]; $('say').classList.add('on'); cat.sayT = 3.2;
+  if (voiceBuf['x_cat_' + (i + 1)]) { const at = cat.g.position.clone(); at.y += .3; playSfx('cat_' + (i + 1), at, 1, .5, [1, 9]); catVoUntil = vNow() + voiceBuf['x_cat_' + (i + 1)].duration; voGap = catVoUntil + .45; karHold(voiceBuf['x_cat_' + (i + 1)].duration + .3); if (Math.random() < .5) karenThink('catbump', { pri: 0, wait: 6 }); } };
+const kickDog = (m, fwdV) => { if (!dog.ready) return false; tmp.subVectors(dog.g.position, player.position); tmp.y = 0; const d = tmp.length();
+  if (d > m.reach + .45 || d < .01 || tmp.normalize().dot(fwdV) < .35) return false;
+  dog.allow = dog.voiced + 1; dog.state = 'snarl'; dog.t = 0; dog.calm = 0; dog.growlT = .12; dog.lunge = 1; return true; };
 // ---------- the shop dog: sits on the counter at the back, snarls when Karen comes near ----------
-const dog = { g: new THREE.Group(), ready: false, state: 'sit', t: 0, growlT: 0, lunge: 0, calm: 0, yaw: Math.PI / 2 };
+const dog = { voiced: 0, allow: 3, /* three snarls a session; each kick buys one more */ g: new THREE.Group(), ready: false, state: 'sit', t: 0, growlT: 0, lunge: 0, calm: 0, yaw: Math.PI / 2 };
 dog.g.position.set(SHOP.x0 + .45, 1.0, SHOP.z0 + (SHOP.z1 - SHOP.z0) / 2 + 1.87); dog.g.rotation.y = dog.yaw; scene.add(dog.g);
 const loadDog = () => loadB64('dog-model.txt').then(b => loader.parse(b, '', gltf => {
   const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), k = .42 / Math.max(sz.x, sz.z); m.scale.setScalar(k); m.position.y = -bb.min.y * k;
@@ -1129,7 +1136,7 @@ function updateDog(dt) {
   if (near && dog.state === 'sit') { dog.state = 'snarl'; dog.t = 0; dog.growlT = .15; dogPlay('idle', .25); }
   if (dog.state === 'snarl') {
     dog.calm = near ? 0 : dog.calm + dt; if (dog.calm > 2.2) { dog.state = 'sit'; dog.t = 0; const s = dog.act.sit; s.reset(); s.play(); s.paused = true; s.time = dog.sitHold ?? s.time; s.crossFadeFrom(dog.cur, .5, false); dog.cur = s; }
-    dog.growlT -= dt; if (dog.growlT <= 0 && near) { const at = P.clone(); at.y += .2; const bark = Math.random() < .3; playSfx(bark ? 'dog_bark' : 'dog_growl_' + (1 + (Math.random() * 3 | 0)), at, rnd(.95, 1.08), 1, [.5, 6]); dog.lunge = bark ? 1 : .6; dog.growlT = rnd(1.6, 2.8); }
+    dog.growlT -= dt; if (dog.growlT <= 0 && near && dog.voiced < dog.allow) { dog.voiced++; const at = P.clone(); at.y += .2; const bark = Math.random() < .3; playSfx(bark ? 'dog_bark' : 'dog_growl_' + (1 + (Math.random() * 3 | 0)), at, rnd(.95, 1.08), 1, [.5, 6]); dog.lunge = bark ? 1 : .6; dog.growlT = rnd(1.6, 2.8); }
     const want = Math.atan2(dx, dz); let dy = want - dog.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); dog.yaw += dy * Math.min(1, dt * 6); }
   // the snarl: a hunched lean, a lunge on each bark, a tremble while growling
   dog.lunge = Math.max(0, dog.lunge - dt * 2.6); const L = dog.lunge * dog.lunge, sn = dog.state === 'snarl' ? 1 : 0, tr = sn * (.5 + L) * .004;
@@ -1189,6 +1196,19 @@ const loadDeck = () => Promise.all(['deck-model.txt', 'arm-model.txt'].map(f => 
   const body = new THREE.Mesh(new THREE.CylinderGeometry(.58, .58, .012, 96), new THREE.MeshStandardMaterial({ color: 0xdedbd4, roughness: .5 })); body.castShadow = body.receiveShadow = true; rec.add(body);
   const top = new THREE.Mesh(new THREE.CircleGeometry(.58, 96).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tex, color: 0xcfcfcf, roughness: .38, metalness: .02, envMapIntensity: .6 })); top.position.y = .0062; top.receiveShadow = true; rec.add(top);
   const lab = new THREE.Mesh(new THREE.CircleGeometry(.58 * .34, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: lt, color: 0x8a8a8a, roughness: 1, metalness: 0, envMapIntensity: .15 })); lab.position.y = .0066; rec.add(lab); // a matte paper label
+  { /* the platter's strobe ring, rebuilt in code: a gunmetal bevel with four rows of chrome studs, laid over the model's own lumpy one and spinning with the record */
+    const ring = new THREE.Group(), r0 = .598, r1 = .709, yT = -.0098, yB = -.0718, h = yT - yB; /* measured off the deck model, a hair proud of it */
+    const bevel = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, 240, 1, true), new THREE.MeshStandardMaterial({ color: 0x17171b, metalness: .9, roughness: .3, side: THREE.DoubleSide })); bevel.position.y = (yT + yB) / 2; bevel.receiveShadow = true; ring.add(bevel);
+    const lipM = new THREE.MeshStandardMaterial({ color: 0xeeeef4, metalness: 1, roughness: .1 });
+    [[r0, yT], [r1, yB]].forEach(([r, y]) => { const lip = new THREE.Mesh(new THREE.TorusGeometry(r, .0024, 8, 240).rotateX(Math.PI / 2), lipM); lip.position.y = y; ring.add(lip); });
+    const sl = Math.hypot(r1 - r0, h), nrm = new THREE.Vector2(h, r1 - r0).normalize(); /* outward normal: radial, up */
+    const stud = new THREE.SphereGeometry(.0072, 12, 7, 0, Math.PI * 2, 0, Math.PI / 2); stud.scale(1, .55, 1);
+    const rows = [.2, .4, .6, .8], dotsN = rows.map(t => Math.round(Math.PI * 2 * (r0 + (r1 - r0) * t) / .0215)), total = dotsN.reduce((a, b) => a + b, 0);
+    const dots = new THREE.InstancedMesh(stud, new THREE.MeshStandardMaterial({ color: 0xe2e2ea, metalness: 1, roughness: .14, envMapIntensity: 1.3 }), total);
+    const mm = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), n3 = new THREE.Vector3(), p3 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1); let k = 0;
+    rows.forEach((t, ri) => { const r = r0 + (r1 - r0) * t + nrm.x * .0005, y = yT - h * t + nrm.y * .0005, n = dotsN[ri], off = ri % 2 ? .5 : 0;
+      for (let i = 0; i < n; i++) { const a = (i + off) / n * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a); n3.set(ca * nrm.x, nrm.y, sa * nrm.x); q.setFromUnitVectors(up, n3); p3.set(ca * r, y, sa * r); mm.compose(p3, q, one); dots.setMatrixAt(k++, mm); } });
+    dots.instanceMatrix.needsUpdate = true; ring.add(dots); rec.add(ring); DECK.strobe = ring; }
   rec.position.copy(C); DECK.g.add(rec); DECK.rec = rec;
   // the tonearm: pivot on the back corner, swung in so the needle rests partway across the record
   const P = new THREE.Vector2(-.45, -.68), Cc = new THREE.Vector2(C.x, C.z), u = new THREE.Vector2(.72, -.7).normalize(), T = Cc.clone().addScaledVector(u, .36); // needle front right of the spindle, partway in
@@ -1198,9 +1218,9 @@ const loadDeck = () => Promise.all(['deck-model.txt', 'arm-model.txt'].map(f => 
   DECK.g.updateMatrixWorld(true); rec.getWorldPosition(DECK.C); DECK.box = new THREE.Box3().setFromObject(d); DECK.mid = DECK.box.getCenter(new THREE.Vector3()); DECK.ready = true;
 }).catch(e => console.error('deck', e));
 // the stickered skate bench outside, its back against the shop window
-const BENCH = new THREE.Group(); BENCH.position.set(21.2, 0, SHOP.z0 - .42); BENCH.rotation.y = Math.PI; scene.add(BENCH); solid(21.2, SHOP.z0 - .42, 1.85, .78);
+const BENCH = new THREE.Group(); BENCH.position.set(21.2, 0, SHOP.z0 - .34); BENCH.rotation.y = Math.PI; scene.add(BENCH); solid(21.2, SHOP.z0 - .34, 1.52, .64); const BENCH_H = .78;
 const loadBench = () => loadB64('bench-model.txt').then(b => loader.parse(b, '', gltf => {
-  const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = .95 / (bb.max.y - bb.min.y); m.scale.setScalar(k); m.position.y = -bb.min.y * k; m.position.z = -(bb.min.z + bb.max.z) / 2 * k;
+  const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = BENCH_H / (bb.max.y - bb.min.y); m.scale.setScalar(k); m.position.y = -bb.min.y * k; m.position.z = -(bb.min.z + bb.max.z) / 2 * k;
   m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); BENCH.add(m);
 }, e => console.error('bench', e))).catch(e => console.error('bench', e));
 // the SICK RIDE cabinet in the back corner, where the listening stations used to be
@@ -1376,7 +1396,7 @@ function galFire() {
     if (gal.hits >= GAL_N) { gal.state = 'clear'; gal.t = 0; const acc = Math.round(gal.hits / gal.shots * 100); galMsg('LEVEL CLEAR', `${gal.time.toFixed(1)} s · ${acc}% accuracy`, 'Click or press Space to return'); playSfx('ui_right', camera.position, 1, .9); setTimeout(() => playSfx('scan', camera.position, .9, .8), 250); } }
 }
 const galMsg = (a, b = '', c = '') => { $('galmsg').innerHTML = `<b>${a}</b>${b ? `<span>${b}</span>` : ''}${c ? `<i>${c}</i>` : ''}`; $('galmsg').classList.toggle('on', !!a); };
-function openGallery() {
+function openGallery() { SCB.opened = true;
   if (gal.on) return; if ($('gal').parentElement !== document.body) document.body.appendChild($('gal')); gal.on = true; endMove(); state.mode = 'loco'; state.speed = 0; keys.clear();
   if (rainGain && ac) rainGain.gain.setTargetAtTime(0, ac.currentTime, .2); if (fountGain && ac) fountGain.gain.setTargetAtTime(0, ac.currentTime, .2);
   document.body.classList.add('gal-on'); $('gal').classList.add('on'); if (!gal.built) galMsg('<span class="galspin"></span>', 'Loading…');
@@ -1438,8 +1458,8 @@ addEventListener('resize', () => { if (!gal.built) return; gal.cam.aspect = inne
 const POV_QUIPS = ["Nice kick. You've biohacked us both. Happy now?", "Welcome to ankle height. Everything smells of feet and regret.", "Congratulations. You kicked a cat into a firmware update.",
   "You've got my eyes now. I've got your terrible taste in trainers.", "Twenty seconds as a cat. Knock something off a table. It's tradition."];
 const POV_LEN = 20; const pov = { t: 0, bag: [], next: 0, mix: 0 };
-const povSay = () => { if (!pov.bag.length) pov.bag = shuffle([...POV_QUIPS.keys()]); const i = pov.bag.pop(); document.querySelector('#say b').textContent = '猫 CAT'; $('sayt').textContent = POV_QUIPS[i]; $('say').classList.add('on'); cat.sayT = 4.6;
-  if (voiceBuf['x_catpov_' + (i + 1)]) playSfx('catpov_' + (i + 1), camera.position, 1, .8); karHold(voiceBuf['x_catpov_' + (i + 1)].duration + .4); };
+const povSay = () => { if (voBusy('cat')) return false; if (!pov.bag.length) pov.bag = shuffle([...POV_QUIPS.keys()]); const i = pov.bag.pop(); document.querySelector('#say b').textContent = '猫 CAT'; $('sayt').textContent = POV_QUIPS[i]; $('say').classList.add('on'); cat.sayT = 4.6;
+  if (voiceBuf['x_catpov_' + (i + 1)]) { playSfx('catpov_' + (i + 1), camera.position, 1, .8); catVoUntil = vNow() + voiceBuf['x_catpov_' + (i + 1)].duration; voGap = catVoUntil + .45; } karHold(voiceBuf['x_catpov_' + (i + 1)].duration + .4); };
 const kickCat = (m, fwdV) => { if (!m.low || !cat.ready || pov.t > 0) return false; tmp.subVectors(cat.g.position, player.position); tmp.y = 0; const d = tmp.length();
   if (d > m.reach + .3 || d < .01 || tmp.normalize().dot(fwdV) < .3) return false;
   setTimeout(() => { if (pov.t > 0) return; pov.t = POV_LEN; pov.next = 1.2; endMove(); state.mode = 'loco'; state.speed = 0; player.position.set(cat.g.position.x, 0, cat.g.position.z); if (model) model.visible = false;
@@ -1449,7 +1469,7 @@ const povFlash = () => { const f = $('povflash'); f.classList.remove('go'); void
 const endPov = () => { pov.t = 0; if (model) model.visible = true; cat.g.visible = true; const P = cat.g.position, sx = Math.cos(state.yaw), sz = -Math.sin(state.yaw);
   P.set(player.position.x + sx * .9, 0, player.position.z + sz * .9); cat.state = 'glare'; cat.t = 0; catPlay('idle', .2); povFlash(); playSfx('scan', camera.position, 1.2, .8); };
 function updatePov(dt) { if (pov.t <= 0) { pov.mix = Math.max(0, pov.mix - dt * 2.5); return; }
-  pov.t -= dt; pov.mix = Math.min(1, pov.mix + dt * 2.5); pov.next -= dt; pov.purr -= dt; if (pov.purr <= 0) { playSfx('purr', camera.position, rnd(.95, 1.05), 1.3); pov.purr = rnd(6, 10); } if (pov.next <= 0) { povSay(); pov.next = rnd(7, 9); }
+  pov.t -= dt; pov.mix = Math.min(1, pov.mix + dt * 2.5); pov.next -= dt; pov.purr -= dt; if (pov.purr <= 0) { playSfx('purr', camera.position, rnd(.95, 1.05), 1.3); pov.purr = rnd(6, 10); } if (pov.next <= 0) pov.next = povSay() === false ? .8 : rnd(7, 9);
   if (pov.t <= 0) endPov(); }
 function updateCat(dt) {
   if (!cat.ready) return; cat.mixer.update(dt); cat.t += dt; cat.cd -= dt;
@@ -1490,17 +1510,18 @@ const SAM_HI = ["Welcome, welcome. Mind the puddles, they bite.", "Ah, a custome
   "Evening. You look like someone who owns a lot of black T-shirts.", "Bow before Found Sound. Or don't, my back's knackered.", "Fresh face. Give it a week, the rain'll fix that."];
 const SAM_FIGHT = ["Right. That's your refund cancelled.", "Oi! I'm in a band!", "You kick like my landlord."], SAM_KO = 'Tell my fans. Both of them.';
 const SAM_HOME = new THREE.Vector3(22.3, 0, 19.7);
-const sam = { g: new THREE.Group(), mixer: null, act: {}, cur: null, state: 'idle', t: 0, ready: false, yaw: Math.PI, hp: 4, cd: 0, next: 6, met: false, away: 0, jokes: [], his: [], fights: [], sayT: 0, knock: new THREE.Vector3(), hitDone: 0, goal: SAM_HOME.clone(), paceT: 5 };
+const SAM_SEAT_Z = 21 - .34 - .02, SAM_SIT_Y = 0; /* where his hips land on the bench */
+const sam = { seat: new THREE.Vector3(), sitT: 0, g: new THREE.Group(), mixer: null, act: {}, cur: null, state: 'idle', t: 0, ready: false, yaw: Math.PI, hp: 4, cd: 0, next: 6, met: false, away: 0, jokes: [], his: [], fights: [], sayT: 0, knock: new THREE.Vector3(), hitDone: 0, goal: SAM_HOME.clone(), paceT: 5 };
 sam.g.position.copy(SAM_HOME); scene.add(sam.g);
 function onSammy(gltf) { samLoadVo();
   const m = gltf.scene; m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
   const bb = new THREE.Box3().setFromObject(m), sc = 1.8 / (bb.max.y - bb.min.y); m.scale.setScalar(sc); m.position.y = -bb.min.y * sc; sam.g.add(m);
-  sam.mixer = new THREE.AnimationMixer(m); for (const c of gltf.animations) { const a = sam.mixer.clipAction(c); sam.act[c.name] = a; if (['bow', 'talk1', 'talk2', 'punch', 'hit', 'ko'].includes(c.name)) { a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; } }
+  sam.mixer = new THREE.AnimationMixer(m); for (const c of gltf.animations) { const a = sam.mixer.clipAction(c); sam.act[c.name] = a; if (['bow', 'talk1', 'talk2', 'punch', 'hit', 'ko', 'sitdown', 'standup', 'sitlean'].includes(c.name)) { a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; } }
   samPlay('idle', 0); sam.ready = true;
 }
 const samPlay = (n, f = .3) => { const a = sam.act[n]; if (!a) return; if (sam.cur === a && a.loop !== THREE.LoopOnce) return; a.reset().play(); if (sam.cur && sam.cur !== a) a.crossFadeFrom(sam.cur, f, false); sam.cur = a; };
 // Sammy's voice: ElevenLabs v4 reads, played from where he stands (HRTF), one line at a time
-const SAM_VO = [...Array(20)].map((_, i) => 'sam_joke_' + (i + 1)).filter(n => n !== 'sam_joke_7').concat([...Array(6)].map((_, i) => 'sam_hi_' + (i + 1)), [1, 2, 3].map(i => 'sam_fight_' + i), ['sam_ko', 'sam_down', 'sam_up', 'sam_madam']);
+const SAM_VO = [...Array(20)].map((_, i) => 'sam_joke_' + (i + 1)).filter(n => n !== 'sam_joke_7').concat([...Array(6)].map((_, i) => 'sam_hi_' + (i + 1)), [1, 2, 3].map(i => 'sam_fight_' + i), ['sam_ko', 'sam_down', 'sam_up', 'sam_madam', 'sam_barrel']);
 const samRaw = {}, samBuf = {}; let samSrc = null, samVoLoaded = false;
 const samLoadVo = () => { if (samVoLoaded) return; samVoLoaded = true; SAM_VO.forEach(n => fetch(`audio/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).then(a => { if (a) samRaw[n] = a; }).catch(() => {})); };
 const samBufFor = n => { if (samBuf[n] || !ac || !samRaw[n]) return samBuf[n]; const raw = samRaw[n]; delete samRaw[n]; ac.decodeAudioData(raw).then(b => samBuf[n] = b).catch(() => {}); return null; };
@@ -1510,10 +1531,10 @@ const samVoice = key => {
   const src = ac.createBufferSource(); src.buffer = b; const g = ac.createGain(); g.gain.value = .665;
   const pn = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 2, rolloffFactor: 1.3, maxDistance: 40 });
   const P = sam.g.position; pn.positionX.value = P.x; pn.positionY.value = 1.6; pn.positionZ.value = P.z;
-  src.connect(g).connect(pn).connect(ac.destination); src.onended = () => { if (samSrc === src) samSrc = null; }; samSrc = src; src.start(); sam.pan = pn; return b.duration;
+  src.connect(g).connect(pn).connect(ac.destination); src.onended = () => { if (samSrc === src) { samSrc = null; voEnded(); } }; samSrc = src; src.start(); sam.pan = pn; return b.duration;
 };
 // Sammy's subtitles are off by default: shown only when his voice can't play (voices muted with M, or a clip not loaded yet)
-const samSay = (txt, dur = 3.6, key = null) => { const d = samVoice(key); sam.sayT = Math.max(dur, d + .5); if (d > 0 && !muted) return; document.querySelector('#say b').textContent = 'サミー SAMMY'; $('sayt').textContent = txt; $('say').classList.add('on'); };
+const samSay = (txt, dur = 3.6, key = null) => { if (voBusy('sammy')) return false; const d = samVoice(key); sam.sayT = Math.max(dur, d + .5); if (d > 0 && !muted) return; document.querySelector('#say b').textContent = 'サミー SAMMY'; $('sayt').textContent = txt; $('say').classList.add('on'); };
 const samPick = (bag, arr) => { if (!bag.length) bag.push(...shuffle([...arr.keys()].filter(k => arr[k]))); return bag.pop(); };
 const samFighting = () => ['hostile', 'attack', 'hit'].includes(sam.state);
 const kickSammy = (m, fwdV) => {
@@ -1535,24 +1556,39 @@ function updateSammy(dt) {
   if (sam.knock.lengthSq() > .001) { P.addScaledVector(sam.knock, dt); sam.knock.multiplyScalar(Math.exp(-dt * 7)); }
   // a newcomer: someone who wasn't around for a while walks up
   // after the bow line, one of his welcome quips
-  if (sam.pendHi != null) { sam.pendT -= dt; if (samFighting() || sam.state === 'ko' || inShop(player.position)) sam.pendHi = null; else if (sam.pendT <= 0) { const i = sam.pendHi; sam.pendHi = null; samSay(SAM_HI[i], 4, 'sam_hi_' + (i + 1)); sam.next = Math.max(sam.next, sam.sayT + rnd(2, 3)); } }
+  if (sam.pendHi != null) { sam.pendT -= dt; if (samFighting() || sam.state === 'ko' || inShop(player.position)) sam.pendHi = null; else if (sam.pendT <= 0 && voBusy('sammy')) sam.pendT = .6; else if (sam.pendT <= 0) { const i = sam.pendHi; sam.pendHi = null; samSay(SAM_HI[i], 4, 'sam_hi_' + (i + 1)); sam.next = Math.max(sam.next, sam.sayT + rnd(2, 3)); } }
   if (dK > 10) sam.away += dt; if (sam.away > 8) { sam.met = false; sam.away = 0; }
   if (sam.state === 'idle' || sam.state === 'joke' || sam.state === 'bow') {
     const karenIn = inShop(player.position); // quiet while Karen is inside the shop
     if (karenIn) turnTo(Math.PI, 2.5); else if (dK < 7) turnTo(toK, 3); else turnTo(Math.PI, 1.5); // back to the shop while she's inside
     if (karenIn && samSrc) { try { samSrc.stop(); } catch (e) {} samSrc = null; sam.pendHi = null; }
     if (sam.state === 'idle' && !karenIn) {
-      if (dK < 5.5 && !sam.met) { sam.met = true; sam.away = 0; sam.state = 'bow'; sam.t = 0; samPlay('bow', .3); samSay('Good day to you, madam!', 2.4, 'sam_madam'); sam.pendHi = samPick(sam.his, SAM_HI); sam.pendT = Math.max(2.4, sam.sayT - .2); sam.next = rnd(6, 8); }
-      else if (dK < 7 && sam.met) { sam.next -= dt; if (sam.next <= 0) { sam.state = 'joke'; sam.t = 0; samPlay(Math.random() < .5 ? 'talk1' : 'talk2', .3); { const i = samPick(sam.jokes, SAM_JOKES); samSay(SAM_JOKES[i], 4.6, 'sam_joke_' + (i + 1)); } sam.next = Math.max(rnd(7, 10), sam.sayT + rnd(2, 3.5)); } }
+      if (dK < 5.5 && !sam.met && !voBusy('sammy')) { sam.met = true; sam.away = 0; sam.state = 'bow'; sam.t = 0; samPlay('bow', .3); samSay('Good day to you, madam!', 2.4, 'sam_madam'); sam.pendHi = samPick(sam.his, SAM_HI); sam.pendT = Math.max(2.4, sam.sayT - .2); sam.next = rnd(6, 8); }
+      else if (dK < 7 && sam.met) { sam.next -= dt; if (sam.next <= 0 && voBusy('sammy')) sam.next = .8; else if (sam.next <= 0) { sam.state = 'joke'; sam.t = 0; samPlay(Math.random() < .5 ? 'talk1' : 'talk2', .3); { sam.jn = (sam.jn || 0) + 1; if (!SCB.opened && (sam.jn === 2 || sam.jn % 4 === 0)) samSay('Free tip, madam. The barrel with the initials on it? Kick that one. Or don\'t. I\'m a punk, not a signpost.', 5, 'sam_barrel'); else { const i = samPick(sam.jokes, SAM_JOKES); samSay(SAM_JOKES[i], 4.6, 'sam_joke_' + (i + 1)); } } sam.next = Math.max(rnd(7, 10), sam.sayT + rnd(2, 3.5)); } }
     } else if (sam.t > (sam.state === 'bow' ? 4.2 : 4.0)) { sam.state = 'idle'; sam.t = 0; samPlay('idle', .5); }
     // pacing: with nobody around he wanders the pavement outside the shop, pausing at each spot
     if (sam.state === 'idle' && dK > 7) { sam.paceT -= dt;
-      if (sam.paceT <= 0) { for (let k = 0; k < 8; k++) { const gx = rnd(17.6, 25.2), gz = rnd(17.4, 19.8); if (gx > 19.9 && gx < 22.5 && gz > 19.3) continue; /* keep off the bench */ if (Math.hypot(gx - P.x, gz - P.z) > 1.8) { sam.goal.set(gx, 0, gz); break; } } sam.state = 'return'; sam.t = 0; samPlay('walk', .4); }
+      if (sam.paceT <= 0 && sam.act.sitdown && Math.random() < .4) { const sx = Math.random() < .5 ? 20.85 : 21.55; sam.seat.set(sx, 0, SAM_SEAT_Z); sam.goal.set(sx, 0, SAM_SEAT_Z - .62); sam.state = 'tobench'; sam.t = 0; samPlay('walk', .4); }
+      else if (sam.paceT <= 0) { for (let k = 0; k < 8; k++) { const gx = rnd(17.6, 25.2), gz = rnd(17.4, 19.8); if (gx > 19.9 && gx < 22.5 && gz > 19.3) continue; /* keep off the bench */ if (Math.hypot(gx - P.x, gz - P.z) > 1.8) { sam.goal.set(gx, 0, gz); break; } } sam.state = 'return'; sam.t = 0; samPlay('walk', .4); }
       else if (Math.hypot(sam.goal.x - P.x, sam.goal.z - P.z) > .8) { sam.state = 'return'; sam.t = 0; samPlay('walk', .4); } }
   }
   else if (sam.state === 'return') { const hx = sam.goal.x - P.x, hz = sam.goal.z - P.z, hd = Math.hypot(hx, hz); turnTo(Math.atan2(hx, hz), 5); P.x += Math.sin(sam.yaw) * 1.05 * dt; P.z += Math.cos(sam.yaw) * 1.05 * dt;
     const stopFor = dK < 5.5 && !sam.met || dK < 3.5; // stops to greet a newcomer, or when Karen walks right up
     if (hd < .3 || sam.t > 15 || stopFor) { if (!stopFor) sam.goal.copy(P); sam.state = 'idle'; sam.t = 0; sam.paceT = rnd(3, 8); samPlay('idle', .4); } }
+  else if (sam.state === 'tobench') { const hx = sam.goal.x - P.x, hz = sam.goal.z - P.z, hd = Math.hypot(hx, hz);
+    if (dK < 6) { sam.state = 'idle'; sam.t = 0; samPlay('idle', .4); }
+    else if (hd > .12) { turnTo(Math.atan2(hx, hz), 6); P.x += Math.sin(sam.yaw) * 1.0 * dt; P.z += Math.cos(sam.yaw) * 1.0 * dt; if (sam.t > 15) { sam.state = 'idle'; sam.t = 0; samPlay('idle', .4); } }
+    else { turnTo(Math.PI, 7); if (Math.abs(Math.atan2(Math.sin(Math.PI - sam.yaw), Math.cos(Math.PI - sam.yaw))) < .12) { sam.state = 'sitdown'; sam.t = 0; samPlay('sitdown', .25); } } }
+  else if (sam.state === 'sitdown') { turnTo(Math.PI, 6); const D = sam.act.sitdown.getClip().duration, u = THREE.MathUtils.smoothstep(sam.t, D * .18, D * .7);
+    P.x = sam.goal.x + (sam.seat.x - sam.goal.x) * u; P.z = sam.goal.z + (sam.seat.z - sam.goal.z) * u; sam.g.position.y = SAM_SIT_Y * u;
+    if (sam.t > D - .15) { sam.state = 'sit'; sam.t = 0; sam.sitT = rnd(16, 30); sam.leanT = rnd(5, 10); samPlay('sitidle', .35); } }
+  else if (sam.state === 'sit') { turnTo(Math.PI, 4); sam.sitT -= dt; sam.leanT -= dt;
+    if (sam.leanT <= 0 && sam.cur === sam.act.sitidle) { samPlay('sitlean', .4); sam.leanT = 999; }
+    if (sam.cur === sam.act.sitlean && sam.act.sitlean.time > sam.act.sitlean.getClip().duration - .2) { samPlay('sitidle', .5); sam.leanT = rnd(8, 14); }
+    if (sam.sitT <= 0 || dK < 6) { sam.state = 'standup'; sam.t = 0; sam.act.standup.timeScale = dK < 6 ? 1.5 : 1.1; samPlay('standup', .3); } }
+  else if (sam.state === 'standup') { const D = sam.act.standup.getClip().duration / sam.act.standup.timeScale, u = THREE.MathUtils.smoothstep(sam.t, D * .15, D * .65);
+    P.x = sam.seat.x + (sam.goal.x - sam.seat.x) * u; P.z = sam.seat.z + (sam.goal.z - sam.seat.z) * u; sam.g.position.y = SAM_SIT_Y * (1 - u);
+    if (sam.t > D - .1) { sam.state = 'idle'; sam.t = 0; sam.paceT = rnd(4, 9); sam.g.position.y = 0; sam.goal.copy(P); samPlay('idle', .4); } }
   else if (sam.state === 'hit') { if (sam.t > .65) { sam.state = 'hostile'; sam.t = 0; samPlay('guard'); } }
   else if (sam.state === 'hostile') { turnTo(toK, 6);
     if (dK > 1.25) { P.x += Math.sin(sam.yaw) * 1.9 * dt; P.z += Math.cos(sam.yaw) * 1.9 * dt; if (sam.cur !== sam.act.walk) samPlay('walk', .2); }
@@ -1565,7 +1601,7 @@ function updateSammy(dt) {
   else if (sam.state === 'calm') { if (state.mode === 'down' && sam.t < .1) samSay('Stay down. Shop shuts at nine.', 3, 'sam_down'); if (sam.t > 2) { sam.goal.copy(SAM_HOME); sam.state = 'return'; sam.t = 0; sam.hp = Math.max(sam.hp, 2); samPlay('walk'); } }
   else if (sam.state === 'ko') { if (sam.t > 1.5 && !sam.koDone) { sam.koDone = true; victory && victory(); }
     if (sam.t > 9) { sam.koDone = false; sam.hp = 4; sam.met = true; sam.goal.copy(SAM_HOME); sam.state = 'return'; sam.t = 0; samPlay('walk', .6); samSay("Right. Where was I. Oh yeah, being brilliant.", 3.4, 'sam_up'); } }
-  pushOut(P, .32); sam.g.rotation.y = sam.yaw;
+  const onBench = sam.state === 'sitdown' || sam.state === 'sit' || sam.state === 'standup'; if (!onBench) { sam.g.position.y = 0; pushOut(P, .32); } sam.g.rotation.y = sam.yaw;
   if (dK < .55 && dK > .001 && sam.state !== 'ko') { const k = (.55 - dK) / dK; player.position.x -= (P.x - player.position.x) * k * .5; player.position.z -= (P.z - player.position.z) * k * .5; }
 }
 
@@ -2001,11 +2037,12 @@ const unlockAudio = () => {
     ac.resume();
   } catch (e) { ac = null; }
 };
-const playVoice = name => new Promise(res => {
+const playVoice = name => new Promise(async res => {
   const b = voiceBuf[name];
   if (!ac || !b || muted) { setTimeout(res, muted && b ? 400 : 50); return; }
+  for (let w = 0; voBusy('head') && w < 60; w++) await new Promise(r => setTimeout(r, 100)); /* waits for whoever is speaking, up to 6 s */
   try { voiceSrc?.stop(); } catch (e) {}
-  const src = ac.createBufferSource(); src.buffer = b; src.connect(voiceGain); src.onended = () => { if (voiceSrc === src) voiceSrc = null; res(); };
+  const src = ac.createBufferSource(); src.buffer = b; src.connect(voiceGain); src.onended = () => { if (voiceSrc === src) { voiceSrc = null; voEnded(); } res(); };
   voiceSrc = src; src.start();
 });
 // sound effects: placed in the space with their own panner; M mutes voices only
@@ -2111,16 +2148,16 @@ const startRain = () => {
 let fountSrc = null, fountGain = null;
 const startFountain = () => {
   const b = voiceBuf.x_fountain; if (!ac || !b || fountSrc) return;
-  const src = ac.createBufferSource(); src.buffer = b; src.loop = true; src.loopStart = .3; src.loopEnd = .3 + 15.6;
+  const src = ac.createBufferSource(); src.buffer = b; src.loop = true; src.loopStart = .3; src.loopEnd = b.duration - .3; /* a seamless 29.5 s loop, padded .3 s either side */
   const g = ac.createGain(); g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(.5, ac.currentTime + 2);
   const pn = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'linear', refDistance: 1.5, maxDistance: 10, rolloffFactor: 1, positionX: BASIN.x, positionY: .6, positionZ: BASIN.z });
   src.connect(g).connect(pn).connect(ac.destination); src.start(0, .3); fountSrc = src; fountGain = g;
 };
 const pickOne = a => a[(Math.random() * a.length) | 0];
 const playStranger = name => {
-  const b = voiceBuf['s_' + name]; if (!ac || !b || muted) return;
+  const b = voiceBuf['s_' + name]; if (!ac || !b || muted) return; if (voBusy('stranger')) return false;
   try { strSrc?.stop(); } catch (e) {}
-  const src = ac.createBufferSource(); src.buffer = b; src.connect(strGain); src.onended = () => { if (strSrc === src) strSrc = null; };
+  const src = ac.createBufferSource(); src.buffer = b; src.connect(strGain); src.onended = () => { if (strSrc === src) { strSrc = null; voEnded(); } };
   strSrc = src; src.start(); if (name.startsWith('mutter') && Math.random() < .5) karenThink('mutter', { pri: 0, wait: 9 });
 };
 // ---------- Karen's inner voice: dry, close, inside her head (not placed in the space); never talks over anyone ----------
@@ -2131,7 +2168,7 @@ const karLoad = () => { if (karLoaded) return; karLoaded = true; KAR_KEYS.forEac
 const karBufFor = n => { if (karBuf[n] || !ac || !karRaw[n]) return karBuf[n]; const raw = karRaw[n]; delete karRaw[n]; ac.decodeAudioData(raw).then(b => karBuf[n] = b).catch(() => {}); return null; };
 const karNow = () => performance.now() / 1000;
 const karHold = s => { karHoldUntil = Math.max(karHoldUntil, karNow() + s); }; // someone else (the cat) is talking: wait for them
-const karBusy = () => !!(karSrc || voiceSrc || samSrc || strSrc || karNow() < karHoldUntil || cineOn || gal.on);
+const karBusy = () => !!(karSrc || voBusy('karen') || karNow() < karHoldUntil || gal.on);
 // karenThink('headdead', { pri: 2 }) : pri 0 ambient, 1 normal, 2 story beat (ignores the cooldown, still waits for silence)
 // once: 'session' or 'player' (remembered in this browser). wait: seconds it may queue before it is dropped. delay: seconds before it may play
 const karenThink = (moment, o = {}) => {
@@ -2148,7 +2185,7 @@ const karPlay = p => {
   const b = karBufFor(k); (window.__karLog ||= []).push(k);
   if (!ac || muted || !b) { if (!muted && !b) return; document.querySelector('#say b').textContent = 'カレン KAREN'; $('sayt').textContent = KAR_LINES[k]; $('say').classList.add('on'); cat.sayT = 3.2; return; } // subtitles only when voices are muted
   const src = ac.createBufferSource(); src.buffer = b; const g = ac.createGain(); g.gain.value = .95;
-  src.connect(g).connect(ac.destination); karSrc = src; src.onended = () => { if (karSrc === src) karSrc = null; }; src.start();
+  src.connect(g).connect(ac.destination); karSrc = src; src.onended = () => { if (karSrc === src) { karSrc = null; voEnded(); } }; src.start();
 };
 // watches the game for the moments in the handoff doc and queues a thought when one happens
 const KW = { idleT: 0, runT: 0, crates: 0, lowHp: false, mode: '', rain: null, gold: null, inShop: false, npc: '', sam: '', wr: '', wrSeen: false, chips: 0, unl: 0, dance: false, trip: 0, bag: false, bagPrompt: false, pov: 0, kicks: 0, carT: 90, started: false, headSeen: false };
@@ -2445,7 +2482,7 @@ const kickNpc = (m, fwdV) => {
   spark(npc.g.position.clone().add(new THREE.Vector3(0, m.low ? .4 : 1.3, 0)).addScaledVector(tmp, -.3));
   npc.yaw = Math.atan2(-tmp.x, -tmp.z);
   if (npc.hp <= 0) { npc.state = 'dizzy'; npc.t = 0; npcPlay('dizzy', .15, .9); }
-  else { npc.state = 'hit'; npcPlay('hit', .08); if (!strSrc && Math.random() < .6) { if (!npc.replies.length) npc.replies = shuffle([1, 2, 3, 4, 5]); playStranger('reply_' + npc.replies.pop()); karenThink('strreply', { pri: 0, wait: 8 }); } }
+  else { npc.state = 'hit'; npcPlay('hit', .08); if (!strSrc && Math.random() < .6) { if (!npc.replies.length) npc.replies = shuffle([1, 2, 3, 4, 5]); if (playStranger('reply_' + npc.replies.pop()) !== false) karenThink('strreply', { pri: 0, wait: 8 }); } }
   return true;
 };
 const npcHitKaren = (dmg, reach) => {
@@ -2523,7 +2560,7 @@ function updateNpc(dt) {
   stars.forEach((sp, i) => { sp.visible = showStars; if (showStars) { const a = performance.now() / 300 + i * 2.09; sp.position.set(P.x + Math.cos(a) * .35, (npc.state === 'ko' ? .5 : 2.0) + Math.sin(a * 2) * .05, P.z + Math.sin(a) * .35); } });
   npcLight.intensity = npc.g.visible ? 2.2 * npc.fade : 0;
   // muttering under his breath; you only catch it up close
-  if (npc.state === 'wander' && npc.g.visible) { npc.mutterT -= dt; if (npc.mutterT <= 0 && dK < 6 && !strSrc) { if (!npc.mutterBag || !npc.mutterBag.length) { npc.mutterBag = shuffle([1, 2, 3, 4, 5, 6]); if (npc.mutterBag[npc.mutterBag.length - 1] === npc.lastMutter) npc.mutterBag.unshift(npc.mutterBag.pop()); } const k = npc.mutterBag.pop(); npc.lastMutter = k; playStranger('mutter_' + k); npc.mutterT = rnd(18, 34); } }
+  if (npc.state === 'wander' && npc.g.visible) { npc.mutterT -= dt; if (npc.mutterT <= 0 && dK < 6 && !strSrc) { if (!npc.mutterBag || !npc.mutterBag.length) { npc.mutterBag = shuffle([1, 2, 3, 4, 5, 6]); if (npc.mutterBag[npc.mutterBag.length - 1] === npc.lastMutter) npc.mutterBag.unshift(npc.mutterBag.pop()); } const k = npc.mutterBag.pop(); npc.lastMutter = k; if (playStranger('mutter_' + k) === false) { npc.mutterBag.push(k); npc.mutterT = 3; } else npc.mutterT = rnd(18, 34); } }
   if (strPan && ac) { const t = ac.currentTime, hp = new THREE.Vector3(); (npc.headBone || npc.g).getWorldPosition(hp); if (!npc.headBone) hp.y += 1.6;
     const L = ac.listener, f = new THREE.Vector3(); camera.getWorldDirection(f); const ear = player.position.clone(); ear.y += 1.5; // hear from Karen, facing where the camera looks
     if (L.positionX) { L.positionX.setTargetAtTime(ear.x, t, .05); L.positionY.setTargetAtTime(ear.y, t, .05); L.positionZ.setTargetAtTime(ear.z, t, .05);
@@ -2591,13 +2628,8 @@ $('pads').addEventListener('pointerdown', e => { const id = e.target.dataset.m; 
   if (state.mode === 'down') { getUp(); return; }
   startMove(MOVES.find(m => m.id === id)); });
 
-// ---------- sound: synth thud on contact ----------
-const thud = (power) => { if (!ac) return; const t = ac.currentTime;
-  const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + .18);
-  g.gain.setValueAtTime(Math.min(.9, power / 12), t); g.gain.exponentialRampToValueAtTime(.001, t + .25); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .26);
-  const n = ac.createBufferSource(), b = ac.createBuffer(1, ac.sampleRate * .12, ac.sampleRate), d = b.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3;
-  const ng = ac.createGain(); ng.gain.value = .35; n.buffer = b; n.connect(ng).connect(ac.destination); n.start(t); };
+// contact sounds come only from the recorded SFX (karen_kick_*, karen_hurt_*, fall_*); the old synth thud is gone
+const thud = () => {};
 
 $('go').addEventListener('click', () => { setTimeout(() => { captureCity(); envReady = true; }, 1200); unlockAudio(); musicLive = true; applyMusic(true); $('gate').remove(); renderer.domElement.focus(); });
 
@@ -2672,6 +2704,7 @@ function update(dt) {
       if (kickWraith(state.move, fwd)) { any = true; wr.kicked = true; karenThink('wrkick', { pri: 1, delay: 1.2 }); }
       if (kickSammy(state.move, fwd)) { any = true; shake = .3; }
       if (kickCat(state.move, fwd)) { any = true; }
+      if (kickDog(state.move, fwd)) { any = true; }
       if (kickSCBarrel(state.move, fwd)) { any = true; shake = .25; karenThink('barrel', { pri: 2, wait: 1 }); }
       if (kickShards(player.position, fwd, state.move.reach, state.move.power * .7)) any = true;
       if (waterKick(player.position, fwd, state.move.power)) any = true;
@@ -2760,7 +2793,7 @@ const hot = window.claude?.hot;
 hot?.snapshot(() => ({ x: player.position.x, z: player.position.z, yaw: state.yaw, cam }));
 const restore = d => { if (d && typeof d.x === 'number') { player.position.set(d.x, 0, d.z); state.yaw = d.yaw || 0; if (d.cam) Object.assign(cam, d.cam); } };
 hot ? hot.ready(restore) : restore(hot?.data);
-window.__k = { chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
+window.__k = { voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
 }
 </script>
 </body></html>
