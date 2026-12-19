@@ -1330,6 +1330,10 @@ function galMiniShip(src) { try {
   const bb = new THREE.Box3().setFromObject(r.g), c = bb.getCenter(new THREE.Vector3()), k = 2 / bb.getSize(new THREE.Vector3()).length(); r.g.children.forEach(e => { e.position.sub(c); }); r.g.scale.setScalar(k * 2.2);
   r.cam.position.set(0, 1.1, 4.2); r.cam.lookAt(0, 0, 0); } catch (e) { console.error('mini ship', e); } }
 /* hologram cards: the skull art with scanlines baked in, glowing additively */
+function galHoloVariants() { if (gal.variants) return; gal.variants = [{ tex: galHoloTex(), alpha: gal.alpha, N: gal.alphaN }];
+  [1, 2, 3, 4].forEach(i => { const im = new Image(); im.onload = () => { const N = 512, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'); g.drawImage(im, 0, 0, N, N);
+    const alpha = g.getImageData(0, 0, N, N).data.slice(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.5)'; for (let y = 0; y < N; y += 4) g.fillRect(0, y, N, 2);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; gal.variants.push({ tex: t, alpha, N }); }; im.src = `tex/holo_mask${i}.png`; }); }
 function galHoloTex() { const src = gal.skullTex.image, N = src.width, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'); g.drawImage(src, 0, 0);
   g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.55)'; for (let y = 0; y < N; y += 4) g.fillRect(0, y, N, 2);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
@@ -1376,7 +1380,7 @@ function buildGallery() {
   gal.trip = new ShaderPass({ uniforms: THREE.UniformsUtils.clone(trip.uniforms), vertexShader: trip.material.vertexShader, fragmentShader: trip.material.fragmentShader }); gal.trip.enabled = false; comp.addPass(gal.trip); comp.addPass(new OutputPass());
   galBuildMolecule(S);
   // skull target art: the giant Head, photographed flat and cut out like a fairground card
-  gal.skullTex = makeSkullCard();
+  gal.skullTex = makeSkullCard(); galHoloVariants();
   // the Nebula Sentinel: hovers far off in a soft blue glow, about 11 m long, room for five inside
   { const sg = gal.ship = new THREE.Group(); sg.position.set(GAL_SHIP.x, GAL_SHIP.h, GAL_SHIP.z); S.add(sg);
     const soft = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
@@ -1438,8 +1442,8 @@ function makeSkullCard() {
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 const galSpawn = () => {
-  if (!gal.holoTex) gal.holoTex = galHoloTex();
-  const card = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 2.1), new THREE.MeshBasicMaterial({ map: gal.holoTex, color: 0x8fe6ff, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+  galHoloVariants(); const nv = gal.variants.length, V = nv > 1 && Math.random() < .82 ? gal.variants[1 + ((Math.random() * (nv - 1)) | 0)] : gal.variants[0]; /* mostly the masks, now and then the skull */
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 2.1), new THREE.MeshBasicMaterial({ map: V.tex, color: 0x8fe6ff, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
   card.position.y = 1.2; const pivot = new THREE.Group(); pivot.add(card);
   const glowM = new THREE.MeshBasicMaterial({ color: 0x4fd8ff, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const emit = new THREE.Mesh(new THREE.RingGeometry(.16, .3, 32).rotateX(-Math.PI / 2), glowM); emit.position.y = .02;
@@ -1447,7 +1451,7 @@ const galSpawn = () => {
   const g = new THREE.Group(); g.add(emit, beam); pivot.position.y = .45; g.add(pivot);
   const cp = gal.cap.g.position, d = rnd(13, 19), x = THREE.MathUtils.clamp(cp.x + rnd(-6, 6), -GAL_R + 1, GAL_R - 1), z = Math.max(GAL_SHIP.z + 14, cp.z - d); g.position.set(x, 0, z); g.lookAt(cp.x, 0, cp.z);
   pivot.rotation.x = -Math.PI / 2; gal.scene.add(g);
-  const T = { g, pivot, card, beam, emit, t: 0, state: 'up', chase: rnd(.9, 1.5) + gal.hits * .06, spin: 0, ph: Math.random() * 9 };
+  const T = { V, g, pivot, card, beam, emit, t: 0, state: 'up', chase: rnd(.9, 1.5) + gal.hits * .06, spin: 0, ph: Math.random() * 9 };
   gal.active.push(T); gal.spawned++; playSfx('scan', camera.position, rnd(1.6, 1.9), .18);
 };
 const galLaserSound = () => { if (voiceBuf.x_laser_1) { playSfx(pickOne(['laser_1', 'laser_2', 'laser_3']), camera.position, rnd(.96, 1.05), .7); return; } if (!ac || muted) return; const t = ac.currentTime, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter();
@@ -1458,7 +1462,7 @@ function galFire() {
   if (gal.state !== 'play' || gal.cd > 0) return; gal.cd = .24; gal.shots++; gal.lastShot = gal.t; gal.recoil = 1; galLaserSound();
   galRay.setFromCamera(gal.aim, gal.cam); let hitT = null, hitP = null;
   for (const T of gal.active) { if (T.state === 'hit' || T.state === 'down') continue; const h = galRay.intersectObject(T.card, false)[0]; if (!h) continue;
-    const u = Math.floor(h.uv.x * gal.alphaN), v = Math.floor((1 - h.uv.y) * gal.alphaN), a = gal.alpha[(v * gal.alphaN + u) * 4 + 3]; if (a < 128) continue;
+    const AV = T.V || { alpha: gal.alpha, N: gal.alphaN }, u = Math.floor(h.uv.x * AV.N), v = Math.floor((1 - h.uv.y) * AV.N), a = AV.alpha[(v * AV.N + u) * 4 + 3]; if (a < 128) continue;
     if (!hitP || h.distance < hitP.distance) { hitP = h; hitT = T; } }
   const end = hitP ? hitP.point.clone() : galRay.ray.at(60, new THREE.Vector3());
   const from = gal.muzzle.clone(), len = from.distanceTo(end), mid = from.clone().lerp(end, .5);
