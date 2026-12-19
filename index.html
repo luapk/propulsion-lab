@@ -293,6 +293,7 @@ body.rec-on #hud,body.rec-on #keys,body.rec-on #keystog,body.rec-on #rpanels,bod
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -1194,7 +1195,7 @@ const loadDeck = () => Promise.all(['deck-model.txt', 'arm-model.txt'].map(f => 
   const dv = T.clone().sub(P), L = dv.length(), mx = 1.42, mz = .26, sA = L / Math.hypot(mx, mz), phi = Math.atan2(mz, mx) - Math.atan2(dv.y, dv.x);
   const piv = new THREE.Group(), a = am.scene; a.position.set(.52, .327, 0); a.traverse(o => { if (o.isMesh) o.castShadow = true; }); piv.add(a);
   piv.scale.setScalar(sA); piv.rotation.y = phi; piv.position.set(P.x, C.y + .009 - .278 * sA, P.y); DECK.g.add(piv);
-  DECK.g.updateMatrixWorld(true); rec.getWorldPosition(DECK.C); DECK.ready = true;
+  DECK.g.updateMatrixWorld(true); rec.getWorldPosition(DECK.C); DECK.box = new THREE.Box3().setFromObject(d); DECK.mid = DECK.box.getCenter(new THREE.Vector3()); DECK.ready = true;
 }).catch(e => console.error('deck', e));
 // the stickered skate bench outside, its back against the shop window
 const BENCH = new THREE.Group(); BENCH.position.set(21.2, 0, SHOP.z0 - .42); BENCH.rotation.y = Math.PI; scene.add(BENCH); solid(21.2, SHOP.z0 - .42, 1.85, .78);
@@ -1220,7 +1221,7 @@ const nearThing = () => {
   if (ARC.ready && Math.hypot(P.x - ARC.front.x, P.z - ARC.front.z) < 1.0) return { kind: 'arcade', label: 'Play SICK RIDE 遊ぶ', at: tmpA.set(ARC.g.position.x - .3, 1.6, ARC.g.position.z) };
   return null; };
 const tmpA = new THREE.Vector3();
-const setRec = on => { $('recfade').classList.add('on'); setTimeout(() => { REC.on = on; REC.t = 0; document.body.classList.toggle('rec-on', on); $('reccap').classList.toggle('on', on); keys.clear(); state.speed = 0; $('recfade').classList.remove('on'); }, 260); };
+const setRec = on => { $('recfade').classList.add('on'); setTimeout(() => { REC.on = on; REC.t = 0; REC.st = performance.now(); if (!on) recRestoreFov(); document.body.classList.toggle('rec-on', on); $('reccap').classList.toggle('on', on); keys.clear(); state.speed = 0; $('recfade').classList.remove('on'); }, 260); };
 const openArcade = () => { if (ARC.on) return; ARC.on = true; keys.clear(); state.speed = 0; const el = $('arc'), f = $('arcf');
   el.classList.toggle('nogame', ARC.hasGame === false); if (ARC.hasGame !== false && !f.src) f.src = 'sickride/index.html';
   el.classList.add('on'); try { music.pause(); danceMusic.pause(); shopMusic.pause(); ac && ac.suspend(); } catch (e) {} setTimeout(() => { try { f.contentWindow && f.contentWindow.focus(); } catch (e) {} f.focus(); }, 50); };
@@ -1229,9 +1230,15 @@ $('arcx').addEventListener('click', closeArcade);
 $('arcf').addEventListener('load', () => { try { const w = $('arcf').contentWindow, d = w.document; w.addEventListener('keydown', e => { if (e.key === 'Escape') closeArcade(); });
   const st = d.createElement('style'); st.textContent = '#cab{max-width:min(96vw,calc((100vh - 90px) * 640 / 448))!important}'; d.head.appendChild(st); w.focus(); } catch (e) {} }); // the cabinet screen fills the window
 const tryThing = () => { if (REC.on) { setRec(false); return true; } const t = nearThing(); if (!t) return false; if (t.kind === 'deck') setRec(true); else openArcade(); return true; };
-// the top-down view of the spinning record, full screen
-const recCamera = () => { if (!REC.on || !DECK.ready) return; const C = DECK.C, h = .168 * 1.12 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.min(1, camera.aspect);
-  camera.position.set(C.x, C.y + h, C.z); camera.up.set(0, 0, -1); camera.lookAt(C.x, C.y, C.z); camera.up.set(0, 1, 0); };
+// the isometric close-up of the deck, full screen
+const recCamera = () => { if (!REC.on || !DECK.ready) return; const C = DECK.mid, fov = 22, el = (performance.now() - (REC.st || 0)) / 1000, t = Math.min(1, el / .9), e = 1 - Math.pow(1 - t, 3);
+  /* an isometric three-quarter view from the customer side, front right, the whole deck in frame; a narrow lens keeps it flat */
+  const yaw = THREE.MathUtils.degToRad(38), pit = THREE.MathUtils.degToRad(34 + (1 - e) * 10), R = .3 / Math.tan(THREE.MathUtils.degToRad(fov / 2)) / Math.min(1, camera.aspect * .85) * (1 + (1 - e) * .15);
+  if (camera.fov !== fov) { REC.fov0 = REC.fov0 || camera.fov; camera.fov = fov; camera.updateProjectionMatrix(); }
+  const yaw2 = yaw + Math.sin(el * .25) * .05; /* a slow drift so it breathes */
+  camera.position.set(C.x + Math.sin(yaw2) * Math.cos(pit) * R, C.y + Math.sin(pit) * R, C.z + Math.cos(yaw2) * Math.cos(pit) * R);
+  camera.up.set(0, 1, 0); camera.lookAt(C.x, C.y + .01, C.z); };
+const recRestoreFov = () => { if (REC.fov0) { camera.fov = REC.fov0; REC.fov0 = 0; camera.updateProjectionMatrix(); } };
 
 // ---------- the S.C. barrel: kick it and the Captain's shooting gallery opens ----------
 const SCB = { pos: new THREE.Vector3(5.6, 0, 9.4), g: new THREE.Group(), ready: false, wob: 0, cd: 0 };
@@ -1741,7 +1748,7 @@ const player = new THREE.Group(); scene.add(player);
 let mixer, actions = {}, current = null, spine = null, model;
 const state = { mode: 'loco', move: null, moveT: 0, hitDone: false, yaw: 0, speed: 0, hits: 0, hp: 100, solved: 0, asked: 0 };
 
-const loader = new GLTFLoader();
+const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 const onModel = gltf => {
   model = gltf.scene;
   model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } if (o.isBone && !spine && /Spine1?$/.test(o.name)) spine = o; if (o.isBone && /LeftHand$/.test(o.name)) rHand = o; });
