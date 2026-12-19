@@ -181,6 +181,22 @@ body.gal-on #hud,body.gal-on #keys,body.gal-on #keystog,body.gal-on #rpanels,bod
 #pickp.on{opacity:1;transform:translate(-50%,-100%)}
 #pickp kbd{font:400 12px/1 "Rubik Mono One",sans-serif;background:var(--org);color:#1a1030;border-radius:999px;padding:7px 9px}
 #pickp span{font-size:13px;color:var(--ink)}
+#reccap{position:fixed;left:50%;bottom:26px;transform:translate(-50%,8px);display:flex;align-items:center;gap:14px;padding:10px 18px 10px 10px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;z-index:40}
+#reccap.on{opacity:1;transform:translate(-50%,0)}
+#reccap kbd{font:400 12px/1 "Rubik Mono One",sans-serif;background:var(--org);color:#1a1030;border-radius:999px;padding:7px 9px}
+#reccap b{font:400 13px/1 "Rubik Mono One",sans-serif;color:var(--ink);letter-spacing:.04em}
+#reccap span{font-size:13px;color:var(--ink);opacity:.75}
+#recfade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:39}
+#recfade.on{opacity:1}
+body.rec-on #hud,body.rec-on #keys,body.rec-on #keystog,body.rec-on #rpanels,body.rec-on #say,body.rec-on #pickp{opacity:0!important;pointer-events:none}
+#arc{position:fixed;inset:0;background:#000;z-index:60;display:none;align-items:center;justify-content:center}
+#arc.on{display:flex}
+#arc iframe{width:100%;height:100%;border:0;background:#000}
+#arcx{position:absolute;top:14px;right:14px;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;cursor:pointer;z-index:2;color:var(--ink);font-size:13px;border:0}
+#arcx kbd{font:400 12px/1 "Rubik Mono One",sans-serif;background:var(--org);color:#1a1030;border-radius:999px;padding:7px 9px}
+#arcmsg{display:none;flex-direction:column;align-items:center;gap:12px;padding:28px 36px;border-radius:22px;text-align:center;color:var(--ink)}
+#arcmsg b{font:400 22px/1.1 "Rubik Mono One",sans-serif;letter-spacing:.04em}
+#arc.nogame #arcmsg{display:flex} #arc.nogame iframe{display:none}
 /* music control, under the score */
 #music{position:absolute;right:16px;top:86px;display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;pointer-events:auto;width:290px}
 #mtog,.sw{flex:none;width:44px;height:26px;border-radius:999px;border:0;padding:0;background:#ffffff26;box-shadow:inset 0 0 0 1px #ffffff33;cursor:pointer;position:relative;transition:background .15s}
@@ -239,6 +255,8 @@ body.gal-on #hud,body.gal-on #keys,body.gal-on #keystog,body.gal-on #rpanels,bod
  <div id="say" class="glass"><b class="dot">猫 CAT</b><span id="sayt"></span></div>
  <div id="povflash"></div>
  <div id="gal"><div class="glass galhud"><svg class="gmark" viewBox="0 0 46 46" aria-hidden="true"><rect width="46" height="46" rx="12" fill="#fff"/><circle cx="23" cy="23" r="11" fill="none" stroke="#000" stroke-width="3"/><circle cx="23" cy="23" r="3.5" fill="#000"/><path d="M23 6v8M23 32v8M6 23h8M32 23h8" stroke="#000" stroke-width="3"/></svg><div class="gw"><b>SKULLS</b><span class="kana">頭蓋 · スカル</span></div><em id="galn">0 / 10</em></div><div id="galmsg" class="glass"></div><div id="galx"><i></i></div><div class="galhint glass dot">Move: WASD · Run: Shift · Aim: mouse · Fire: click or Space · Leave: Esc</div></div>
+ <div id="recfade"></div><div id="reccap" class="glass"><kbd>E</kbd><b>FACES</b><span>Heavy Hangs the Head · white vinyl · 33⅓</span></div>
+ <div id="arc"><button id="arcx" class="glass"><kbd>ESC</kbd>Step away from the cabinet</button><div id="arcmsg" class="glass"><b>SICK RIDE</b><span>Insert coin. The cartridge is on its way.</span></div><iframe id="arcf" title="SICK RIDE" allow="autoplay; fullscreen"></iframe></div>
  <div id="pickp" class="glass"><kbd>E</kbd><span class="dot" id="pickt">Pick up data chip 拾う</span></div>
  <div id="rpanels">
  <div id="music" class="glass min">
@@ -528,7 +546,7 @@ const shopTick = [];
     const lab = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .017, 20), new THREE.MeshStandardMaterial({ color: [0xff5a3c, 0xcafe04, 0x4fd8ff][(Math.random() * 3) | 0], roughness: .6 })); lab.position.copy(pl.position); g.add(lab);
     const arm = new THREE.Mesh(new THREE.BoxGeometry(.012, .012, .22), silver); arm.position.set(.15, .12, -.02); arm.rotation.y = .35; g.add(arm);
     shopTick.push(t => { pl.rotation.y = lab.rotation.y = t * 3.5; }); return g; };
-  turntable(x0 + .45, 1.0, cz + .1, Math.PI / 2); turntable(x0 + 1.4, 1.0, z0 + 1.55);
+  turntable(x0 + .45, 1.0, cz + .1, Math.PI / 2); // the front counter's deck is the pink one, loaded with the props
   { const rr = new THREE.Group(); rr.position.set(x0 + .45, 1.0, cz + 1.25); rr.rotation.y = Math.PI / 2; scene.add(rr);
     const body = new THREE.Mesh(new THREE.BoxGeometry(.5, .55, .2), silver); body.position.y = .3; rr.add(body);
     const side = new THREE.Mesh(new THREE.BoxGeometry(.52, .57, .16), new THREE.MeshStandardMaterial({ color: 0x5a3418, roughness: .5 })); side.position.set(0, .3, -.03); rr.add(side);
@@ -557,19 +575,7 @@ const shopTick = [];
       add(new THREE.BoxGeometry(pw + 2 * (m + b), ph + 2 * (m + b), .05), fMat, fx, fy, wz - .025);
       if (matted) add(new THREE.PlaneGeometry(pw + 2 * m, ph + 2 * m), mat, fx, fy, wz - .052, 0, Math.PI, 0, false);
       add(new THREE.PlaneGeometry(pw, ph), new THREE.MeshStandardMaterial({ map: t, roughness: .5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .22 }), fx, fy, wz - .055, 0, Math.PI, 0, false); }); }
-  // listening stations on the right wall: shelf, turntable, a small CRT showing a waveform, headphones on a hook
-  const waveMat = new THREE.ShaderMaterial({ uniforms: { t: wetUniforms.time }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `varying vec2 vUv; uniform float t; void main(){ float y = .5 + .28 * sin(vUv.x * 40. + t * 6.) * sin(vUv.x * 7. - t * 2.) * (.6 + .4 * sin(t * 3.)); float l = smoothstep(.03, .0, abs(vUv.y - y));
-      float scan = .8 + .2 * sin(vUv.y * 300.); vec3 c = vec3(.25, 1.2, 1.4) * l + vec3(.02, .06, .07); gl_FragColor = vec4(c * scan, 1.); }` });
-  [cz - .9, cz + 1.4].forEach(sz => {
-    add(new THREE.BoxGeometry(.55, .05, 1.0), steelDk, x1 - .3, 1.0, sz); add(new THREE.BoxGeometry(.04, .3, .04), steelDk, x1 - .1, .85, sz - .4); add(new THREE.BoxGeometry(.04, .3, .04), steelDk, x1 - .1, .85, sz + .4);
-    turntable(x1 - .3, 1.025, sz, -Math.PI / 2); solid(x1 - .3, sz, .6, 1.0);
-    const crt = add(new THREE.BoxGeometry(.38, .34, .4), new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: .6 }), x1 - .25, 1.9, sz - .1);
-    add(new THREE.PlaneGeometry(.29, .24), waveMat, x1 - .46, 1.9, sz - .1, 0, -Math.PI / 2, 0, false);
-    add(new THREE.BoxGeometry(.3, .03, .03), steelDk, x1 - .16, 1.71, sz - .1);
-    const hp = new THREE.Group(); hp.position.set(x1 - .12, 1.55, sz + .32); hp.rotation.y = -Math.PI / 2; scene.add(hp);
-    const band = new THREE.Mesh(new THREE.TorusGeometry(.1, .012, 8, 24, Math.PI), blackP); hp.add(band);
-    [-.1, .1].forEach(o => { const cup = new THREE.Mesh(new THREE.CylinderGeometry(.055, .055, .04, 20).rotateZ(Math.PI / 2), silver); cup.position.set(o, -.02, 0); hp.add(cup); }); });
+  // (the listening stations that stood on the right wall made way for the SICK RIDE cabinet)
   // the shopfront: steel frame, a big window, a transom, and the glass door standing open on the right
   const fz = z0 + .05, doorX0 = x1 - 2.0;
   add(new THREE.PlaneGeometry(doorX0 - x0 - .55, 2.9), glass, (x0 + .5 + doorX0) / 2, 1.5, fz, 0, 0, 0, false); solid((x0 + doorX0) / 2, fz, doorX0 - x0, .25);
@@ -1077,7 +1083,8 @@ function updateChips(dt) {
     const done = () => { c.body.removeFromParent(); c.live = false; c.t = 25; c.g.visible = false; if (c.kind === 'bag') { startTrip(); unlockDance(MOVES.find(m => m.trip)); } else { c.got = true; chipCount++; $('chipn').textContent = chipCount + '/5'; unlockDance(c.dance); } };
     if (picking.grabbed && tt >= picking.m.goneT) { done(); spark(player.position.clone().add(new THREE.Vector3(0, 1, 0))); picking = null; }
     else if (state.mode !== 'move' || state.move !== picking.m) { if (!picking.grabbed) c.held = false; else done(); picking = null; } }
-  const nc = state.mode === 'loco' ? nearChip() : null; $('pickp').classList.toggle('on', !!nc);
+  const nc = state.mode === 'loco' ? nearChip() : null, nt = nc ? null : nearThing(); $('pickp').classList.toggle('on', !!(nc || nt));
+  if (nt) { $('pickt').textContent = nt.label; const sp = nt.at.clone(); sp.y += .35; sp.project(camera); const el = $('pickp'); el.style.left = THREE.MathUtils.clamp((sp.x * .5 + .5) * innerWidth, 120, innerWidth - 120) + 'px'; el.style.top = THREE.MathUtils.clamp((-sp.y * .5 + .5) * innerHeight, 60, innerHeight - 20) + 'px'; }
   if (nc) { $('pickt').textContent = nc.kind === 'bag' ? 'Pick up the bag 袋' : 'Pick up data chip 拾う';
     const sp = nc.home.clone(); sp.y += .55; sp.project(camera); const el = $('pickp');
     el.style.left = THREE.MathUtils.clamp((sp.x * .5 + .5) * innerWidth, 120, innerWidth - 120) + 'px'; el.style.top = THREE.MathUtils.clamp((-sp.y * .5 + .5) * innerHeight, 60, innerHeight - 20) + 'px'; }
@@ -1152,6 +1159,78 @@ function updateChimp(dt) {
   const want = inside ? THREE.MathUtils.clamp(Math.atan2(player.position.x - P.x, player.position.z - P.z), -.7, .7) : 0;
   chimp.yaw += (want - chimp.yaw) * Math.min(1, dt * 2); chimp.g.rotation.y = chimp.yaw;
 }
+
+// ---------- Found Sound's front-counter deck: the pink turntable, a chrome arm, and FACES spinning on white vinyl ----------
+const DECK = { g: new THREE.Group(), ready: false, C: new THREE.Vector3(), rec: null, k: .29 };
+DECK.g.position.set(SHOP.x0 + 1.5, 1.0, SHOP.z0 + 1.55); DECK.g.rotation.y = -Math.PI / 2; /* platter on the customer's left, arm at the back right, slider front right (as an SL-1200) */ DECK.g.scale.setScalar(DECK.k); scene.add(DECK.g);
+const recordTexture = () => { // white vinyl, grooves with a lead-in and run-out, and a label: FACES by Heavy Hangs the Head
+  const N = 1024, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), R = N / 2;
+  x.translate(R, R);
+  const g0 = x.createRadialGradient(0, 0, R * .3, 0, 0, R); g0.addColorStop(0, '#f3f1ec'); g0.addColorStop(1, '#e6e3dc'); x.fillStyle = g0; x.beginPath(); x.arc(0, 0, R, 0, 7); x.fill();
+  for (let r = R * .36; r < R * .97; r += 1.6) { const band = (r > R * .62 && r < R * .64) || (r > R * .79 && r < R * .805); x.strokeStyle = band ? 'rgba(255,255,255,.9)' : `rgba(150,145,138,${.06 + Math.random() * .1})`; x.lineWidth = band ? 2.2 : 1; x.beginPath(); x.arc(0, 0, r, 0, 7); x.stroke(); }
+  x.strokeStyle = 'rgba(120,115,108,.35)'; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, R * .985, 0, 7); x.stroke();
+  // the label
+  const L = R * .33; const lg = x.createRadialGradient(0, 0, 0, 0, 0, L); lg.addColorStop(0, '#2a0d12'); lg.addColorStop(1, '#14070a'); x.fillStyle = lg; x.beginPath(); x.arc(0, 0, L, 0, 7); x.fill();
+  x.strokeStyle = '#d9b77a'; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, L - 10, 0, 7); x.stroke();
+  x.fillStyle = '#efe6d2'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '400 58px "Rubik Mono One", sans-serif'; x.fillText('FACES', 0, -6);
+  const arc = (t, rad, size, flip) => { x.save(); x.font = `600 ${size}px "Rubik", sans-serif`; const chars = [...t], w = chars.map(ch => x.measureText(ch).width + size * .12), tot = w.reduce((p, q) => p + q, 0) / rad; let a = -tot / 2;
+    for (let i = 0; i < chars.length; i++) { const da = w[i] / rad; x.save(); x.rotate(flip ? -(a + da / 2) : a + da / 2); x.translate(0, flip ? rad : -rad); x.fillText(chars[i], 0, 0); x.restore(); a += da; } x.restore(); };
+  arc('HEAVY HANGS THE HEAD', L - 42, 24, false);
+  arc('SIDE A · 33⅓', L - 30, 18, true);
+  x.fillStyle = '#d9b77a'; x.font = '600 16px "Rubik", sans-serif'; x.fillText('white vinyl', 0, 50);
+  x.fillStyle = '#111'; x.beginPath(); x.arc(0, 0, 9, 0, 7); x.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const loadDeck = () => Promise.all(['deck-model.txt', 'arm-model.txt'].map(f => loadB64(f).then(b => new Promise((res, rej) => loader.parse(b, '', res, rej))))).then(([dk, am]) => {
+  const d = dk.scene; d.position.y = .238; d.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); DECK.g.add(d);
+  // the record sits on the platter, the spindle poking through
+  const C = new THREE.Vector3(.024, .238 + .212, .19), rec = new THREE.Group(), tex = recordTexture(), lt = tex.clone(); lt.repeat.set(.34, .34); lt.offset.set(.33, .33); lt.needsUpdate = true;
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(.58, .58, .012, 96), new THREE.MeshStandardMaterial({ color: 0xdedbd4, roughness: .5 })); body.castShadow = body.receiveShadow = true; rec.add(body);
+  const top = new THREE.Mesh(new THREE.CircleGeometry(.58, 96).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tex, color: 0xcfcfcf, roughness: .38, metalness: .02, envMapIntensity: .6 })); top.position.y = .0062; top.receiveShadow = true; rec.add(top);
+  const lab = new THREE.Mesh(new THREE.CircleGeometry(.58 * .34, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: lt, color: 0x8a8a8a, roughness: 1, metalness: 0, envMapIntensity: .15 })); lab.position.y = .0066; rec.add(lab); // a matte paper label
+  rec.position.copy(C); DECK.g.add(rec); DECK.rec = rec;
+  // the tonearm: pivot on the back corner, swung in so the needle rests partway across the record
+  const P = new THREE.Vector2(-.45, -.68), Cc = new THREE.Vector2(C.x, C.z), u = new THREE.Vector2(.72, -.7).normalize(), T = Cc.clone().addScaledVector(u, .36); // needle front right of the spindle, partway in
+  const dv = T.clone().sub(P), L = dv.length(), mx = 1.42, mz = .26, sA = L / Math.hypot(mx, mz), phi = Math.atan2(mz, mx) - Math.atan2(dv.y, dv.x);
+  const piv = new THREE.Group(), a = am.scene; a.position.set(.52, .327, 0); a.traverse(o => { if (o.isMesh) o.castShadow = true; }); piv.add(a);
+  piv.scale.setScalar(sA); piv.rotation.y = phi; piv.position.set(P.x, C.y + .009 - .278 * sA, P.y); DECK.g.add(piv);
+  DECK.g.updateMatrixWorld(true); rec.getWorldPosition(DECK.C); DECK.ready = true;
+}).catch(e => console.error('deck', e));
+// the stickered skate bench outside, its back against the shop window
+const BENCH = new THREE.Group(); BENCH.position.set(21.2, 0, SHOP.z0 - .42); BENCH.rotation.y = Math.PI; scene.add(BENCH); solid(21.2, SHOP.z0 - .42, 1.85, .78);
+const loadBench = () => loadB64('bench-model.txt').then(b => loader.parse(b, '', gltf => {
+  const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = .95 / (bb.max.y - bb.min.y); m.scale.setScalar(k); m.position.y = -bb.min.y * k; m.position.z = -(bb.min.z + bb.max.z) / 2 * k;
+  m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); BENCH.add(m);
+}, e => console.error('bench', e))).catch(e => console.error('bench', e));
+// the SICK RIDE cabinet in the back corner, where the listening stations used to be
+const ARC = { g: new THREE.Group(), ready: false, front: new THREE.Vector3(), on: false, hasGame: null };
+ARC.g.position.set(SHOP.x1 - .5, 0, SHOP.z0 + (SHOP.z1 - SHOP.z0) / 2 + 1.4); ARC.g.rotation.y = -Math.PI / 2; scene.add(ARC.g); solid(SHOP.x1 - .5, ARC.g.position.z, .95, .82);
+ARC.front.set(ARC.g.position.x - 1.0, 0, ARC.g.position.z);
+const loadArcade = () => loadB64('arcade-model.txt').then(b => loader.parse(b, '', gltf => {
+  const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = 1.85 / (bb.max.y - bb.min.y); m.scale.setScalar(k); m.position.y = -bb.min.y * k;
+  m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); ARC.g.add(m);
+  const glow = new THREE.PointLight(0xff4fd8, 1.6, 2.6, 2); glow.position.set(0, 1.45, .6); ARC.g.add(glow); ARC.ready = true;
+}, e => console.error('arcade', e))).catch(e => console.error('arcade', e));
+fetch('sickride/index.html', { method: 'HEAD' }).then(r => ARC.hasGame = r.ok).catch(() => ARC.hasGame = false);
+// what Karen can use with E, besides picking things up
+const REC = { on: false, t: 0 };
+const nearThing = () => {
+  if (state.mode !== 'loco' || REC.on || ARC.on) return null; const P = player.position;
+  if (DECK.ready && inShop(P) && Math.hypot(P.x - DECK.C.x, P.z - DECK.C.z) < 1.35 && P.z > DECK.C.z) return { kind: 'deck', label: 'Look at the record 見る', at: DECK.C };
+  if (ARC.ready && Math.hypot(P.x - ARC.front.x, P.z - ARC.front.z) < 1.0) return { kind: 'arcade', label: 'Play SICK RIDE 遊ぶ', at: tmpA.set(ARC.g.position.x - .3, 1.6, ARC.g.position.z) };
+  return null; };
+const tmpA = new THREE.Vector3();
+const setRec = on => { $('recfade').classList.add('on'); setTimeout(() => { REC.on = on; REC.t = 0; document.body.classList.toggle('rec-on', on); $('reccap').classList.toggle('on', on); keys.clear(); state.speed = 0; $('recfade').classList.remove('on'); }, 260); };
+const openArcade = () => { if (ARC.on) return; ARC.on = true; keys.clear(); state.speed = 0; const el = $('arc'), f = $('arcf');
+  el.classList.toggle('nogame', ARC.hasGame === false); if (ARC.hasGame !== false && !f.src) f.src = 'sickride/index.html';
+  el.classList.add('on'); try { music.pause(); danceMusic.pause(); shopMusic.pause(); ac && ac.suspend(); } catch (e) {} setTimeout(() => { try { f.contentWindow && f.contentWindow.focus(); } catch (e) {} f.focus(); }, 50); };
+const closeArcade = () => { if (!ARC.on) return; ARC.on = false; const f = $('arcf'); f.removeAttribute('src'); $('arc').classList.remove('on'); try { ac && ac.resume(); } catch (e) {} musicLive && musicOn && music.play().catch(() => {}); clock.getDelta(); renderer.domElement.focus(); };
+$('arcx').addEventListener('click', closeArcade);
+$('arcf').addEventListener('load', () => { try { $('arcf').contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape') closeArcade(); }); } catch (e) {} });
+const tryThing = () => { if (REC.on) { setRec(false); return true; } const t = nearThing(); if (!t) return false; if (t.kind === 'deck') setRec(true); else openArcade(); return true; };
+// the top-down view of the spinning record, full screen
+const recCamera = () => { if (!REC.on || !DECK.ready) return; const C = DECK.C, h = .168 * 1.12 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.min(1, camera.aspect);
+  camera.position.set(C.x, C.y + h, C.z); camera.up.set(0, 0, -1); camera.lookAt(C.x, C.y, C.z); camera.up.set(0, 1, 0); };
 
 // ---------- the S.C. barrel: kick it and the Captain's shooting gallery opens ----------
 const SCB = { pos: new THREE.Vector3(5.6, 0, 9.4), g: new THREE.Group(), ready: false, wob: 0, cd: 0 };
@@ -1460,7 +1539,7 @@ function updateSammy(dt) {
     } else if (sam.t > (sam.state === 'bow' ? 4.2 : 4.0)) { sam.state = 'idle'; sam.t = 0; samPlay('idle', .5); }
     // pacing: with nobody around he wanders the pavement outside the shop, pausing at each spot
     if (sam.state === 'idle' && dK > 7) { sam.paceT -= dt;
-      if (sam.paceT <= 0) { for (let k = 0; k < 8; k++) { const gx = rnd(17.6, 25.2), gz = rnd(17.4, 20.3); if (Math.hypot(gx - P.x, gz - P.z) > 1.8) { sam.goal.set(gx, 0, gz); break; } } sam.state = 'return'; sam.t = 0; samPlay('walk', .4); }
+      if (sam.paceT <= 0) { for (let k = 0; k < 8; k++) { const gx = rnd(17.6, 25.2), gz = rnd(17.4, 19.8); if (gx > 19.9 && gx < 22.5 && gz > 19.3) continue; /* keep off the bench */ if (Math.hypot(gx - P.x, gz - P.z) > 1.8) { sam.goal.set(gx, 0, gz); break; } } sam.state = 'return'; sam.t = 0; samPlay('walk', .4); }
       else if (Math.hypot(sam.goal.x - P.x, sam.goal.z - P.z) > .8) { sam.state = 'return'; sam.t = 0; samPlay('walk', .4); } }
   }
   else if (sam.state === 'return') { const hx = sam.goal.x - P.x, hz = sam.goal.z - P.z, hd = Math.hypot(hx, hz); turnTo(Math.atan2(hx, hz), 5); P.x += Math.sin(sam.yaw) * 1.05 * dt; P.z += Math.cos(sam.yaw) * 1.05 * dt;
@@ -1707,7 +1786,7 @@ const loadB64 = async url => { const b64 = new TextDecoder().decode(await grab(u
   try {
     const voiceP = Promise.all([...VOICE.map(n => ['head_' + n, n]), ...STR_VOICE.map(n => ['str_' + n, 's_' + n]), ...SFX.map(n => ['sfx_' + n, 'x_' + n])].map(async ([f, n]) => { try { voiceRaw[n] = await grab(`audio/${f}.mp3`); } catch (e) { console.error(e); } }));
     const [kb, ob, sb, tp, tm, cb] = await Promise.all([loadB64('karen-model.txt'), loadB64('oni-model.txt'), loadB64('skull-model.txt'), loadB64('tree_pine-model.txt'), loadB64('tree_maple-model.txt'), loadB64('cat-model.txt')]);
-    loadSCBarrel(); loadDog(); loadChimp();
+    loadSCBarrel(); loadDog(); loadChimp(); loadDeck(); loadArcade(); loadBench();
     Promise.all(['crate', 'drum', 'car', 'hand'].map(n => loadB64('prop_' + n + '-model.txt'))).then(bs => Promise.all(bs.map(b => new Promise((res, rej) => loader.parse(b, '', res, rej))))).then(onProps).catch(e => console.error('props', e));
     loader.parse(cb, '', onCat, e => console.error('cat', e));
     loadB64('sammy-model.txt').then(b => loader.parse(b, '', onSammy, e => console.error('sammy', e)));
@@ -2462,13 +2541,15 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
   if (e.repeat) return;
   if (cineOn) { if ([' ', 'escape', 'enter'].includes(k)) $('cine')._end && $('cine')._end(); return; }
+  if (ARC.on) { if (k === 'escape') closeArcade(); return; }
+  if (REC.on) { if (k === 'e' || k === 'escape' || k === ' ') setRec(false); return; }
   if (gal.on) { keys.add(k); if (k === 'escape') closeGallery(); else if (k === ' ' || k === 'j' || k === 'enter') { if (gal.state === 'clear' && gal.t > 1) closeGallery(); else galFire(); } return; }
   keys.add(k);
   if (head.qs === 'question' && /^[1-4]$/.test(k)) { pick(+k - 1); return; }
   if (k === 'r' && state.mode === 'down') { getUp(); return; }
   if (state.mode === 'down') return;
   const m = MOVES.find(m => m.key === k); if (m) startMove(m);
-  if (k === 'e') tryPick();
+  if (k === 'e') { if (!tryThing()) tryPick(); }
   if (k === 'c') setKeysOpen(document.body.classList.contains('keys-off'));
   if (k === 'h') { rainOn = !rainOn; applyEnv(false); }
   if (k === 'g') { golden = !golden; applyEnv(); }
@@ -2653,14 +2734,15 @@ function update(dt) {
     shopMix += ((inside ? 1 : 0) - shopMix) * Math.min(1, dt * 3); const L = golden ? LOOK.gold : LOOK.night; hemi.intensity = L.hemi[2] * (1 - .6 * shopMix); sun.intensity = L.sun[1] * (1 - .75 * shopMix); rimLight.intensity = .55 * (1 - .8 * shopMix); }
   shopTick.forEach(f => f(performance.now() / 1000));
   if (shake > 0) { shake -= dt; camera.position.x += rnd(-1, 1) * shake * .4; camera.position.y += rnd(-1, 1) * shake * .4; }
-  camera.lookAt(focus);
+  camera.lookAt(focus); recCamera();
+  if (DECK.rec) DECK.rec.rotation.y -= dt * 3.49; // 33⅓ rpm
   sun.position.set(player.position.x + sunOff.x, sunOff.y, player.position.z + sunOff.z); sun.target.position.copy(player.position);
   if (sunDisc.visible) sunDisc.position.copy(camera.position).addScaledVector(sunOff.clone().normalize(), 180);
   updateBars();
 }
 
 const clock = new THREE.Clock();
-renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 1 / 20); if (gal.on) { if (gal.built) { updateGallery(dt); gal.composer.render(dt); } return; } update(dt); karenUpdate(dt);
+renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 1 / 20); if (ARC.on) return; if (gal.on) { if (gal.built) { updateGallery(dt); gal.composer.render(dt); } return; } update(dt); karenUpdate(dt);
   mosh.enabled = false; composer.render(dt); }); // the glitch now lives on the Head alone
 camera.position.set(0, 3, -6); camera.lookAt(0, 1, 0);
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
@@ -2670,7 +2752,7 @@ const hot = window.claude?.hot;
 hot?.snapshot(() => ({ x: player.position.x, z: player.position.z, yaw: state.yaw, cam }));
 const restore = d => { if (d && typeof d.x === 'number') { player.position.set(d.x, 0, d.z); state.yaw = d.yaw || 0; if (d.cam) Object.assign(cam, d.cam); } };
 hot ? hot.ready(restore) : restore(hot?.data);
-window.__k = { chimp, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
+window.__k = { chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
 }
 </script>
 </body></html>
