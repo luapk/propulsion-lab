@@ -607,6 +607,9 @@ const shopTick = [];
     const pg = new THREE.PlaneGeometry(.86, 1.15, 6, 8), pp = pg.attributes.position; for (let i = 0; i < pp.count; i++) pp.setZ(i, Math.sin(pp.getX(i) * 8 - pp.getY(i) * 6) * .004);
     pg.computeVertexNormals(); add(pg, new THREE.MeshStandardMaterial({ map: pt, roughness: .55, side: THREE.FrontSide }), x0 + 2.52, 1.5, fz - .012, 0, Math.PI, -.025, false);
     add(new THREE.PlaneGeometry(.86, 1.15), new THREE.MeshStandardMaterial({ color: 0xd8d4c8, roughness: .9 }), x0 + 2.52, 1.5, fz - .006, 0, 0, .025, false); }
+  // the brainwash mural: Curt Merlo's sticker art, blown up as vinyl on the outside of the window, above the bench
+  { const mt = texL.load('tex/mural_brainwash.png'); mt.colorSpace = THREE.SRGBColorSpace; mt.anisotropy = 8;
+    add(new THREE.PlaneGeometry(2.3, 2.3 * 879 / 1385), new THREE.MeshStandardMaterial({ map: mt, alphaTest: .4, roughness: .5, side: THREE.FrontSide }), x0 + 5.5, 1.78, fz - .01, 0, Math.PI, 0, false); }
   // the awning outside, Found Sound's script logo across it
   const awn = add(new THREE.BoxGeometry(W - .4, 1.6, .05), new THREE.MeshStandardMaterial({ color: 0x15171b, roughness: .85 }), cx, 3.75, z0 - .45, .55, 0, 0);
   const logoT = texL.load('tex/fs_logo.png'); logoT.colorSpace = THREE.SRGBColorSpace; logoT.anisotropy = 8;
@@ -1229,7 +1232,14 @@ const loadDeck = () => Promise.all(['deck-model.txt', 'arm-model.txt'].map(f => 
   { /* the band photo, now a small polaroid lying on the counter beside the deck */ const pg = new THREE.Group(), tl = new THREE.TextureLoader(), ph = tl.load('tex/frame_band.jpg'); ph.colorSpace = THREE.SRGBColorSpace; ph.anisotropy = 8;
     const card = new THREE.Mesh(new THREE.BoxGeometry(.088, .0016, .107), new THREE.MeshStandardMaterial({ color: 0xf1eee6, roughness: .75 })); card.castShadow = card.receiveShadow = true; pg.add(card);
     const pic = new THREE.Mesh(new THREE.PlaneGeometry(.079, .079).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: ph, roughness: .35, metalness: 0 })); pic.position.set(0, .0009, -.0085); pg.add(pic);
-    pg.position.set(SHOP.x0 + 1.5 + .36, 1.0 + .0009, SHOP.z0 + 1.62); pg.rotation.y = .42; scene.add(pg); DECK.pol = pg.position; }
+    pg.position.set(SHOP.x0 + 1.5 + .36, 1.0 + .0009, SHOP.z0 + 1.62); pg.rotation.y = .42; scene.add(pg); DECK.pol = pg.position;
+    /* a loose pile of Found Sound stickers on the counter */ const st = tl.load('tex/sticker_fs.png'); st.colorSpace = THREE.SRGBColorSpace; st.anisotropy = 8;
+    const sm = new THREE.MeshStandardMaterial({ map: st, alphaTest: .45, roughness: .32, metalness: 0, side: THREE.DoubleSide }), sg = new THREE.PlaneGeometry(.096, .1).rotateX(-Math.PI / 2);
+    for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(sg, sm), loose = i > 6; m.position.set(SHOP.x0 + .99 + (loose ? (i === 7 ? .1 : -.04) : rnd(-.008, .008)), 1.0 + .0006 + (loose ? 0 : i * .0011), SHOP.z0 + 1.62 + (loose ? (i === 7 ? .07 : .11) : rnd(-.008, .008))); m.rotation.y = loose ? rnd(-1.2, 1.2) : rnd(-.35, .35) + .2; m.receiveShadow = true; m.castShadow = i === 6; scene.add(m); }
+    /* Gravity's Marathon, the Atticus Tugbeard anthology, face up */ const bt = tl.load('tex/book_gravity.jpg'); bt.colorSpace = THREE.SRGBColorSpace; bt.anisotropy = 8;
+    const edge = new THREE.MeshStandardMaterial({ color: 0xece4d2, roughness: .9 }), spine = new THREE.MeshStandardMaterial({ color: 0x2c2c34, roughness: .6 }), back = new THREE.MeshStandardMaterial({ color: 0x3a3a44, roughness: .6 });
+    const bk = new THREE.Mesh(new THREE.BoxGeometry(.136, .018, .205), [edge, spine, back, back, edge, edge]); bk.position.set(SHOP.x0 + 2.24, 1.0 + .009, SHOP.z0 + 1.66); bk.rotation.y = -.28;
+    const cov = new THREE.Mesh(new THREE.PlaneGeometry(.136, .205).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: bt, roughness: .42 })); cov.position.y = .0092; bk.add(cov); /* the cover's top edge faces away from the customer */ bk.castShadow = bk.receiveShadow = true; scene.add(bk); }
   // the tonearm: pivot on the back corner, swung in so the needle rests partway across the record
   const P = new THREE.Vector2(-.45, -.68), Cc = new THREE.Vector2(C.x, C.z), u = new THREE.Vector2(.72, -.7).normalize(), T = Cc.clone().addScaledVector(u, .36); // needle front right of the spindle, partway in
   const dv = T.clone().sub(P), L = dv.length(), mx = 1.42, mz = .26, sA = L / Math.hypot(mx, mz), phi = Math.atan2(mz, mx) - Math.atan2(dv.y, dv.x);
