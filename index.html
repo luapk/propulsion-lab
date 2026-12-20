@@ -3251,7 +3251,7 @@ function update(dt) {
   player.position.addScaledVector(fwd, state.speed * dt);
   { /* Karen's footsteps: recorded slipper-on-concrete steps, cadence from her speed, a sprint set when she runs */ const sp = state.speed;
     if (state.mode === 'loco' && sp > .5 && !REC.on && !VEND.on && !PLQ.on) { KSTEP.t -= dt; if (KSTEP.t <= 0) { const run = sp > 2.6; KSTEP.t = run ? .3 : Math.max(.36, .78 - sp * .16); KSTEP.i = (KSTEP.i + 1 + (Math.random() * 2 | 0)) % (run ? 7 : 8);
-      const at = player.position.clone(); at.y = .05; playSfx((run ? 'kstep_r' : 'kstep_w') + (KSTEP.i + 1), at, rnd(.95, 1.05), (run ? .5 : .42) * (pov.t > 0 ? .5 : 1), [1.5, 18]); } } else KSTEP.t = .08; }
+      const at = player.position.clone(); at.y = .05; playSfx((run ? 'kstep_r' : 'kstep_w') + (KSTEP.i + 1), at, rnd(.95, 1.05), (run ? .25 : .21) * (pov.t > 0 ? .5 : 1), [1.5, 18]); } } else KSTEP.t = .08; }
   { const p = player.position, shopLane = p.x > SHOP.x1 - 1.95 && p.x < SHOP.x1 - .6;
     const zMax = inShop(p) || (shopLane && p.z > 18.5) ? SHOP.z1 - .35 : p.x < -15.8 ? 20.3 : LIM; /* the vending machine's corner pocket runs right up to the north wall */
     const xMax = p.z > 11.5 ? SHOP.x1 - .35 : LIM, xMin = p.z > SHOP.z0 + .1 ? SHOP.x0 + .35 : -LIM;
