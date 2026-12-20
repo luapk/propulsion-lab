@@ -2700,7 +2700,7 @@ const loadB64 = async url => { const b64 = new TextDecoder().decode(await grab(u
   try {
     const voiceP = Promise.all([...VOICE.map(n => ['head_' + n, n]), ...STR_VOICE.map(n => ['str_' + n, 's_' + n]), ...SFX.map(n => ['sfx_' + n, 'x_' + n])].map(async ([f, n]) => { try { voiceRaw[n] = await grab(`audio/${f}.mp3`); } catch (e) { console.error(e); } }));
     const [kb, ob, sb, tp, tm, cb] = await Promise.all([loadB64('karen-model.txt'), loadB64('oni-model.txt'), loadB64('skull-model.txt'), loadB64('tree_pine-model.txt'), loadB64('tree_maple-model.txt'), loadB64('cat-model.txt')]);
-    loadSCBarrel(); loadDog(); loadChimp(); loadDeck(); loadArcade(); loadBench(); loadPriest(); loadVend(); loadBiz(); loadKeyring(); loadBagModel(); setTimeout(shopTidy, 9000); setTimeout(shopTidy, 24000);
+    loadSCBarrel(); loadDog(); loadChimp(); loadDeck(); loadArcade(); loadBench(); loadPriest(); loadVend(); loadBiz(); loadKeyring(); loadBagModel(); loadB64('furniture-model.txt').then(b => loader.parse(b, '', g => ROOF.loadFurniture(g), e => console.error('furniture', e))).catch(e => console.error('furniture', e)); setTimeout(shopTidy, 9000); setTimeout(shopTidy, 24000);
     Promise.all(['crate', 'drum', 'car', 'hand'].map(n => loadB64('prop_' + n + '-model.txt'))).then(bs => Promise.all(bs.map(b => new Promise((res, rej) => loader.parse(b, '', res, rej))))).then(onProps).catch(e => console.error('props', e));
     loader.parse(cb, '', onCat, e => console.error('cat', e));
     loadB64('sammy-model.txt').then(b => loader.parse(b, '', onSammy, e => console.error('sammy', e)));

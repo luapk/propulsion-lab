@@ -126,18 +126,20 @@ export function buildRoof(scene, opt = {}) {
     const bl = add(new THREE.Mesh(new THREE.BoxGeometry(xs[xs.length - 1] - xs[0], .03, .03), neon(0x40f4ff, 2.4))); bl.position.set((xs[0] + xs[xs.length - 1]) / 2, FY + H - .02, z1 + 1.28); }
 
   // ---------- lounge: booths, armchairs, low tables with candles ----------
-  const weave = tex(256, 256, (x, W, H) => { x.fillStyle = '#7a7680'; x.fillRect(0, 0, W, H); for (let y = 0; y < H; y += 2) for (let xx = 0; xx < W; xx += 2) { const v = ((xx + y) % 4 === 0 ? 18 : -14) + (Math.random() * 16 - 8); x.fillStyle = `rgb(${122 + v},${118 + v},${128 + v})`; x.fillRect(xx, y, 2, 2); } }); weave.wrapS = weave.wrapT = THREE.RepeatWrapping; weave.repeat.set(4, 4);
-  const sofaM = new THREE.MeshStandardMaterial({ map: weave, bumpMap: weave, bumpScale: .6, color: 0xb0aab8, roughness: .92, metalness: 0 }), tableM = new THREE.MeshPhysicalMaterial({ color: 0x1a1d24, roughness: .08, metalness: .4, clearcoat: 1 });
-  const sofa = (x, z, ry, w = 2.2) => { const g = add(new THREE.Group()); const plinth = new THREE.Mesh(new RoundedBoxGeometry(w, .22, .85, 4, .04), dark); plinth.position.y = .11; g.add(plinth); const seat = new THREE.Mesh(new RoundedBoxGeometry(w - .42, .2, .7, 5, .08), sofaM); seat.position.set(0, .3, .04); g.add(seat); const back = new THREE.Mesh(new RoundedBoxGeometry(w - .1, .55, .24, 5, .1), sofaM); back.position.set(0, .62, -.34); g.add(back);
-    for (const s of [-1, 1]) { const arm = new THREE.Mesh(new RoundedBoxGeometry(.22, .5, .85, 5, .09), sofaM); arm.position.set(s * (w / 2 - .11), .4, 0); g.add(arm); } [seat, back].forEach(m => { m.castShadow = true; m.receiveShadow = true; });
-    g.position.set(x, FY, z); g.rotation.y = ry; const c = Math.abs(Math.cos(ry)) > .5; solid(x, z, c ? w : .9, c ? .9 : w); return g; };
-  const table = (x, z, r = .45) => { const g = add(new THREE.Group()); const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .04, 64), tableM); t.position.y = .46; g.add(t); const p = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .44, 8), chrome); p.position.y = .22; g.add(p);
-    const candle = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .08, 12), neon(0xffc070, 2)); candle.position.y = .52; g.add(candle); R.tick.push(t => { candle.material.color.setRGB(2 + Math.sin(t * 9 + x) * .3, 1.4 + Math.sin(t * 23 + z) * .2, .8); }); candle.material = candle.material.clone();
-    g.position.set(x, FY, z); solid(x, z, r * 2, r * 2); return g; };
-  const chair = (x, z, ry) => { const g = add(new THREE.Group()); const s = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [.36, 0], [.4, .04], [.42, .2], [.41, .36], [.37, .4], [0, .41]].map(([r, y]) => new THREE.Vector2(r, y)), 64), sofaM); g.add(s); const b = new THREE.Mesh(new THREE.CylinderGeometry(.44, .44, .5, 64, 1, true, Math.PI * .6, Math.PI * 1.8), sofaM); b.material = sofaM.clone(); b.material.side = THREE.DoubleSide; b.position.y = .62; g.add(b); g.position.set(x, FY, z); g.rotation.y = ry; solid(x, z, .8, .8); return g; };
-  sofa(14.8, -29.0, 0); sofa(16.2, -27.2, -Math.PI / 2, 2.0); table(14.6, -27.6); sofa(-3.6, -29.0, 0, 2.0); sofa(-1.4, -29.0, 0, 2.0); table(-2.5, -27.9, .55);
-  chair(14.0, -23.2, Math.PI * .9); chair(15.6, -22.6, Math.PI * 1.15); table(14.9, -23.9, .4); chair(8.6, -28.2, .2); table(9.4, -28.6, .38);
-
+  /* the lounge furniture is your Meshy set (sofa, armchair, wicker cabana chair, stone coffee table), placed here and swapped in once furniture-model.txt loads.
+     Real-world sizes: three-seat sofa 2.2 m wide, armchair 0.9 m tall, cabana chair 0.95 m tall, coffee table 0.4 m tall. Every model faces +z. */
+  const FURN = { sofa: { by: 'x', v: 2.2 }, arm: { by: 'y', v: .9 }, cabana: { by: 'y', v: .95 }, table: { by: 'y', v: .4 } }; R.furn = [];
+  const place = (kind, x, z, ry, size, sw, sd) => { R.furn.push({ kind, x, z, ry, size }); const c = Math.abs(Math.cos(ry)) > .5; solid(x, z, c ? sw : sd, c ? sd : sw); };
+  const candleAt = (x, z, y) => { const candle = add(new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .08, 16), neon(0xffc070, 2))); candle.material = candle.material.clone(); candle.position.set(x, FY + y + .04, z); R.tick.push(t => { candle.material.color.setRGB(2 + Math.sin(t * 9 + x) * .3, 1.4 + Math.sin(t * 23 + z) * .2, .8); }); };
+  const table = (x, z) => { place('table', x, z, 0, null, 1.0, 1.0); candleAt(x, z, .4); };
+  place('sofa', 14.8, -29.0, 0, null, 2.2, .95); place('sofa', 16.2, -27.0, -Math.PI / 2, 2.0, 2.0, .9); table(14.6, -27.5);
+  place('sofa', -3.4, -29.0, 0, 2.0, 2.0, .9); place('sofa', -1.1, -29.0, 0, 2.0, 2.0, .9); table(-2.3, -27.7);
+  place('cabana', 14.0, -23.1, Math.PI * .9, null, 1.3, 1.1); place('cabana', 15.7, -22.5, Math.PI * 1.15, null, 1.3, 1.1); table(14.9, -24.1);
+  place('arm', 8.4, -28.3, .25, null, .95, 1.05); place('arm', 10.6, -28.4, -.25, null, .95, 1.05); table(9.5, -27.3);
+  R.loadFurniture = gltf => { const src = {}; gltf.scenes.forEach(sc => { src[sc.name] = sc; });
+    R.furn.forEach(f => { const S = src[f.kind]; if (!S) return; const m = S.clone(true); m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), ctr = bb.getCenter(new THREE.Vector3());
+      const spec = FURN[f.kind], k = (f.size || spec.v) / (spec.by === 'x' ? sz.x : sz.y); m.scale.multiplyScalar(k); m.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k);
+      m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.material) o.material.envMapIntensity = .6; } }); const g = add(new THREE.Group()); g.add(m); g.position.set(f.x, FY, f.z); g.rotation.y = f.ry; }); };
   // ---------- plants: palms and clipped bonsai in steel planters ----------
   const leafT = tex(128, 512, (x, W, H) => { x.clearRect(0, 0, W, H); x.strokeStyle = '#2f6b34'; x.lineWidth = 6; x.beginPath(); x.moveTo(W / 2, H); x.lineTo(W / 2, 0); x.stroke(); for (let i = 0; i < 26; i++) { const y = H - i * 19; x.fillStyle = `hsl(${120 + (i % 3) * 6},45%,${26 + (i % 4) * 4}%)`; x.beginPath(); x.moveTo(W / 2, y); x.quadraticCurveTo(W * .1, y - 20, 0, y - 34 + i); x.lineTo(W / 2, y - 8); x.fill(); x.beginPath(); x.moveTo(W / 2, y); x.quadraticCurveTo(W * .9, y - 20, W, y - 34 + i); x.lineTo(W / 2, y - 8); x.fill(); } });
   leafT.colorSpace = THREE.SRGBColorSpace; const leafM = new THREE.MeshStandardMaterial({ map: leafT, transparent: true, alphaTest: .4, side: THREE.DoubleSide, roughness: .7 });
