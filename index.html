@@ -809,8 +809,8 @@ const boards = [];
       const draw = () => { x.fillStyle = gr; x.fillRect(19, 19, N - 38, N * .5 - 38); x.fillStyle = '#111'; x.font = '900 46px "Orbitron", sans-serif'; x.fillText('CULTURE MUTATION THROUGH', N / 2, 150); x.fillText('KULTURE SUBVERSION', N / 2, 212);
         x.font = '500 34px "Orbitron", sans-serif'; x.fillText('Acrylic on chrome', N / 2, 300); x.fillText('anwot (2026)', N / 2, 350); pt.needsUpdate = true; };
       const pt = new THREE.CanvasTexture(cv); pt.colorSpace = THREE.SRGBColorSpace; pt.anisotropy = 8; draw(); document.fonts && document.fonts.ready.then(draw);
-      const pl = new THREE.Mesh(new THREE.BoxGeometry(.9, .45, .025), [frameM, frameM, frameM, frameM, new THREE.MeshStandardMaterial({ map: pt, metalness: .75, roughness: .32, envMapIntensity: 1.1 }), frameM]);
-      pl.position.set(0, -y + 1.55, .05); g.add(pl); g.updateMatrixWorld(true); PLAQUES.push(pl.getWorldPosition(new THREE.Vector3())); }
+      const pl = new THREE.Mesh(new THREE.BoxGeometry(.9, .45, .025), [frameM, frameM, frameM, frameM, new THREE.MeshPhysicalMaterial({ map: pt, metalness: .8, roughness: .26, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1.25 }), frameM]);
+      pl.position.set(0, -y + 1.55, .05); g.add(pl); g.updateMatrixWorld(true); { const q = pl.getWorldPosition(new THREE.Vector3()); q.n = new THREE.Vector3(0, 0, 1).applyQuaternion(g.quaternion); q.mesh = pl; PLAQUES.push(q); } }
   }); }
 // neon signs (unlit planes with canvas lettering)
 const sign = (text, sub, col, x, y, z, ry, w = 6) => {
@@ -1315,7 +1315,7 @@ fetch('sickride/index.html', { method: 'HEAD' }).then(r => ARC.hasGame = r.ok).c
 // what Karen can use with E, besides picking things up
 const REC = { on: false, t: 0 };
 const nearThing = () => {
-  if (state.mode !== 'loco' || REC.on || ARC.on) return null; const P = player.position;
+  if (state.mode !== 'loco' || REC.on || ARC.on || PLQ.on) return null; const P = player.position;
   if (DECK.ready && inShop(P) && Math.hypot(P.x - DECK.C.x, P.z - DECK.C.z) < 1.35 && P.z > DECK.C.z) return { kind: 'deck', label: 'Look at the record 見る', at: DECK.C };
   for (let i = 0; i < PLAQUES.length; i++) { const q = PLAQUES[i]; if (Math.hypot(P.x - q.x, P.z - q.z) < 2.2) return { kind: 'plaque', i, label: 'Read plaque 読む', at: q }; }
   if (ARC.ready && Math.hypot(P.x - ARC.front.x, P.z - ARC.front.z) < 1.0) return { kind: 'arcade', label: 'Play SICK RIDE 遊ぶ', at: tmpA.set(ARC.g.position.x - .3, 1.6, ARC.g.position.z) };
@@ -1329,7 +1329,23 @@ const closeArcade = () => { if (!ARC.on) return; ARC.on = false; const f = $('ar
 $('arcx').addEventListener('click', closeArcade);
 $('arcf').addEventListener('load', () => { try { const w = $('arcf').contentWindow, d = w.document; w.addEventListener('keydown', e => { if (e.key === 'Escape') closeArcade(); });
   const st = d.createElement('style'); st.textContent = '#cab{max-width:min(96vw,calc((100vh - 90px) * 640 / 448))!important}'; d.head.appendChild(st); w.focus(); } catch (e) {} }); // the cabinet screen fills the window
-const tryThing = () => { if (REC.on) { setRec(false); return true; } const t = nearThing(); if (!t) return false; if (t.kind === 'deck') setRec(true); else if (t.kind === 'plaque') karenThink('mural' + (t.i + 1), { pri: 2 }); else openArcade(); return true; };
+/* the plaque close-up: a hard cut to the gold face, rain beading and running down it, a light sliding across; Karen reads it once we're there */
+const PLQ = { on: false, i: 0, t: 0, drops: null, light: null };
+const plqDrops = q => { const g = new THREE.Group(), m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .02, transmission: .92, thickness: .006, ior: 1.33, clearcoat: 1, transparent: true, opacity: .9, envMapIntensity: 1.6 });
+  const tm = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .12, depthWrite: false, blending: THREE.AdditiveBlending }), list = [];
+  for (let k = 0; k < 26; k++) { const r = rnd(.0035, .011), d = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), m); d.scale.set(1, 1.18, .42); const tr = new THREE.Mesh(new THREE.PlaneGeometry(r * 1.1, 1), tm); tr.visible = false;
+    const D = { d, tr, r, x: rnd(-.42, .42), y: rnd(-.2, .21), v: 0, wait: rnd(0, 4), y0: 0 }; D.y0 = D.y; g.add(d, tr); list.push(D); }
+  g.userData.list = list; g.position.z = .0125; q.mesh.add(g); return g; };
+const setPlq = (on, i = PLQ.i) => { $('recfade').classList.add('on'); setTimeout(() => { PLQ.on = on; PLQ.i = i; PLQ.t = 0; const q = PLAQUES[i]; document.body.classList.toggle('rec-on', on); keys.clear(); state.speed = 0; $('recfade').classList.remove('on');
+    if (on) { if (!q.drops) q.drops = plqDrops(q); q.drops.visible = true; if (!PLQ.light) { PLQ.light = new THREE.PointLight(0xffe8c4, .9, 2.4, 2); scene.add(PLQ.light); } PLQ.light.visible = true; karenThink('mural' + (i + 1), { pri: 2, delay: .8 }); }
+    else { if (q.drops) q.drops.visible = false; if (PLQ.light) PLQ.light.visible = false; } }, 200); };
+const plqUpdate = dt => { if (!PLQ.on) return; PLQ.t += dt; const q = PLAQUES[PLQ.i], n = q.n, side = new THREE.Vector3(n.z, 0, -n.x);
+  const d = .66 - Math.min(.08, PLQ.t * .012), drift = Math.sin(PLQ.t * .35) * .04; camera.position.copy(q).addScaledVector(n, d).addScaledVector(side, drift); camera.position.y += .015 + Math.sin(PLQ.t * .5) * .01; camera.up.set(0, 1, 0); camera.lookAt(q.x, q.y, q.z);
+  PLQ.light.position.copy(q).addScaledVector(n, .55).addScaledVector(side, Math.sin(PLQ.t * .7) * .7); PLQ.light.position.y += .3; /* a glint sweeping across the wet gold */
+  for (const D of q.drops.userData.list) { if (D.v === 0) { D.wait -= dt; if (D.wait <= 0) { D.v = rnd(.012, .05); D.y0 = D.y; } } else { D.v = Math.min(D.v + dt * .01, .09); D.y -= D.v * dt; D.x += Math.sin(PLQ.t * 3 + D.r * 900) * .0004;
+      if (D.y < -.24) { D.y = rnd(.12, .21); D.x = rnd(-.42, .42); D.v = 0; D.wait = rnd(.5, 4); D.y0 = D.y; } }
+    D.d.position.set(D.x, D.y, D.r * .3); const L = D.y0 - D.y; D.tr.visible = L > .01; if (D.tr.visible) { D.tr.scale.y = L; D.tr.position.set(D.x, D.y + L / 2, .0005); } } };
+const tryThing = () => { if (PLQ.on) { setPlq(false); return true; } if (REC.on) { setRec(false); return true; } const t = nearThing(); if (!t) return false; if (t.kind === 'deck') setRec(true); else if (t.kind === 'plaque') setPlq(true, t.i); else openArcade(); return true; };
 // the isometric close-up of the deck, full screen
 const recCamera = () => { if (!REC.on || !DECK.ready) return; const C = DECK.mid, fov = 22, el = (performance.now() - (REC.st || 0)) / 1000, t = Math.min(1, el / .9), e = 1 - Math.pow(1 - t, 3);
   /* an isometric three-quarter view from the customer side, front right, the whole deck in frame; a narrow lens keeps it flat */
@@ -2807,6 +2823,7 @@ addEventListener('keydown', e => {
   if (cineOn) { if ([' ', 'escape', 'enter'].includes(k)) $('cine')._end && $('cine')._end(); return; }
   if (ARC.on) { if (k === 'escape') closeArcade(); return; }
   if (REC.on) { if (k === 'e' || k === 'escape' || k === ' ') setRec(false); return; }
+  if (PLQ.on) { if (k === 'e' || k === 'escape' || k === ' ') setPlq(false); return; }
   if (gal.on) { keys.add(k); if (k === 'escape') closeGallery(); else if (k === ' ' || k === 'j' || k === 'enter') { if (gal.state === 'clear' && gal.t > 1) closeGallery(); else galFire(); } return; }
   keys.add(k);
   if (head.qs === 'question' && /^[1-4]$/.test(k)) { pick(+k - 1); return; }
@@ -2995,7 +3012,7 @@ function update(dt) {
     shopMix += ((inside ? 1 : 0) - shopMix) * Math.min(1, dt * 3); const L = golden ? LOOK.gold : LOOK.night; hemi.intensity = L.hemi[2] * (1 - .6 * shopMix); sun.intensity = L.sun[1] * (1 - .75 * shopMix); rimLight.intensity = .55 * (1 - .8 * shopMix); }
   shopTick.forEach(f => f(performance.now() / 1000));
   if (shake > 0) { shake -= dt; camera.position.x += rnd(-1, 1) * shake * .4; camera.position.y += rnd(-1, 1) * shake * .4; }
-  camera.lookAt(focus); recCamera();
+  camera.lookAt(focus); recCamera(); plqUpdate(dt);
   if (DECK.rec) DECK.rec.rotation.y -= dt * 3.49; // 33⅓ rpm
   sun.position.set(player.position.x + sunOff.x, sunOff.y, player.position.z + sunOff.z); sun.target.position.copy(player.position);
   if (sunDisc.visible) sunDisc.position.copy(camera.position).addScaledVector(sunOff.clone().normalize(), 180);
@@ -3013,7 +3030,7 @@ const hot = window.claude?.hot;
 hot?.snapshot(() => ({ x: player.position.x, z: player.position.z, yaw: state.yaw, cam }));
 const restore = d => { if (d && typeof d.x === 'number') { player.position.set(d.x, 0, d.z); state.yaw = d.yaw || 0; if (d.cam) Object.assign(cam, d.cam); } };
 hot ? hot.ready(restore) : restore(hot?.data);
-window.__k = { PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
+window.__k = { PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
 }
 </script>
 </body></html>
