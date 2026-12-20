@@ -525,14 +525,14 @@ const liftTick = dt => { if (!roofCleared) roofClear(); if (!LIFTS.on) return; L
   if (LIFTS.ph === 'open' && LIFTS.t > .7) { LIFTS.ph = 'in'; LIFTS.t = 0; }
   else if (LIFTS.ph === 'in') { if (walk(new THREE.Vector3(LIFTP.x, 0, LIFTP.z), 1.1)) { LIFTS.ph = 'close'; LIFTS.t = 0; here.target = 0; } }
   else if (LIFTS.ph === 'close' && LIFTS.t > .7) { LIFTS.ph = 'go'; LIFTS.t = 0; playSfx('shiphum', player.position, 1.4, .5); }
-  else if (LIFTS.ph === 'go') { const T = 7.5, k = Math.min(1, LIFTS.t / T), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; LIFTS.y = up ? ROOF_Y * e : ROOF_Y * (1 - e); ROOF.cab.position.y = LIFTS.y; P.y = LIFTS.y;
+  else if (LIFTS.ph === 'go') { const T = 5.5, k = Math.min(1, LIFTS.t / T), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; LIFTS.y = up ? ROOF_Y * e : ROOF_Y * (1 - e); ROOF.cab.position.y = LIFTS.y; P.y = LIFTS.y;
     state.yaw += (0 - state.yaw) * Math.min(1, dt * 2); player.rotation.y = state.yaw; /* she turns to watch the plaza */
     if (k >= 1) { LIFTS.ph = 'arrive'; LIFTS.t = 0; there.target = 1; playSfx('ui_unlock', player.position, 1.3, .7); } }
   else if (LIFTS.ph === 'arrive' && LIFTS.t > .7) { LIFTS.ph = 'out'; LIFTS.t = 0; }
   else if (LIFTS.ph === 'out') { const to = liftDoorPt(up).addScaledVector(up ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1), .6); if (walk(to, 1.3)) { LIFTS.ph = ''; LIFTS.on = false; there.target = 0; state.speed = 0; if (up) karenThink('roof', { pri: 1, delay: .6, once: 'session' }); } }
   /* the plaza fog thins up here so the city reads */ };
 const liftCamera = dt => { if (!LIFTS.on || LIFTS.ph !== 'go') { LIFTS.camK = Math.max(0, (LIFTS.camK || 0) - dt * 2); return; } LIFTS.camK = Math.min(1, (LIFTS.camK || 0) + dt * 2);
-  const k = Math.min(1, LIFTS.t / 7.5), a = (LIFTS.dir > 0 ? -.9 + k * 1.5 : .6 - k * 1.5), cy = LIFTS.y, rad = 8.5 - Math.sin(k * Math.PI) * 2.5;
+  const k = Math.min(1, LIFTS.t / 5.5), a = (LIFTS.dir > 0 ? -.9 + k * 1.5 : .6 - k * 1.5), cy = LIFTS.y, rad = 8.5 - Math.sin(k * Math.PI) * 2.5;
   const want = new THREE.Vector3(LIFTP.x + Math.sin(a) * rad, cy + 1.2 + Math.sin(k * Math.PI) * 3, LIFTP.z + Math.cos(a) * rad); camera.position.lerp(want, LIFTS.camK); camera.lookAt(LIFTP.x, cy + 1.35, LIFTP.z); };
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), groundMat);
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
@@ -582,7 +582,7 @@ const towerTrim = (x, z, w, d, h, hue) => {
 };
 const facadeEmissive = t => { const e = t.clone(); e.needsUpdate = true; return e; };
 const buildings = [
-  ['#7fe6ff', -22, -6, 6, 16, 58], ['#ff5fd2', -22, 14, 6, 14, 44], ['#7fe6ff', 6, -24, 22, 6, 52], ['#ffcf8a', -14, -24, 12, 6, 74],
+  ['#7fe6ff', -22, -6, 6, 16, 58], ['#ff5fd2', -22, 14, 6, 14, 44], ['#7fe6ff', 6, -24, 22, 6, 26], /* halved: the rooftop bar sits on it */ ['#ffcf8a', -14, -24, 12, 6, 74],
   ['#ff5fd2', 24, -2, 6, 26, 48], ['#7fe6ff', 18.5, 24, 15, 6, 46], ['#ff5fd2', -10.5, 24, 17, 6, 64], ['#7fe6ff', 24, -20, 6, 10, 86],
 ];
 const towerMat = marbleMat(1);
@@ -888,6 +888,21 @@ const shopTick = [];
     /* the Found Sound logo on the street side of the open door */ const lt = texL.load('tex/fs_logo.png'); lt.colorSpace = THREE.SRGBColorSpace; lt.anisotropy = 8;
     const lg = new THREE.Mesh(new THREE.PlaneGeometry(.66, .49), new THREE.MeshStandardMaterial({ map: lt, transparent: true, roughness: .5, emissive: 0xffffff, emissiveMap: lt, emissiveIntensity: .3, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false }));
     lg.position.set(-.7, 1.62, -.015); lg.rotation.y = Math.PI; door.add(lg); }
+  // Found Sound merch: two longsleeves on hangers from a chrome rail on the east wall, left of the arcade cabinet, the back print overlapping the front
+  { const G = new THREE.Group(); G.position.set(x1 - .03, 0, z0 + 2.55); G.rotation.y = -Math.PI / 2; scene.add(G); /* local x runs along the wall, local +z comes out into the shop */
+    const put = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, sh = false) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = sh; m.receiveShadow = true; G.add(m); return m; };
+    const railY = 2.62, W = 2.0, chrome = new THREE.MeshStandardMaterial({ color: 0xd8dce4, metalness: 1, roughness: .15 });
+    put(new THREE.BoxGeometry(W + .3, 1.25, .03), new THREE.MeshStandardMaterial({ color: 0x8e8a86, roughness: .8 }), 0, railY - .5, .015);
+    for (let k = 0; k < 9; k++) put(new THREE.BoxGeometry(W + .3, .008, .012), new THREE.MeshStandardMaterial({ color: 0x5a5652, roughness: .9 }), 0, railY - 1.05 + k * .13, .035);
+    put(new THREE.BoxGeometry(W + .2, .025, .025), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.5, 1.35), toneMapped: false }), 0, railY + .12, .05);
+    put(new THREE.CylinderGeometry(.013, .013, W, 10), chrome, 0, railY, .09, 0, 0, Math.PI / 2); for (const bx of [-W / 2 + .05, W / 2 - .05]) put(new THREE.BoxGeometry(.02, .02, .09), chrome, bx, railY, .045);
+    [['merch_front', -.4, .79, .714, .035, .135], ['merch_back', .37, .77, .752, -.03, .145]].forEach(([n, sx, w, h, rz, dz]) => {
+      const t = texL.load(`tex/${n}.png`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      const g = new THREE.PlaneGeometry(w, h, 8, 8), gp = g.attributes.position; for (let i = 0; i < gp.count; i++) { const u = gp.getX(i) / w; gp.setZ(i, -Math.cos(u * Math.PI) * .012 + Math.sin(gp.getY(i) * 9) * .003); } g.computeVertexNormals();
+      const topY = railY - .1, cy = topY - h / 2 + .02; put(g, new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .32, alphaTest: .35, roughness: .92, side: THREE.DoubleSide }), sx, cy, dz, 0, 0, rz, true);
+      put(new THREE.TorusGeometry(.03, .004, 6, 16, Math.PI * 1.3), chrome, sx, railY + .012, .09, 0, Math.PI / 2, 0);
+      put(new THREE.BoxGeometry(w * .46, .012, .012), new THREE.MeshStandardMaterial({ color: 0x2a1c14, roughness: .6 }), sx, topY + .005, dz - .006, 0, 0, rz);
+      put(new THREE.CylinderGeometry(.004, .004, .1, 6), chrome, sx, railY - .045, .09); }); }
   // a flyposter pasted on the outside of the window
   { const pt = texL.load('tex/poster_fs.jpg'); pt.colorSpace = THREE.SRGBColorSpace; pt.anisotropy = 8;
     const pg = new THREE.PlaneGeometry(.82, 1.15, 6, 8), pp = pg.attributes.position; for (let i = 0; i < pp.count; i++) pp.setZ(i, Math.sin(pp.getX(i) * 9 + pp.getY(i) * 5) * .004);
@@ -1446,9 +1461,18 @@ window.INV = INV;
 /* the item viewer: a glass panel with the item turning in 3D above a tactical tag, Japanese over English */
 const INVV = { on: false, r: null, scene: null, cam: null, holder: null, t: 0 };
 const JP_COL = { cyan: 'シアン', magenta: 'マゼンタ', yellow: 'イエロー', orange: 'オレンジ', violet: 'バイオレット' };
-const invJp = it => it.id === 'keyring' ? 'キーキーオーキー' : it.id === 'bag' ? '見知らぬ男の袋' : it.id.startsWith('chip_') ? 'データチップ・' + (JP_COL[it.id.slice(5)] || 'カラー') : it.name;
+const invJp = it => it.id === 'chip' ? (it.n >= 5 ? 'データチップ・完成' : 'チップの欠片・' + it.n + '/5') : it.id === 'keyring' ? 'キーキーオーキー' : it.id === 'bag' ? '見知らぬ男の袋' : it.id.startsWith('chip_') ? 'データチップ・' + (JP_COL[it.id.slice(5)] || 'カラー') : it.name;
 const invModel = it => { const g = new THREE.Group();
   if (it.id === 'keyring' && TOY.kk) { const c = TOY.kk.clone(true); c.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(c), k = 1.5 / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3()); c.scale.multiplyScalar(k); c.position.set(-ctr.x * k, -ctr.y * k, -ctr.z * k); g.add(c); }
+  else if (it.id === 'chip') { const order = ['denim', 'rhythmic', 'allnight', 'boom', 'hiphop'], have = new Map((it.frags || []).map(f => [f.name, f]));
+    const base = new THREE.Group(); const L = 1.3, sl = L / 5;
+    MOVES.filter(m => m.dance && !m.trip).slice(0, 5).forEach((m, k) => { const got = (it.frags || []).find(f => f.key === m.key), col = new THREE.Color(m.col), z = -L / 2 + sl * (k + .5);
+      const geo = new THREE.BoxGeometry(.85, .25, sl - .015);
+      if (got) { const b = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x1a1d26, metalness: .9, roughness: .25, emissive: col, emissiveIntensity: .35 })); b.position.z = z; base.add(b);
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(.87, .06, sl * .5), new THREE.MeshBasicMaterial({ color: col, toneMapped: false })); strip.position.set(0, .1, z); base.add(strip); }
+      else { const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: .8 })); e.position.z = z; base.add(e); } });
+    if ((it.n || 0) >= 5) { const pins = new THREE.Mesh(new THREE.BoxGeometry(.6, .1, .15), new THREE.MeshStandardMaterial({ color: 0xc9a24f, metalness: 1, roughness: .3 })); pins.position.set(0, 0, -L / 2 - .08); base.add(pins); }
+    base.rotation.x = .55; base.scale.setScalar(1.05); g.add(base); }
   else if (it.id.startsWith('chip_')) { const col = new THREE.Color(it.col); const b = new THREE.Mesh(new THREE.BoxGeometry(.8, .25, 1.2), new THREE.MeshStandardMaterial({ color: 0x1a1d26, metalness: .9, roughness: .25, emissive: col, emissiveIntensity: .35 }));
     const strip = new THREE.Mesh(new THREE.BoxGeometry(.85, .06, .3), new THREE.MeshBasicMaterial({ color: col, toneMapped: false })); strip.position.set(0, .1, .25); b.add(strip);
     const pins = new THREE.Mesh(new THREE.BoxGeometry(.6, .1, .15), new THREE.MeshStandardMaterial({ color: 0xc9a24f, metalness: 1, roughness: .3 })); pins.position.set(0, 0, -.65); b.add(pins); b.rotation.x = .5; g.add(b); }
@@ -1472,7 +1496,11 @@ const invvTick = dt => { escHint(); if (!INVV.on) return; INVV.t += dt; if (INVV
   INVV.holder.rotation.y += dt * .55; INVV.holder.position.y = Math.sin(INVV.t * 1.2) * .03; INVV.r.render(INVV.scene, INVV.cam); };
 const unlockDance = m => { if (!m || unlocked.has(m.id)) return; unlocked.add(m.id);
   if (m.trip) INV.add({ id: 'bag', name: "The Stranger's bag", icon: 'bag', col: '#ff4fd8', desc: 'Small, plastic, about five centimetres. Opened once. Unlocked the Float.' });
-  else if (m.dance) { const hx = '#' + m.col.toString(16).padStart(6, '0'); INV.add({ id: 'chip_' + m.colName, name: `Data chip · ${m.colName[0].toUpperCase() + m.colName.slice(1)}`, icon: 'chip', col: hx, desc: `Holds a dance. Unlocked ${m.label} (key ${m.key}).` }); } const el = document.querySelector(`.k[data-k="${m.key}"]`); el && el.classList.remove('locked');
+  else if (m.dance) { const hx = '#' + m.col.toString(16).padStart(6, '0'); let it = INV.items.find(x => x.id === 'chip'); const frag = { col: m.col, name: m.colName, label: m.label, key: m.key };
+    if (!it) { it = { id: 'chip', icon: 'chip', col: hx, frags: [] }; } it.frags.push(frag); it.n = it.frags.length;
+    it.name = it.n >= 5 ? 'Data chip · complete' : `Chip fragment · ${it.n} of 5`; it.col = it.n >= 5 ? '#ffffff' : hx;
+    it.desc = it.n >= 5 ? 'All five fragments locked together. A whole dance, waiting for someone who has forgotten how.' : `${it.n} of 5 fragments. Each holds a dance: ${it.frags.map(f => f.label).join(', ')}. Find the rest to complete the chip.`;
+    if (!INV.items.includes(it)) INV.add(it); else { playSfx('ui_unlock', camera.position, 1, .75); INV.render('chip'); const p = $('invp'); p.classList.remove('new'); void p.offsetWidth; p.classList.add('new'); } } const el = document.querySelector(`.k[data-k="${m.key}"]`); el && el.classList.remove('locked');
   setTimeout(() => { playSfx('scan', player.position, 1, 1); const u = $('unlock'); u.style.setProperty('--uc', '#' + m.col.toString(16).padStart(6, '0'));
     $('ukey').textContent = m.key; const hx = m.col.toString(16).padStart(6, '0').toUpperCase();
     $('uc1').textContent = 'PL ' + String(2100 + +m.key * 37).padStart(4, '0'); $('uc2').textContent = 'DN 0' + m.key + '/06'; $('uc3').textContent = '#' + hx; $('uname').textContent = `${m.label.toUpperCase()} · KEY ${m.key} · ダンス解放`; u.classList.add('on'); clearTimeout(u._t); u._t = setTimeout(() => u.classList.remove('on'), 3200); }, 500); };
@@ -3677,7 +3705,7 @@ function update(dt) {
   updateChips(dt);
   updateTrip(dt);
   updatePov(dt);
-  updateSCBarrel(dt); liftTick(dt); ROOF.update(dt, performance.now() / 1000);
+  updateSCBarrel(dt); liftTick(dt); ROOF.setLit(aloft() || (LIFTS.on && LIFTS.ph !== 'open' && LIFTS.ph !== 'in')); ROOF.update(dt, performance.now() / 1000);
   updateDog(dt); updateChimp(dt); updateBiz(dt); catStampTick(dt); shopCull(); escHint(); wireTick(dt); rewRecord(dt);
   updateCat(dt); updateWraith(dt); updateSammy(dt); updatePriest(dt); singTick(dt);
   updateMusicMix(dt);
@@ -3729,7 +3757,6 @@ const catMsgPlace = () => { if (!CATMSG.m) { /* a standing neon 10 on the paveme
     const one = new THREE.Mesh(new THREE.BoxGeometry(.15, 1.36, .15), mat); one.position.set(-.62, .84, 0); g.add(one); const flag = new THREE.Mesh(new THREE.BoxGeometry(.3, .13, .15), mat); flag.position.set(-.72, 1.44, 0); flag.rotation.z = .55; g.add(flag);
     const base = new THREE.Mesh(new THREE.BoxGeometry(.5, .06, .3), mat); base.position.set(-.62, .17, 0); g.add(base);
     const pad = new THREE.Mesh(new THREE.RingGeometry(.9, 1.0, 64), dim); pad.rotation.x = -Math.PI / 2; pad.position.set(0, .02, 0); g.add(pad);
-    const glow = new THREE.PointLight(0x7ff4ff, 3, 4, 2); glow.position.set(0, .9, .3); g.add(glow);
     g.traverse(o => { o.userData.noWire = true; }); g.visible = false; scene.add(g); CATMSG.m = g; CATMSG.ring = ring; }
   /* on the cat's line, about four metres ahead, facing it, the 0 square on its path */
   const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), P = cat.g.position, g = CATMSG.m; g.rotation.y = Math.atan2(-fx, -fz); g.updateMatrixWorld(true);
@@ -3751,7 +3778,7 @@ const wireTick = dt => { WEV.clock += dt; let ev = false;
   let pw = false; if (pov.t > .15) { pov.glT = (pov.glT || 0) + dt; if (pov.glT > (pov.glDur || 0)) { pov.glOn = !pov.glOn; pov.glT = 0; pov.glDur = pov.glOn ? rnd(.5, 2.2) : rnd(.12, .8); if (Math.random() < .6) playSfx(pickOne(['energy_1', 'energy_2', 'energy_3', 'energy_4']), camera.position, rnd(.95, 1.1), .6); }
     pw = pov.glOn ? Math.random() > .04 : Math.random() < .07; /* a stutter of the other state inside each stretch */ } else { pov.glOn = true; pov.glT = 0; pov.glDur = .4; }
   setWire(ev || pw);
-  if (CATMSG.m) { const vis = pov.t > 0; CATMSG.m.visible = vis && Math.random() > .03; if (vis && CATMSG.ring) CATMSG.ring.rotation.z = Math.sin(performance.now() * .002) * .04; } catLeapTick(dt); };
+  if (CATMSG.m) { const vis = pov.t > 0; CATMSG.m.visible = vis; if (vis && CATMSG.ring) CATMSG.ring.rotation.z = Math.sin(performance.now() * .002) * .04; } catLeapTick(dt); };
 // REWIND: touch the wraith and the last few seconds run backwards, sound and all
 const REW = { on: false, t: 0, cap: 300, dtS: 1 / 20, acc: 0, hist: [], tg: null, sig: '', chk: 0, pos: 0, spd: 1.5, envOff: 0, cd: 0, len: 0, qa: [0, 0, 0, 0] };
 const envNow = () => performance.now() / 1000 - REW.envOff;
@@ -3807,7 +3834,7 @@ const hot = window.claude?.hot;
 hot?.snapshot(() => ({ x: player.position.x, z: player.position.z, yaw: state.yaw, cam }));
 const restore = d => { if (d && typeof d.x === 'number') { player.position.set(d.x, 0, d.z); state.yaw = d.yaw || 0; if (d.cam) Object.assign(cam, d.cam); } };
 hot ? hot.ready(restore) : restore(hot?.data);
-window.__k = { ROOF, LIFTS, liftRide, afterCinematic, kickSCBarrel, PUZ, startPuzzle, STORM, boardStorm, gal, SING, PRIEST, singStart, catMsgPlace, cam, REW, WIRE, WEV, wireArm, startRewind, CATMSG, setWire, wr, pov, kickCat, FLIP, flipOpen, flipClose, flipGo, ALBUMS, SHOP_INNER, shopNearF: () => shopNear, renderer, scene, catStamp, CATSUB, cat, dog, dogSwap, INVV, invView, BIZ, bizShout, solids, waterAt, VEND, setVend, vkpPress, TOY, toyEnd, head, chimp, WALL, wallHit, wallSeen, PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
+window.__k = { unlockDance, MOVES, ROOF, LIFTS, liftRide, afterCinematic, kickSCBarrel, PUZ, startPuzzle, STORM, boardStorm, gal, SING, PRIEST, singStart, catMsgPlace, cam, REW, WIRE, WEV, wireArm, startRewind, CATMSG, setWire, wr, pov, kickCat, FLIP, flipOpen, flipClose, flipGo, ALBUMS, SHOP_INNER, shopNearF: () => shopNear, renderer, scene, catStamp, CATSUB, cat, dog, dogSwap, INVV, invView, BIZ, bizShout, solids, waterAt, VEND, setVend, vkpPress, TOY, toyEnd, head, chimp, WALL, wallHit, wallSeen, PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
 }
 </script>
 </body></html>
