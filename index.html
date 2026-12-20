@@ -1564,10 +1564,10 @@ function updateDog(dt) {
 
 // ---------- the toy vending machine behind the torii: an 80s capsule-toy box with a code pad; 1 0 # gives up Keekeeoke on a keyring ----------
 const VEND = { g: new THREE.Group(), ready: false, on: false, done: false, code: '', msg: '', msgT: 0, front: new THREE.Vector3(), pad: new THREE.Vector3(), n: new THREE.Vector3(), shake: 0, seen: false, wrong: 0 };
-{ /* tucked into the corner behind the torii: back to the north wall, flank to the west wall */ const P = new THREE.Vector2(-19 + .58, 21 - .36);
-  VEND.g.position.set(P.x, 0, P.y); VEND.g.rotation.y = Math.PI; VEND.n.set(0, 0, -1); scene.add(VEND.g); solid(P.x, P.y, 1.16, .72);
+{ /* behind the torii, centred on the black marble wall (x -19 to -15.4), back flush to it */ const P = new THREE.Vector2(-17.2, 21 - .4);
+  VEND.g.position.set(P.x, 0, P.y); VEND.g.rotation.y = Math.PI; VEND.n.set(0, 0, -1); scene.add(VEND.g); solid(P.x, P.y, 1.28, .8);
   VEND.front.set(P.x, 0, P.y).addScaledVector(VEND.n, 1.0); }
-const loadVend = () => loadB64('vending-model.txt').then(b => loader.parse(b, '', g => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), k = 1.85 / (bb.max.y - bb.min.y);
+const loadVend = () => loadB64('vending-model.txt').then(b => loader.parse(b, '', g => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), k = 2.035 / (bb.max.y - bb.min.y); /* 10% up on the original 1.85 m */
   m.scale.setScalar(k); m.position.y = -bb.min.y * k; m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); VEND.g.add(m);
   const glow = new THREE.PointLight(0xfff0d0, 1.2, 3.2, 2); glow.position.set(0, 1.25, .9); VEND.g.add(glow); /* the display case throws a little light on the wet ground */
   { /* the generated mesh smears the toys up close; a 2K front skin, flattened from the reference shot, sits a hair proud of the face */ const fw = bb.max.x - bb.min.x, fh = bb.max.y - bb.min.y;

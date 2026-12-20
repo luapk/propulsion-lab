@@ -207,11 +207,12 @@ export function createStorm(host) {
       const post = new THREE.Mesh(new THREE.CylinderGeometry(.06, .1, .45, 12), metal); post.position.y = .22; g.add(post); sc.add(g); return g; };
     chair(0, 1.15, 0, .4);
     // crew stations facing the canopy
+    B.dna = [];
     B.stations = [[-2.6, -1.1, .55], [0, -1.9, 0], [2.6, -1.1, -.55]].map(([x, z, ry]) => { chair(x, z + .55, ry, 0);
       const cons = new THREE.Group(); cons.position.set(x, 0, z); cons.rotation.y = ry; const deskG = new THREE.Mesh(new THREE.BoxGeometry(1.3, .08, .5), metal); deskG.position.set(0, .8, -.25); cons.add(deskG);
-      const sc2 = document.createElement('canvas'); sc2.width = 256; sc2.height = 128; const g = sc2.getContext('2d'); g.fillStyle = '#021018'; g.fillRect(0, 0, 256, 128); g.strokeStyle = '#2af6ff'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i < 256; i += 4) g.lineTo(i, 64 + Math.sin(i * .08 + x) * 20 + rr(-6, 6)); g.stroke(); g.fillStyle = '#ff5f8a'; g.fillRect(14, 14, 60, 8); g.fillStyle = '#9fe8ff'; g.font = '14px monospace'; g.fillText('SYNC ' + (90 + (x | 0)) + '%', 150, 112);
-      const st2 = new THREE.CanvasTexture(sc2); st2.colorSpace = THREE.SRGBColorSpace; const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .55), new THREE.MeshBasicMaterial({ map: st2, toneMapped: false, color: new THREE.Color(1.6, 1.6, 1.6) })); scr.position.set(0, 1.15, -.45); scr.rotation.x = -.35; cons.add(scr);
-      const pl = new THREE.PointLight(0x2af6ff, 6, 3, 2); pl.position.set(0, 1.2, -.1); cons.add(pl); sc.add(cons); return { x, z: z + .55, ry }; });
+      const si = B.dna.length, sc2 = document.createElement('canvas'); sc2.width = 768; sc2.height = 384; const st2 = new THREE.CanvasTexture(sc2); st2.colorSpace = THREE.SRGBColorSpace; st2.anisotropy = 4;
+      B.dna.push({ c: sc2, g: sc2.getContext('2d'), tex: st2, rgb: [[255, 52, 64], [48, 255, 120], [56, 130, 255]][si], seq: Array.from({ length: 64 }, () => 'ACGT'[(Math.random() * 4) | 0]).join(''), spin: [1, -1.2, .85][si], ph: si * 2.1 }); const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .55), new THREE.MeshBasicMaterial({ map: st2, toneMapped: false, color: new THREE.Color(1.6, 1.6, 1.6) })); scr.position.set(0, 1.15, -.45); scr.rotation.x = -.35; cons.add(scr);
+      const pl = new THREE.PointLight([0xff3440, 0x30ff78, 0x3882ff][B.dna.length - 1], 6, 3, 2); pl.position.set(0, 1.2, -.1); cons.add(pl); sc.add(cons); return { x, z: z + .55, ry }; });
     // neural links: glowing arcs from the captain to each station
     B.links = B.stations.map(s => { const a = new THREE.Vector3(0, 2.2, 1.15), b = new THREE.Vector3(s.x, 1.55, s.z), m = a.clone().add(b).multiplyScalar(.5); m.y += 1.4;
       const curve = new THREE.QuadraticBezierCurve3(a, m, b), N = 220, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), sz = new Float32Array(N), ph = new Float32Array(N * 4);
@@ -262,8 +263,29 @@ export function createStorm(host) {
   const size = (cam, comp) => { const w = W(), h = H(); if (cam.aspect !== w / h) { cam.aspect = w / h; cam.updateProjectionMatrix(); } if (comp._w !== w || comp._h !== h) { comp.setSize(w, h); comp._w = w; comp._h = h; } };
   // ---------- bridge tick ----------
   const BRIDGE_LEN = 9;
+  /* a double helix drawn fresh each frame: two phosphate backbones with a real major/minor groove offset, base pairs as two-tone rungs, depth-sorted with size and brightness falling off behind */
+  const dnaDraw = (d, t) => { const { g, c, rgb } = d, W = c.width, H = c.height, [r, gg, b] = rgb, col = (a, k = 1) => `rgba(${Math.min(255, r * k) | 0},${Math.min(255, gg * k) | 0},${Math.min(255, b * k) | 0},${a})`;
+    g.globalCompositeOperation = 'source-over'; g.fillStyle = '#020408'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = col(.08); g.lineWidth = 1; for (let x = 0; x < W; x += 24) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for (let y = 0; y < H; y += 24) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    const N = 180, cy = H * .5, R = H * .28, x0 = W * .04, x1 = W * .96, tw = 3.1 * 6.283 / 180 / 2.2, /* about three full turns across the screen */ rot = t * 1.4 * d.spin + d.ph, items = [], pairCol = { A: [1, .55], T: [.55, 1], C: [1.25, .7], G: [.7, 1.25] };
+    for (let i = 0; i < N; i++) { const x = x0 + (x1 - x0) * i / (N - 1), a = i * tw * 2.2 + rot, aB = a + 2.2; /* 2.2 rad apart: the major and minor grooves */
+      const yA = cy + Math.sin(a) * R, zA = Math.cos(a), yB = cy + Math.sin(aB) * R, zB = Math.cos(aB);
+      if (i) { const pa = d.prev; items.push({ z: (zA + pa.zA) / 2 - .02, k: 3, x, y: yA, px: pa.x, py: pa.yA }, { z: (zB + pa.zB) / 2 - .02, k: 3, x, y: yB, px: pa.x, py: pa.yB }); } d.prev = { x, yA, yB, zA, zB };
+      if (i % 2 === 0) items.push({ z: zA, k: 0, x, y: yA, i }, { z: zB, k: 1, x, y: yB, i }); if (i % 4 === 2) items.push({ z: (zA + zB) / 2 - .01, k: 2, x, yA, yB, zA, zB, base: d.seq[((i >> 2) + ((t * 2) | 0)) % d.seq.length] }); }
+    items.sort((p, q) => p.z - q.z); g.globalCompositeOperation = 'lighter';
+    for (const it of items) { const dep = (it.z + 1) / 2, a = .18 + dep * .82;
+      if (it.k === 3) { g.lineWidth = 1.5 + dep * 3.5; g.strokeStyle = col(a * .9, .9 + dep * .5); g.beginPath(); g.moveTo(it.px, it.py); g.lineTo(it.x, it.y); g.stroke(); continue; }
+      if (it.k === 2) { const pc = pairCol[it.base], ym = (it.yA + it.yB) / 2; g.lineWidth = 2 + dep * 3; g.strokeStyle = col(a * .75, pc[0]); g.beginPath(); g.moveTo(it.x, it.yA); g.lineTo(it.x, ym); g.stroke(); g.strokeStyle = col(a * .75, pc[1]); g.beginPath(); g.moveTo(it.x, ym); g.lineTo(it.x, it.yB); g.stroke();
+        g.fillStyle = col(a * .9, 1.6); g.beginPath(); g.arc(it.x, ym, 1.4 + dep * 1.6, 0, 6.283); g.fill(); continue; }
+      const rad = 1.6 + dep * 3.4; const gr = g.createRadialGradient(it.x - rad * .35, it.y - rad * .35, 0, it.x, it.y, rad * 1.7); gr.addColorStop(0, col(a, 2.4)); gr.addColorStop(.45, col(a, 1.1)); gr.addColorStop(1, col(0)); g.fillStyle = gr; g.beginPath(); g.arc(it.x, it.y, rad * 1.7, 0, 6.283); g.fill(); }
+    g.globalCompositeOperation = 'source-over';
+    /* readouts */ g.font = '600 15px monospace'; g.fillStyle = col(.95, 1.3); g.fillText('GENOME LINK · ' + ['PSY', 'GRV', 'GRL'][B.dna.indexOf(d)] + '-' + (7 + B.dna.indexOf(d)) + 'Q', 18, 28);
+    g.font = '13px monospace'; g.fillStyle = col(.7); const off = (t * 9) | 0; g.fillText((d.seq + d.seq).slice(off % 64, off % 64 + 46).split('').join(' '), 18, H - 20);
+    const sync = 92 + Math.sin(t * .7 + d.ph) * 4 + (B.dna.indexOf(d)); g.fillStyle = col(.95, 1.3); g.font = '600 15px monospace'; g.fillText('SYNC ' + sync.toFixed(1) + '%', W - 150, 28); g.fillStyle = col(.25); g.fillRect(W - 150, 36, 130, 5); g.fillStyle = col(.95, 1.2); g.fillRect(W - 150, 36, 130 * sync / 100, 5);
+    g.fillStyle = 'rgba(0,0,0,.22)'; for (let y = (t * 40) % 3; y < H; y += 3) g.fillRect(0, y, W, 1); /* scanlines */
+    d.tex.needsUpdate = true; };
   const lp = new THREE.Vector3();
-  const bridgeTick = dt => { S.t += dt; U.t.value += dt; B.crew.forEach(c => c.mixer.update(dt)); size(B.cam, B.composer);
+  const bridgeTick = dt => { S.t += dt; U.t.value += dt; if (B.dna) B.dna.forEach(d => dnaDraw(d, S.t)); B.crew.forEach(c => c.mixer.update(dt)); size(B.cam, B.composer);
     B.links.forEach(L => { const pa = L.pts.geometry.attributes.position; for (let i = 0; i < L.N; i++) { const o = i * 4; L.ph[o] = (L.ph[o] + L.ph[o + 1] * dt) % 1; L.curve.getPoint(L.ph[o], lp); const w = Math.sin(L.ph[o] * 9 + U.t.value * 3 + i) * .5 + .5; pa.setXYZ(i, lp.x + L.ph[o + 2] * w, lp.y + L.ph[o + 3] * w, lp.z + L.ph[o + 2] * (1 - w)); } pa.needsUpdate = true; });
     const u = Math.min(1, S.t / BRIDGE_LEN), e = u * u * (3 - 2 * u), a = -2.6 + e * 2.45, rad = 6.2 - e * 3.3; B.cam.position.set(Math.sin(a) * rad, 3.8 - e * .9, 1.2 + Math.cos(a) * rad); B.cam.lookAt(0, 1.1 + e * .3, -.4 - e * 4.5);
     U.flash.value = Math.max(0, U.flash.value - dt * 3); if (Math.random() < dt * .25) U.flash.value = 1;
@@ -357,5 +379,5 @@ export function createStorm(host) {
     const cf = F.cam; cf.fov = 58 + Math.max(0, 2.6 - t) * 6; cf.updateProjectionMatrix(); cf.position.set(3.4 - u * 2.6, 1.2 + u * .6, 9 - u * 2); cf.lookAt(t < 2.6 ? ship.position : new THREE.Vector3(sx * .4, sy * .4 + .3, -60)); cf.rotation.z += Math.sin(t * 3) * .02;
     F.puffs.forEach(p => { p.position.z = ((p.position.z + 140 / 30 + RANGE) % RANGE) - RANGE + 20; p.material.opacity = .5 * (1 - open); }); rainMat.uniforms.boost.value = U.boost.value;
     fx.uniforms.hit.value = 0; F.composer.render(1 / 30); };
-  return { say, start, tick, end, get on() { return S.on; }, init, cineFrame, reset, G, S, say };
+  return { say, B, start, tick, end, get on() { return S.on; }, init, cineFrame, reset, G, S, say };
 }
