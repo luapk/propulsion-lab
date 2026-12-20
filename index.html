@@ -164,6 +164,16 @@ body.keys-off #keystog{bottom:14px}body.keys-off #keystog b{transform:rotate(180
 #gal.galhit::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#ffffff14 0 2px,transparent 2px 4px);animation:galhit .45s steps(6) forwards}
 @keyframes galhit{0%{opacity:1;transform:translateX(-8px)}50%{transform:translateX(6px)}100%{opacity:0;transform:none}}
 body.gal-on #hud,body.gal-on #keys,body.gal-on #keystog,body.gal-on #rpanels,body.gal-on #brand,body.gal-on #say,body.gal-on #bars{display:none!important}
+#galfeed{position:absolute;left:18px;top:96px;width:232px;padding:8px 8px 6px;border-radius:14px;opacity:0;transform:translateX(-14px);transition:opacity .2s,transform .3s;pointer-events:none}
+#galfeed.on{opacity:1;transform:none}
+#galfeed .vw{position:relative;overflow:hidden;border-radius:8px;aspect-ratio:4/3;background:#000}
+#galfeed video{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.25) brightness(1.05);image-rendering:pixelated;animation:feedflick 2.6s steps(1) infinite}
+#galfeed .vw::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 2px,#0006 2px 3px);mix-blend-mode:multiply;pointer-events:none}
+#galfeed .vw::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(#fff0 40%,#ffffff22 50%,#fff0 60%);background-size:100% 300%;animation:feedroll 3.4s linear infinite;pointer-events:none}
+#galfeed .cap{display:flex;justify-content:space-between;margin-top:6px;font:500 9px Orbitron,sans-serif;letter-spacing:.16em;color:#fff}
+#galfeed .cap b{font-weight:900;color:#ff3b3b}#galfeed .sub{margin-top:4px;font:500 10px/1.35 Orbitron,sans-serif;letter-spacing:.04em;color:#e8eef5}
+@keyframes feedflick{0%,100%{opacity:1;transform:none}31%{opacity:.55;transform:translateX(2px)}32%{opacity:1;transform:none}67%{opacity:.8}68%{opacity:1}84%{transform:translateX(-3px) skewX(4deg)}85%{transform:none}}
+@keyframes feedroll{from{background-position:0 0}to{background-position:0 300%}}
 .galhud{position:absolute;left:18px;top:18px;display:flex;align-items:center;gap:12px;padding:10px 18px;border-radius:18px}
 .galhud .gmark{width:46px;height:46px;flex:none}
 .galhud .gw{display:flex;flex-direction:column;gap:4px}
@@ -304,7 +314,7 @@ body.rec-on #hud,body.rec-on #keys,body.rec-on #keystog,body.rec-on #rpanels,bod
  <div id="unlock" class="glass"><div class="mark"><span id="ukey">3</span></div><div class="word"><b>DANCE UNLOCKED</b><span class="kana dot" id="uname">ALL NIGHT · ダンス解放</span></div><div class="chips"><i id="uc1"></i><i id="uc2"></i><i id="uc3"></i></div></div>
  <div id="say" class="glass"><b class="dot">猫 CAT</b><span id="sayt"></span></div>
  <div id="povflash"></div>
- <div id="gal"><div class="glass galhud"><div class="gw"><span class="gsim">SIMULATION</span><b>GET TO YOUR SHIP</b><span class="kana">シミュレーション · 船へ</span></div><div class="gprox"><canvas id="galship" width="168" height="96"></canvas><div class="gpm"><em id="galm">— m</em><span class="kana">TO SHIP · 船まで</span></div></div><div class="gholo"><em id="galn">0</em><span class="kana">HOLOGRAMS · 消去</span></div></div><div id="galmsg" class="glass"></div><div id="galx"><i></i></div><div class="galhint glass dot">Move: WASD (he runs) · Aim: mouse · Fire: click or Space · Leave: Esc</div></div>
+ <div id="gal"><div class="glass galhud"><div class="gw"><span class="gsim">SIMULATION</span><b>GET TO YOUR SHIP</b><span class="kana">シミュレーション · 船へ</span></div><div class="gprox"><canvas id="galship" width="168" height="96"></canvas><div class="gpm"><em id="galm">— m</em><span class="kana">TO SHIP · 船まで</span></div></div><div class="gholo"><em id="galn">0</em><span class="kana">HOLOGRAMS · 消去</span></div></div><div id="galfeed" class="glass"><div class="vw"><video id="galfv" muted playsinline preload="auto" src="audio/pilot_feed.mp4"></video></div><div class="cap"><span>CAM 1 · STORMCUNT</span><b>● LIVE</b></div><div class="sub">“We’re waiting at StormCunt for you, Captain. Calibrate your weapons first.”</div></div><div id="galmsg" class="glass"></div><div id="galx"><i></i></div><div class="galhint glass dot">Move: WASD (he runs) · Aim: mouse · Fire: click or Space · Leave: Esc</div></div>
  <div id="recfade"></div><div id="reccap" class="glass"><kbd>E</kbd><b>FACES</b><span>Heavy Hangs the Head · white vinyl · 33⅓</span></div>
  <div id="arc"><button id="arcx" class="glass"><kbd>ESC</kbd>Step away from the cabinet</button><div id="arcmsg" class="glass"><b>SICK RIDE</b><span>Insert coin. The cartridge is on its way.</span></div><iframe id="arcf" title="SICK RIDE" allow="autoplay; fullscreen"></iframe></div>
  <div id="pickp" class="glass"><kbd>E</kbd><span class="dot" id="pickt">Pick up data chip 拾う</span></div>
@@ -1787,7 +1797,12 @@ function openGallery() { SCB.opened = true; try { music.pause(); danceMusic.paus
     gal.cap.g.position.set(0, 0, 2); gal.cap.g.rotation.y = Math.PI; gal.cap.vel = new THREE.Vector3(); gal.lastShot = -9; galHeroReset(); gal.flash0 = 0; if (gal.trip) gal.trip.enabled = false; gal.mol && gal.mol.forEach(b => { b.on = 0; }); gal.state = 'intro'; gal.t = 0; galMsg(''); gal.intro = { t: 0 }; $('gal').classList.add('intro'); };
   if (gal.built) start(); else (gal.building ? gal.buildP : (gal.buildP = buildGallery())).then(start).catch(e => { console.error('gallery', e); closeGallery(); });
 }
-function closeGallery() { if (SCB.won && !head.awake) { head.awake = true; head.wakeT = 0; setTimeout(() => { playSfx('scan', head.base, .7, .9); }, 900); } /* beating the Captain's run wakes the skull */ galHeroReset(); SCB.flashT0 = 0; if (tripT <= 0) { trip.enabled = false; trip.uniforms.amt.value = 0; } galMusicStop(); try { musicLive && musicOn && music.play().catch(() => {}); } catch (e) {} karenThink('galback', { pri: 1, delay: 1.2, once: 'session' }); gal.on = false; gal.state = 'off'; document.body.classList.remove('gal-on'); $('gal').classList.remove('on'); galMsg(''); clock.getDelta(); }
+/* the transmission: a flickering black-and-white feed top left, the pilot's line over a radio crackle */
+let galFeedSrc = null;
+const galFeed = () => { if (!gal.on) return; const el = $('galfeed'), v = $('galfv'); el.classList.add('on'); try { v.currentTime = 0; v.play().catch(() => {}); } catch (e) {}
+  let dur = 5; if (ac && !muted) fetch('audio/pilot_radio.mp3').then(r => r.arrayBuffer()).then(a => ac.decodeAudioData(a)).then(b => { if (!gal.on) return; const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = b; g.gain.value = .95; src.connect(g).connect(ac.destination); src.start(); galFeedSrc = src; dur = b.duration; setTimeout(galFeedOff, (b.duration + 1.2) * 1000); }).catch(() => setTimeout(galFeedOff, 6000)); else setTimeout(galFeedOff, 6000); };
+const galFeedOff = () => { $('galfeed').classList.remove('on'); try { $('galfv').pause(); } catch (e) {} };
+function closeGallery() { galFeedOff(); try { galFeedSrc && galFeedSrc.stop(); } catch (e) {} galFeedSrc = null; if (SCB.won && !head.awake) { head.awake = true; head.wakeT = 0; setTimeout(() => { playSfx('scan', head.base, .7, .9); }, 900); } /* beating the Captain's run wakes the skull */ galHeroReset(); SCB.flashT0 = 0; if (tripT <= 0) { trip.enabled = false; trip.uniforms.amt.value = 0; } galMusicStop(); try { musicLive && musicOn && music.play().catch(() => {}); } catch (e) {} karenThink('galback', { pri: 1, delay: 1.2, once: 'session' }); gal.on = false; gal.state = 'off'; document.body.classList.remove('gal-on'); $('gal').classList.remove('on'); galMsg(''); clock.getDelta(); }
 function updateGallery(dt) {
   if (!gal.built) return; gal.t += dt; gal.cd -= dt; const cap = gal.cap;
   if (gal.trip) { const k = gal.flash0 ? 1 - (performance.now() - gal.flash0) / 1200 : 0; gal.trip.enabled = k > 0; if (k > 0) { gal.trip.uniforms.amt.value = 1.4 * k ** 1.5; gal.trip.uniforms.time.value = performance.now() / 1000 * 3; } }
@@ -1796,7 +1811,7 @@ function updateGallery(dt) {
     const tgt = b.on ? 1 : 0; b.k += (tgt - b.k) * Math.min(1, dt * 5); b.t = (b.t || 0) + dt; const flash = b.on ? Math.max(0, 1 - b.t * 1.6) : 0;
     const ov = gal.intro ? 1 - THREE.MathUtils.smoothstep(gal.intro.t, 1.9, 4.3) : 0; b.mat.opacity = .22 + b.k * .7 + flash * .3 + ov * .7; if (b.mesh) b.mesh.scale.x = 1 + ov * 7; /* thick enough to read from the top-down view */ b.mat.color.setRGB(.18 + b.k * .55 + flash * .3, .55 + b.k * .4 + flash * .05, 1); } }
   if (gal.msgT) { gal.msgT -= dt; if (gal.msgT <= 0) { gal.msgT = 0; if (gal.state === 'play') galMsg(''); } }
-  if (gal.state === 'intro' && gal.t > 4.7) { gal.state = 'play'; gal.t = 0; galMsg('SIMULATION', 'Get to your ship', 'WASD to run · shoot the holograms', true); gal.msgT = 2.8; gal.intro = null; $('gal').classList.remove('intro'); gal.cam.up.set(0, 1, 0); gal.scene.fog.density = .02; }
+  if (gal.state === 'intro' && gal.t > 4.7) { gal.state = 'play'; gal.t = 0; setTimeout(galFeed, 1400); /* the pilot calls in from the ship */ galMsg('SIMULATION', 'Get to your ship', 'WASD to run · shoot the holograms', true); gal.msgT = 2.8; gal.intro = null; $('gal').classList.remove('intro'); gal.cam.up.set(0, 1, 0); gal.scene.fog.density = .02; }
   const shipD = Math.hypot(cap.g.position.x - GAL_SHIP.x, cap.g.position.z - GAL_SHIP.z), toGo = Math.max(0, shipD - GAL_SHIP.arrive);
   if (gal.state === 'play') { gal.time += dt; gal.spawnT -= dt; const maxA = toGo > 100 ? 1 : toGo > 50 ? 2 : 3;
     const live = gal.active.filter(T => T.state === 'up' || T.state === 'stand').length; if (gal.spawnT <= 0 && live < maxA && toGo > 18) { galSpawn(); gal.spawnT = rnd(.8, 1.6); }
