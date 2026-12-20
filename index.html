@@ -408,7 +408,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK } from './roof.js';
+import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK } from './roof.js';
 {
 const $ = id => document.getElementById(id);
 const MOVES = [
@@ -517,7 +517,7 @@ const ROOF = buildRoof(scene, { groundMat }); /* the rooftop bar, 52 m up on the
 const LIFTS = { on: false, ph: '', t: 0, dir: 1, y: 0, from: new THREE.Vector3(), to: new THREE.Vector3(), fog: null };
 const aloft = () => player.position.y > 5;
 const liftDoorPt = up => up ? new THREE.Vector3(LIFTP.x + LIFTP.r + .7, ROOF_Y, LIFTP.z) : new THREE.Vector3(LIFTP.x, 0, LIFTP.z + LIFTP.r + .7);
-const liftRide = dir => { if (LIFTS.on) return; LIFTS.on = true; LIFTS.dir = dir; LIFTS.ph = 'open'; LIFTS.t = 0; endMove(); state.mode = 'loco'; state.speed = 0; keys.clear(); (dir > 0 ? ROOF.doors.ground : ROOF.doors.roof).target = 1; playSfx('ui_unlock', player.position, 1.1, .7); };
+const liftRide = dir => { if (LIFTS.on) return; roofClear(); LIFTS.on = true; LIFTS.dir = dir; LIFTS.ph = 'open'; LIFTS.t = 0; endMove(); state.mode = 'loco'; state.speed = 0; keys.clear(); (dir > 0 ? ROOF.doors.ground : ROOF.doors.roof).target = 1; playSfx('ui_unlock', player.position, 1.1, .7); };
 let roofCleared = false; const roofClear = () => { roofCleared = true; const bb = new THREE.Box3(), inRoof = o => { for (let q = o; q; q = q.parent) if (q === ROOF.g) return true; return false; };
   scene.traverse(o => { if (!o.isMesh || inRoof(o)) return; bb.setFromObject(o); if (bb.min.y >= ROOF_Y - 1 && bb.max.y > ROOF_Y + .5 && bb.max.x > RDECK.x0 && bb.min.x < RDECK.x1 && bb.max.z > RDECK.z0 && bb.min.z < RDECK.z1 + 4) o.visible = false; }); }; /* the setback block that stood on this roof makes way for the bar */
 const liftTick = dt => { if (!roofCleared) roofClear(); if (!LIFTS.on) return; LIFTS.t += dt; const up = LIFTS.dir > 0, here = up ? ROOF.doors.ground : ROOF.doors.roof, there = up ? ROOF.doors.roof : ROOF.doors.ground, P = player.position, base = up ? 0 : ROOF_Y;
@@ -582,7 +582,7 @@ const towerTrim = (x, z, w, d, h, hue) => {
 };
 const facadeEmissive = t => { const e = t.clone(); e.needsUpdate = true; return e; };
 const buildings = [
-  ['#7fe6ff', -22, -6, 6, 16, 58], ['#ff5fd2', -22, 14, 6, 14, 44], ['#7fe6ff', 6, -24, 22, 6, 26], /* halved: the rooftop bar sits on it */ ['#ffcf8a', -14, -24, 12, 6, 74],
+  ['#7fe6ff', -22, -6, 6, 16, 58], ['#ff5fd2', -22, 14, 6, 14, 44], ['#7fe6ff', 6, -24, 22, 6, 25.8], /* halved: the rooftop bar's deck sits on it (a touch below, so the two surfaces don't fight) */ ['#ffcf8a', -14, -24, 12, 6, 74],
   ['#ff5fd2', 24, -2, 6, 26, 48], ['#7fe6ff', 18.5, 24, 15, 6, 46], ['#ff5fd2', -10.5, 24, 17, 6, 64], ['#7fe6ff', 24, -20, 6, 10, 86],
 ];
 const towerMat = marbleMat(1);
@@ -969,7 +969,7 @@ const holoMat = (tex, tint) => new THREE.ShaderMaterial({ transparent: true, dep
 { const ringTex = cv(512, 512, (g, w, h) => { g.translate(256, 256); g.strokeStyle = '#ff5fd2'; g.shadowColor = '#ff5fd2'; g.shadowBlur = 14;
     for (let r = 60; r < 240; r += 36) { g.lineWidth = r % 72 ? 4 : 10; g.beginPath(); g.arc(0, 0, r, rnd(0, 3), rnd(3.5, 6.2)); g.stroke(); }
     g.lineWidth = 6; for (let i = 0; i < 3; i++) { g.rotate(Math.PI * 2 / 3); g.beginPath(); g.moveTo(0, -40); g.lineTo(0, -210); g.stroke(); } });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(11, 11), holoMat(ringTex, 0xffffff)); m.position.set(5, 30, -20.8); scene.add(m); holo.push(m.material); m.userData.spin = true; holo.ringMesh = m; }
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(11, 11), holoMat(ringTex, 0xffffff)); m.position.set(5, 30, -20.8); m.visible = false; /* the spinning ring hologram is retired: it sat right on the rooftop bar */ scene.add(m); holo.push(m.material); m.userData.spin = true; holo.ringMesh = m; }
 { const nameTex = cv(2048, 256, (g, w, h) => { g.fillStyle = '#ff3b6b'; g.shadowColor = '#ff3b6b'; g.shadowBlur = 30; g.textAlign = 'center'; g.textBaseline = 'middle'; let fs = 150; do { g.font = `400 ${fs}px "Orbitron", Impact, sans-serif`; fs -= 6; } while (g.measureText('PROPULSION LAB').width > w - 60 && fs > 40); g.fillText('PROPULSION LAB', w / 2, h / 2 + 6); });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(26, 3.25), holoMat(nameTex, 0xffffff)); m.position.set(20.8, 34, -20); m.rotation.y = -Math.PI / 2; scene.add(m); holo.push(m.material);
   document.fonts.ready.then(() => { const t = cv(2048, 256, (g, w, h) => { g.fillStyle = '#ff3b6b'; g.shadowColor = '#ff3b6b'; g.shadowBlur = 30; g.textAlign = 'center'; g.textBaseline = 'middle'; let fs = 150; do { g.font = `400 ${fs}px "Orbitron", Impact, sans-serif`; fs -= 6; } while (g.measureText('PROPULSION LAB').width > w - 60 && fs > 40); g.fillText('PROPULSION LAB', w / 2, h / 2 + 6); }); m.material.uniforms.map.value = t; }); }
@@ -3620,7 +3620,7 @@ function update(dt) {
   { /* Karen's footsteps: recorded slipper-on-concrete steps, cadence from her speed, a sprint set when she runs */ const sp = state.speed;
     if (state.mode === 'loco' && sp > .5 && !REC.on && !VEND.on && !PLQ.on) { KSTEP.t -= dt; if (KSTEP.t <= 0) { const run = sp > 2.6; KSTEP.t = run ? .3 : Math.max(.36, .78 - sp * .16); KSTEP.i = (KSTEP.i + 1 + (Math.random() * 2 | 0)) % (run ? 7 : 8);
       const at = player.position.clone(); at.y = .05; playSfx((run ? 'kstep_r' : 'kstep_w') + (KSTEP.i + 1), at, rnd(.95, 1.05), (run ? .25 : .21) * (pov.t > 0 ? .5 : 1), [1.5, 18]); } } else KSTEP.t = .08; }
-  if (LIFTS.on) {} else if (aloft()) { const p = player.position; p.x = THREE.MathUtils.clamp(p.x, RDECK.x0, RDECK.x1); p.z = THREE.MathUtils.clamp(p.z, RDECK.z0, RDECK.z1); for (const o of ROOF.solids) { if (p.x > o.x0 - .3 && p.x < o.x1 + .3 && p.z > o.z0 - .3 && p.z < o.z1 + .3) { const l = p.x - (o.x0 - .3), r = (o.x1 + .3) - p.x, b = p.z - (o.z0 - .3), f = (o.z1 + .3) - p.z, m = Math.min(l, r, b, f); if (m === l) p.x = o.x0 - .3; else if (m === r) p.x = o.x1 + .3; else if (m === b) p.z = o.z0 - .3; else p.z = o.z1 + .3; } } }
+  if (LIFTS.on) {} else if (aloft()) { const p = player.position; if (!RWALK.some(r => p.x >= r.x0 && p.x <= r.x1 && p.z >= r.z0 && p.z <= r.z1)) { let best = null, bd = 1e9; for (const r of RWALK) { const cx = THREE.MathUtils.clamp(p.x, r.x0, r.x1), cz = THREE.MathUtils.clamp(p.z, r.z0, r.z1), d = (cx - p.x) ** 2 + (cz - p.z) ** 2; if (d < bd) { bd = d; best = [cx, cz]; } } p.x = best[0]; p.z = best[1]; } for (const o of ROOF.solids) { if (p.x > o.x0 - .3 && p.x < o.x1 + .3 && p.z > o.z0 - .3 && p.z < o.z1 + .3) { const l = p.x - (o.x0 - .3), r = (o.x1 + .3) - p.x, b = p.z - (o.z0 - .3), f = (o.z1 + .3) - p.z, m = Math.min(l, r, b, f); if (m === l) p.x = o.x0 - .3; else if (m === r) p.x = o.x1 + .3; else if (m === b) p.z = o.z0 - .3; else p.z = o.z1 + .3; } } }
   else { const p = player.position, zMin = p.x > LIFTP.x - 1.1 && p.x < LIFTP.x + 1.1 ? LIFTP.z + LIFTP.r + .35 : -LIM, shopLane = p.x > SHOP.x1 - 1.95 && p.x < SHOP.x1 - .6;
     const zMax = inShop(p) || (shopLane && p.z > 18.5) ? SHOP.z1 - .35 : p.x < -15.8 ? 20.3 : LIM; /* the vending machine's corner pocket runs right up to the north wall */
     const xMax = p.z > 11.5 ? SHOP.x1 - .35 : LIM, xMin = p.z > SHOP.z0 + .1 ? SHOP.x0 + .35 : -LIM;

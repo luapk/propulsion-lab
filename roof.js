@@ -1,10 +1,14 @@
 // THE ROOFTOP BAR: a neon cocktail deck on top of the south building, 52 m above the plaza, reached by a glass elevator
 // on the red wall behind the Head. Everything here lives in the main scene, in world space, so the plaza is really down there.
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 export const FY = 26;                       // deck level: the south building is 26 m tall now, so the plaza reads from up here
 export const LIFT = { x: -6.5, z: -22.2, r: 1.45 };   // shaft centre: in the alley between the two south buildings, right behind the Head
 export const DECK = { x0: -4.7, x1: 16.7, z0: -29.5, z1: -21.25 };
+export const POOL = { x0: 4.0, x1: 12.6, z0: -22.6, z1: -17.3 };
+/* where Karen may stand: the deck, and a walkway down each side of the pool out over the plaza */
+export const WALK = [DECK, { x0: POOL.x0 - .95, x1: POOL.x0 - .25, z0: -22.8, z1: POOL.z1 - .1 }, { x0: POOL.x1 + .25, x1: POOL.x1 + .95, z0: -22.8, z1: POOL.z1 - .1 }];
 
 export function buildRoof(scene, opt = {}) {
   const R = { g: new THREE.Group(), solids: [], tick: [], lights: [], cab: null, doors: {}, t: 0 };
@@ -22,7 +26,9 @@ export function buildRoof(scene, opt = {}) {
   // ---------- deck ----------
   const dw = DECK.x1 - DECK.x0 + .6, dd = DECK.z1 - DECK.z0 + .6, dcx = (DECK.x0 + DECK.x1) / 2, dcz = (DECK.z0 + DECK.z1) / 2;
   const deckMat = opt.groundMat ? opt.groundMat : new THREE.MeshStandardMaterial({ color: 0x1a1a1f, roughness: .3, metalness: .2 });
-  const deck = add(new THREE.Mesh(new THREE.BoxGeometry(dw, .3, dd), [dark, dark, deckMat, dark, dark, dark])); deck.position.set(dcx, FY - .15, dcz); deck.receiveShadow = true;
+  const slab = (x0, x1, z0, z1) => { const m = add(new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, .3, z1 - z0), [dark, dark, deckMat, dark, dark, dark])); m.position.set((x0 + x1) / 2, FY - .15, (z0 + z1) / 2); m.receiveShadow = true; return m; };
+  slab(DECK.x0 - .3, DECK.x1 + .3, DECK.z0 - .3, POOL.z0 - .15); slab(DECK.x0 - .3, POOL.x0 - .15, POOL.z0 - .15, DECK.z1 + .3); slab(POOL.x1 + .15, DECK.x1 + .3, POOL.z0 - .15, DECK.z1 + .3);
+  slab(POOL.x0 - 1.0, POOL.x0 - .15, DECK.z1 + .3, POOL.z1 + .1); slab(POOL.x1 + .15, POOL.x1 + 1.0, DECK.z1 + .3, POOL.z1 + .1); /* walkways out over the plaza */
   /* a carbon fascia band round the deck edge, with a thin cyan light line */
   const fascia = add(new THREE.Mesh(new THREE.BoxGeometry(dw + .1, .9, .12), dark)); fascia.position.set(dcx, FY - .6, DECK.z1 + .35);
   const edgeLine = add(new THREE.Mesh(new THREE.BoxGeometry(dw, .03, .03), neon(0x30e0ff, 2))); edgeLine.position.set(dcx, FY - .16, DECK.z1 + .42);
@@ -33,12 +39,13 @@ export function buildRoof(scene, opt = {}) {
       const p = add(new THREE.Mesh(new THREE.BoxGeometry(.02, 1.0, seg - .06), glassM)); p.position.set(cx, FY + .55, cz); p.rotation.y = ang;
       const post = add(new THREE.Mesh(new THREE.BoxGeometry(.06, 1.12, .06), steel)); post.position.set(x0 + (x1 - x0) * a, FY + .56, z0 + (z1 - z0) * a); }
     const top = add(new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, L, 8), chrome)); top.rotation.set(Math.PI / 2, 0, 0); top.rotation.order = 'YXZ'; top.rotation.y = ang; top.position.set((x0 + x1) / 2, FY + 1.1, (z0 + z1) / 2); };
-  railRun(DECK.x0 - .2, DECK.z1 + .2, 3.4, DECK.z1 + .2);
-  railRun(13.2, DECK.z1 + .2, DECK.x1 + .2, DECK.z1 + .2); railRun(DECK.x1 + .2, DECK.z1 + .2, DECK.x1 + .2, DECK.z0 - .2); railRun(4.8, DECK.z0 - .2, DECK.x1 + .2, DECK.z0 - .2);
+  railRun(DECK.x0 - .2, DECK.z1 + .2, POOL.x0 - 1.0, DECK.z1 + .2); railRun(POOL.x0 - 1.0, DECK.z1 + .2, POOL.x0 - 1.0, POOL.z1 + .1); railRun(POOL.x0 - 1.0, POOL.z1 + .1, POOL.x0 - .15, POOL.z1 + .1);
+  railRun(POOL.x1 + .15, POOL.z1 + .1, POOL.x1 + 1.0, POOL.z1 + .1); railRun(POOL.x1 + 1.0, POOL.z1 + .1, POOL.x1 + 1.0, DECK.z1 + .2); railRun(POOL.x1 + 1.0, DECK.z1 + .2, DECK.x1 + .2, DECK.z1 + .2);
+  railRun(DECK.x1 + .2, DECK.z1 + .2, DECK.x1 + .2, DECK.z0 - .2); railRun(4.8, DECK.z0 - .2, DECK.x1 + .2, DECK.z0 - .2);
   railRun(DECK.x0 - .2, DECK.z1 + .2, DECK.x0 - .2, LIFT.z + 1.15); railRun(DECK.x0 - .2, LIFT.z - 1.15, DECK.x0 - .2, DECK.z0 - .2); /* a gap for the elevator door */
 
   // ---------- the infinity pool, cantilevered out over the plaza ----------
-  const PX0 = 4.0, PX1 = 12.6, PZ0 = -22.6, PZ1 = -17.3;
+  const PX0 = POOL.x0, PX1 = POOL.x1, PZ0 = POOL.z0, PZ1 = POOL.z1;
   { const shell = add(new THREE.Mesh(new THREE.BoxGeometry(PX1 - PX0 + 1.0, 1.5, PZ1 - (DECK.z1) + .6), dark)); shell.position.set((PX0 + PX1) / 2, FY - .9, (DECK.z1 + PZ1) / 2 + .2); /* the overhang's carbon underside */
     const strip = add(new THREE.Mesh(new THREE.BoxGeometry(PX1 - PX0 + 1.0, .04, .04), neon(0xff4fa2, 2))); strip.position.set((PX0 + PX1) / 2, FY - 1.66, PZ1 + .5);
     /* water: a deep teal sheet with moving caustics and a bright rim */
@@ -50,7 +57,9 @@ export function buildRoof(scene, opt = {}) {
         void main(){ vec2 p = vW.xz * 1.6; float k = pow(c(p), 3.) * 1.4; float edge = smoothstep(.0, .04, vUv.x) * smoothstep(.0, .04, 1.-vUv.x) * smoothstep(.0, .05, vUv.y) * smoothstep(.0, .05, 1.-vUv.y);
           vec3 deep = vec3(.0, .16, .22), lit = vec3(.25, .95, 1.1); vec3 col = mix(deep, lit, .25 + k*.5) + vec3(.6, 1.2, 1.3) * (1. - edge) * .9;
           gl_FragColor = vec4(col, .9); }` })));
-    water.rotation.x = -Math.PI / 2; water.position.set((PX0 + PX1) / 2, FY - .1, (PZ0 + PZ1) / 2);
+    water.rotation.x = -Math.PI / 2; water.position.set((PX0 + PX1) / 2, FY - .07, (PZ0 + PZ1) / 2);
+    /* the basin under the water */ const basin = add(new THREE.Mesh(new THREE.BoxGeometry(PX1 - PX0, .02, PZ1 - PZ0), new THREE.MeshStandardMaterial({ color: 0x0c3a48, roughness: .4, emissive: 0x05303c }))); basin.position.set((PX0 + PX1) / 2, FY - .95, (PZ0 + PZ1) / 2);
+    for (const [w, d, x, z] of [[PX1 - PX0, .1, (PX0 + PX1) / 2, PZ0 - .05], [.1, PZ1 - PZ0, PX0 - .05, (PZ0 + PZ1) / 2], [.1, PZ1 - PZ0, PX1 + .05, (PZ0 + PZ1) / 2]]) { const wl = add(new THREE.Mesh(new THREE.BoxGeometry(w, .95, d), new THREE.MeshStandardMaterial({ color: 0x1a6a80, roughness: .3, emissive: 0x0a3a48 }))); wl.position.set(x, FY - .5, z); }
     /* the glass wall at the plaza end and its glowing lip */
     const gw = add(new THREE.Mesh(new THREE.BoxGeometry(PX1 - PX0 + .3, 1.55, .08), new THREE.MeshPhysicalMaterial({ color: 0x7fe8ff, transparent: true, opacity: .32, roughness: .05, envMapIntensity: 1.5, emissive: 0x0a5a70, emissiveIntensity: .6, depthWrite: false })));
     gw.position.set((PX0 + PX1) / 2, FY - .68, PZ1 + .05);
@@ -65,20 +74,19 @@ export function buildRoof(scene, opt = {}) {
     R.loungers = [[8.6, -19.2, .4], [10.6, -18.7, -.3]].map(([x, z, ry]) => { const g = add(new THREE.Group()); const b = new THREE.Mesh(new THREE.BoxGeometry(.7, .12, 1.8), loungeM); b.position.y = .04; g.add(b); const back = new THREE.Mesh(new THREE.BoxGeometry(.7, .1, .7), loungeM); back.position.set(0, .2, -.75); back.rotation.x = -.6; g.add(back);
       g.position.set(x, FY - .1, z); g.rotation.y = ry; g.userData.p = rr(0, 6); return g; });
     R.tick.push(t => { U.t.value = t; R.loungers.forEach((g, i) => { g.position.y = FY - .1 + Math.sin(t * .8 + g.userData.p) * .02; g.rotation.z = Math.sin(t * .6 + i) * .02; }); });
-    /* the pool isn't walkable */ solid((PX0 + PX1) / 2, (PZ0 + DECK.z1) / 2, PX1 - PX0 + .3, DECK.z1 - PZ0 + .4); }
+    /* the water itself isn't walkable */ R.solids.push({ x0: PX0 - .2, x1: PX1 + .2, z0: PZ0 - .2, z1: PZ1 + .5 }); }
 
   // ---------- the bar: a racetrack counter round a glowing bottle column, screens above ----------
   const BX = 2.6, BZ = -26.0, BW = 6.2, BD = 3.4;
   const rtShape = (w, d, r) => { const s = new THREE.Shape(), x = w / 2, z = d / 2; s.moveTo(-x + r, -z); s.lineTo(x - r, -z); s.absarc(x - r, -z + r, r, -Math.PI / 2, 0); s.lineTo(x, z - r); s.absarc(x - r, z - r, r, 0, Math.PI / 2); s.lineTo(-x + r, z); s.absarc(-x + r, z - r, r, Math.PI / 2, Math.PI); s.lineTo(-x, -z + r); s.absarc(-x + r, -z + r, r, Math.PI, Math.PI * 1.5); return s; };
   const ring2 = (w, d, r, t) => { const s = rtShape(w, d, r), h = rtShape(w - t * 2, d - t * 2, Math.max(.05, r - t)); s.holes.push(new THREE.Path(h.getPoints(48))); return s; };
   { const g = add(new THREE.Group()); g.position.set(BX, FY, BZ);
-    const body = new THREE.Mesh(new THREE.ExtrudeGeometry(ring2(BW, BD, 1.5, .55), { depth: 1.0, bevelEnabled: false, curveSegments: 24 }), new THREE.MeshStandardMaterial({ color: 0x8c96a4, metalness: .95, roughness: .22 })); body.rotation.x = -Math.PI / 2; g.add(body); body.castShadow = body.receiveShadow = true;
-    const top = new THREE.Mesh(new THREE.ExtrudeGeometry(ring2(BW + .16, BD + .16, 1.58, .72), { depth: .06, bevelEnabled: false, curveSegments: 24 }), new THREE.MeshPhysicalMaterial({ color: 0x9aa3b0, roughness: .18, metalness: .3, clearcoat: 1 })); top.rotation.x = -Math.PI / 2; top.position.y = 1.0; g.add(top);
+    const brushed = tex(1024, 64, (x, W, H) => { x.fillStyle = '#9aa2ae'; x.fillRect(0, 0, W, H); for (let i = 0; i < 1400; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '20,24,30'},${Math.random() * .12})`; x.fillRect(Math.random() * W, Math.random() * H, 40 + Math.random() * 300, 1); } }); brushed.wrapS = brushed.wrapT = THREE.RepeatWrapping; brushed.repeat.set(3, 12);
+    const body = new THREE.Mesh(new THREE.ExtrudeGeometry(ring2(BW, BD, 1.5, .55), { depth: .96, bevelEnabled: true, bevelSize: .02, bevelThickness: .02, bevelSegments: 4, curveSegments: 72 }), new THREE.MeshStandardMaterial({ map: brushed, roughnessMap: brushed, color: 0xb8c0cc, metalness: .95, roughness: .3 })); body.rotation.x = -Math.PI / 2; g.add(body); body.castShadow = body.receiveShadow = true;
+    const top = new THREE.Mesh(new THREE.ExtrudeGeometry(ring2(BW + .16, BD + .16, 1.58, .72), { depth: .04, bevelEnabled: true, bevelSize: .015, bevelThickness: .015, bevelSegments: 4, curveSegments: 72 }), new THREE.MeshPhysicalMaterial({ color: 0x9aa3b0, roughness: .18, metalness: .3, clearcoat: 1 })); top.rotation.x = -Math.PI / 2; top.position.y = 1.0; g.add(top);
     /* cyan light under the counter lip, and the orange floor ring round it */
     const lipPts = rtShape(BW + .2, BD + .2, 1.6).getPoints(80).map(p => new THREE.Vector3(p.x, .98, -p.y)); const lipC = new THREE.CatmullRomCurve3(lipPts, true);
     g.add(new THREE.Mesh(new THREE.TubeGeometry(lipC, 200, .018, 6, true), neon(0x40f4ff, 2.4)));
-    const flPts = rtShape(BW + 2.6, BD + 2.6, 2.4).getPoints(90).map(p => new THREE.Vector3(p.x, .012, -p.y)); g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(flPts, true), 220, .022, 6, true), neon(0xff9a3a, 2.2)));
-    const fl2 = rtShape(BW + 3.1, BD + 3.1, 2.6).getPoints(90).map(p => new THREE.Vector3(p.x, .012, -p.y)); g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(fl2, true), 220, .012, 6, true), neon(0xff5fd0, 1.4)));
     /* the column and its tiers of lit bottles */
     const col = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, 4.2, 32), new THREE.MeshStandardMaterial({ color: 0x23252c, metalness: .9, roughness: .3 })); col.position.y = 2.1; g.add(col);
     const bottleGeo = new THREE.CylinderGeometry(.035, .04, .26, 8); bottleGeo.translate(0, .13, 0);
@@ -99,9 +107,10 @@ export function buildRoof(scene, opt = {}) {
     screens.forEach((t, i) => { const a = -Math.PI / 2 + (i - 1) * 1.15; const m = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.32, .82, 24, 1, true, a - .42, .84), new THREE.MeshBasicMaterial({ map: t, toneMapped: false, transparent: true, opacity: .92, side: THREE.DoubleSide, color: new THREE.Color(1.5, 1.5, 1.5) })); m.position.y = 2.42; g.add(m); });
     const bl = new THREE.PointLight(0x40e0ff, 10, 7, 2); bl.position.set(0, 1.4, 0); g.add(bl); R.lights.push(bl);
     /* stools round the outside */
-    const stool = () => { const s = new THREE.Group(); const seat = new THREE.Mesh(new THREE.CylinderGeometry(.21, .19, .07, 20), new THREE.MeshStandardMaterial({ color: 0xe8e8ec, roughness: .35, metalness: .3 })); seat.position.y = .78; s.add(seat);
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .76, 8), chrome); pole.position.y = .39; s.add(pole); const foot = new THREE.Mesh(new THREE.TorusGeometry(.16, .012, 6, 24), chrome); foot.rotation.x = Math.PI / 2; foot.position.y = .3; s.add(foot);
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(.2, .22, .03, 20), chrome); base.position.y = .015; s.add(base); return s; };
+    const stoolM = new THREE.MeshPhysicalMaterial({ color: 0xece9e4, roughness: .45, sheen: .6, sheenColor: new THREE.Color(0xffffff), clearcoat: .2 });
+    const stool = () => { const s = new THREE.Group(); const seat = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [.17, 0], [.2, .012], [.215, .04], [.21, .065], [.18, .08], [0, .085]].map(([r, y]) => new THREE.Vector2(r, y)), 48), stoolM); seat.position.y = .74; s.add(seat);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(.028, .028, .76, 24), chrome); pole.position.y = .39; s.add(pole); const foot = new THREE.Mesh(new THREE.TorusGeometry(.16, .012, 12, 48), chrome); foot.rotation.x = Math.PI / 2; foot.position.y = .3; s.add(foot);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(.2, .22, .03, 48), chrome); base.position.y = .015; s.add(base); return s; };
     const path = rtShape(BW + 1.05, BD + 1.05, 2.0); const pts = path.getSpacedPoints(16); pts.forEach((p, i) => { if (i === 16) return; if (Math.abs(p.x) < .7 && -p.y < 0) return; const s = stool(); s.position.set(p.x, 0, -p.y); g.add(s); });
     solid(BX, BZ, BW + .5, BD + .5); }
 
@@ -117,14 +126,15 @@ export function buildRoof(scene, opt = {}) {
     const bl = add(new THREE.Mesh(new THREE.BoxGeometry(xs[xs.length - 1] - xs[0], .03, .03), neon(0x40f4ff, 2.4))); bl.position.set((xs[0] + xs[xs.length - 1]) / 2, FY + H - .02, z1 + 1.28); }
 
   // ---------- lounge: booths, armchairs, low tables with candles ----------
-  const sofaM = new THREE.MeshStandardMaterial({ color: 0x6a6670, roughness: .85, metalness: 0 }), tableM = new THREE.MeshPhysicalMaterial({ color: 0x1a1d24, roughness: .08, metalness: .4, clearcoat: 1 });
-  const sofa = (x, z, ry, w = 2.2) => { const g = add(new THREE.Group()); const seat = new THREE.Mesh(new THREE.BoxGeometry(w, .42, .85), sofaM); seat.position.y = .21; g.add(seat); const back = new THREE.Mesh(new THREE.BoxGeometry(w, .55, .22), sofaM); back.position.set(0, .62, -.34); g.add(back);
-    for (const s of [-1, 1]) { const arm = new THREE.Mesh(new THREE.BoxGeometry(.2, .55, .85), sofaM); arm.position.set(s * (w / 2 - .1), .38, 0); g.add(arm); } [seat, back].forEach(m => { m.castShadow = true; m.receiveShadow = true; });
+  const weave = tex(256, 256, (x, W, H) => { x.fillStyle = '#7a7680'; x.fillRect(0, 0, W, H); for (let y = 0; y < H; y += 2) for (let xx = 0; xx < W; xx += 2) { const v = ((xx + y) % 4 === 0 ? 18 : -14) + (Math.random() * 16 - 8); x.fillStyle = `rgb(${122 + v},${118 + v},${128 + v})`; x.fillRect(xx, y, 2, 2); } }); weave.wrapS = weave.wrapT = THREE.RepeatWrapping; weave.repeat.set(4, 4);
+  const sofaM = new THREE.MeshStandardMaterial({ map: weave, bumpMap: weave, bumpScale: .6, color: 0xb0aab8, roughness: .92, metalness: 0 }), tableM = new THREE.MeshPhysicalMaterial({ color: 0x1a1d24, roughness: .08, metalness: .4, clearcoat: 1 });
+  const sofa = (x, z, ry, w = 2.2) => { const g = add(new THREE.Group()); const plinth = new THREE.Mesh(new RoundedBoxGeometry(w, .22, .85, 4, .04), dark); plinth.position.y = .11; g.add(plinth); const seat = new THREE.Mesh(new RoundedBoxGeometry(w - .42, .2, .7, 5, .08), sofaM); seat.position.set(0, .3, .04); g.add(seat); const back = new THREE.Mesh(new RoundedBoxGeometry(w - .1, .55, .24, 5, .1), sofaM); back.position.set(0, .62, -.34); g.add(back);
+    for (const s of [-1, 1]) { const arm = new THREE.Mesh(new RoundedBoxGeometry(.22, .5, .85, 5, .09), sofaM); arm.position.set(s * (w / 2 - .11), .4, 0); g.add(arm); } [seat, back].forEach(m => { m.castShadow = true; m.receiveShadow = true; });
     g.position.set(x, FY, z); g.rotation.y = ry; const c = Math.abs(Math.cos(ry)) > .5; solid(x, z, c ? w : .9, c ? .9 : w); return g; };
-  const table = (x, z, r = .45) => { const g = add(new THREE.Group()); const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .04, 32), tableM); t.position.y = .46; g.add(t); const p = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .44, 8), chrome); p.position.y = .22; g.add(p);
+  const table = (x, z, r = .45) => { const g = add(new THREE.Group()); const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .04, 64), tableM); t.position.y = .46; g.add(t); const p = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .44, 8), chrome); p.position.y = .22; g.add(p);
     const candle = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .08, 12), neon(0xffc070, 2)); candle.position.y = .52; g.add(candle); R.tick.push(t => { candle.material.color.setRGB(2 + Math.sin(t * 9 + x) * .3, 1.4 + Math.sin(t * 23 + z) * .2, .8); }); candle.material = candle.material.clone();
     g.position.set(x, FY, z); solid(x, z, r * 2, r * 2); return g; };
-  const chair = (x, z, ry) => { const g = add(new THREE.Group()); const s = new THREE.Mesh(new THREE.CylinderGeometry(.42, .38, .4, 24, 1, false), sofaM); s.position.y = .2; g.add(s); const b = new THREE.Mesh(new THREE.CylinderGeometry(.44, .44, .5, 24, 1, true, Math.PI * .6, Math.PI * 1.8), sofaM); b.material = sofaM.clone(); b.material.side = THREE.DoubleSide; b.position.y = .62; g.add(b); g.position.set(x, FY, z); g.rotation.y = ry; solid(x, z, .8, .8); return g; };
+  const chair = (x, z, ry) => { const g = add(new THREE.Group()); const s = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [.36, 0], [.4, .04], [.42, .2], [.41, .36], [.37, .4], [0, .41]].map(([r, y]) => new THREE.Vector2(r, y)), 64), sofaM); g.add(s); const b = new THREE.Mesh(new THREE.CylinderGeometry(.44, .44, .5, 64, 1, true, Math.PI * .6, Math.PI * 1.8), sofaM); b.material = sofaM.clone(); b.material.side = THREE.DoubleSide; b.position.y = .62; g.add(b); g.position.set(x, FY, z); g.rotation.y = ry; solid(x, z, .8, .8); return g; };
   sofa(14.8, -29.0, 0); sofa(16.2, -27.2, -Math.PI / 2, 2.0); table(14.6, -27.6); sofa(-3.6, -29.0, 0, 2.0); sofa(-1.4, -29.0, 0, 2.0); table(-2.5, -27.9, .55);
   chair(14.0, -23.2, Math.PI * .9); chair(15.6, -22.6, Math.PI * 1.15); table(14.9, -23.9, .4); chair(8.6, -28.2, .2); table(9.4, -28.6, .38);
 
