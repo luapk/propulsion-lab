@@ -8,6 +8,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
+const getAudio = u => globalThis.plAudio ? globalThis.plAudio(u) : fetch(u).then(r => { if (!r.ok) throw new Error(u + ' HTTP ' + r.status); return r.arrayBuffer(); }); // the plaza's pack reader (tools/packaudio.mjs)
+
 const LEN = 60, RANGE = 420;
 let seed = 11; const R = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, rr = (a, b) => a + R() * (b - a);
 const CREW = { comms: { name: 'GORLIN', jp: '通信士 · COMMS', col: '#9fe8ff' }, psy: { name: 'PSYSQUATCH', jp: '砲手 · GUNNER', col: '#ffb347' }, gravity: { name: 'GRAVITY', jp: '操縦士 · PILOT', col: '#ff5f8a' } };
@@ -70,7 +72,7 @@ export function createStorm(host) {
   const fade = (on, black) => { const f = q('.fade'); f.classList.toggle('blk', !!black); f.classList.toggle('on', on); };
   // ---------- audio ----------
   const AC = () => host.ac && host.ac(); const vo = {}; let voSrc = null; const portraits = {};
-  const loadVo = () => Object.keys(LINES).forEach(k => { if (vo[k]) return; vo[k] = 1; fetch(`audio/storm_${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).then(a => { if (a && AC()) AC().decodeAudioData(a).then(b => vo[k] = b).catch(() => {}); }).catch(() => {}); });
+  const loadVo = () => Object.keys(LINES).forEach(k => { if (vo[k]) return; vo[k] = 1; getAudio(`audio/storm_${k}.mp3`).catch(() => null).then(a => { if (a && AC()) AC().decodeAudioData(a).then(b => vo[k] = b).catch(() => {}); }).catch(() => {}); });
   const say = (k) => { const [who, txt] = LINES[k], c = CREW[who], com = q('.com'); com.querySelector('b').textContent = c.name; com.querySelector('b').style.color = c.col; com.querySelector('i').textContent = c.jp;
     const img = com.querySelector('img'); let hit = false; com.querySelectorAll('video').forEach(v => { const me = v.dataset.w === who; hit = hit || me; v.style.display = me ? 'block' : 'none'; if (me) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); }); img.style.display = hit ? 'none' : 'block'; if (!hit) img.src = portraits[who] || '';
     com.classList.add('on'); const p = com.querySelector('p'); p.textContent = ''; let i = 0; const b = vo[k] instanceof AudioBuffer ? vo[k] : null, dur = b ? b.duration : 3;
@@ -87,7 +89,7 @@ export function createStorm(host) {
     SND.eng = { out, o1, o2, lp, wb, wg, nodes: [o1, o2, bed, wind] }; };
   const sndStop = () => { const e = SND.eng; if (!e) return; const ac = AC(); e.out.gain.setTargetAtTime(0, ac.currentTime, .3); setTimeout(() => e.nodes.forEach(n => { try { n.stop(); } catch (x) {} }), 1500); SND.eng = null; };
   const SFX = {}, SFXN = ['cannon1', 'cannon2', 'cannon3', 'cannon4', 'boom1', 'boom2', 'blast1', 'blast2', 'pass1', 'pass2', 'swell', 'bank', 'whoosh'];
-  const sfxLoad = () => { const ac = AC(); if (!ac || SFX.loading) return; SFX.loading = true; SFXN.forEach(n => fetch('audio/sfx_' + n + '.mp3').then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(buf => { SFX[n] = buf; }).catch(() => {})); };
+  const sfxLoad = () => { const ac = AC(); if (!ac || SFX.loading) return; SFX.loading = true; SFXN.forEach(n => getAudio('audio/sfx_' + n + '.mp3').then(b => ac.decodeAudioData(b)).then(buf => { SFX[n] = buf; }).catch(() => {})); };
   const live = []; const sfx = (n, vol = 1, rate = 1, max = 99) => { const ac = AC(), buf = SFX[n]; if (!ac || !buf) return null; const same = live.filter(l => l.n === n && l.end > ac.currentTime); if (same.length >= max) { try { same[0].s.stop(); } catch (e) {} }
     const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g); if (sfx.pan && ac.createStereoPanner) { const pn = ac.createStereoPanner(); pn.pan.value = sfx.pan; g.connect(pn); pn.connect(ac.destination); sfx.pan = 0; } else g.connect(ac.destination); s.start(); const l = { n, s, g, end: ac.currentTime + buf.duration / rate }; live.push(l); s.onended = () => { const i = live.indexOf(l); if (i >= 0) live.splice(i, 1); }; return l; };
   const pick = a => a[(Math.random() * a.length) | 0];

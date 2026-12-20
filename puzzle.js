@@ -6,6 +6,8 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeVertices, mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
+const getAudio = u => globalThis.plAudio ? globalThis.plAudio(u) : fetch(u).then(r => { if (!r.ok) throw new Error(u + ' HTTP ' + r.status); return r.arrayBuffer(); }); // the plaza's pack reader (tools/packaudio.mjs)
+
 // the seven parts, cut from StormCunt by region (model space: long axis x, spine towards -x)
 const PARTS = [
   { id: 'A', name: 'REAR TINE ARRAY', jp: '後部トライン', step: 4, test: (x, y) => x >= .70 },
@@ -57,7 +59,7 @@ export function createPuzzle(host) {
   const sPick = () => { tone(660, 0, .12, 'triangle', .05, 990); }, sDrop = () => tone(500, 0, .14, 'triangle', .04, 330);
   const click = (t0, dur, f, v) => { const ac = AC(); if (!ac) return; const n = Math.floor(ac.sampleRate * dur), b = ac.createBuffer(1, n, ac.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
     const s = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + t0; s.buffer = b; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 2.5; g.gain.value = v; s.connect(bp).connect(g).connect(ac.destination); s.start(t); };
-  let chime = null; const chimeLoad = () => { const ac = AC(); if (!ac || chime) return; chime = 'loading'; fetch('audio/sfx_ui_unlock.mp3').then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(b => { chime = b; }).catch(() => { chime = null; }); };
+  let chime = null; const chimeLoad = () => { const ac = AC(); if (!ac || chime) return; chime = 'loading'; getAudio('audio/sfx_ui_unlock.mp3').then(b => ac.decodeAudioData(b)).then(b => { chime = b; }).catch(() => { chime = null; }); };
   const sChime = () => { const ac = AC(); if (!ac || !chime || chime === 'loading') return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = chime; g.gain.value = .8; s.connect(g).connect(ac.destination); s.start(); };
   const sLock = () => { sChime(); click(0, .05, 3800, .5); tone(120, 0, .28, 'sine', .22, 55); click(.07, .09, 1400, .45); tone(90, .07, .35, 'triangle', .12, 48); click(.16, .04, 5200, .3); }, sMag = () => { tone(1320, 0, .09, 'sine', .035, 1760); click(0, .02, 6000, .12); };
   const sSnap = () => { tone(784, 0, .5, 'sine', .07); tone(1175, .08, .6, 'sine', .06); tone(1568, .16, .8, 'sine', .04); }, sNo = () => { tone(180, 0, .22, 'square', .03, 140); };

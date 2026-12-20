@@ -24,7 +24,7 @@ A playable 3D street playground for Karen Dio, built with three.js. It runs as a
 
 - `index.html`: the whole game: scene, logic and UI.
 - `*-model.txt`: base64-encoded GLB models.
-- `audio/`: voices, sound effects and music.
+- `audio/`: voices, sound effects and music. The loose MP3s are the masters; the game reads clips from `audio/packs/`, rebuilt with `node tools/packaudio.mjs` after any change.
 - `tex/`, `img/`: textures, billboards and posters.
 - `video/`: the Head's defeat cinematic.
 - `assets/models/`: source models kept for later use (not deployed; see `.vercelignore`). Includes the Nebula Sentinel spaceship.

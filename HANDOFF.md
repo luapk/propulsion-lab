@@ -11,12 +11,9 @@ PROPULSION LAB is the 3D street playground for **SICK RIDE**, Paul's retro beat-
 | Source of truth | GitHub `luapk/propulsion-lab`, branch `main`. Everything the game loads is here. |
 | Playable build | https://propulsion-lab-six.vercel.app/ (redeploys on every push to `main`) |
 | Claude artifact | https://claude.ai/artifact/PcctwBK9gApfUcEtkZwBdg (private, slug `b722342c-99d6-46e7-b4cf-bc73b742bc47`) |
-| Helper scripts | `tools/` (model packing, voice processing, test harness template) |
+| Helper scripts | `tools/` (model packing, audio packing, voice processing, test harnesses) |
 
-**The artifact is nearly full.** One artifact version holds at most 512 files, and this one already holds 510. My recommendation:
-
-- Treat **Vercel as the main playable link** and GitHub as the master copy.
-- Update the artifact only after the audio has been merged into fewer files (see the open items).
+**Artifact file limit.** One artifact version holds at most 512 files. The clips are now packed into six files (see Audio packs below), which took the artifact from 510 files to about 90. Vercel stays the main playable link and GitHub the master copy.
 
 **Working rule from Paul:** push every change to GitHub, and update the artifact too while there is room. Paul has given blanket permission for downloads and generations. Tell him something was "updated", not "published".
 
@@ -29,7 +26,8 @@ PROPULSION LAB is the 3D street playground for **SICK RIDE**, Paul's retro beat-
 | `puzzle.js` | Stage 3: building the Manko Arashi. Built, but currently **parked**: winning the asteroid run returns Karen to the plaza. |
 | `roof.js` | The rooftop bar and the glass elevator. Imported statically, and everything is placed in world space. |
 | `*-model.txt` | Base64 GLB models, loaded with `loadB64(file)` then `loader.parse(...)`. |
-| `audio/` | Voice lines and sound effects (436 files). |
+| `audio/` | Voice lines and sound effects. The loose MP3s are the master copies; the game reads them from `audio/packs/`. |
+| `audio/packs/` | The clips packed byte for byte into six files, plus `index.json`. Built by `tools/packaudio.mjs`; never edit by hand. |
 | `video/head_cinematic_v2.mp4` | Plays when the Head is defeated. |
 | `tex/`, `img/` | Textures. |
 | `sickride/` | The arcade game shown inside the in-world cabinet. |
@@ -61,6 +59,13 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
 - **Sound effects:**
   - Add the name to the `SFX` array, then call `playSfx(name, pos, rate, vol)`.
   - `storm.js` has its own sample bank, `sfx(name, vol, rate, max)`.
+- **Audio packs:**
+  - Every clip the game decodes is loaded through `getAudio(url)` (in `index.html`; `storm.js` and `puzzle.js` reach it as `globalThis.plAudio`). Use it for any new loader instead of `fetch`.
+  - After adding or changing any MP3, run `node tools/packaudio.mjs`. It rebuilds the packs, checks every slice against its original by hash, and fails if one differs. Nothing is re-encoded.
+  - Until then a new clip still plays on Vercel, because `getAudio` falls back to the loose file. The artifact holds only the packs, so it hears new clips only after a repack.
+  - Pack rules are at the top of the script: each pack follows a batch the game already loads together (start-up, Karen's thoughts, record reviews, Sammy, the hologram shooter, stage 2). The four music tracks stream through `<audio>` and stay loose.
+  - Pack names carry a content hash, so Vercel's one-day cache can't pair an old pack with a new index. When updating the artifact, remove the old pack files.
+  - Test with `python3 tools/test_audiopacks.py SITE_DIR`, serving a copy without the packed originals so any loose request shows up as a 404.
 - **Inventory:** `INV.add(item)` plays the `ui_unlock` chime. `invModel(item)` builds the spinning model shown in the viewer.
 - **Kickable props:** objects in the `bodies` array. An optional `shelf: {x0,x1,z0,z1,y}` lets a prop rest on a surface, such as the briefcase and whisky bottle on the salaryman's bench.
 - **Performance:**
@@ -145,7 +150,7 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
   - Karen has no lines on the roof yet. The `roof` moment needs new `KAR_LINES` and recorded audio.
   - Patrons and bartenders could be added (concept art: robot bartenders).
   - Music could change when she's up there.
-5. **Artifact file limit:** merge the audio into a few sprite files to get well under 512, or carry on with Vercel only.
+5. **Artifact file limit:** done for audio (packs). If it fills up again, the textures (33 files) can be packed the same way, loaded as blob URLs.
 6. **Performance check on a real machine.** The SwiftShader test rig can't measure it. If it's still slow, look at the start-up loads (about 40 base64 models at 1 to 6 MB each, all decoded on load). Possible fixes:
   - lazy-load anything that isn't on screen at the start
   - convert the models to binary `.glb` files served directly instead of base64
