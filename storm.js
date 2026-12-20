@@ -86,7 +86,12 @@ export function createStorm(host) {
     const wind = ac.createBufferSource(); wind.buffer = noiseBuf(3, false); wind.loop = true; const wb = ac.createBiquadFilter(); wb.type = 'bandpass'; wb.frequency.value = 900; wb.Q.value = .6; const wg = ac.createGain(); wg.gain.value = .025; wind.connect(wb).connect(wg).connect(out); wind.start();
     SND.eng = { out, o1, o2, lp, wb, wg, nodes: [o1, o2, bed, wind] }; };
   const sndStop = () => { const e = SND.eng; if (!e) return; const ac = AC(); e.out.gain.setTargetAtTime(0, ac.currentTime, .3); setTimeout(() => e.nodes.forEach(n => { try { n.stop(); } catch (x) {} }), 1500); SND.eng = null; };
-  const zap = () => { const ac = AC(); if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = 'square'; o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(260, t + .09); g.gain.setValueAtTime(.035, t); g.gain.exponentialRampToValueAtTime(.0005, t + .1); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .12); };
+  const SFX = {}, SFXN = ['cannon1', 'cannon2', 'cannon3', 'cannon4', 'boom1', 'boom2', 'blast1', 'blast2', 'pass1', 'pass2', 'swell'];
+  const sfxLoad = () => { const ac = AC(); if (!ac || SFX.loading) return; SFX.loading = true; SFXN.forEach(n => fetch('audio/sfx_' + n + '.mp3').then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(buf => { SFX[n] = buf; }).catch(() => {})); };
+  const live = []; const sfx = (n, vol = 1, rate = 1, max = 99) => { const ac = AC(), buf = SFX[n]; if (!ac || !buf) return null; const same = live.filter(l => l.n === n && l.end > ac.currentTime); if (same.length >= max) { try { same[0].s.stop(); } catch (e) {} }
+    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g); g.connect(ac.destination); s.start(); const l = { n, s, g, end: ac.currentTime + buf.duration / rate }; live.push(l); s.onended = () => { const i = live.indexOf(l); if (i >= 0) live.splice(i, 1); }; return l; };
+  const pick = a => a[(Math.random() * a.length) | 0];
+  const zap = () => { if (SFX.cannon1) { sfx(pick(['cannon1', 'cannon2', 'cannon3', 'cannon4']), .32, rr(.94, 1.08), 3); return; } const ac = AC(); if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = 'square'; o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(260, t + .09); g.gain.setValueAtTime(.035, t); g.gain.exponentialRampToValueAtTime(.0005, t + .1); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .12); };
   const boom = (v = 1, low = 900, len = .7) => { const ac = AC(); if (!ac) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; s.buffer = noiseBuf(len + .1, false); f.type = 'lowpass'; f.frequency.setValueAtTime(low, t); f.frequency.exponentialRampToValueAtTime(80, t + len); g.gain.setValueAtTime(.32 * v, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f).connect(g).connect(ac.destination); s.start(t); };
   const thunder = () => { const ac = AC(); if (!ac) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; s.buffer = noiseBuf(3.2, true); f.type = 'lowpass'; f.frequency.value = 420; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.9, t + .05); g.gain.exponentialRampToValueAtTime(.001, t + 3); s.connect(f).connect(g).connect(ac.destination); s.start(t); };
   // ---------- shared bits ----------
@@ -168,10 +173,10 @@ export function createStorm(host) {
     const li = new THREE.PointLight(0xff8a3a, 0, 40, 1.8); F.scene.add(li); blasts.push({ p, fl, li, t: 9, s: 1 }); }
   const ringTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.strokeStyle = '#fff'; for (let i = 0; i < 6; i++) { g.globalAlpha = [.08, .2, .5, 1, .5, .15][i]; g.lineWidth = 3; g.beginPath(); g.arc(128, 128, 104 + i * 3, 0, 6.283); g.stroke(); } return new THREE.CanvasTexture(c); })();
   const rings = []; for (let i = 0; i < 8; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTex, color: new THREE.Color(1.6, 1.1, .7), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); m.visible = false; F.scene.add(m); rings.push({ m, t: 9, s: 1 }); }
-  const shatter = r => { blast(r.x, r.y, r.z, r.s * 1.25); const g = rings.find(g => g.t > .6) || rings[0]; g.t = 0; g.s = r.s; g.m.position.set(r.x, r.y, r.z); g.m.visible = true;
+  const shatter = r => { blast(r.x, r.y, r.z, r.s * 1.25, true); const near = Math.max(.35, Math.min(1, 60 / Math.max(20, -r.z))); if (r.s > 2.4) sfx(pick(['blast1', 'blast2']), .55 * near, rr(.95, 1.05), 2); else sfx(pick(['boom1', 'boom2']), .6 * near, rr(.92, 1.1), 3); const g = rings.find(g => g.t > .6) || rings[0]; g.t = 0; g.s = r.s; g.m.position.set(r.x, r.y, r.z); g.m.visible = true;
     const n = 6 + Math.round(r.s * 2); for (let k = 0; k < n; k++) { const a = rr(0, 6.283), e = rr(-1, 1), sp = rr(5, 14) * (.6 + r.s * .25); const d = spawnRock({ x: r.x, y: r.y, z: r.z, s: r.s * rr(.14, .32), lane: 0, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .8 + e, hp: 1 }); if (!d) break; d.debris = true; d.vz = rr(-8, 14); d.life = rr(.7, 1.3); d.sp = rr(-1.5, 1.5); }
     G.shake = Math.max(G.shake || 0, .12 + r.s * .04); };
-  const blast = (x, y, z, s) => { const b = blasts.find(b => b.t > 1.2) || blasts[0]; b.t = 0; b.s = s; b.p.position.set(x, y, z); b.fl.position.set(x, y, z); b.li.position.set(x, y, z + 2); b.p.visible = b.fl.visible = true; boom(Math.min(1.4, .5 + s * .2)); };
+  const blast = (x, y, z, s, quiet) => { const b = blasts.find(b => b.t > 1.2) || blasts[0]; b.t = 0; b.s = s; b.p.position.set(x, y, z); b.fl.position.set(x, y, z); b.li.position.set(x, y, z + 2); b.p.visible = b.fl.visible = true; if (quiet) return; if (SFX.blast1) sfx(s > 1 ? pick(['blast1', 'blast2']) : pick(['boom1', 'boom2']), s > 1 ? .8 : .35, rr(.9, 1.05), 3); else boom(Math.min(1.4, .5 + s * .2)); };
   // post
   F.composer = new EffectComposer(renderer); F.composer.addPass(new RenderPass(F.scene, F.cam)); F.bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), .85, .55, .72); F.composer.addPass(F.bloom);
   const fx = new ShaderPass({ uniforms: { tDiffuse: { value: null }, boost: U.boost, t: U.t, hit: { value: 0 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy,0.,1.); }',
@@ -251,7 +256,7 @@ export function createStorm(host) {
   const G = {}; const reset = (t0 = 0) => { Object.assign(G, { t: t0, x: 0, y: 0, vx: 0, vy: 0, hull: 100, kills: G.kills || 0, opt: t0 > 40 ? 1 : 0, optT: 0, optDone: t0 > 40, fireCd: 0, gun: 0, spawn: 0, said: new Set(t0 > 0 ? ['g1', 'p1', 'c1'].concat(t0 > 40 ? ['g2'] : []) : []), shake: 0, hitT: 9, flash: 0, nextBolt: rr(3, 6), wall: null, dead: 0, cleared: false });
     rocks.length = 0; for (let i = 0; i < 90; i++) { const r = spawnRock({ lane: .15 }); if (r) r.z = rr(-RANGE, -60); } shots.forEach(s => { s.on = false; s.m.visible = false; }); };
   const end = (won) => { if (!S.on) return; S.on = false; S.mode = 'off'; keys.clear(); sndStop(); try { voSrc && voSrc.stop(); } catch (e) {} const cv = q('.cine video'); cv.pause(); q('.cine').classList.remove('on'); d.classList.remove('on'); fade(false); window.__stormOn = false; document.body.classList.remove('storm-on'); host.onEnd && host.onEnd(won); };
-  const start = async () => { if (S.on) return; S.on = true; window.__stormOn = true; document.body.classList.add('storm-on'); d.classList.add('on'); fade(true, true); hudShow(false); q('.com').classList.remove('on'); loadVo(); sndStart(); await init;
+  const start = async () => { if (S.on) return; S.on = true; sfxLoad(); window.__stormOn = true; document.body.classList.add('storm-on'); d.classList.add('on'); fade(true, true); hudShow(false); q('.com').classList.remove('on'); loadVo(); sndStart(); await init;
     G.kills = 0; reset(0); S.mode = 'bridge'; S.t = 0; q('.bridge').style.display = 'block'; setTimeout(() => fade(false), 200); setTimeout(() => say('g0'), 1600); };
   // ---------- sizing ----------
   const size = (cam, comp) => { const w = W(), h = H(); if (cam.aspect !== w / h) { cam.aspect = w / h; cam.updateProjectionMatrix(); } if (comp._w !== w || comp._h !== h) { comp.setSize(w, h); comp._w = w; comp._h = h; } };
@@ -263,7 +268,7 @@ export function createStorm(host) {
     const u = Math.min(1, S.t / BRIDGE_LEN), e = u * u * (3 - 2 * u), a = -2.6 + e * 2.45, rad = 6.2 - e * 3.3; B.cam.position.set(Math.sin(a) * rad, 3.8 - e * .9, 1.2 + Math.cos(a) * rad); B.cam.lookAt(0, 1.1 + e * .3, -.4 - e * 4.5);
     U.flash.value = Math.max(0, U.flash.value - dt * 3); if (Math.random() < dt * .25) U.flash.value = 1;
     B.composer.render(dt);
-    if (S.t > BRIDGE_LEN - .5 && !S.launch) { S.launch = true; fade(true); boom(1.2, 1600, 1.4); }
+    if (S.t > BRIDGE_LEN - .5 && !S.launch) { S.launch = true; fade(true); if (SFX.pass1) sfx('pass1', .9); else boom(1.2, 1600, 1.4); }
     if (S.t > BRIDGE_LEN) { S.launch = false; q('.bridge').style.display = 'none'; S.mode = 'fly'; hudShow(true); fade(false); q('.keys').classList.add('on'); setTimeout(() => q('.keys').classList.remove('on'), 5000); } };
   // ---------- flight tick ----------
   const v3 = new THREE.Vector3(), toScr = p => { v3.copy(p).project(F.cam); return [(v3.x * .5 + .5) * W(), (-v3.y * .5 + .5) * H(), v3.z]; };
@@ -279,7 +284,7 @@ export function createStorm(host) {
     const cue = (k, t) => { if (G.t >= t && !G.said.has(k)) { G.said.add(k); say(k); } };
     cue('g1', 1.2); cue('p1', 9); cue('c1', 21);
     // optimum velocity
-    G.opt = Math.min(1, G.opt + dt * .012); if (!G.optDone && (G.opt >= 1 || G.t > 41)) { G.optDone = true; G.optT = 9.5; G.opt = 1; say('g2'); big('OPTIMUM VELOCITY', '最適速度', 9500); }
+    G.opt = Math.min(1, G.opt + dt * .012); if (!G.optDone && (G.opt >= 1 || G.t > 41)) { G.optDone = true; G.optT = 9.5; G.opt = 1; say('g2'); sfx('swell', .7); big('OPTIMUM VELOCITY', '最適速度', 9500); }
     if (optOn) { G.optT -= dt; G.opt = Math.max(0, G.optT / 9.5); }
     // glitch the hull between solid, hologram and wire while at optimum
     if (shipWire) { let mode = 0; if (optOn) { G.gl = (G.gl || 0) - dt; if (G.gl <= 0) { G.gl = rr(.05, .28); G.glm = (R() * 3) | 0; } mode = G.glm; }
@@ -329,10 +334,10 @@ export function createStorm(host) {
     q('.dist').textContent = Math.max(0, 6 * (1 - Math.min(G.t, LEN) / LEN)).toFixed(2) + ' KM'; q('.tmr').textContent = '00:' + String(Math.max(0, Math.ceil(LEN - G.t))).padStart(2, '0') + ' · 残り';
     F.composer.render(dt);
     // outcomes
-    if (G.hull <= 0) { S.mode = 'dead'; S.t = 0; big('SIGNAL LOST', '信号途絶', 2600); fade(true, true); boom(1.6, 600, 1.5); }
+    if (G.hull <= 0) { S.mode = 'dead'; S.t = 0; big('SIGNAL LOST', '信号途絶', 2600); fade(true, true); if (SFX.blast2) { sfx('blast2', 1, .8); sfx('blast1', .8, .7); } else boom(1.6, 600, 1.5); }
     else if (!G.cleared && ((G.wall && G.wall.passed && G.wall.z > 14 && G.t > 52) || G.t > LEN + 3)) { G.cleared = true; S.mode = 'cine'; S.t = 0; fade(true); hudShow(false); playCine(); } };
   const deadTick = dt => { S.t += dt; if (S.t > 2.4) { const t0 = G.t > 48 ? 46 : G.t > 24 ? 24 : 0; reset(t0); S.mode = 'fly'; fade(false); q('.big').style.display = 'none'; } };
-  const playCine = () => { const box = q('.cine'), v = box.querySelector('video'); v.src = 'audio/storm_clear.mp4'; v.currentTime = 0; setTimeout(() => { box.classList.add('on'); fade(false); v.play().catch(() => {}); say('g3'); sndStop(); }, 380); setTimeout(() => { if (S.mode === 'cine') big('STORMCUNT CALIBRATED', '船体調整完了', 3500); }, 3200);
+  const playCine = () => { const box = q('.cine'), v = box.querySelector('video'); v.src = 'audio/storm_clear.mp4'; v.currentTime = 0; setTimeout(() => { box.classList.add('on'); fade(false); v.play().catch(() => {}); setTimeout(() => sfx('pass2', 1), 2300); say('g3'); sndStop(); }, 380); setTimeout(() => { if (S.mode === 'cine') big('STORMCUNT CALIBRATED', '船体調整完了', 3500); }, 3200);
     v.onended = () => setTimeout(() => end(true), 900); box.onclick = () => end(true); setTimeout(() => { if (S.on && S.mode === 'cine') end(true); }, 9000); };
   const tick = dt => { if (!S.on) return; if (S.mode === 'bridge') bridgeTick(dt); else if (S.mode === 'fly') flyTick(dt); else if (S.mode === 'dead') { deadTick(dt); F.composer.render(dt); } else if (S.mode === 'cine') { S.t += dt; } };
   // ---------- cinematic renderer (offline): StormCunt bursts out of the storm into clear sky ----------
