@@ -18,6 +18,7 @@ A playable 3D street playground for Karen Dio, built with three.js. It runs as a
 - **Sammy**: tells jokes outside the Found Sound record shop.
 - **The Cyan Wraith**: haunts the plaza once Karen has taken the Stranger's trip.
 - **The shop dog**: a chihuahua on the Found Sound counter that snarls when Karen comes close.
+- **The bouncer**: a 7 ft robot on the rooftop lift's street door. Awake, he won't let Karen up; wait for him to nap, then slip past. Kick him and he fights back.
 - **The S.C. barrel**: kick it to open the Captain's shooting gallery: ten skull targets in a black mirrored void, shot with a laser pistola.
 
 ## Files

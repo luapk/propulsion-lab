@@ -1818,7 +1818,7 @@ const REC = { on: false, t: 0 };
 const nearThing = () => {
   if (state.mode !== 'loco' || REC.on || ARC.on || PLQ.on || VEND.on || TOY.on || FLIP.on || LIFTS.on) return null; const P = player.position;
   if (aloft()) { const d = liftDoorPt(true); return Math.hypot(P.x - d.x, P.z - d.z) < 1.5 ? { kind: 'lift', dir: -1, label: 'Down to the street 地上へ', at: tmpA.set(d.x, ROOF_Y + 2.2, d.z) } : null; }
-  { const d = liftDoorPt(false); if (Math.hypot(P.x - d.x, P.z - d.z) < 1.6) return { kind: 'lift', dir: 1, label: 'Up to the rooftop bar 屋上へ', at: tmpA.set(d.x, 2.4, d.z) }; }
+  { const d = liftDoorPt(false); if (Math.hypot(P.x - d.x, P.z - d.z) < 1.6) return bncBlocks() ? { kind: 'bouncer', label: 'Members only 会員制', at: tmpA.set(d.x, 2.4, d.z) } : { kind: 'lift', dir: 1, label: BNC.ready && BNC.state === 'nap' ? 'Slip past him: up to the bar 屋上へ' : 'Up to the rooftop bar 屋上へ', at: tmpA.set(d.x, 2.4, d.z) }; }
   if (DECK.ready && inShop(P) && Math.hypot(P.x - DECK.C.x, P.z - DECK.C.z) < 1.35 && P.z > DECK.C.z) return { kind: 'deck', label: 'Look at the record 見る', at: DECK.C };
   for (let i = 0; i < PLAQUES.length; i++) { const q = PLAQUES[i]; if (Math.hypot(P.x - q.x, P.z - q.z) < 2.2) return { kind: 'plaque', i, label: 'Read plaque 読む', at: q }; }
   if (VEND.ready && !TOY.on && !VEND.done && Math.hypot(P.x - VEND.front.x, P.z - VEND.front.z) < 1.1) return { kind: 'vend', label: 'Use keypad 入力', at: VEND.pad };
@@ -1870,7 +1870,7 @@ const plqUpdate = dt => { if (!PLQ.on) return; PLQ.t += dt; if (PLQ.t > 11 && !k
       if (D.y < -.215) { D.y = rnd(.14, .2); D.x = rnd(-.4, .4); D.v = 0; D.wait = rnd(1, 4); D.y0 = D.y; } }
     D.d.position.set(D.x, D.y, 0); D.m.uniforms.c.value.set(D.x / .9 + .5, D.y / .45 + .5); D.m.uniforms.hl.value = hl;
     const L = D.y0 - D.y; D.tr.visible = L > .006; if (D.tr.visible) { D.tr.scale.y = L; D.tr.position.set(D.x, D.y + L / 2, -.0003); } } };
-const tryThing = () => { if (PLQ.on) { setPlq(false); return true; } if (REC.on) { setRec(false); return true; } const t = nearThing(); if (!t) return false; if (t.kind === 'deck') setRec(true); else if (t.kind === 'plaque') setPlq(true, t.i); else if (t.kind === 'flip') flipOpen(); else if (t.kind === 'priest') singStart(); else if (t.kind === 'lift') liftRide(t.dir); else if (t.kind === 'vend') { if (VEND.done) karenThink('vendwrong', { pri: 2 }); else setVend(true); } else openArcade(); return true; };
+const tryThing = () => { if (PLQ.on) { setPlq(false); return true; } if (REC.on) { setRec(false); return true; } const t = nearThing(); if (!t) return false; if (t.kind === 'deck') setRec(true); else if (t.kind === 'plaque') setPlq(true, t.i); else if (t.kind === 'flip') flipOpen(); else if (t.kind === 'priest') singStart(); else if (t.kind === 'bouncer') bncRefuse(); else if (t.kind === 'lift') liftRide(t.dir); else if (t.kind === 'vend') { if (VEND.done) karenThink('vendwrong', { pri: 2 }); else setVend(true); } else openArcade(); return true; };
 // the isometric close-up of the deck, full screen
 const recCamera = () => { if (!REC.on || !DECK.ready) return; if (performance.now() - (REC.st || 0) > 25000) { setRec(false); return; } const C = DECK.mid, fov = 22, el = (performance.now() - (REC.st || 0)) / 1000, t = Math.min(1, el / .9), e = 1 - Math.pow(1 - t, 3);
   /* an isometric three-quarter view from the customer side, front right, the whole deck in frame; a narrow lens keeps it flat */
@@ -2461,6 +2461,83 @@ function updateSammy(dt) {
   if (dK < .55 && dK > .001 && sam.state !== 'ko') { const k = (.55 - dK) / dK; player.position.x -= (P.x - player.position.x) * k * .5; player.position.z -= (P.z - player.position.z) * k * .5; }
 }
 
+// ---------- the bouncer: Paul's Meshy "Iron Sentinel", a 7 ft robot on the lift's street door. Awake, he won't let Karen up; every so often he lies down for a nap and she can slip past.
+// Kick him and he fights back; he can't be knocked out. His walk turns and alert turn move his whole body, so bncPlay bakes that motion into his position and heading. ----------
+const BNC_GATE = true; // false: he still guards, naps and fights, but never stops Karen taking the lift
+const BNC_H = 2.13, BNC_POST = new THREE.Vector3(-7.3, 0, -19.35), BNC_POST_YAW = .35, BNC_BLOCK = new THREE.Vector3(-6.5, 0, -19.15), BNC_BEAT = new THREE.Vector3(-6.2, 0, -15.6);
+const BNC_TURNS = ['Alert_Quick_Turn_Right', 'Walk_Turn_Left', 'Walk_Turn_Right'];
+const BNC_ONCE = [...BNC_TURNS, 'Finger_Wag_No', 'Shouting_Angrily', 'Punch_Combo_5', 'Boxing_Guard_Right_Straight_Kick', 'sleep'];
+const BNC_LINES = { no: ['Not tonight.', 'Members only.', "Your name's not down.", "Try the stairs. There aren't any."], shout: ['I said no.', 'Step away from the door.', 'Do I look like a lift attendant?'],
+  fight: ['Bad idea.', 'That tickled.', 'Wrong door. Wrong robot.'], down: "Come back when you're on the list.", rude: 'Who kicked me?' };
+const BNC = { g: new THREE.Group(), m: null, mixer: null, act: {}, cur: null, hips: null, ready: false, state: 'guard', t: 0, yaw: BNC_POST_YAW, duty: rnd(35, 50), nap: 0, patrol: rnd(10, 16), legs: 0,
+  wagCd: 0, cd: 0, hitDone: 0, hits: [], dmg: 0, sayT: 0, seen: false, angry: false, step: 0, bags: {} };
+BNC.g.position.copy(BNC_POST); BNC.g.rotation.y = BNC.yaw; scene.add(BNC.g);
+const loadBouncer = () => loadB64('bouncer-model.txt').then(b => loader.parse(b, '', g => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), k = BNC_H / (bb.max.y - bb.min.y); m.scale.setScalar(k); m.position.y = -bb.min.y * k;
+  m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } if (o.isBone && o.name === 'mixamorigHips') BNC.hips = o; }); BNC.g.add(m); BNC.m = m; BNC.mixer = new THREE.AnimationMixer(m);
+  for (const c of g.animations) { const a = BNC.mixer.clipAction(c); BNC.act[c.name] = a; if (BNC_ONCE.includes(c.name)) { a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; } }
+  const st = g.animations.find(c => c.name === 'Stand_Talking_Angry'); if (st) { const c = st.clone(); c.name = 'stand'; BNC.act.stand = BNC.mixer.clipAction(c); } /* his first frame, held still: standing guard */
+  bncPlay('stand', 0); BNC.ready = true; }, e => console.error('bouncer', e))).catch(e => console.error('bouncer', e));
+const bncHip = () => { BNC.g.rotation.y = BNC.yaw; BNC.g.updateMatrixWorld(true); const p = BNC.hips.getWorldPosition(new THREE.Vector3()), q = BNC.hips.getWorldQuaternion(new THREE.Quaternion()); return { x: p.x, z: p.z, yaw: new THREE.Euler().setFromQuaternion(q, 'YXZ').y }; };
+const bncPlay = (n, f = .3) => { const a = BNC.act[n]; if (!a) return; if (BNC.cur === a && a.loop !== THREE.LoopOnce) return;
+  const bake = !!(BNC.hips && BNC.cur && (BNC_TURNS.includes(n) || BNC_TURNS.includes(BNC.cur.getClip().name))), s0 = bake ? bncHip() : null; if (bake) BNC.cur.stop();
+  a.reset(); a.timeScale = n === 'stand' ? 0 : 1; a.setEffectiveWeight(1); a.play(); if (!bake && BNC.cur && BNC.cur !== a) a.crossFadeFrom(BNC.cur, f, false); BNC.cur = a;
+  if (bake) { BNC.mixer.update(0); const s1 = bncHip(); BNC.yaw += Math.atan2(Math.sin(s0.yaw - s1.yaw), Math.cos(s0.yaw - s1.yaw)); const s2 = bncHip(); BNC.g.position.x += s0.x - s2.x; BNC.g.position.z += s0.z - s2.z; } };
+const bncGetUp = () => { const a = BNC.act.sleep; if (!a) return; a.paused = false; a.enabled = true; a.timeScale = -1.3; a.time = a.getClip().duration; a.setEffectiveWeight(1); a.play(); BNC.cur = a; }; /* the lie-down, run backwards */
+const bncSay = (txt, dur = 2.8) => { document.querySelector('#say b').textContent = '用心棒 BOUNCER'; $('sayt').textContent = txt; $('say').classList.add('on'); BNC.sayT = dur; };
+const bncLine = k => { const L = BNC_LINES[k], bag = BNC.bags[k] ||= []; if (!bag.length) bag.push(...shuffle([...L.keys()])); return L[bag.pop()]; };
+const bncBlocks = () => BNC_GATE && BNC.ready && BNC.state !== 'nap';
+const bncRefuse = () => { if (!BNC.ready) return; BNC.state = 'shout'; BNC.t = 0; bncPlay('Shouting_Angrily', .25); bncSay(bncLine('shout'), 3); };
+const bncHeard = () => { if (!BNC.ready || BNC.state !== 'nap') return; if (Math.hypot(player.position.x - BNC.g.position.x, player.position.z - BNC.g.position.z) < 7) { bncGetUp(); BNC.state = 'getup'; BNC.t = 0; } }; /* a kick nearby wakes him */
+const kickBouncer = (m, fwdV) => { if (!BNC.ready) return false; const P = BNC.g.position; tmp.subVectors(P, player.position); tmp.y = 0; const d = tmp.length();
+  if (d > m.reach + .55 || d < .01 || tmp.normalize().dot(fwdV) < .3) return false;
+  playSfx('headhit_' + (1 + (Math.random() * 4 | 0)), P.clone().setY(1.2), rnd(.55, .68), 1); spark(P.clone().add(new THREE.Vector3(0, m.low ? .4 : 1.3, 0)).addScaledVector(tmp, -.45));
+  if (BNC.state === 'nap' || BNC.state === 'getup') { if (BNC.state === 'nap') { bncGetUp(); BNC.state = 'getup'; BNC.t = 0; } BNC.angry = true; bncSay(BNC_LINES.rude, 2.4); }
+  else if (BNC.state !== 'attack') { if (BNC.state !== 'hostile') bncSay(bncLine('fight'), 2.4); BNC.state = 'hostile'; BNC.t = 0; BNC.cd = Math.min(BNC.cd, .4); }
+  return true; };
+function updateBouncer(dt) {
+  if (!BNC.ready) return; BNC.mixer.update(dt); BNC.t += dt; BNC.cd -= dt; BNC.wagCd -= dt;
+  if (BNC.sayT > 0) { BNC.sayT -= dt; if (BNC.sayT <= 0 && document.querySelector('#say b').textContent.includes('BOUNCER')) $('say').classList.remove('on'); }
+  const P = BNC.g.position, K = player.position, dK = Math.hypot(K.x - P.x, K.z - P.z), toK = Math.atan2(K.x - P.x, K.z - P.z), door = liftDoorPt(false), dDoor = Math.hypot(K.x - door.x, K.z - door.z);
+  const here = !aloft() && !LIFTS.on, S = BNC.state, to = s => { BNC.state = s; BNC.t = 0; };
+  const turnTo = (a, k) => { BNC.yaw += Math.atan2(Math.sin(a - BNC.yaw), Math.cos(a - BNC.yaw)) * Math.min(1, dt * k); };
+  const walkTo = (at, v) => { const hx = at.x - P.x, hz = at.z - P.z, hd = Math.hypot(hx, hz), u = v * Math.min(1, .3 + hd / .9); turnTo(Math.atan2(hx, hz), 6); P.x += Math.sin(BNC.yaw) * u * dt; P.z += Math.cos(BNC.yaw) * u * dt; /* slows as he arrives, so he doesn't circle the spot */
+    const run = v > 2; bncPlay(run ? 'Running' : 'Walking', .25); const s0 = BNC.step; BNC.step += dt * 2 / (run ? .63 : 1.03); if ((BNC.step | 0) !== (s0 | 0)) playSfx('kstep_w' + (1 + (Math.random() * 8 | 0)), P, rnd(.5, .58), run ? 1 : .75); return hd; };
+  const done = () => { const a = BNC.cur; return !!a && a.loop === THREE.LoopOnce && (a.timeScale < 0 ? a.time <= .02 : a.time >= a.getClip().duration - .02); };
+  const atDoor = here && dDoor < 3.4 && BNC_GATE;
+  if (S === 'guard') { bncPlay('stand', .35); turnTo(here && dK < 9 ? toK : BNC_POST_YAW, 1.6);
+    if (Math.hypot(P.x - BNC_POST.x, P.z - BNC_POST.z) > .4) to('return');
+    else if (atDoor) to('block');
+    else if (here && dK < 8 && !BNC.seen) { BNC.seen = true; playSfx('scan', P.clone().setY(2), .8, .7); const rel = Math.atan2(Math.sin(toK - BNC.yaw), Math.cos(toK - BNC.yaw)); if (rel < -.8 && rel > -2.4) { bncPlay('Alert_Quick_Turn_Right'); to('alert'); } }
+    else { BNC.duty -= dt; if (BNC.duty <= 0 && (dK > 5 || !here)) { bncPlay('sleep', .4); BNC.nap = rnd(18, 26); to('nap'); }
+      else if (dK > 10 || !here) { BNC.patrol -= dt; if (BNC.patrol <= 0) to('out'); } }
+    if (dK > 12 || !here) BNC.seen = false; }
+  else if (S === 'alert') { if (done()) { bncPlay('stand', .25); to('guard'); } }
+  else if (S === 'out') { if (atDoor || (here && dK < 7)) to('return'); else if (walkTo(BNC_BEAT, 1.0) < .4) { bncPlay(BNC.legs++ % 2 ? 'Walk_Turn_Left' : 'Walk_Turn_Right'); to('turn'); } }
+  else if (S === 'turn') { if (atDoor) to('return'); else if (done()) to('return'); }
+  else if (S === 'return') { if (atDoor) { if (walkTo(BNC_BLOCK, 1.6) < .3) to('block'); } else if (walkTo(BNC_POST, 1.1) < .3 || BNC.t > 20) { bncPlay('stand', .4); to('settle'); } }
+  else if (S === 'settle') { turnTo(BNC_POST_YAW, 2.5); if (atDoor) to('block'); else if (Math.abs(Math.atan2(Math.sin(BNC_POST_YAW - BNC.yaw), Math.cos(BNC_POST_YAW - BNC.yaw))) < .08 || BNC.t > 3) { BNC.patrol = rnd(12, 20); to('guard'); } }
+  else if (S === 'block') { if (!atDoor && dDoor > 4.5) { to('return'); }
+    else if (Math.hypot(BNC_BLOCK.x - P.x, BNC_BLOCK.z - P.z) > .3) walkTo(BNC_BLOCK, 1.6);
+    else { turnTo(toK, 4); if (BNC.wagCd <= 0) { bncPlay('Finger_Wag_No', .25); bncSay(bncLine('no'), 2.8); BNC.wagCd = 16; to('wag'); } else if (BNC.t > 5 && dK < 3) { bncPlay('Stand_Talking_Angry', .4); to('rant'); } else bncPlay('stand', .35); } }
+  else if (S === 'wag') { turnTo(toK, 4); if (done()) { bncPlay('stand', .3); to('block'); } }
+  else if (S === 'rant') { turnTo(toK, 3); if (dDoor > 4.5 || !here) { bncPlay('stand', .4); to('return'); } else if (BNC.t > 14) { bncPlay('stand', .4); to('block'); } }
+  else if (S === 'shout') { turnTo(toK, 4); if (done()) { bncPlay('stand', .3); to('block'); BNC.t = 2; } }
+  else if (S === 'nap') { BNC.nap -= dt; if (BNC.nap <= 0) { bncGetUp(); to('getup'); } }
+  else if (S === 'getup') { if (done()) { bncPlay('stand', .3); BNC.duty = rnd(35, 50); BNC.seen = true; if (BNC.angry) { BNC.angry = false; to('hostile'); } else to('guard'); } }
+  else if (S === 'hostile') { turnTo(toK, 6);
+    if (!here || dK > 11 || Math.hypot(P.x - BNC_POST.x, P.z - BNC_POST.z) > 9 || state.mode === 'down') to('calm');
+    else if (dK > 1.7) walkTo(K, 3.0);
+    else { bncPlay('stand', .2); if (BNC.cd <= 0) { const kick = dK > 1.2 && Math.random() < .5; BNC.hits = kick ? [.7] : [.8, 1.4, 1.75, 2.05, 2.55]; BNC.dmg = kick ? 11 : 5; BNC.hitDone = 0;
+      bncPlay(kick ? 'Boxing_Guard_Right_Straight_Kick' : 'Punch_Combo_5', .12); to('attack'); } } }
+  else if (S === 'attack') { turnTo(toK, 2.5);
+    if (BNC.hitDone < BNC.hits.length && BNC.t > BNC.hits[BNC.hitDone]) { BNC.hitDone++; tmp.subVectors(K, P); tmp.y = 0; const d = tmp.length(), f = new THREE.Vector3(Math.sin(BNC.yaw), 0, Math.cos(BNC.yaw));
+      if (d < 2.0 && state.mode !== 'down' && (d < .01 || tmp.normalize().dot(f) > .3)) { hurtKaren(BNC.dmg); hitFx(K, 'str'); spark(K.clone().add(new THREE.Vector3(0, 1.35, 0))); } }
+    if (done()) { BNC.cd = rnd(1.2, 2); bncPlay('stand', .2); to('hostile'); } }
+  else if (S === 'calm') { if (state.mode === 'down' && BNC.t < .05) bncSay(BNC_LINES.down, 3); bncPlay('stand', .3); if (BNC.t > 1.6) to('return'); }
+  BNC.g.rotation.y = BNC.yaw; if (S !== 'nap' && S !== 'getup') pushOut(P, .5);
+  if (here && dK < .85 && dK > .001) { const k = (.85 - dK) / dK; K.x -= (P.x - K.x) * k * .5; K.z -= (P.z - K.z) * k * .5; }
+}
+
 // ---------- the Cyan Wraith: haunts Karen. Appears nearby, watches, drifts after her, then dissolves and turns up somewhere else ----------
 const wr = { g: new THREE.Group(), mixer: null, act: {}, cur: null, mats: [], state: 'gone', t: 0, wait: 12, life: 0, vis: 0, yaw: 0, ready: false, snd: null };
 wr.g.visible = false; scene.add(wr.g);
@@ -2718,7 +2795,7 @@ globalThis.plAudio = getAudio; // storm.js and puzzle.js use it too
   try {
     const voiceP = Promise.all([...VOICE.map(n => ['head_' + n, n]), ...STR_VOICE.map(n => ['str_' + n, 's_' + n]), ...SFX.map(n => ['sfx_' + n, 'x_' + n])].map(async ([f, n]) => { try { voiceRaw[n] = await getAudio(`audio/${f}.mp3`); } catch (e) { console.error(e); } }));
     const [kb, ob, sb, tp, tm, cb] = await Promise.all([loadB64('karen-model.txt'), loadB64('oni-model.txt'), loadB64('skull-model.txt'), loadB64('tree_pine-model.txt'), loadB64('tree_maple-model.txt'), loadB64('cat-model.txt')]);
-    loadSCBarrel(); loadDog(); loadChimp(); loadDeck(); loadArcade(); loadBench(); loadPriest(); loadVend(); loadBiz(); loadKeyring(); loadBagModel(); loadB64('furniture-model.txt').then(b => loader.parse(b, '', g => ROOF.loadFurniture(g), e => console.error('furniture', e))).catch(e => console.error('furniture', e)); setTimeout(shopTidy, 9000); setTimeout(shopTidy, 24000);
+    loadSCBarrel(); loadDog(); loadChimp(); loadDeck(); loadArcade(); loadBench(); loadPriest(); loadVend(); loadBiz(); loadBouncer(); loadKeyring(); loadBagModel(); loadB64('furniture-model.txt').then(b => loader.parse(b, '', g => ROOF.loadFurniture(g), e => console.error('furniture', e))).catch(e => console.error('furniture', e)); setTimeout(shopTidy, 9000); setTimeout(shopTidy, 24000);
     Promise.all(['crate', 'drum', 'car', 'hand'].map(n => loadB64('prop_' + n + '-model.txt'))).then(bs => Promise.all(bs.map(b => new Promise((res, rej) => loader.parse(b, '', res, rej))))).then(onProps).catch(e => console.error('props', e));
     loader.parse(cb, '', onCat, e => console.error('cat', e));
     loadB64('sammy-model.txt').then(b => loader.parse(b, '', onSammy, e => console.error('sammy', e)));
@@ -3676,13 +3753,14 @@ function update(dt) {
       if (kickNpc(state.move, fwd)) { any = true; shake = .3; }
       if (kickWraith(state.move, fwd)) { any = true; wr.kicked = true; karenThink('wrkick', { pri: 1, delay: 1.2 }); }
       if (kickSammy(state.move, fwd)) { any = true; shake = .3; }
+      if (kickBouncer(state.move, fwd)) { any = true; shake = .35; }
       if (kickCat(state.move, fwd)) { any = true; }
       if (kickDog(state.move, fwd)) { any = true; }
       if (kickSCBarrel(state.move, fwd)) { any = true; shake = .25; karenThink('barrel', { pri: 2, wait: 1 }); }
       if (kickShards(player.position, fwd, state.move.reach, state.move.power * .7)) any = true;
       if (waterKick(player.position, fwd, state.move.power)) any = true;
       if (any) { thud(state.move.power); shake = .18; $('hits').textContent = state.hits; }
-      KW.kicks++; if (KW.kicks === 1) karenThink('firstkick', { pri: 1, delay: .5, once: 'session' }); else if (!any && Math.random() < .13) karenThink('whiff', { pri: 0, delay: .5 });
+      bncHeard(); KW.kicks++; if (KW.kicks === 1) karenThink('firstkick', { pri: 1, delay: .5, once: 'session' }); else if (!any && Math.random() < .13) karenThink('whiff', { pri: 0, delay: .5 });
     }
   }
 
@@ -3725,7 +3803,7 @@ function update(dt) {
   updatePov(dt);
   updateSCBarrel(dt); liftTick(dt); ROOF.setLit(aloft() || (LIFTS.on && LIFTS.ph !== 'open' && LIFTS.ph !== 'in')); ROOF.update(dt, performance.now() / 1000);
   updateDog(dt); updateChimp(dt); updateBiz(dt); catStampTick(dt); shopCull(); escHint(); wireTick(dt); rewRecord(dt);
-  updateCat(dt); updateWraith(dt); updateSammy(dt); updatePriest(dt); singTick(dt);
+  updateCat(dt); updateWraith(dt); updateSammy(dt); updateBouncer(dt); updatePriest(dt); singTick(dt);
   updateMusicMix(dt);
   updateShards(dt, [[player.position, state.speed], [npc.g.position, npc.speed]]);
   sculpt(dt, performance.now() / 1000, player.position);
@@ -3852,7 +3930,7 @@ const hot = window.claude?.hot;
 hot?.snapshot(() => ({ x: player.position.x, z: player.position.z, yaw: state.yaw, cam }));
 const restore = d => { if (d && typeof d.x === 'number') { player.position.set(d.x, 0, d.z); state.yaw = d.yaw || 0; if (d.cam) Object.assign(cam, d.cam); } };
 hot ? hot.ready(restore) : restore(hot?.data);
-window.__k = { KSTAND, catWire, CATW, unlockDance, MOVES, ROOF, LIFTS, liftRide, afterCinematic, kickSCBarrel, PUZ, startPuzzle, STORM, boardStorm, gal, SING, PRIEST, singStart, catMsgPlace, cam, REW, WIRE, WEV, wireArm, startRewind, CATMSG, setWire, wr, pov, kickCat, FLIP, flipOpen, flipClose, flipGo, ALBUMS, SHOP_INNER, shopNearF: () => shopNear, renderer, scene, catStamp, CATSUB, cat, dog, dogSwap, INVV, invView, BIZ, bizShout, solids, waterAt, VEND, setVend, vkpPress, TOY, toyEnd, head, chimp, WALL, wallHit, wallSeen, PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
+window.__k = { BNC, bncPlay, bncBlocks, updateBouncer, kickBouncer, bncRefuse, nearThing, KSTAND, catWire, CATW, unlockDance, MOVES, ROOF, LIFTS, liftRide, afterCinematic, kickSCBarrel, PUZ, startPuzzle, STORM, boardStorm, gal, SING, PRIEST, singStart, catMsgPlace, cam, REW, WIRE, WEV, wireArm, startRewind, CATMSG, setWire, wr, pov, kickCat, FLIP, flipOpen, flipClose, flipGo, ALBUMS, SHOP_INNER, shopNearF: () => shopNear, renderer, scene, catStamp, CATSUB, cat, dog, dogSwap, INVV, invView, BIZ, bizShout, solids, waterAt, VEND, setVend, vkpPress, TOY, toyEnd, head, chimp, WALL, wallHit, wallSeen, PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
 }
 </script>
 </body></html>
