@@ -1381,10 +1381,12 @@ const loadDeck = () => Promise.all(['deck-model.txt', 'arm-model.txt'].map(f => 
 }).catch(e => console.error('deck', e));
 // the stickered skate bench outside, its back against the shop window
 const BENCH = new THREE.Group(); BENCH.position.set(21.2, 0, SHOP.z0 - .34); BENCH.rotation.y = Math.PI; scene.add(BENCH); solid(21.2, SHOP.z0 - .34, 1.52, .64); const BENCH_H = .78;
-const BENCH2 = new THREE.Group(); { const n = new THREE.Vector2(-.696, -.718); BENCH2.position.set(2.3, 0, 2.1); BENCH2.rotation.y = Math.atan2(n.x, n.y); scene.add(BENCH2); solid(2.3, 2.1, 1.3, 1.3); } /* the middle of the plaza, facing the path */
+const BENCH2 = new THREE.Group(); { /* a concrete bench cast against the front of the south pine island, facing into the plaza */ const x = -.7, z = -15.5 + 1.3 + .1 + .29; BENCH2.position.set(x, 0, z); scene.add(BENCH2);
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(2.4, .1, .58), rockMat); seat.position.y = .41; const base = new THREE.Mesh(new THREE.BoxGeometry(2.2, .36, .46), rockMat); base.position.set(0, .18, -.03);
+  [seat, base].forEach(m => { m.castShadow = m.receiveShadow = true; BENCH2.add(m); }); solid(x, z, 2.4, .58); }
 const loadBench = () => loadB64('bench-model.txt').then(b => loader.parse(b, '', gltf => {
   const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = BENCH_H / (bb.max.y - bb.min.y); m.scale.setScalar(k); m.position.y = -bb.min.y * k; m.position.z = -(bb.min.z + bb.max.z) / 2 * k;
-  m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); BENCH.add(m); BENCH2.add(m.clone());
+  m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); BENCH.add(m);
 }, e => console.error('bench', e))).catch(e => console.error('bench', e));
 // the SICK RIDE cabinet in the back corner, where the listening stations used to be
 const ARC = { g: new THREE.Group(), ready: false, front: new THREE.Vector3(), on: false, hasGame: null };
@@ -1792,13 +1794,13 @@ const povSay = () => { if (voBusy('cat')) return false; if (!pov.bag.length) pov
 const kickCat = (m, fwdV) => { if (!m.low || !cat.ready || pov.t > 0) return false; tmp.subVectors(cat.g.position, player.position); tmp.y = 0; const d = tmp.length();
   if (d > m.reach + .3 || d < .01 || tmp.normalize().dot(fwdV) < .3) return false;
   setTimeout(() => { if (pov.t > 0) return; pov.t = POV_LEN; pov.next = 1.2; endMove(); state.mode = 'loco'; state.speed = 0; player.position.set(cat.g.position.x, 0, cat.g.position.z); if (model) model.visible = false;
-    cat.state = 'possessed'; cat.push.set(0, 0, 0); pov.purr = rnd(5, 8); setTimeout(() => playSfx('purr', camera.position, 1, 1.5), 500); playSfx('scan', camera.position, .8, 1); playSfx('glitch', camera.position, 1.3, .6); povFlash(); showKO('', 'Biohacked · 20 seconds as the cat', 2.2); }, 350);
+    cat.state = 'possessed'; cat.push.set(0, 0, 0); pov.purr = rnd(5, 8); setTimeout(() => playSfx('purr', camera.position, 1, 1.7), 500); playSfx('scan', camera.position, .8, 1); playSfx('glitch', camera.position, 1.3, .6); povFlash(); showKO('', 'Biohacked · 20 seconds as the cat', 2.2); }, 350);
   return true; };
 const povFlash = () => { const f = $('povflash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); };
 const endPov = () => { pov.t = 0; if (model) model.visible = true; cat.g.visible = true; const P = cat.g.position, sx = Math.cos(state.yaw), sz = -Math.sin(state.yaw);
   P.set(player.position.x + sx * .9, 0, player.position.z + sz * .9); cat.state = 'glare'; cat.t = 0; catPlay('idle', .2); povFlash(); playSfx('scan', camera.position, 1.2, .8); };
 function updatePov(dt) { if (pov.t <= 0) { pov.mix = Math.max(0, pov.mix - dt * 2.5); return; }
-  pov.t -= dt; pov.mix = Math.min(1, pov.mix + dt * 2.5); pov.next -= dt; pov.purr -= dt; if (pov.purr <= 0) { playSfx('purr', camera.position, rnd(.95, 1.05), 1.3); pov.purr = rnd(6, 10); } if (pov.next <= 0) pov.next = povSay() === false ? .8 : rnd(7, 9);
+  pov.t -= dt; pov.mix = Math.min(1, pov.mix + dt * 2.5); pov.next -= dt; pov.purr -= dt; if (pov.purr <= 0) { playSfx('purr', camera.position, rnd(.95, 1.05), 1.6); pov.purr = rnd(6, 10); } if (pov.next <= 0) pov.next = povSay() === false ? .8 : rnd(7, 9);
   if (pov.t <= 0) endPov(); }
 function updateCat(dt) {
   if (!cat.ready) return; cat.mixer.update(dt); cat.t += dt; cat.cd -= dt;
@@ -1807,7 +1809,7 @@ function updateCat(dt) {
   if (cat.state === 'possessed') { P.set(player.position.x, 0, player.position.z); cat.yaw = state.yaw; cat.g.rotation.y = cat.yaw; cat.g.visible = pov.mix < .5; // you are the cat: its eyes, not its head
     if (state.speed > .2) { catPlay('walk', .15); cat.act.walk.timeScale = THREE.MathUtils.clamp(state.speed / .75, .6, 3); } else catPlay('idle', .2); return; }
   // purrs now and then when it strolls close by
-  cat.purrT = (cat.purrT ?? rnd(4, 8)) - dt; if (cat.purrT <= 0) { cat.purrT = rnd(6, 12); if (dK < 3.5 && (cat.state === 'walk' || cat.state === 'idle')) { const at = P.clone(); at.y += .3; playSfx('purr', at, rnd(.95, 1.05), .7, [.6, 5]); karenThink('purr', { pri: 0, delay: 1.5, once: 'session' }); } }
+  cat.purrT = (cat.purrT ?? rnd(4, 8)) - dt; if (cat.purrT <= 0) { cat.purrT = rnd(6, 12); if (dK < 3.5 && (cat.state === 'walk' || cat.state === 'idle')) { const at = P.clone(); at.y += .3; playSfx('purr', at, rnd(.95, 1.05), .28, [.6, 4]); /* outside cat view: a soft purr, close by only */ karenThink('purr', { pri: 0, delay: 1.5, once: 'session' }); } }
   // Karen walks into it
   if (dK < .62 && state.speed > .4 && cat.cd <= 0) { cat.cd = 4; catSay(); const dx = P.x - player.position.x, dz = P.z - player.position.z, l = Math.hypot(dx, dz) || 1;
     cat.push.set(dx / l, 0, dz / l).multiplyScalar(2.6); cat.yaw = Math.atan2(-dx, -dz); cat.state = 'glare'; cat.t = 0; catPlay('idle', .1); }
@@ -1818,7 +1820,7 @@ function updateCat(dt) {
   else if (cat.state === 'walk') { const dx = cat.target.x - P.x, dz = cat.target.z - P.z, d = Math.hypot(dx, dz);
     const want = Math.atan2(dx, dz); cat.yaw += Math.atan2(Math.sin(want - cat.yaw), Math.cos(want - cat.yaw)) * Math.min(1, dt * 4);
     P.x += Math.sin(cat.yaw) * .75 * dt; P.z += Math.cos(cat.yaw) * .75 * dt;
-    cat.step = (cat.step || 0) - dt; if (cat.step <= 0) { cat.step = .56; cat.foot = !cat.foot; if (dK < 9) playSfx(cat.foot ? 'catstep_1' : 'catstep_2', P, rnd(.95, 1.1), .3, [.8, 7]); }
+    cat.step = (cat.step || 0) - dt; if (cat.step <= 0) { cat.step = .56; cat.foot = !cat.foot; if (dK < 9) playSfx(cat.foot ? 'catstep_1' : 'catstep_2', P, rnd(.95, 1.1), .16, [.8, 6]); }
     if (d < .5 || cat.t > 16) { cat.state = 'idle'; cat.pause = rnd(1.5, 4.5); catPlay('idle'); } }
   pushOut(P, .3); if (waterAt(P.x, P.z)) { P.addScaledVector(cat.push.set(-Math.sin(cat.yaw), 0, -Math.cos(cat.yaw)), .05); cat.state = 'idle'; cat.pause = 1; catPlay('idle'); }
   P.x = THREE.MathUtils.clamp(P.x, -17, 19); P.z = THREE.MathUtils.clamp(P.z, -19, 19);
@@ -1856,7 +1858,7 @@ const BIZ_LINES = [['計画を捨てて、間違いを信じろ！', 'BIN THE PL
   ['鏡の中の自分に、予算を聞け！', 'ASK YOUR REFLECTION FOR A BUDGET!'], ['後ろ向きに歩け！そうすれば道が見える！', 'WALK BACKWARDS AND THE ROAD APPEARS!'], ['締め切りは、雨に決めさせろ！', 'LET THE RAIN SET THE DEADLINE!'],
   ['一番退屈な選択肢を選べ！', 'CHOOSE THE MOST BORING OPTION!'], ['色を、一つだけ残せ！', 'KEEP ONLY ONE COLOUR!'], ['子供ならどうする？今すぐやれ！', 'WHAT WOULD A CHILD DO? DO IT NOW!'], ['壊れた部分こそが、設計図だ！', 'THE BROKEN PART IS THE BLUEPRINT!']];
 const BIZ = { g: new THREE.Group(), ready: false, mixer: null, act: {}, cur: null, buf: {}, bag: [], cd: 4, next: 8, sub: null, subT: -1, src: null, line: 0 }; let bizSrc = null;
-BIZ.g.position.copy(BENCH2.position).add(new THREE.Vector3(.696, 0, .718).multiplyScalar(-.02)); BIZ.g.rotation.y = BENCH2.rotation.y; scene.add(BIZ.g);
+BIZ.g.position.copy(BENCH2.position).add(new THREE.Vector3(.35, 0, -.04)); BIZ.g.rotation.y = 0; scene.add(BIZ.g);
 const loadBiz = () => loadB64('biz-model.txt').then(b => loader.parse(b, '', g => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), k = 1.78 / (bb.max.y - bb.min.y); m.scale.setScalar(k);
   m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); BIZ.g.add(m); BIZ.m = m; BIZ.mixer = new THREE.AnimationMixer(m);
   for (const c of g.animations) BIZ.act[c.name] = BIZ.mixer.clipAction(c); if (BIZ.act.shout) { BIZ.act.shout.setLoop(THREE.LoopOnce); BIZ.act.shout.clampWhenFinished = true; }
