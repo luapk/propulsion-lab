@@ -164,6 +164,13 @@ body.keys-off #keystog{bottom:14px}body.keys-off #keystog b{transform:rotate(180
 #gal.galhit::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#ffffff14 0 2px,transparent 2px 4px);animation:galhit .45s steps(6) forwards}
 @keyframes galhit{0%{opacity:1;transform:translateX(-8px)}50%{transform:translateX(6px)}100%{opacity:0;transform:none}}
 body.gal-on #hud,body.gal-on #keys,body.gal-on #keystog,body.gal-on #rpanels,body.gal-on #brand,body.gal-on #say,body.gal-on #bars{display:none!important}
+#galsch{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);padding:12px 22px;border-radius:999px;border:1px solid #ffffff40;color:#fff;font:900 13px Orbitron,sans-serif;letter-spacing:.22em;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s}
+#galsch.on{opacity:1;pointer-events:auto}#galsch span{font:500 11px DotGothic16,sans-serif;letter-spacing:.08em;opacity:.75;margin-left:8px}#galsch:hover{background:#ffffff22}
+#schv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:min(980px,90vw);padding:12px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:5}
+#schv.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}#schv .sv{position:relative;border-radius:12px;overflow:hidden;background:#000}#schv video{display:block;width:100%}
+#schv .sv::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 2px,#0007 2px 3px);pointer-events:none}
+#schv .sv::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(#fff0 45%,#ffffff18 50%,#fff0 55%);background-size:100% 300%;animation:feedroll 4s linear infinite;pointer-events:none}
+#schv .sc{display:flex;justify-content:space-between;margin-top:8px;font:500 10px Orbitron,sans-serif;letter-spacing:.18em;color:#fff}#schv .sc b{font-weight:900}
 #galfeed{position:absolute;left:18px;top:96px;width:232px;padding:8px 8px 6px;border-radius:14px;opacity:0;transform:translateX(-14px);transition:opacity .2s,transform .3s;pointer-events:none}
 #galfeed.on{opacity:1;transform:none}
 #galfeed .vw{position:relative;overflow:hidden;border-radius:8px;aspect-ratio:4/3;background:#000}
@@ -196,7 +203,13 @@ body.gal-on #hud,body.gal-on #keys,body.gal-on #keystog,body.gal-on #rpanels,bod
 .galspin{display:block;width:34px;height:34px;border:3px solid #ffffff2a;border-top-color:#fff;border-radius:50%;animation:galspin .8s linear infinite}
 #galmsg i{font:500 12px/1.3 "Orbitron","DotGothic16",sans-serif;letter-spacing:.1em;font-style:normal;color:#ffffffa0;letter-spacing:.06em}
 #galx{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
-#galx i{position:absolute;left:-14px;top:-13px;width:28px;height:25px;background:radial-gradient(circle at 14px 3px,#ff2b3d 2.7px,transparent 3.4px),radial-gradient(circle at 3px 22px,#ff2b3d 2.7px,transparent 3.4px),radial-gradient(circle at 25px 22px,#ff2b3d 2.7px,transparent 3.4px);filter:drop-shadow(0 0 3px #ff2b3daa)} /* three red dots, a triangle */
+#galx i{position:absolute;left:-14px;top:-13px;width:28px;height:25px;background:radial-gradient(circle at 14px 3px,#3ec8ff 2.7px,transparent 3.4px),radial-gradient(circle at 3px 22px,#3ec8ff 2.7px,transparent 3.4px),radial-gradient(circle at 25px 22px,#3ec8ff 2.7px,transparent 3.4px);filter:drop-shadow(0 0 3px #3ec8ffaa);transition:transform .22s cubic-bezier(.2,.9,.2,1.2)} /* three blue dots, a triangle */
+#galx b{position:absolute;left:-22px;top:-22px;width:44px;height:44px;opacity:0;transform:scale(1.6) rotate(45deg);transition:opacity .18s,transform .25s cubic-bezier(.2,.9,.2,1)}
+#galx b::before,#galx b::after{content:"";position:absolute;width:10px;height:10px;border-color:#9fe6ff;border-style:solid}
+#galx b::before{left:0;top:0;border-width:1.5px 0 0 1.5px;box-shadow:-1px -1px 4px #3ec8ff66}#galx b::after{right:0;bottom:0;border-width:0 1.5px 1.5px 0;box-shadow:1px 1px 4px #3ec8ff66}
+#galx em{position:absolute;left:18px;top:-28px;font:500 8px Orbitron,sans-serif;letter-spacing:.24em;color:#9fe6ff;font-style:normal;opacity:0;transition:opacity .15s;white-space:nowrap}
+#galx.lock i{transform:scale(.62) rotate(60deg)}#galx.lock b{opacity:1;transform:scale(1) rotate(0deg)}#galx.lock em{opacity:1;animation:lockblink .5s steps(1) 2}
+@keyframes lockblink{0%{opacity:1}50%{opacity:.2}}
 .galhint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;font:500 12px/1 "Orbitron","DotGothic16",sans-serif;letter-spacing:.1em;color:#ffffffb0}
 #gal .glass{background:linear-gradient(135deg,#ffffff1a,#ffffff08);border-color:#ffffff2a}
 #gal .dot::before{background:#fff!important}
@@ -209,6 +222,8 @@ body.gal-on #hud,body.gal-on #keys,body.gal-on #keystog,body.gal-on #rpanels,bod
 #pickp.on{opacity:1;transform:translate(-50%,-100%)}
 #pickp kbd{font:900 12px/1 "Orbitron","DotGothic16",sans-serif;letter-spacing:.04em;background:var(--org);color:#1a1030;border-radius:999px;padding:7px 9px}
 #pickp span{font-size:13px;color:var(--ink)}
+#esch{position:fixed;left:50%;top:18px;transform:translate(-50%,-8px);padding:9px 16px 9px 9px;border-radius:999px;display:flex;align-items:center;gap:10px;font:500 11px Orbitron,sans-serif;letter-spacing:.18em;color:#fff;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:46}
+#esch.on{opacity:1;transform:translate(-50%,0)}#esch kbd{font:900 10px Orbitron,sans-serif;padding:5px 9px;border-radius:999px;background:#fff;color:#0a0816;letter-spacing:.1em}#esch span{opacity:.75;font-family:DotGothic16,sans-serif;letter-spacing:.08em}
 #reccap{position:fixed;left:50%;bottom:26px;transform:translate(-50%,8px);display:flex;align-items:center;gap:14px;padding:10px 18px 10px 10px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;z-index:40}
 #reccap.on{opacity:1;transform:translate(-50%,0)}
 #reccap kbd{font:900 12px/1 "Orbitron","DotGothic16",sans-serif;letter-spacing:.04em;background:var(--org);color:#1a1030;border-radius:999px;padding:7px 9px}
@@ -225,7 +240,7 @@ body.gal-on #hud,body.gal-on #keys,body.gal-on #keystog,body.gal-on #rpanels,bod
 #vkp button:active,#vkp button.dn{transform:translateY(2px);box-shadow:0 1px 0 #2a2a2d,inset 0 1px 0 #fff}
 #vkp button.fn{font-size:11px;background:linear-gradient(180deg,#d9483b,#a52419 60%,#7d160e);color:#fff3ef}
 #vkp .hint{margin-top:12px;color:#8b8b90;font-size:9px;letter-spacing:.12em;text-align:center}
-#toycap{position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);text-align:center;z-index:41;opacity:0;transition:opacity .4s;pointer-events:none;font-family:Orbitron,sans-serif;color:#fff}
+#toycap{position:fixed;left:50%;bottom:calc(7vh + 44px);transform:translateX(-50%);text-align:center;z-index:41;opacity:0;transition:opacity .4s;pointer-events:none;font-family:Orbitron,sans-serif;color:#fff}
 #toycap.on{opacity:1}#toycap b{display:block;font-weight:900;font-size:34px;letter-spacing:.12em}#toycap i{display:block;font-style:normal;font-size:12px;letter-spacing:.3em;color:#ffd27a;margin-top:6px}#toycap span{display:block;margin-top:14px;font-size:10px;letter-spacing:.2em;color:#9fd8ff}
 #recfade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:39}
 #recfade.on{opacity:1}
@@ -314,8 +329,8 @@ body.rec-on #hud,body.rec-on #keys,body.rec-on #keystog,body.rec-on #rpanels,bod
  <div id="unlock" class="glass"><div class="mark"><span id="ukey">3</span></div><div class="word"><b>DANCE UNLOCKED</b><span class="kana dot" id="uname">ALL NIGHT · ダンス解放</span></div><div class="chips"><i id="uc1"></i><i id="uc2"></i><i id="uc3"></i></div></div>
  <div id="say" class="glass"><b class="dot">猫 CAT</b><span id="sayt"></span></div>
  <div id="povflash"></div>
- <div id="gal"><div class="glass galhud"><div class="gw"><span class="gsim">SIMULATION</span><b>GET TO YOUR SHIP</b><span class="kana">シミュレーション · 船へ</span></div><div class="gprox"><canvas id="galship" width="168" height="96"></canvas><div class="gpm"><em id="galm">— m</em><span class="kana">TO SHIP · 船まで</span></div></div><div class="gholo"><em id="galn">0</em><span class="kana">HOLOGRAMS · 消去</span></div></div><div id="galfeed" class="glass"><div class="vw"><video id="galfv" muted playsinline preload="auto" src="audio/pilot_feed.mp4"></video></div><div class="cap"><span>CAM 1 · STORMCUNT</span><b>● LIVE</b></div><div class="sub">“We’re waiting at StormCunt for you, Captain. Calibrate your weapons first.”</div></div><div id="galmsg" class="glass"></div><div id="galx"><i></i></div><div class="galhint glass dot">Move: WASD (he runs) · Aim: mouse · Fire: click or Space · Leave: Esc</div></div>
- <div id="recfade"></div><div id="reccap" class="glass"><kbd>E</kbd><b>FACES</b><span>Heavy Hangs the Head · white vinyl · 33⅓</span></div>
+ <div id="gal"><div class="glass galhud"><div class="gw"><span class="gsim">SIMULATION</span><b>GET TO YOUR SHIP</b><span class="kana">シミュレーション · 船へ</span></div><div class="gprox"><canvas id="galship" width="168" height="96"></canvas><div class="gpm"><em id="galm">— m</em><span class="kana">TO SHIP · 船まで</span></div></div><div class="gholo"><em id="galn">0</em><span class="kana">HOLOGRAMS · 消去</span></div></div><div id="galfeed" class="glass"><div class="vw"><video id="galfv" muted playsinline preload="auto" src="audio/pilot_feed.mp4"></video></div><div class="cap"><span>CAM 1 · STORMCUNT</span><b>● LIVE</b></div><div class="sub">“We’re waiting at StormCunt for you, Captain. Calibrate your weapons first.”</div></div><div id="galmsg" class="glass"></div><button id="galsch" class="glass">VIEW SCHEMATIC <span>設計図</span></button><div id="schv" class="glass"><div class="sv"><video id="schvid" playsinline preload="none" src="audio/schematic.mp4"></video></div><div class="sc"><span>SC:3K · SCHEMATIC FEED</span><b>ESC · 戻る</b></div></div><div id="galx"><i></i><b></b><em>LOCK · 捕捉</em></div><div class="galhint glass dot">Move: WASD (he runs) · Aim: mouse · Fire: click or Space · Leave: Esc</div></div>
+ <div id="recfade"></div><div id="esch" class="glass"><kbd>ESC</kbd>RETURN<span>戻る</span></div><div id="reccap" class="glass"><kbd>ESC</kbd><b>FACES</b><span>Heavy Hangs the Head · white vinyl · 33⅓</span></div>
  <div id="arc"><button id="arcx" class="glass"><kbd>ESC</kbd>Step away from the cabinet</button><div id="arcmsg" class="glass"><b>SICK RIDE</b><span>Insert coin. The cartridge is on its way.</span></div><iframe id="arcf" title="SICK RIDE" allow="autoplay; fullscreen"></iframe></div>
  <div id="pickp" class="glass"><kbd>E</kbd><span class="dot" id="pickt">Pick up data chip 拾う</span></div>
  <div id="rpanels">
@@ -599,7 +614,7 @@ const shopTick = [];
     m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); };
   tube([x0 + .08, h - .7, z1 - .3], [x0 + .08, h - .7, z0 + .6], new THREE.Color(1.3, .45, 2.2)); tube([x0 + .5, h - .75, z0 + .62], [x1 - .5, h - .75, z0 + .62], new THREE.Color(2.0, 1.45, .8));
   tube([x1 - .08, h - .7, z0 + .6], [x1 - .08, h - .7, z1 - .3], new THREE.Color(.4, 1.6, 2.2));
-  [[0xc070ff, x0 + 1.2, cz + .3, 8], [0x60d8ff, x1 - 1.2, cz + .3, 7]].forEach(([c, lx, lz, I]) => { const l = new THREE.PointLight(c, I, 8, 1.6); l.position.set(lx, h - 1, lz); scene.add(l); });
+  [[0xb060f0, x0 + 1.2, cz + .3, 4.6], [0x50c8f0, x1 - 1.2, cz + .3, 3.8]].forEach(([c, lx, lz, I]) => { const l = new THREE.PointLight(c, I, 7, 1.8); /* dimmer, moodier: pools of colour, darker corners */ l.position.set(lx, h - 1, lz); scene.add(l); });
   // glowing gradient panel set into the left wall, and two neon signs
   const grad = cv(64, 256, (g, w, hh) => { const gr = g.createLinearGradient(0, 0, 0, hh); gr.addColorStop(0, '#6a5cff'); gr.addColorStop(.45, '#d86cf0'); gr.addColorStop(1, '#ffb066'); g.fillStyle = gr; g.fillRect(0, 0, w, hh); });
   add(new THREE.PlaneGeometry(1.5, 1.9), new THREE.MeshBasicMaterial({ map: grad, toneMapped: false, color: new THREE.Color(1.3, 1.3, 1.3) }), x0 + .02, 2.55, z1 - 1.5, 0, Math.PI / 2, 0, false);
@@ -655,7 +670,10 @@ const shopTick = [];
   { const dg = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 2.8), glass); dg.position.set(-.7, 1.45, 0); door.add(dg);
     [[-.03, 1.45, .06, 2.9], [-1.38, 1.45, .06, 2.9]].forEach(([fx, fy, fw, fh]) => { const f = new THREE.Mesh(new THREE.BoxGeometry(fw, fh, .06), steelDk); f.position.set(fx, fy, 0); door.add(f); });
     [.03, 2.87].forEach(fy => { const f = new THREE.Mesh(new THREE.BoxGeometry(1.4, .06, .06), steelDk); f.position.set(-.7, fy, 0); door.add(f); });
-    const handle = new THREE.Mesh(new THREE.BoxGeometry(.03, .5, .05), silver); handle.position.set(-1.25, 1.1, .06); door.add(handle); }
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(.03, .5, .05), silver); handle.position.set(-1.25, 1.1, .06); door.add(handle);
+    /* the Found Sound logo on the street side of the open door */ const lt = texL.load('tex/fs_logo.png'); lt.colorSpace = THREE.SRGBColorSpace; lt.anisotropy = 8;
+    const lg = new THREE.Mesh(new THREE.PlaneGeometry(.66, .49), new THREE.MeshStandardMaterial({ map: lt, transparent: true, roughness: .5, emissive: 0xffffff, emissiveMap: lt, emissiveIntensity: .3, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false }));
+    lg.position.set(-.7, 1.62, -.015); lg.rotation.y = Math.PI; door.add(lg); }
   // a flyposter pasted on the outside of the window
   { const pt = texL.load('tex/poster_fs.jpg'); pt.colorSpace = THREE.SRGBColorSpace; pt.anisotropy = 8;
     const pg = new THREE.PlaneGeometry(.82, 1.15, 6, 8), pp = pg.attributes.position; for (let i = 0; i < pp.count; i++) pp.setZ(i, Math.sin(pp.getX(i) * 9 + pp.getY(i) * 5) * .004);
@@ -1216,8 +1234,8 @@ const invvBuild = () => { const d = document.createElement('div'); d.id = 'invv'
 const invView = it => { if (!$('invv')) invvBuild(); playSfx('ui_open', camera.position, 1, .8); INVV.holder.clear(); INVV.holder.add(invModel(it)); INVV.t = 0;
   $('invvj').textContent = invJp(it); $('invve').textContent = it.name.toUpperCase(); $('invvd').textContent = it.desc; $('invvn').textContent = String(INV.items.indexOf(it) + 1).padStart(2, '0') + ' / ' + String(INV.max).padStart(2, '0');
   INVV.on = true; INVV.el.classList.add('on'); keys.clear(); };
-const invClose = () => { if (!INVV.on) return; INVV.on = false; INVV.el.classList.remove('on'); renderer.domElement.focus(); };
-const invvTick = dt => { if (!INVV.on) return; INVV.t += dt; const w = INVV.cvs.clientWidth, h = INVV.cvs.clientHeight; if (w && (INVV.cvs.width !== Math.round(w * INVV.r.getPixelRatio()))) { INVV.r.setSize(w, h, false); INVV.cam.aspect = w / h; INVV.cam.updateProjectionMatrix(); }
+const invClose = () => { if (!INVV.on) return; playSfx('ui_close', camera.position, 1, .8); INVV.on = false; INVV.el.classList.remove('on'); renderer.domElement.focus(); };
+const invvTick = dt => { escHint(); if (!INVV.on) return; INVV.t += dt; if (INVV.t > 14) { invClose(); return; } const w = INVV.cvs.clientWidth, h = INVV.cvs.clientHeight; if (w && (INVV.cvs.width !== Math.round(w * INVV.r.getPixelRatio()))) { INVV.r.setSize(w, h, false); INVV.cam.aspect = w / h; INVV.cam.updateProjectionMatrix(); }
   INVV.holder.rotation.y += dt * .55; INVV.holder.position.y = Math.sin(INVV.t * 1.2) * .03; INVV.r.render(INVV.scene, INVV.cam); };
 const unlockDance = m => { if (!m || unlocked.has(m.id)) return; unlocked.add(m.id);
   if (m.trip) INV.add({ id: 'bag', name: "The Stranger's bag", icon: 'bag', col: '#ff4fd8', desc: 'Small, plastic, glowing faintly. Opened once. Unlocked the Float.' });
@@ -1317,6 +1335,7 @@ const dogSwap = () => { const away = player.position.distanceTo(DOG_HOME) > 7 &&
   else { dog.mode = 'counter'; dog.g.position.copy(DOG_HOME); dog.yaw = Math.PI / 2; dog.state = 'sit'; dogSit(); dog.modeT = rnd(25, 45); } };
 const shopTidy = () => { const w = new THREE.Vector3(); scene.updateMatrixWorld(true);
   scene.traverse(o => { if (!o.isMesh || SHOP_INNER.includes(o)) return; let p = o; while (p) { if (p === dog.g || p === refl || p === PLQ.light) return; p = p.parent; } o.getWorldPosition(w); if (inShop(w) && w.y < SHOP.h - .2 && w.y > .05) { o.castShadow = false; SHOP_INNER.push(o); } }); };
+const escHint = () => { const on = !!(PLQ.on || TOY.on || VEND.on || INVV.on); const e = $('esch'); if (e && e.classList.contains('on') !== on) e.classList.toggle('on', on); };
 const shopCull = () => { const c = SHOP.x0 / 2 + SHOP.x1 / 2, d = Math.hypot(camera.position.x - c, camera.position.z - (SHOP.z0 + SHOP.z1) / 2), want = d < 26 || REC.on || ARC.on; if (want !== shopNear) { shopNear = want; for (const m of SHOP_INNER) m.visible = want; } };
 function updateDog(dt) {
   if (!dog.ready) return; dog.mixer.update(dt); dog.t += dt;
@@ -1349,14 +1368,20 @@ const loadVend = () => loadB64('vending-model.txt').then(b => loader.parse(b, ''
   { /* the generated mesh smears the toys up close; a 2K front skin, flattened from the reference shot, sits a hair proud of the face */ const fw = bb.max.x - bb.min.x, fh = bb.max.y - bb.min.y;
     const ft = new THREE.TextureLoader().load('tex/vend_front.jpg'); ft.colorSpace = THREE.SRGBColorSpace; ft.anisotropy = renderer.capabilities.getMaxAnisotropy();
     const face = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh), new THREE.MeshStandardMaterial({ map: ft, roughness: .42, metalness: .25, emissive: 0xffffff, emissiveMap: ft, emissiveIntensity: .1, envMapIntensity: .8 }));
-    face.position.set((bb.min.x + bb.max.x) / 2, (bb.min.y + bb.max.y) / 2, bb.max.z + .004 / k); face.receiveShadow = true; m.add(face);
+    face.position.set((bb.min.x + bb.max.x) / 2, (bb.min.y + bb.max.y) / 2, bb.max.z + .004 / k); face.receiveShadow = true; m.add(face); VEND.face = face;
+    /* the machine's own keypad is the keypad: its red readout is live, its keys take clicks */ const tx = (u, vt) => new THREE.Vector3(face.position.x + (u - .5) * fw, face.position.y + (.5 - vt) * fh, face.position.z + .0015 / k);
+    const lc = document.createElement('canvas'); lc.width = 440; lc.height = 132; lc.id = 'vkpl'; VEND.lcdC = lc; VEND.lcdT = new THREE.CanvasTexture(lc); VEND.lcdT.colorSpace = THREE.SRGBColorSpace;
+    const lcd = new THREE.Mesh(new THREE.PlaneGeometry(218 / 2048 * fw, 66 / 3448 * fh), new THREE.MeshBasicMaterial({ map: VEND.lcdT, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3 })); lcd.position.copy(tx((1597 + 191) / 2048, (930 + 177) / 3448)); m.add(lcd);
+    VEND.keyUV = []; const cols = [110, 186, 264], rows = [277, 347, 415, 482], lab = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['*', '0', '#']];
+    rows.forEach((ry, r) => cols.forEach((cx, c) => VEND.keyUV.push({ v: lab[r][c], u: (1597 + cx) / 2048, vt: (930 + ry) / 3448 })));
+    VEND.flash = new THREE.Mesh(new THREE.PlaneGeometry(62 / 2048 * fw, 54 / 3448 * fh), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); m.add(VEND.flash); VEND.tx = tx;
     VEND.padLocal = new THREE.Vector3(((bb.min.x + bb.max.x) / 2 + .37 * fw) * k, .64 * fh * k, bb.max.z * k); } VEND.g.updateMatrixWorld(true); VEND.pad.copy(VEND.padLocal).applyMatrix4(VEND.g.matrixWorld); VEND.ready = true;
 }, e => console.error('vending', e))).catch(e => console.error('vending', e));
 const beep = (f = 1320, d = .07, type = 'square', v = .06) => { if (!ac || muted) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); };
 /* the red seven-segment readout */
 const SEG = { '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcfgd', '-': 'g', 'E': 'afged', 'r': 'eg', 'o': 'gcde', 'P': 'abfge', 'n': 'ceg', ' ': '' };
-const vkpDraw = () => { const c = $('vkpl'), x = c.getContext('2d'), W = c.width, H = c.height; x.fillStyle = '#120303'; x.fillRect(0, 0, W, H);
-  const txt = (VEND.msg || VEND.code.padStart(4, ' ')).slice(-4).padStart(4, ' '), cw = W / 4.6, sh = H * .68, top = H * .16, th = 7, on = '#ff2a1a', off = 'rgba(255,40,20,.07)';
+const vkpDraw = () => { const c = VEND.lcdC || $('vkpl'); if (!c) return; if (VEND.lcdT) VEND.lcdT.needsUpdate = true; const x = c.getContext('2d'), W = c.width, H = c.height; x.fillStyle = '#120303'; x.fillRect(0, 0, W, H);
+  const txt = (VEND.msg || (VEND.code || '00').padStart(4, ' ')).slice(-4).padStart(4, ' '), cw = W / 4.6, sh = H * .68, top = H * .16, th = 7, on = '#ff2a1a', off = 'rgba(255,40,20,.07)';
   for (let i = 0; i < 4; i++) { const ox = W * .1 + i * cw, w = cw * .7, lit = SEG[txt[i]] || '', sg = (k, a) => { x.fillStyle = lit.includes(k) ? on : off; x.shadowColor = lit.includes(k) ? '#ff2a1a' : 'transparent'; x.shadowBlur = lit.includes(k) ? 10 : 0; x.beginPath(); a(); x.fill(); };
     const hz = (y) => () => { x.moveTo(ox + th, y); x.lineTo(ox + w - th, y); x.lineTo(ox + w - th * 1.6, y + th * .7); x.lineTo(ox + th * 1.6, y + th * .7); x.lineTo(ox + th, y); },
       vt = (xx, y) => () => { x.moveTo(xx, y + th * .5); x.lineTo(xx + th * .8, y + th); x.lineTo(xx + th * .8, y + sh / 2 - th); x.lineTo(xx, y + sh / 2 - th * .4); };
@@ -1365,7 +1390,7 @@ const vkpDraw = () => { const c = $('vkpl'), x = c.getContext('2d'), W = c.width
 const vkpBuild = () => { const d = document.createElement('div'); d.id = 'vkp'; d.innerHTML = `<div class="lbl"><span>CODE 暗証番号</span><span>NO. 07</span></div><canvas id="vkpl" width="440" height="110"></canvas><div class="grid">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'].map(k => `<button data-v="${k}" class="${k === '*' || k === '#' ? 'fn' : ''}">${k === '*' ? 'CLR' : k === '#' ? 'ENT' : k}</button>`).join('')}</div><div class="hint">TYPE OR TAP · ESC TO STEP AWAY</div>`;
   document.body.appendChild(d); d.querySelectorAll('button').forEach(b => b.addEventListener('pointerdown', e => { e.stopPropagation(); vkpPress(b.dataset.v); }));
   const tc = document.createElement('div'); tc.id = 'toycap'; tc.innerHTML = '<b>KEEKEEOKEY</b><i>キーキーオーキー · KEYRING</i><span>ADDED TO INVENTORY 持ち物</span>'; document.body.appendChild(tc); vkpDraw(); };
-const vkpPress = v => { if (!VEND.on || VEND.busy) return; const b = document.querySelector(`#vkp button[data-v="${v}"]`); if (b) { b.classList.add('dn'); setTimeout(() => b.classList.remove('dn'), 90); }
+const vkpPress = v => { if (!VEND.on || VEND.busy) return; const kk = VEND.keyUV && VEND.keyUV.find(q => q.v === v); if (kk && VEND.flash) { VEND.flash.position.copy(VEND.tx(kk.u, kk.vt)); VEND.flash.position.z += .0008; VEND.flash.material.opacity = .4; setTimeout(() => { VEND.flash.material.opacity = 0; }, 110); }
   VEND.msg = '';
   if (v === '*') { VEND.code = ''; beep(660, .08); }
   else if (v === '#') {
@@ -1375,14 +1400,22 @@ const vkpPress = v => { if (!VEND.on || VEND.busy) return; const b = document.qu
   else { if (VEND.code.length >= 4) VEND.code = ''; VEND.code += v; beep(1320 + (+v) * 40, .06); }
   vkpDraw(); };
 const setVend = on => { if (!$('vkp')) vkpBuild(); $('recfade').classList.add('on'); setTimeout(() => { VEND.on = on; VEND.t = 0; VEND.code = ''; VEND.msg = ''; VEND.busy = false; vkpDraw();
-    document.body.classList.toggle('rec-on', on); $('vkp').classList.toggle('on', on); keys.clear(); state.speed = 0; $('recfade').classList.remove('on'); }, 220); };
-const vendCamera = dt => { if (!VEND.on) return; VEND.t += dt; const n = VEND.n, side = new THREE.Vector3(n.z, 0, -n.x);
-  camera.position.copy(VEND.pad).addScaledVector(n, .5).addScaledVector(side, .06 + Math.sin(VEND.t * .4) * .015); camera.position.y += .03; camera.up.set(0, 1, 0); camera.lookAt(VEND.pad.x + side.x * .14, VEND.pad.y, VEND.pad.z + side.z * .14); };
+    document.body.classList.toggle('rec-on', on); keys.clear(); state.speed = 0; $('recfade').classList.remove('on'); }, 220); };
+addEventListener('pointerdown', e => { if (!VEND.on || !VEND.face || e.target !== renderer.domElement) return; const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
+  const h = rc.intersectObject(VEND.face, false)[0]; if (!h || !h.uv) return; const u = h.uv.x, vt = 1 - h.uv.y; const key = VEND.keyUV.find(q => Math.abs(q.u - u) < 34 / 2048 && Math.abs(q.vt - vt) < 30 / 3448); if (key) vkpPress(key.v); });
+const vendCamera = dt => { if (!VEND.on) return; VEND.t += dt; if (VEND.t > 30 && !VEND.busy) { setVend(false); return; } const n = VEND.n, side = new THREE.Vector3(n.z, 0, -n.x);
+  camera.position.copy(VEND.pad).addScaledVector(n, .46).addScaledVector(side, Math.sin(VEND.t * .4) * .01); camera.position.y += .02; camera.up.set(0, 1, 0); camera.lookAt(VEND.pad.x, VEND.pad.y + .01, VEND.pad.z); };
 /* the dispense: a clunk, the machine rocks, then a cut to the toy turning in the dark */
 const TOY = { on: false, t: 0, scene: null, cam: null, obj: null };
 const loadKeyring = () => loadB64('keyring2-model.txt').then(b => loader.parse(b, '', g => { TOY.kk = g.scene; }, e => console.error('keyring', e))).catch(e => console.error('keyring', e));
-const vendDispense = () => { VEND.done = true; VEND.shake = 1; playSfx('can_1', VEND.g.position, .6, .9); setTimeout(() => playSfx('can_2', VEND.g.position, .5, .7), 260); beep(90, .4, 'sine', .12);
-  setTimeout(toyShow, 1100); };
+const vendSoldOut = () => { if (!VEND.face) return; const c = document.createElement('canvas'); c.width = 512; c.height = 200; const x = c.getContext('2d'); x.translate(256, 100); x.rotate(-.12);
+  x.strokeStyle = x.fillStyle = '#e8261c'; x.lineWidth = 12; x.strokeRect(-230, -78, 460, 156); x.lineWidth = 4; x.strokeRect(-214, -62, 428, 124); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 72px Orbitron, sans-serif'; x.fillText('SOLD OUT', 0, -12); x.font = '500 40px "DotGothic16", sans-serif'; x.fillText('売切', 0, 44);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const fw = VEND.face.geometry.parameters.width, fh = VEND.face.geometry.parameters.height;
+  const st = new THREE.Mesh(new THREE.PlaneGeometry(fw * .3, fw * .3 * 200 / 512), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 1, toneMapped: false, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+  st.position.set(VEND.face.position.x + (.365 - .5) * fw, VEND.face.position.y + (.5 - .587) * fh, VEND.face.position.z + .002); VEND.face.parent.add(st); };
+const vendDispense = () => { VEND.done = true; setTimeout(vendSoldOut, 900); VEND.shake = 1; playSfx('can_1', VEND.g.position, .6, .9); setTimeout(() => playSfx('can_2', VEND.g.position, .5, .7), 260); beep(90, .4, 'sine', .12);
+  setTimeout(() => { const it = { id: 'keyring', name: 'Keekeeokey keyring', icon: 'key', col: '#ffd27a', desc: 'Keekeeoke, keyring sized. From the toy machine behind the torii. Code 10.' }; INV.add(it); setTimeout(() => invView(INV.items.find(x => x.id === 'keyring')), 350);
+    karenThink('vendtoy', { pri: 2, delay: 1.6 }); chimp.idleT = 0; KW.keyShop = true; }, 1100); };
 const toyBuild = () => { const sc = new THREE.Scene(); sc.background = new THREE.Color(0x060608); sc.environment = scene.environment;
   const key = new THREE.SpotLight(0xfff1dc, 60, 12, .5, .6, 1.5); key.position.set(2.2, 3, 3); sc.add(key); const rim = new THREE.PointLight(0x9fd8ff, 14, 8); rim.position.set(-2.4, 1.2, -2); sc.add(rim); const rim2 = new THREE.PointLight(0xff4fd8, 8, 8); rim2.position.set(2.4, -1, -2); sc.add(rim2);
   sc.add(new THREE.AmbientLight(0xffffff, .25)); const cam = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, .05, 50); cam.position.set(0, .1, 3.2); cam.lookAt(0, 0, 0);
@@ -1520,7 +1553,7 @@ const nearThing = () => {
   if (state.mode !== 'loco' || REC.on || ARC.on || PLQ.on || VEND.on || TOY.on) return null; const P = player.position;
   if (DECK.ready && inShop(P) && Math.hypot(P.x - DECK.C.x, P.z - DECK.C.z) < 1.35 && P.z > DECK.C.z) return { kind: 'deck', label: 'Look at the record 見る', at: DECK.C };
   for (let i = 0; i < PLAQUES.length; i++) { const q = PLAQUES[i]; if (Math.hypot(P.x - q.x, P.z - q.z) < 2.2) return { kind: 'plaque', i, label: 'Read plaque 読む', at: q }; }
-  if (VEND.ready && !TOY.on && Math.hypot(P.x - VEND.front.x, P.z - VEND.front.z) < 1.1) return { kind: 'vend', label: VEND.done ? 'Sold out 売切' : 'Use keypad 入力', at: VEND.pad };
+  if (VEND.ready && !TOY.on && !VEND.done && Math.hypot(P.x - VEND.front.x, P.z - VEND.front.z) < 1.1) return { kind: 'vend', label: 'Use keypad 入力', at: VEND.pad };
   if (ARC.ready && Math.hypot(P.x - ARC.front.x, P.z - ARC.front.z) < 1.0) return { kind: 'arcade', label: 'Play SICK RIDE 遊ぶ', at: tmpA.set(ARC.g.position.x - .3, 1.6, ARC.g.position.z) };
   return null; };
 const tmpA = new THREE.Vector3();
@@ -1557,7 +1590,7 @@ const plqDrops = q => { const g = new THREE.Group(), map = q.mesh.material[4].ma
 const setPlq = (on, i = PLQ.i) => { $('recfade').classList.add('on'); setTimeout(() => { PLQ.on = on; PLQ.i = i; PLQ.t = 0; const q = PLAQUES[i]; document.body.classList.toggle('rec-on', on); keys.clear(); state.speed = 0; $('recfade').classList.remove('on');
     if (on) { if (!q.drops) q.drops = plqDrops(q); q.drops.visible = true; if (!PLQ.light) { PLQ.light = new THREE.PointLight(0xffe8c4, .9, 2.4, 2); scene.add(PLQ.light); } PLQ.light.visible = true; karenThink('mural' + (i + 1), { pri: 2, delay: .8 }); }
     else { if (q.drops) q.drops.visible = false; if (PLQ.light) PLQ.light.visible = false; } }, 200); };
-const plqUpdate = dt => { if (!PLQ.on) return; PLQ.t += dt; const q = PLAQUES[PLQ.i], n = q.n, side = new THREE.Vector3(n.z, 0, -n.x);
+const plqUpdate = dt => { if (!PLQ.on) return; PLQ.t += dt; if (PLQ.t > 11 && !karSrc) { setPlq(false); return; } /* closes itself once Karen has said her piece */ const q = PLAQUES[PLQ.i], n = q.n, side = new THREE.Vector3(n.z, 0, -n.x);
   const d = .66 - Math.min(.08, PLQ.t * .012), drift = Math.sin(PLQ.t * .35) * .04; camera.position.copy(q).addScaledVector(n, d).addScaledVector(side, drift); camera.position.y += .015 + Math.sin(PLQ.t * .5) * .01; camera.up.set(0, 1, 0); camera.lookAt(q.x, q.y, q.z);
   PLQ.light.position.copy(q).addScaledVector(n, .55).addScaledVector(side, Math.sin(PLQ.t * .7) * .7); PLQ.light.position.y += .3; /* a glint sweeping across the wet gold */
   const hl = Math.sin(PLQ.t * .7);
@@ -1569,7 +1602,7 @@ const plqUpdate = dt => { if (!PLQ.on) return; PLQ.t += dt; const q = PLAQUES[PL
     const L = D.y0 - D.y; D.tr.visible = L > .006; if (D.tr.visible) { D.tr.scale.y = L; D.tr.position.set(D.x, D.y + L / 2, -.0003); } } };
 const tryThing = () => { if (PLQ.on) { setPlq(false); return true; } if (REC.on) { setRec(false); return true; } const t = nearThing(); if (!t) return false; if (t.kind === 'deck') setRec(true); else if (t.kind === 'plaque') setPlq(true, t.i); else if (t.kind === 'vend') { if (VEND.done) karenThink('vendwrong', { pri: 2 }); else setVend(true); } else openArcade(); return true; };
 // the isometric close-up of the deck, full screen
-const recCamera = () => { if (!REC.on || !DECK.ready) return; const C = DECK.mid, fov = 22, el = (performance.now() - (REC.st || 0)) / 1000, t = Math.min(1, el / .9), e = 1 - Math.pow(1 - t, 3);
+const recCamera = () => { if (!REC.on || !DECK.ready) return; if (performance.now() - (REC.st || 0) > 25000) { setRec(false); return; } const C = DECK.mid, fov = 22, el = (performance.now() - (REC.st || 0)) / 1000, t = Math.min(1, el / .9), e = 1 - Math.pow(1 - t, 3);
   /* an isometric three-quarter view from the customer side, front right, the whole deck in frame; a narrow lens keeps it flat */
   const yaw = THREE.MathUtils.degToRad(38), pit = THREE.MathUtils.degToRad(34 + (1 - e) * 10), R = .3 / Math.tan(THREE.MathUtils.degToRad(fov / 2)) / Math.min(1, camera.aspect * .85) * (1 + (1 - e) * .15);
   if (camera.fov !== fov) { REC.fov0 = REC.fov0 || camera.fov; camera.fov = fov; camera.updateProjectionMatrix(); }
@@ -1813,10 +1846,14 @@ function openGallery() { SCB.opened = true; try { music.pause(); danceMusic.paus
 }
 /* the transmission: a flickering black-and-white feed top left, the pilot's line over a radio crackle */
 let galFeedSrc = null;
-const galFeed = () => { if (!gal.on) return; const el = $('galfeed'), v = $('galfv'); el.classList.add('on'); try { v.currentTime = 0; v.play().catch(() => {}); } catch (e) {}
-  let dur = 5; if (ac && !muted) fetch('audio/pilot_radio.mp3').then(r => r.arrayBuffer()).then(a => ac.decodeAudioData(a)).then(b => { if (!gal.on) return; const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = b; g.gain.value = .95; src.connect(g).connect(ac.destination); src.start(); galFeedSrc = src; dur = b.duration; setTimeout(galFeedOff, (b.duration + 1.2) * 1000); }).catch(() => setTimeout(galFeedOff, 6000)); else setTimeout(galFeedOff, 6000); };
+const galFeed = (clip = 'audio/pilot_radio.mp3', sub = null, after = null) => { if (!gal.on) return; const el = $('galfeed'), v = $('galfv'); if (sub) el.querySelector('.sub').textContent = sub; el.classList.add('on'); v.loop = true; try { v.currentTime = 0; v.play().catch(() => {}); } catch (e) {}
+  const done = ms => setTimeout(() => { galFeedOff(); if (after) setTimeout(after, 500); }, ms);
+  if (ac && !muted) fetch(clip).then(r => r.arrayBuffer()).then(a => ac.decodeAudioData(a)).then(b => { if (!gal.on) return; const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = b; g.gain.value = .95; src.connect(g).connect(ac.destination); src.start(); galFeedSrc = src; done((b.duration + 1.0) * 1000); }).catch(() => done(5000)); else done(5000); };
 const galFeedOff = () => { $('galfeed').classList.remove('on'); try { $('galfv').pause(); } catch (e) {} };
-function closeGallery() { galFeedOff(); try { galFeedSrc && galFeedSrc.stop(); } catch (e) {} galFeedSrc = null; if (SCB.won && !head.awake) { head.awake = true; head.wakeT = 0; setTimeout(() => { playSfx('scan', head.base, .7, .9); }, 900); } /* beating the Captain's run wakes the skull */ galHeroReset(); SCB.flashT0 = 0; if (tripT <= 0) { trip.enabled = false; trip.uniforms.amt.value = 0; } galMusicStop(); try { musicLive && musicOn && music.play().catch(() => {}); } catch (e) {} karenThink('galback', { pri: 1, delay: 1.2, once: 'session' }); gal.on = false; gal.state = 'off'; document.body.classList.remove('gal-on'); $('gal').classList.remove('on'); galMsg(''); clock.getDelta(); }
+const SCH = { on: false };
+const schOpen = () => { SCH.on = true; $('schv').classList.add('on'); playSfx('ui_open', camera.position, 1, .8); const v = $('schvid'); try { v.currentTime = 0; v.muted = muted; v.play().catch(() => {}); } catch (e) {} v.onended = () => schClose(); };
+const schClose = () => { if (!SCH.on) return; SCH.on = false; $('schv').classList.remove('on'); playSfx('ui_close', camera.position, 1, .8); try { $('schvid').pause(); } catch (e) {} gal.t = Math.min(gal.t, 8); };
+function closeGallery() { schClose(); $('galsch').classList.remove('on'); galFeedOff(); try { galFeedSrc && galFeedSrc.stop(); } catch (e) {} galFeedSrc = null; if (SCB.won && !head.awake) { head.awake = true; head.wakeT = 0; setTimeout(() => { playSfx('scan', head.base, .7, .9); }, 900); } /* beating the Captain's run wakes the skull */ galHeroReset(); SCB.flashT0 = 0; if (tripT <= 0) { trip.enabled = false; trip.uniforms.amt.value = 0; } galMusicStop(); try { musicLive && musicOn && music.play().catch(() => {}); } catch (e) {} karenThink('galback', { pri: 1, delay: 1.2, once: 'session' }); gal.on = false; gal.state = 'off'; document.body.classList.remove('gal-on'); $('gal').classList.remove('on'); galMsg(''); clock.getDelta(); }
 function updateGallery(dt) {
   if (!gal.built) return; gal.t += dt; gal.cd -= dt; const cap = gal.cap;
   if (gal.trip) { const k = gal.flash0 ? 1 - (performance.now() - gal.flash0) / 1200 : 0; gal.trip.enabled = k > 0; if (k > 0) { gal.trip.uniforms.amt.value = 1.4 * k ** 1.5; gal.trip.uniforms.time.value = performance.now() / 1000 * 3; } }
@@ -1829,8 +1866,8 @@ function updateGallery(dt) {
   const shipD = Math.hypot(cap.g.position.x - GAL_SHIP.x, cap.g.position.z - GAL_SHIP.z), toGo = Math.max(0, shipD - GAL_SHIP.arrive);
   if (gal.state === 'play') { gal.time += dt; gal.spawnT -= dt; const maxA = toGo > 100 ? 1 : toGo > 50 ? 2 : 3;
     const live = gal.active.filter(T => T.state === 'up' || T.state === 'stand').length; if (gal.spawnT <= 0 && live < maxA && toGo > 18) { galSpawn(); gal.spawnT = rnd(.8, 1.6); }
-    if (toGo <= 0) { gal.state = 'clear'; gal.t = 0; gal.active.forEach(T => { if (T.state === 'stand' || T.state === 'up') { T.state = 'drop'; T.t = 0; } }); const acc = gal.shots ? Math.round(gal.hits / gal.shots * 100) : 0;
-      SCB.won = true; galMsg('SIMULATION COMPLETE', `${gal.time.toFixed(1)} s · ${gal.hits} holograms · ${acc}% accuracy`, 'Click or Space to return', true); galHero(); playSfx('ui_right', camera.position, 1, .9); setTimeout(() => playSfx('scan', camera.position, .9, .8), 250); } }
+    if (toGo <= 0) { gal.state = 'debrief'; gal.t = 0; gal.active.forEach(T => { if (T.state === 'stand' || T.state === 'up') { T.state = 'drop'; T.t = 0; } }); const acc = gal.shots ? Math.round(gal.hits / gal.shots * 100) : 0; SCB.won = true;
+      /* the pilot calls in once more, then the line-up */ galFeed('audio/pilot_radio2.mp3', '“Good job, weapon calibrated. Let’s trip balls.”', () => { if (!gal.on) return; gal.state = 'clear'; gal.t = 0; galMsg('SIMULATION COMPLETE', `${gal.time.toFixed(1)} s · ${gal.hits} holograms · ${acc}% accuracy`, 'Click or Space to return', true); galHero(); $('galsch').classList.add('on'); playSfx('ui_right', camera.position, 1, .9); setTimeout(() => playSfx('scan', camera.position, .9, .8), 250); }); } }
   $('galm').textContent = (toGo < 10 ? toGo.toFixed(1) : Math.round(toGo)) + ' m';
   // targets: pop up, hold (some slide), drop if missed, spin down when hit
   for (const T of gal.active) { T.t += dt;
@@ -1898,12 +1935,14 @@ function updateGallery(dt) {
   if (gal.mini) { gal.mini.g.rotation.y += dt * .6; gal.mini.renderer.render(gal.mini.scene, gal.mini.cam); }
   if (gal.crew) gal.crew.forEach(c => c.mixer.update(dt));
   if (gal.ship) { gal.ship.position.y = GAL_SHIP.h + Math.sin(gal.t * .55) * .35; if (gal.shipM) { gal.shipM.rotation.z = Math.sin(gal.t * .4) * .04; gal.shipM.rotation.x = Math.sin(gal.t * .33) * .03; } }
-  if (gal.state === 'clear' && gal.t > 25) closeGallery();
+  if (gal.state === 'clear' && gal.t > 25 && !SCH.on) closeGallery();
   // crosshair
+  { /* target lock: the triangle tightens and turns, two brackets snap in, a blink of LOCK */ let lk = false; if (gal.state === 'play') { galRay.setFromCamera(gal.aim, gal.cam); for (const T of gal.active) { if (T.state === 'hit' || T.state === 'down') continue; if (galRay.intersectObject(T.card, false)[0]) { lk = true; break; } } }
+    const x = $('galx'); if (x.classList.contains('lock') !== lk) { x.classList.toggle('lock', lk); if (lk) playSfx('ui_open', null, 1.6, .22); } }
   const xh = $('galx'); xh.style.transform = `translate(${(gal.aim.x * .5 + .5) * innerWidth}px, ${(-gal.aim.y * .5 + .5) * innerHeight}px)`;
 }
 addEventListener('pointermove', e => { if (!gal.on) return; gal.aim.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); });
-addEventListener('pointerdown', e => { if (!gal.on) return; gal.aim.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); if (gal.state === 'clear' && gal.t > 1) { closeGallery(); return; } galFire(); }, true);
+addEventListener('pointerdown', e => { if (!gal.on) return; if (e.target.closest && e.target.closest('#galsch')) { e.stopPropagation(); schOpen(); return; } if (SCH.on) { if (!e.target.closest('#schv')) schClose(); return; } gal.aim.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); if (gal.state === 'clear' && gal.t > 1) { closeGallery(); return; } galFire(); }, true);
 addEventListener('resize', () => { if (!gal.built) return; gal.cam.aspect = innerWidth / innerHeight; gal.cam.updateProjectionMatrix(); gal.composer.setSize(innerWidth, innerHeight); gal.mir.getRenderTarget().setSize(Math.round(innerWidth * .6), Math.round(innerHeight * .6)); });
 
 // ---------- sweep the cat: Karen is biohacked into it for 20 seconds, seen from pavement height ----------
@@ -2332,7 +2371,7 @@ const fail = err => { $('ptext').textContent = 'Something failed to load. Reload
 // models ship as base64 text and the Head's voice as mp3s; read them all with real byte progress
 const VOICE = ['greet', 'stakes', 'two', 'death', 'yelp_1', 'yelp_2', 'yelp_3', 'yelp_4', 'correct_1', 'correct_2', 'correct_3',
   ...Array.from({ length: 20 }, (_, i) => 'riddle_' + String(i + 1).padStart(2, '0')), ...Array.from({ length: 20 }, (_, i) => 'wrong_' + String(i + 1).padStart(2, '0'))];
-const SFX = ['kstep_w1', 'kstep_w2', 'kstep_w3', 'kstep_w4', 'kstep_w5', 'kstep_w6', 'kstep_w7', 'kstep_w8', 'kstep_r1', 'kstep_r2', 'kstep_r3', 'kstep_r4', 'kstep_r5', 'kstep_r6', 'kstep_r7', 'ui_open', 'ui_unlock', 'shipglitch_1', 'shipglitch_2', 'fountain', 'barrel_hit', 'barrel_roll_1', 'barrel_roll_2', 'headhit_1', 'headhit_2', 'headhit_3', 'headhit_4', 'crash', 'glitch', 'wood_1', 'wood_2', 'wood_3', 'can_1', 'can_2', 'karen_kick_1', 'karen_kick_2', 'karen_kick_3', 'karen_kick_4', 'karen_kick_5', 'karen_hurt_1', 'karen_hurt_2', 'str_fx_1', 'str_fx_2', 'str_fx_3', 'rain', 'catstep_1', 'catstep_2', 'data', 'scan', 'laser_1', 'laser_2', 'laser_3', 'purr', 'dog_growl_1', 'dog_growl_2', 'dog_growl_3', 'dog_bark', 'monk', 'catpov_1', 'catpov_2', 'catpov_3', 'catpov_4', 'catpov_5', 'ui_right', 'ui_wrong', 'head_melt', 'punch_1', 'punch_2', 'punch_3', 'crunch_1', 'crunch_2', 'cartoon', 'whoosh', 'fall_1', 'fall_2', ...Array.from({ length: 20 }, (_, i) => 'cat_' + (i + 1))];
+const SFX = ['ui_close', 'kstep_w1', 'kstep_w2', 'kstep_w3', 'kstep_w4', 'kstep_w5', 'kstep_w6', 'kstep_w7', 'kstep_w8', 'kstep_r1', 'kstep_r2', 'kstep_r3', 'kstep_r4', 'kstep_r5', 'kstep_r6', 'kstep_r7', 'ui_open', 'ui_unlock', 'shipglitch_1', 'shipglitch_2', 'fountain', 'barrel_hit', 'barrel_roll_1', 'barrel_roll_2', 'headhit_1', 'headhit_2', 'headhit_3', 'headhit_4', 'crash', 'glitch', 'wood_1', 'wood_2', 'wood_3', 'can_1', 'can_2', 'karen_kick_1', 'karen_kick_2', 'karen_kick_3', 'karen_kick_4', 'karen_kick_5', 'karen_hurt_1', 'karen_hurt_2', 'str_fx_1', 'str_fx_2', 'str_fx_3', 'rain', 'catstep_1', 'catstep_2', 'data', 'scan', 'laser_1', 'laser_2', 'laser_3', 'purr', 'dog_growl_1', 'dog_growl_2', 'dog_growl_3', 'dog_bark', 'monk', 'catpov_1', 'catpov_2', 'catpov_3', 'catpov_4', 'catpov_5', 'ui_right', 'ui_wrong', 'head_melt', 'punch_1', 'punch_2', 'punch_3', 'crunch_1', 'crunch_2', 'cartoon', 'whoosh', 'fall_1', 'fall_2', ...Array.from({ length: 20 }, (_, i) => 'cat_' + (i + 1))];
 const STR_VOICE = ['mutter_1', 'mutter_2', 'mutter_3', 'mutter_4', 'mutter_5', 'mutter_6', 'reply_1', 'reply_2', 'reply_3', 'reply_4', 'reply_5', 'ko'];
 const voiceRaw = {}, voiceBuf = {};
 let gotAll = 0; const totalAll = 1300000 + 2749724 + 4454220 + 2412792 + 2458344 + 3001149 + 1150000 + 872780 + 996872;
@@ -3119,6 +3158,7 @@ addEventListener('keydown', e => {
   if (INVV.on) { if (k === 'escape' || k === 'i' || k === 'e') invClose(); return; }
   if (TOY.on) { if (k === 'e' || k === 'escape' || k === ' ' || k === 'enter') toyEnd(); return; }
   if (VEND.on) { if (k === 'escape' || k === 'e') setVend(false); else if (/^[0-9]$/.test(k)) vkpPress(k); else if (k === 'enter' || k === '#') vkpPress('#'); else if (k === 'backspace' || k === '*' || k === 'delete') vkpPress('*'); return; }
+  if (gal.on && SCH.on) { if (k === 'escape' || k === ' ' || k === 'enter') schClose(); return; }
   if (gal.on) { keys.add(k); if (k === 'escape') closeGallery(); else if (k === ' ' || k === 'j' || k === 'enter') { if (gal.state === 'clear' && gal.t > 1) closeGallery(); else galFire(); } return; }
   keys.add(k);
   if (head.qs === 'question' && /^[1-4]$/.test(k)) { pick(+k - 1); return; }
@@ -3215,11 +3255,11 @@ const wallArcs = () => { const a = WALL.arcs.geometry.attributes.position, v = a
 const wallSeen = (hx, hz, p) => { /* is anything visible ahead (a billboard, a shopfront, a tower)? then this isn't open space: no stamp */
   const rc = new THREE.Raycaster(); rc.camera = camera; let seen = false;
   const side = new THREE.Vector3(-hz, 0, hx); /* the stamp only goes up over open ground she can see down: a long clear view, its full width, nothing standing in it */
-  for (const o of [-1.9, 0, 1.9]) for (const y of [.6, 1.3, 2.0]) { rc.set(new THREE.Vector3(p.x + side.x * o, y, p.z + side.z * o), new THREE.Vector3(hx, 0, hz)); rc.far = 14;
+  for (const o of [-1.9, 0, 1.9]) for (const y of [.6, 1.3, 2.0]) { rc.set(new THREE.Vector3(p.x + side.x * o, y, p.z + side.z * o), new THREE.Vector3(hx, 0, hz)); rc.far = 3.2;
     if (rc.intersectObjects(scene.children, true).some(h => h.object.isMesh && !h.object.isSkinnedMesh && h.object.visible && h.face && !(WALL.g && WALL.g.getObjectById(h.object.id)) && !player.getObjectById(h.object.id))) { seen = true; break; } }
   return seen; };
-const wallHit = (hx, hz, p) => { if (WALL.t >= 0 || WALL.cool > 0) return; if (wallSeen(hx, hz, p)) { WALL.cool = .5; return; } if (!WALL.g) wallBuild();
-  const g = WALL.g, off = LIM + .36; if (hx) { g.position.set(hx * off, 0, THREE.MathUtils.clamp(p.z, -LIM + 1.8, LIM - 1.8)); g.rotation.y = -hx * Math.PI / 2; } else { g.position.set(THREE.MathUtils.clamp(p.x, -LIM + 1.8, LIM - 1.8), 0, hz * off); g.rotation.y = hz > 0 ? Math.PI : 0; }
+const wallHit = (hx, hz, p, line) => { if (WALL.t >= 0 || WALL.cool > 0) return; if (wallSeen(hx, hz, p)) { WALL.cool = .5; return; } if (!WALL.g) wallBuild();
+  const g = WALL.g, at = (line ?? (hx || hz) * LIM) + (hx || hz) * .36; if (hx) { g.position.set(at, 0, p.z); g.rotation.y = -hx * Math.PI / 2; } else { g.position.set(p.x, 0, at); g.rotation.y = hz > 0 ? Math.PI : 0; }
   g.visible = true; WALL.t = 0; WALL.at = 0;
   if (ac) { galHoloSndLoad(); const go = () => { if (galHoloSnd.energy.length) { galHoloPlay(pickOne(galHoloSnd.energy), muted ? 0 : .7, 3.2, rnd(.95, 1.05)); } else if (WALL.t >= 0 && WALL.t < .6) setTimeout(go, 120); }; go(); } };
 const wallUpdate = dt => { if (WALL.cool > 0) WALL.cool -= dt; if (WALL.t < 0) return; WALL.t += dt; const t = WALL.t;
@@ -3255,9 +3295,9 @@ function update(dt) {
   { const p = player.position, shopLane = p.x > SHOP.x1 - 1.95 && p.x < SHOP.x1 - .6;
     const zMax = inShop(p) || (shopLane && p.z > 18.5) ? SHOP.z1 - .35 : p.x < -15.8 ? 20.3 : LIM; /* the vending machine's corner pocket runs right up to the north wall */
     const xMax = p.z > 11.5 ? SHOP.x1 - .35 : LIM, xMin = p.z > SHOP.z0 + .1 ? SHOP.x0 + .35 : -LIM;
-    const hx = p.x > LIM && xMax === LIM ? 1 : p.x < -LIM && xMin === -LIM ? -1 : 0, hz = p.z > LIM && zMax === LIM ? 1 : p.z < -LIM ? -1 : 0;
+    const ins = inShop(p), hx = !ins && p.x > xMax ? 1 : !ins && p.x < xMin ? -1 : 0, hz = !ins && p.z > zMax ? 1 : !ins && p.z < -LIM ? -1 : 0, line = hx > 0 ? xMax : hx < 0 ? xMin : hz > 0 ? zMax : -LIM;
     p.x = THREE.MathUtils.clamp(p.x, xMin, xMax); p.z = THREE.MathUtils.clamp(p.z, -LIM, zMax);
-    if ((hx || hz) && state.speed > .4) wallHit(hx, hz, p); }
+    if ((hx || hz) && state.speed > .4) wallHit(hx, hz, p, line); } /* every invisible stop outside the shop: the stamp shows wherever nothing visible stands */
   pushOut(player.position, .35);
 
   // blend idle / walk / run by speed
@@ -3335,7 +3375,7 @@ function update(dt) {
   updateTrip(dt);
   updatePov(dt);
   updateSCBarrel(dt);
-  updateDog(dt); updateChimp(dt); updateBiz(dt); catStampTick(dt); shopCull();
+  updateDog(dt); updateChimp(dt); updateBiz(dt); catStampTick(dt); shopCull(); escHint();
   updateCat(dt); updateWraith(dt); updateSammy(dt); updatePriest(dt);
   updateMusicMix(dt);
   updateShards(dt, [[player.position, state.speed], [npc.g.position, npc.speed]]);
@@ -3357,7 +3397,7 @@ function update(dt) {
   else { if (Math.abs(camera.fov - 50) > .01 && tripT === 0) { camera.fov += (50 - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); }
   camera.position.lerp(cp, 1 - Math.exp(-dt * 8)); }
   { const inside = inShop(camera.position); rain.visible = rainOn && !inside; if (rainGain && ac) rainGain.gain.setTargetAtTime(rainOn ? (inside ? .06 : .275) : 0, ac.currentTime, .3); if (fountGain && ac) fountGain.gain.setTargetAtTime(inside ? 0 : .5, ac.currentTime, .3);
-    shopMix += ((inside ? 1 : 0) - shopMix) * Math.min(1, dt * 3); const L = golden ? LOOK.gold : LOOK.night; hemi.intensity = L.hemi[2] * (1 - .6 * shopMix); sun.intensity = L.sun[1] * (1 - .75 * shopMix); rimLight.intensity = .55 * (1 - .8 * shopMix); }
+    shopMix += ((inside ? 1 : 0) - shopMix) * Math.min(1, dt * 3); const L = golden ? LOOK.gold : LOOK.night; hemi.intensity = L.hemi[2] * (1 - .78 * shopMix); sun.intensity = L.sun[1] * (1 - .88 * shopMix); rimLight.intensity = .55 * (1 - .9 * shopMix); }
   shopTick.forEach(f => f(performance.now() / 1000));
   if (shake > 0) { shake -= dt; camera.position.x += rnd(-1, 1) * shake * .4; camera.position.y += rnd(-1, 1) * shake * .4; }
   camera.lookAt(focus); recCamera(); plqUpdate(dt); vendCamera(dt); vendUpdate(dt); toyUpdate(dt); if (window.__camOverride) { const o = window.__camOverride; camera.position.set(o[0], o[1], o[2]); camera.up.set(0, o[1] > 20 ? 0 : 1, o[1] > 20 ? -1 : 0); camera.lookAt(o[3], o[4], o[5]); }
