@@ -5,7 +5,7 @@
 <title>PROPULSION LAB: Karen Dio playground</title>
 <meta name="claude:search" content="A playable 3D street playground for Karen Dio, the lead character of the SICK RIDE beat-em-up, set in the PROPULSION LAB. Walk and run around a dusk-lit plaza with the keyboard, throw roundhouse, high and sweeping kicks to send crates and barrels flying, and break into two dance routines. The plaza sits at the foot of black onyx megatowers in a rain-soaked future Japanese city, with three giant artwork billboards, vertical kanji signs, a fountain and a channel of leaping water jets with reflections and ripples, holograms, lanterns on overhead cables, a neon torii gate and air traffic above. It is a night garden courtyard of faceted stone planters with pines and red maples, warm light under every planter and a perforated metal path. A masked stranger wanders it and fights back if kicked, with health bars, a dizzy spell and a knockout. A giant floating skull answers kicks with spoken riddles and a multiple-choice quiz; three right answers make him glitch and explode. In one corner floats a giant stone hand holding a small sun, with asteroids, a rocket, a satellite, a balloon and twin planets orbiting it. Third-person camera you can drag to orbit, with on-screen controls on touch screens.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=DotGothic16&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=DotGothic16&family=Permanent+Marker&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#f6f3ec;--dim:#f6f3ecb8;--glass:#ffffff14;--hot:#ff2e88;--cy:#4fd8ff;--yel:#ffe14d;--org:#ff6a1f;--vio:#6b3cff;--paper:#f2efe6;--night:#0a0816}
 *{box-sizing:border-box;min-width:0}
@@ -222,6 +222,25 @@ body.gal-on #hud,body.gal-on #keys,body.gal-on #keystog,body.gal-on #rpanels,bod
 #pickp.on{opacity:1;transform:translate(-50%,-100%)}
 #pickp kbd{font:900 12px/1 "Orbitron","DotGothic16",sans-serif;letter-spacing:.04em;background:var(--org);color:#1a1030;border-radius:999px;padding:7px 9px}
 #pickp span{font-size:13px;color:var(--ink)}
+#flip{position:fixed;inset:0;z-index:45;opacity:0;pointer-events:none;transition:opacity .35s;background:radial-gradient(90% 80% at 45% 55%,#120c1ecc,#05040ae8 75%);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#flip.on{opacity:1;pointer-events:auto}
+#flip canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#flip .hd{position:absolute;left:28px;top:24px;color:#eaf4ff;font:700 13px Orbitron,sans-serif;letter-spacing:.26em;text-shadow:0 0 12px #9fd8ff66}
+#flip .hd span{display:block;margin-top:6px;font:400 11px DotGothic16,sans-serif;letter-spacing:.3em;opacity:.7}
+#flip .arw{position:absolute;top:50%;width:52px;height:52px;margin-top:-26px;border-radius:50%;border:1px solid #ffffff40;color:#fff;font:600 18px Orbitron,sans-serif;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center}
+#flip .arw.l{left:22px}#flip .arw.r{right:22px}#flip .arw:hover{border-color:#fff}
+#flip .tag{position:absolute;right:28px;bottom:28px;background:linear-gradient(135deg,#ffffff24,#ffffff08 42%,#ffffff10),#0a0816b0;backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);border:1px solid #ffffff30;width:min(400px,calc(100vw - 56px));padding:16px 20px 14px;color:#eaf4ff;font-family:Orbitron,sans-serif;border-radius:16px;animation:tagflick 3.2s steps(1) infinite}
+#flip .tag::before,#flip .tag::after{content:"";position:absolute;width:18px;height:18px;border-color:#fff;border-style:solid}
+#flip .tag::before{left:0;top:0;border-width:2px 0 0 2px}#flip .tag::after{right:0;bottom:0;border-width:0 2px 2px 0}
+#flip .tag i{display:flex;justify-content:space-between;font-style:normal;font-size:9px;font-weight:500;letter-spacing:.2em;opacity:.8;border-bottom:1px solid #ffffff55;padding-bottom:6px;margin-bottom:9px}
+#flip .tag b{display:block;font:400 12px DotGothic16,sans-serif;letter-spacing:.18em;opacity:.75;margin-bottom:4px}
+#flip .tag strong{display:block;font-size:17px;font-weight:800;letter-spacing:.08em;line-height:1.25}
+#flip .tag em{display:block;font-style:normal;font-size:11px;font-weight:500;letter-spacing:.14em;opacity:.85;margin-top:5px}
+#flip .tag p{margin:12px 0 0;padding-top:10px;border-top:1px dashed #ffffff40;font:500 12px/1.5 Orbitron,sans-serif;letter-spacing:.04em;min-height:36px;color:#fff}
+#flip .tag p u{text-decoration:none;font-size:9px;letter-spacing:.24em;opacity:.65;display:block;margin-bottom:3px}
+#flip .ft{position:absolute;left:28px;bottom:30px;padding:8px 12px;border-radius:10px;background:#05040ab8;color:#eaf4ff;font:500 10px Orbitron,sans-serif;letter-spacing:.22em;opacity:.7}
+#flip .ft kbd{font:800 9px Orbitron,sans-serif;padding:3px 7px;border-radius:6px;background:#ffffff22;border:1px solid #ffffff40;margin-right:6px}
+@media (max-width:760px){#flip .tag{left:14px;right:14px;bottom:14px;width:auto}#flip .ft{display:none}#flip .arw{top:40%}}
 #esch{position:fixed;left:50%;top:18px;transform:translate(-50%,-8px);padding:9px 16px 9px 9px;border-radius:999px;display:flex;align-items:center;gap:10px;font:500 11px Orbitron,sans-serif;letter-spacing:.18em;color:#fff;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:46}
 #esch.on{opacity:1;transform:translate(-50%,0)}#esch kbd{font:900 10px Orbitron,sans-serif;padding:5px 9px;border-radius:999px;background:#fff;color:#0a0816;letter-spacing:.1em}#esch span{opacity:.75;font-family:DotGothic16,sans-serif;letter-spacing:.08em}
 #reccap{position:fixed;left:50%;bottom:26px;transform:translate(-50%,8px);display:flex;align-items:center;gap:14px;padding:10px 18px 10px 10px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;z-index:40}
@@ -591,6 +610,138 @@ shopfront(-9, 20.94, Math.PI, 13); shopfront(13.9, 20.94, Math.PI, 5.8, shopMat,
 // ---------- Found Sound: a record shop Karen can walk into, through the open glass door on the right of its window ----------
 const SHOP = { x0: 16.8, x1: 25.6, z0: 21, z1: 26.7, h: 4.4 };
 const inShop = p => p.x > SHOP.x0 && p.x < SHOP.x1 && p.z > SHOP.z0 && p.z < SHOP.z1;
+const ALBUMS = [["Model 500","Deep Space",1995,"Detroit techno","デトロイト・テクノ","Juan Atkins. Detroit invented the future and forgot to send the invoice."],["Cybotron","Enter",1983,"Detroit techno","デトロイト・テクノ","Cybotron. Two blokes, a Roland and a grudge. Everything since is a remix."],["Underground Resistance","Revolution for Change",1992,"Detroit techno","デトロイト・テクノ","Underground Resistance. Faceless, furious, and right about the music industry."],["Drexciya","Neptune's Lair",1999,"Detroit electro","デトロイト・エレクトロ","Drexciya. An undersea Atlantis myth on drum machines. Nobody else even tried."],["Carl Craig","More Songs About Food and Revolutionary Art",1997,"Detroit techno","デトロイト・テクノ","Carl Craig. Jazz brain, techno hands, ridiculous album title."],["Jeff Mills","Waveform Transmission Vol. 1",1992,"Detroit techno","デトロイト・テクノ","Jeff Mills plays three decks the way other people breathe."],["The Clash","London Calling",1979,"Punk","パンク","The Clash. Punk discovered reggae, rockabilly and ambition. All at once."],["Ramones","Ramones",1976,"Punk","パンク","Four chords, one surname, fourteen songs before your tea's gone cold."],["Sex Pistols","Never Mind the Bollocks",1977,"Punk","パンク","Still upsetting people who iron their jeans."],["Buzzcocks","Another Music in a Different Kitchen",1978,"Punk","パンク","Buzzcocks. Punk, but they'd read a book about heartbreak."],["X-Ray Spex","Germfree Adolescents",1978,"Punk","パンク","Poly Styrene screaming at consumerism in seventy-eight. Early, as usual."],["Joy Division","Unknown Pleasures",1979,"Post-punk","ポストパンク","The most famous pulsar on a T-shirt. Most of the wearers never played it."],["Wire","Pink Flag",1977,"Post-punk","ポストパンク","Wire. Twenty-one songs, some under a minute. Efficiency as a threat."],["Gang of Four","Entertainment!",1979,"Post-punk","ポストパンク","Gang of Four. Funk with a Marxist reading list."],["Siouxsie and the Banshees","Juju",1981,"Post-punk","ポストパンク","Siouxsie. Gothic before goth had a uniform."],["The Fall","Hex Enduction Hour",1982,"Post-punk","ポストパンク","The Fall. Mark E. Smith, an hour of sneering. A masterpiece, apparently."],["Throbbing Gristle","20 Jazz Funk Greats",1979,"Industrial","インダストリアル","Contains no jazz. Contains no funk. Great title, though."],["Cabaret Voltaire","Red Mecca",1981,"Industrial","インダストリアル","Cabaret Voltaire. Sheffield's finest tape-loop paranoia."],["Einstürzende Neubauten","Halber Mensch",1985,"Industrial","インダストリアル","Neubauten. Played under a motorway bridge. With power tools."],["Front 242","Official Version",1987,"EBM","エレクトロニック・ボディ・ミュージック","Front 242. Electronic body music. Sunglasses indoors, mandatory."],["Ryo Fukui","Scenery",1976,"Japanese jazz","和ジャズ","Ryo Fukui taught himself piano in about six years. Rude, honestly."],["Hiroshi Suzuki","Cat",1976,"Japanese jazz","和ジャズ","Hiroshi Suzuki. Trombone so smooth it should come with a warning."],["Terumasa Hino","City Connection",1979,"Japanese jazz","和ジャズ","Hino's trumpet sounds like Tokyo at two in the morning."],["Masabumi Kikuchi","Susto",1981,"Japanese jazz","和ジャズ","Kikuchi. Jazz that drifted into the future and decided to stay."],["Yosuke Yamashita Trio","Clay",1974,"Japanese jazz","和ジャズ","Yamashita plays piano with his elbows. On purpose."],["Goldie","Timeless",1995,"Jungle","ジャングル","Timeless. The title track runs twenty-one minutes. Goldie doesn't do short."],["LTJ Bukem","Logical Progression",1996,"Jungle","ジャングル","LTJ Bukem. Jungle with a bubble bath and scented candles."],["Shy FX & UK Apachi","Original Nuttah",1994,"Jungle","ジャングル","Every rave in ninety-four lost its mind to this. Rightly."],["Roni Size / Reprazent","New Forms",1997,"Drum & bass","ドラムンベース","Roni Size. Bristol won the Mercury with a double bass and breakbeats."],["Omni Trio","The Haunted Science",1996,"Jungle","ジャングル","Omni Trio. Pianos and breakbeats, crying in a warehouse."]];
+// FLIP THROUGH RECORDS: one bin in Found Sound opens a crate of thirty records Karen has opinions about
+const FLIP = { on: false, built: false, cur: 0, t: 0, idle: 0, dwell: 0, said: new Set(), raw: {}, buf: {}, src: null, wheelT: 0, snd: 0,
+  bin: { x: (SHOP.x0 + SHOP.x1) / 2 + .55, z: (SHOP.z0 + SHOP.z1) / 2 - .55 }, at: new THREE.Vector3((SHOP.x0 + SHOP.x1) / 2 + .55, 1.0, (SHOP.z0 + SHOP.z1) / 2 - .55) };
+const FL_GAP = .034, FL_STYLE = { 'Detroit techno': 'det', 'Detroit electro': 'det', 'Punk': 'punk', 'Post-punk': 'post', 'Industrial': 'ind', 'EBM': 'ind', 'Japanese jazz': 'jazz', 'Jungle': 'jung', 'Drum & bass': 'jung' };
+const flRng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+// fit a line of type into a width
+const flFit = (x, txt, font, size, maxW) => { let s = size; x.font = font.replace('#', s); while (x.measureText(txt).width > maxW && s > 10) { s -= 2; x.font = font.replace('#', s); } return s; };
+// original sleeve art per scene: nothing copied from the real covers, just the mood of the racks they sit in
+const flCoverC = (al, idx) => {
+  const [artist, title, year, genre] = al, st = FL_STYLE[genre] || 'post', R = flRng(idx * 977 + 13), c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'), r = (a, b) => a + R() * (b - a);
+  if (st === 'det') {
+    const hue = [200, 280, 320, 180, 40, 220][idx % 6]; const g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, `hsl(${hue},70%,6%)`); g.addColorStop(.62, `hsl(${hue + 30},80%,18%)`); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(255,255,255,${r(.2, .9)})`; x.fillRect(r(0, 512), r(0, 300), 1.5, 1.5); }
+    x.save(); x.beginPath(); x.arc(r(150, 360), 300, r(70, 120), 0, Math.PI * 2); const sg = x.createLinearGradient(0, 200, 0, 400); sg.addColorStop(0, `hsl(${hue + 160},100%,65%)`); sg.addColorStop(1, `hsl(${hue + 200},100%,40%)`); x.fillStyle = sg; x.fill(); x.restore();
+    x.fillStyle = '#000'; for (let i = 0; i < 7; i++) x.fillRect(0, 300 + i * i * 2.2 + i * 4, 512, 2 + i * .8);
+    x.strokeStyle = `hsla(${hue + 160},100%,60%,.85)`; x.lineWidth = 1.5; for (let i = 0; i <= 16; i++) { x.beginPath(); x.moveTo(256, 330); x.lineTo(-400 + i * 82, 512); x.stroke(); } for (let i = 0; i < 9; i++) { const y = 330 + Math.pow(i / 8, 2) * 182; x.beginPath(); x.moveTo(0, y); x.lineTo(512, y); x.stroke(); }
+    x.fillStyle = '#e9f6ff'; x.textAlign = 'left'; flFit(x, artist.toUpperCase(), '600 #px Orbitron', 22, 440); x.fillText(artist.toUpperCase(), 36, 64);
+    const tg = x.createLinearGradient(0, 100, 0, 170); tg.addColorStop(0, '#ffffff'); tg.addColorStop(.5, '#9fb7c9'); tg.addColorStop(.52, '#3a4a58'); tg.addColorStop(1, '#dfefff'); x.fillStyle = tg; flFit(x, title.toUpperCase(), '900 #px Orbitron', 52, 440); x.fillText(title.toUpperCase(), 36, 150);
+  } else if (st === 'punk') {
+    const bg = ['#f3e600', '#ff3d8b', '#f4efe2', '#39d353', '#ff6a00'][idx % 5]; x.fillStyle = bg; x.fillRect(0, 0, 512, 512);
+    x.fillStyle = 'rgba(0,0,0,.85)'; for (let yy = 0; yy < 512; yy += 12) for (let xx = 0; xx < 512; xx += 12) { const rad = Math.max(0, (yy / 512) * 5 - 1 + Math.sin(xx * .02 + idx) * 1.2); if (rad > .2) { x.beginPath(); x.arc(xx + (yy % 24 ? 6 : 0), yy, rad, 0, 7); x.fill(); } }
+    x.save(); x.translate(256, 300); x.rotate(r(-.25, .25)); x.fillStyle = '#111'; x.fillRect(-300, -40, 600, 80); x.restore();
+    const word = (t, y, sz) => { let px = 30; t.split('').forEach(ch => { if (ch === ' ') { px += sz * .4; return; } const f = ['900 #px Impact, sans-serif', 'bold #px Georgia, serif', 'bold #px "Courier New", monospace', '800 #px Arial, sans-serif'][(R() * 4) | 0].replace('#', sz * r(.8, 1.15)); x.font = f; const w = x.measureText(ch).width + 10; x.save(); x.translate(px + w / 2, y); x.rotate(r(-.18, .18)); const inv = R() < .5; x.fillStyle = inv ? '#111' : ['#fff', bg, '#ff1f3d'][(R() * 3) | 0]; x.fillRect(-w / 2, -sz * .85, w, sz * 1.1); x.fillStyle = inv ? '#fff' : '#111'; x.textAlign = 'center'; x.fillText(ch, 0, 0); x.restore(); px += w + 3; }); };
+    const lines = []; title.toUpperCase().split(' ').forEach(w => { const l = lines[lines.length - 1]; if (l && (l + ' ' + w).length <= 11) lines[lines.length - 1] = l + ' ' + w; else lines.push(w); }); const ml = Math.max(...lines.map(l => l.length)), ts = Math.min(60, 430 / (ml * .8)); lines.slice(0, 3).forEach((l, li) => word(l, 96 + li * ts * 1.25 + (lines.length === 1 ? 40 : 0), ts)); x.fillStyle = '#fff'; x.textAlign = 'center'; flFit(x, artist.toUpperCase(), '900 #px Impact, Arial Black, sans-serif', 50, 460); x.fillText(artist.toUpperCase(), 256, 318);
+    x.fillStyle = 'rgba(255,255,255,.75)'; x.save(); x.translate(400, 470); x.rotate(.5); x.fillRect(-90, -14, 180, 28); x.restore();
+  } else if (st === 'post') {
+    const bg = ['#e8e2d4', '#20242a', '#6b1f24', '#c9c3b6', '#11151b'][idx % 5], ink = /#[cde]/.test(bg) ? '#111' : '#eee'; x.fillStyle = bg; x.fillRect(0, 0, 512, 512);
+    x.fillStyle = ink; x.strokeStyle = ink; const m = idx % 4;
+    if (m === 0) { for (let i = 0; i < 5; i++) x.fillRect(80 + i * 22, 120 + i * 30, 260 - i * 30, 6); }
+    else if (m === 1) { x.lineWidth = 3; x.beginPath(); x.arc(256, 230, 120, 0, Math.PI * 1.5); x.stroke(); x.fillRect(250, 100, 12, 260); }
+    else if (m === 2) { x.globalAlpha = .9; x.fillRect(90, 90, 180, 180); x.fillStyle = '#c0392b'; x.fillRect(220, 200, 150, 150); x.globalAlpha = 1; }
+    else { x.lineWidth = 2; for (let i = 0; i < 14; i++) { x.beginPath(); x.moveTo(60, 100 + i * 18); x.lineTo(452 - i * 14, 100 + i * 18); x.stroke(); } }
+    x.fillStyle = ink; x.textAlign = 'left'; flFit(x, artist.toLowerCase(), '700 #px Helvetica, Arial, sans-serif', 28, 400); x.fillText(artist.toLowerCase(), 60, 430); flFit(x, title.toLowerCase(), '400 #px Helvetica, Arial, sans-serif', 22, 400); x.fillText(title.toLowerCase(), 60, 462);
+  } else if (st === 'ind') {
+    x.fillStyle = ['#3a2c25', '#2a2d30', '#4a1c14', '#232323'][idx % 4]; x.fillRect(0, 0, 512, 512);
+    const id = x.getImageData(0, 0, 512, 512), d = id.data; for (let i = 0; i < d.length; i += 4) { const n = (R() - .5) * 60 + Math.sin(i * .00007 + idx) * 18; d[i] += n + 18; d[i + 1] += n * .7; d[i + 2] += n * .5; } x.putImageData(id, 0, 0);
+    x.save(); x.beginPath(); x.rect(0, 440, 512, 40); x.clip(); for (let i = -2; i < 20; i++) { x.fillStyle = i % 2 ? '#111' : '#e0a400'; x.beginPath(); x.moveTo(i * 40, 480); x.lineTo(i * 40 + 40, 440); x.lineTo(i * 40 + 80, 440); x.lineTo(i * 40 + 40, 480); x.fill(); } x.restore();
+    x.fillStyle = '#d8d2c4'; x.textAlign = 'left'; const s = flFit(x, artist.toUpperCase(), '900 #px Impact, Arial Black, sans-serif', 64, 450); x.fillText(artist.toUpperCase(), 32, 120); x.fillStyle = 'rgba(0,0,0,.9)'; for (let i = 0; i < 6; i++) x.fillRect(32 + i * 75 + r(0, 30), 120 - s * .9, 5, s); // stencil bridges
+    x.fillStyle = '#c0392b'; flFit(x, title.toUpperCase(), '700 #px "Courier New", monospace', 30, 450); x.fillText(title.toUpperCase(), 34, 180);
+    x.fillStyle = '#7a7268'; for (let i = 0; i < 4; i++) { x.beginPath(); x.arc([24, 488][i % 2], [24, 416][i >> 1], 6, 0, 7); x.fill(); }
+  } else if (st === 'jazz') {
+    const hue = [210, 30, 190, 350, 160][idx % 5]; const g = x.createRadialGradient(r(150, 360), r(150, 300), 20, 256, 256, 420); g.addColorStop(0, `hsl(${hue},45%,42%)`); g.addColorStop(1, `hsl(${hue + 20},50%,7%)`); x.fillStyle = g; x.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 22; i++) { const bx = r(0, 512), by = r(0, 330), br = r(8, 40), bg2 = x.createRadialGradient(bx, by, 0, bx, by, br); bg2.addColorStop(0, `hsla(${hue + r(-40, 40)},90%,75%,.5)`); bg2.addColorStop(1, 'transparent'); x.fillStyle = bg2; x.beginPath(); x.arc(bx, by, br, 0, 7); x.fill(); }
+    x.fillStyle = '#f4ead8'; x.fillRect(0, 360, 512, 152); x.fillStyle = '#1a1410'; x.textAlign = 'left'; flFit(x, title, 'italic 700 #px Georgia, serif', 54, 380); x.fillText(title, 30, 428); flFit(x, artist.toUpperCase(), '400 #px Georgia, serif', 20, 380); x.fillText(artist.toUpperCase(), 32, 470);
+    x.save(); x.font = '400 22px DotGothic16, sans-serif'; x.fillStyle = '#f4ead8'; x.textAlign = 'center'; [...'和ジャズ名盤'].forEach((ch, i) => x.fillText(ch, 470, 120 + i * 28)); x.restore();
+    x.fillStyle = '#b3261e'; x.fillRect(430, 376, 56, 56); x.fillStyle = '#f4ead8'; x.font = '700 16px Georgia, serif'; x.textAlign = 'center'; x.fillText(String(year), 458, 410);
+  } else {
+    x.fillStyle = '#05030a'; x.fillRect(0, 0, 512, 512); const hue = [100, 300, 45, 190, 15][idx % 5];
+    for (let i = 0; i < 5; i++) { const gx = r(0, 512), gy = r(0, 512), gg = x.createRadialGradient(gx, gy, 0, gx, gy, r(140, 260)); gg.addColorStop(0, `hsla(${hue + i * 30},100%,55%,.55)`); gg.addColorStop(1, 'transparent'); x.fillStyle = gg; x.fillRect(0, 0, 512, 512); }
+    x.strokeStyle = `hsl(${hue + 60},100%,70%)`; x.lineWidth = 6; x.beginPath(); let zx = 40, zy = 60; x.moveTo(zx, zy); for (let i = 0; i < 7; i++) { zx += r(40, 70); zy += i % 2 ? -50 : 50; x.lineTo(zx, zy); } x.stroke();
+    const t = title.toUpperCase(), ts = flFit(x, t, '900 italic #px Arial Black, Impact, sans-serif', 72, 440); x.textAlign = 'center'; for (let k = 10; k > 0; k--) { x.fillStyle = `hsl(${hue + 180},90%,${12 + k * 2}%)`; x.fillText(t, 256 + k, 300 + k); } const tg = x.createLinearGradient(0, 300 - ts, 0, 300); tg.addColorStop(0, '#fff'); tg.addColorStop(1, `hsl(${hue},100%,60%)`); x.fillStyle = tg; x.fillText(t, 256, 300);
+    x.fillStyle = '#fff'; flFit(x, artist.toUpperCase(), '700 #px Orbitron', 24, 440); x.fillText(artist.toUpperCase(), 256, 380);
+  }
+  // shop stickers: price, sometimes USED
+  if (R() < .7) { x.save(); x.translate(448, 56); x.rotate(r(-.3, .3)); x.fillStyle = '#ffd400'; x.beginPath(); x.arc(0, 0, 34, 0, 7); x.fill(); x.fillStyle = '#111'; x.font = '800 15px Arial, sans-serif'; x.textAlign = 'center'; x.fillText('¥' + (1800 + ((R() * 30) | 0) * 100).toLocaleString('en'), 0, 6); x.restore(); }
+  if (R() < .35) { x.save(); x.translate(r(60, 120), r(470, 490)); x.rotate(r(-.1, .1)); x.fillStyle = '#e8343a'; x.fillRect(-46, -14, 92, 26); x.fillStyle = '#fff'; x.font = '700 13px DotGothic16, sans-serif'; x.textAlign = 'center'; x.fillText('USED 中古', 0, 4); x.restore(); }
+  // wear: ring from the disc inside, soft corners
+  x.globalAlpha = .07; x.strokeStyle = '#fff'; x.lineWidth = 10; x.beginPath(); x.arc(256, 256, 236, 0, 7); x.stroke(); x.globalAlpha = 1;
+  return c; };
+const flCover = (al, idx) => { const t = new THREE.CanvasTexture(flCoverC(al, idx)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+// the record itself: grooves, a label in the scene's colour
+const flDiscDraw = (al, idx) => { const x = FLIP.dctx, st = FL_STYLE[al[3]], col = { det: '#19c3ff', punk: '#ffd400', post: '#e8e2d4', ind: '#c0392b', jazz: '#2b4a8a', jung: '#7cff3a' }[st] || '#ddd';
+  x.fillStyle = '#060606'; x.fillRect(0, 0, 512, 512); for (let rr = 250; rr > 92; rr -= 1.6) { x.strokeStyle = `rgba(255,255,255,${.025 + .03 * Math.abs(Math.sin(rr * .7))})`; x.lineWidth = .8; x.beginPath(); x.arc(256, 256, rr, 0, 7); x.stroke(); }
+  [214, 176, 138].forEach(rr => { x.strokeStyle = '#000'; x.lineWidth = 3; x.beginPath(); x.arc(256, 256, rr, 0, 7); x.stroke(); });
+  x.fillStyle = col; x.beginPath(); x.arc(256, 256, 88, 0, 7); x.fill(); x.fillStyle = /#[cde7f]/.test(col) && st !== 'det' ? '#111' : '#fff'; x.textAlign = 'center';
+  flFit(x, al[0].toUpperCase(), '700 #px Arial, sans-serif', 15, 130); x.fillText(al[0].toUpperCase(), 256, 220); flFit(x, al[1], '400 #px Georgia, serif', 13, 130); x.fillText(al[1], 256, 300); x.font = '600 9px Orbitron'; x.fillText('SIDE A · 33⅓', 256, 318);
+  x.fillStyle = '#ddd'; x.beginPath(); x.arc(256, 256, 5, 0, 7); x.fill(); FLIP.dtex.needsUpdate = true; };
+const flWood = () => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#a7774a'; x.fillRect(0, 0, 512, 256); const R = flRng(7);
+  for (let i = 0; i < 160; i++) { x.strokeStyle = `rgba(${60 + R() * 40},${35 + R() * 20},15,${.08 + R() * .18})`; x.lineWidth = .5 + R() * 2; x.beginPath(); const y = R() * 256; x.moveTo(0, y); for (let xx = 0; xx <= 512; xx += 32) x.lineTo(xx, y + Math.sin(xx * .01 + i) * 4); x.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+const flipBuild = () => { const d = document.createElement('div'); d.id = 'flip';
+  d.innerHTML = '<canvas></canvas><div class="hd">FLIP THROUGH RECORDS<span>レコードを捲る · FOUND SOUND</span></div><button class="arw l glass" aria-label="Previous record">‹</button><button class="arw r glass" aria-label="Next record">›</button>'
+    + '<div class="tag"><i><span id="flipg"></span><span id="flipn">01 / 30</span></i><b id="flipj"></b><strong id="flipt"></strong><em id="flipa"></em><p id="flipk"><u>KAREN · カレン</u><span></span></p></div><div class="ft"><kbd>← →</kbd>FLIP &nbsp; <kbd>CLICK</kbd>PULL A SLEEVE &nbsp; <kbd>ESC</kbd>BACK</div>';
+  document.body.appendChild(d); d.addEventListener('pointerdown', e => e.stopPropagation());
+  d.querySelector('.l').onclick = () => flipGo(-1); d.querySelector('.r').onclick = () => flipGo(1);
+  d.addEventListener('wheel', e => { e.preventDefault(); const n = performance.now(); if (n - FLIP.wheelT < 85) return; FLIP.wheelT = n; flipGo(e.deltaY > 0 || e.deltaX > 0 ? 1 : -1); }, { passive: false });
+  const cvs = d.querySelector('canvas'), r = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  const sc = new THREE.Scene(); sc.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; sc.environmentIntensity = .55;
+  const key = new THREE.DirectionalLight(0xfff1dc, 2.6); key.position.set(-1.6, 3.2, 2.2); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -1.4, right: 1.4, top: 1.6, bottom: -1.6, near: .5, far: 8 }); key.shadow.bias = -.0006; key.shadow.normalBias = .01; sc.add(key);
+  const rim = new THREE.DirectionalLight(0xff5fd2, 1.4); rim.position.set(2.4, 1.2, -2.2); sc.add(rim); const rim2 = new THREE.DirectionalLight(0x6fd8ff, 1.1); rim2.position.set(-2.6, .8, -1.4); sc.add(rim2);
+  // crate
+  const wood = new THREE.MeshStandardMaterial({ map: flWood(), roughness: .78 }), crate = new THREE.Group(), zF = .42, zB = -29 * FL_GAP - .16, depth = zF - zB, zc = (zF + zB) / 2, wIn = 1.1;
+  const box = (w, h, dd, px, py, pz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), wood); m.position.set(px, py, pz); m.castShadow = m.receiveShadow = true; crate.add(m); return m; };
+  box(wIn + .08, .04, depth, 0, .02, zc); [-1, 1].forEach(s => box(.04, .62, depth, s * (wIn / 2 + .02), .31, zc)); box(wIn + .08, .62, .04, 0, .31, zB - .02); box(wIn + .08, .3, .04, 0, .15, zF + .02);
+  { const c = document.createElement('canvas'); c.width = 512; c.height = 96; const x = c.getContext('2d'); x.fillStyle = 'rgba(15,10,8,.82)'; x.font = '900 46px Impact, Arial Black, sans-serif'; x.textAlign = 'center'; x.fillText('FOUND SOUND', 256, 62); x.font = '400 20px DotGothic16'; x.fillText('ファウンド・サウンド  №7', 256, 88); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const lab = new THREE.Mesh(new THREE.PlaneGeometry(.8, .15), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .9 })); lab.position.set(0, .16, zF + .041); crate.add(lab); }
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(4, 48), new THREE.ShadowMaterial({ opacity: .45 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; sc.add(floor); sc.add(crate);
+  // sleeves, each hinged on its bottom edge
+  const geo = new THREE.BoxGeometry(1, 1, .014); geo.translate(0, .5, 0); const card = new THREE.MeshStandardMaterial({ color: 0xcdbf9f, roughness: .9 }), back = new THREE.MeshStandardMaterial({ color: 0xb9aa88, roughness: .92 });
+  const R = flRng(99); FLIP.sl = ALBUMS.map((al, i) => { const g = new THREE.Group(); g.position.set(R() * .02 - .01, .04, -i * FL_GAP); g.rotation.y = R() * .03 - .015;
+    const front = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .5, clearcoat: .35, clearcoatRoughness: .4 }); const m = new THREE.Mesh(geo, [card, card, card, card, front, back]); m.castShadow = m.receiveShadow = true; m.userData.i = i; g.add(m); crate.add(g);
+    return { g, m, front, a: -.2, tex: null }; });
+  // disc, slides out of the current sleeve
+  const dc = document.createElement('canvas'); dc.width = dc.height = 512; FLIP.dctx = dc.getContext('2d'); FLIP.dtex = new THREE.CanvasTexture(dc); FLIP.dtex.colorSpace = THREE.SRGBColorSpace; FLIP.dtex.anisotropy = 8;
+  const dface = new THREE.MeshPhysicalMaterial({ map: FLIP.dtex, roughness: .32, metalness: .1, clearcoat: 1, clearcoatRoughness: .15 }), dedge = new THREE.MeshStandardMaterial({ color: 0x050505, roughness: .4 });
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(.47, .47, .006, 96), [dedge, dface, dface]); disc.rotation.x = Math.PI / 2; disc.castShadow = true; const spin = new THREE.Group(); spin.add(disc); const hold = new THREE.Group(); hold.add(spin);
+  const cam = new THREE.PerspectiveCamera(30, 1, .05, 30); Object.assign(FLIP, { built: true, r, scene: sc, cam, el: d, cvs, crate, disc: hold, spin, rise: 0, focus: new THREE.Vector3(0, .5, 0), mx: 0, my: 0, ray: new THREE.Raycaster(), pt: new THREE.Vector2() });
+  cvs.addEventListener('pointermove', e => { const b = cvs.getBoundingClientRect(); FLIP.mx = (e.clientX - b.left) / b.width * 2 - 1; FLIP.my = (e.clientY - b.top) / b.height * 2 - 1; FLIP.idle = 0; });
+  cvs.addEventListener('click', e => { const b = cvs.getBoundingClientRect(); FLIP.pt.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height * 2 - 1)); FLIP.ray.setFromCamera(FLIP.pt, FLIP.cam);
+    const h = FLIP.ray.intersectObjects(FLIP.sl.map(s => s.m), false)[0]; if (h) { const i = h.object.userData.i; flipTo(i === FLIP.cur ? Math.min(29, i + 1) : i); } }); };
+// a short cardboard flick, made rather than loaded
+const flipSnd = n => { if (!ac || muted) return; const now = performance.now(); if (now - FLIP.snd < 45) return; FLIP.snd = now; const len = .11, b = ac.createBuffer(1, ac.sampleRate * len | 0, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) { const t = i / d.length; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 3) * (t < .02 ? t / .02 : 1); }
+  const s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = .85 + Math.random() * .3; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800 + Math.random() * 900; f.Q.value = .9; const g = ac.createGain(); g.gain.value = .5 * (n || 1); s.connect(f).connect(g).connect(ac.destination); s.start(); };
+const flipStopVo = () => { if (FLIP.src) { try { FLIP.src.onended = null; FLIP.src.stop(); } catch (e) {} if (karSrc === FLIP.src) karSrc = null; FLIP.src = null; } };
+const flipTag = () => { const al = ALBUMS[FLIP.cur]; $('flipg').textContent = al[3].toUpperCase(); $('flipn').textContent = String(FLIP.cur + 1).padStart(2, '0') + ' / ' + String(ALBUMS.length).padStart(2, '0');
+  $('flipj').textContent = al[4]; $('flipt').textContent = al[1]; $('flipa').textContent = al[0].toUpperCase() + ' · ' + al[2]; document.querySelector('#flipk span').textContent = ''; FLIP.type = null; };
+const flipTo = i => { i = Math.max(0, Math.min(ALBUMS.length - 1, i)); FLIP.idle = 0; if (i === FLIP.cur) return; const n = Math.abs(i - FLIP.cur); FLIP.cur = i; FLIP.dwell = 0; FLIP.rise = 0; flipStopVo(); flipSnd(Math.min(1.4, .8 + n * .1)); flipTag(); };
+const flipGo = d => flipTo(FLIP.cur + d);
+const flipLoad = () => ALBUMS.forEach((al, i) => { const n = i + 1; if (FLIP.raw[n] || FLIP.buf[n]) return; FLIP.raw[n] = 1; fetch(`audio/kar_rec_${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).then(a => { if (a) FLIP.raw[n] = a; }).catch(() => {}); });
+const flipBuf = n => { if (FLIP.buf[n] || !ac || !(FLIP.raw[n] instanceof ArrayBuffer)) return FLIP.buf[n]; const raw = FLIP.raw[n]; FLIP.raw[n] = 2; ac.decodeAudioData(raw).then(b => FLIP.buf[n] = b).catch(() => {}); return null; };
+const flipSay = () => { const i = FLIP.cur, n = i + 1, line = ALBUMS[i][5], el = document.querySelector('#flipk span'); const b = flipBuf(n);
+  if (!b && !muted && ac) return false; FLIP.said.add(i); FLIP.type = { line, t: 0, dur: b && !muted ? b.duration * .9 : .8, el };
+  if (b && !muted) { if (karSrc && karSrc !== FLIP.src) { try { karSrc.onended = null; karSrc.stop(); } catch (e) {} karSrc = null; } const s = ac.createBufferSource(); s.buffer = b; const g = ac.createGain(); g.gain.value = .95; s.connect(g).connect(ac.destination); s.onended = () => { if (FLIP.src === s) { FLIP.src = null; if (karSrc === s) karSrc = null; } }; FLIP.src = s; karSrc = s; s.start(); }
+  return true; };
+const flipOpen = () => { if (!FLIP.built) flipBuild(); flipLoad(); FLIP.sl.forEach((s, i) => { if (!s.tex) { s.tex = flCover(ALBUMS[i], i); s.front.map = s.tex; s.front.needsUpdate = true; } });
+  playSfx('ui_open', camera.position, 1, .8); FLIP.on = true; FLIP.t = 0; FLIP.idle = 0; FLIP.dwell = 0; FLIP.rise = 0; FLIP.said.clear(); FLIP.el.classList.add('on'); keys.clear(); flipTag(); FLIP.discFor = -1; KW.idleT = 0; };
+const flipClose = () => { if (!FLIP.on) return; playSfx('ui_close', camera.position, 1, .8); flipStopVo(); FLIP.on = false; FLIP.el.classList.remove('on'); renderer.domElement.focus(); };
+const flipTick = dt => { escHint(); if (!FLIP.on) return; FLIP.t += dt; FLIP.idle += dt; FLIP.dwell += dt; if (FLIP.idle > 45 && !FLIP.src) { flipClose(); return; }
+  const w = FLIP.cvs.clientWidth, h = FLIP.cvs.clientHeight; if (w && FLIP.cvs.width !== Math.round(w * FLIP.r.getPixelRatio())) { FLIP.r.setSize(w, h, false); FLIP.cam.aspect = w / h; FLIP.cam.updateProjectionMatrix(); }
+  const cur = FLIP.cur, k = Math.min(1, dt * 13);
+  FLIP.sl.forEach((s, i) => { const tgt = i < cur ? 1.02 + (cur - 1 - i) * .0015 : i === cur ? -.05 : -.2 - Math.min(i - cur, 6) * .004; s.a += (tgt - s.a) * k; s.g.rotation.x = s.a; s.g.position.y = .04 + (i === cur ? Math.min(FLIP.dwell * .25, .02) : 0); });
+  // the disc: reparent to the current sleeve, then let it ride up once Karen has had a look
+  if (FLIP.discFor !== cur) { FLIP.discFor = cur; FLIP.sl[cur].g.add(FLIP.disc); FLIP.disc.position.set(0, .5, 0); flDiscDraw(ALBUMS[cur], cur); }
+  const up = FLIP.dwell > .45 ? .36 : 0; FLIP.rise += (up - FLIP.rise) * Math.min(1, dt * 3.2); FLIP.disc.position.y = .5 + FLIP.rise; FLIP.spin.rotation.z -= dt * (FLIP.rise > .2 ? 1.1 : 0);
+  if (FLIP.dwell > .55 && !FLIP.said.has(cur)) flipSay();
+  if (FLIP.type) { const T = FLIP.type; T.t += dt; const n = Math.min(T.line.length, Math.ceil(T.line.length * T.t / T.dur)); if (T.el.textContent.length !== n) T.el.textContent = T.line.slice(0, n); if (n >= T.line.length) FLIP.type = null; }
+  // camera rides along the crate and leans with the mouse
+  const fz = -cur * FL_GAP; FLIP.focus.z += (fz - FLIP.focus.z) * Math.min(1, dt * 6); const narrow = FLIP.cam.aspect < 1;
+  FLIP.cam.position.set(FLIP.focus.x + .25 + FLIP.mx * .14, 1.85 - FLIP.my * .1 + (narrow ? .4 : 0), FLIP.focus.z + 2.85 + (narrow ? 1.4 : 0)); FLIP.cam.lookAt(FLIP.focus.x + (narrow ? 0 : .3), .66, FLIP.focus.z - .1);
+  FLIP.r.render(FLIP.scene, FLIP.cam); };
 const shopTick = [];
 { const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, sh = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = sh; m.receiveShadow = true; scene.add(m); return m; };
   const concrete = new THREE.MeshStandardMaterial({ map: T('stone_c', true, 1), normalMap: T('stone_n', false, 1), color: 0x5a5c60, roughness: .85 });
@@ -638,19 +789,55 @@ const shopTick = [];
   { const amp = new THREE.Group(); amp.position.set(x0 + .45, 1.0, cz - .9); amp.rotation.y = Math.PI / 2; scene.add(amp);
     const b = new THREE.Mesh(new THREE.BoxGeometry(.6, .14, .3), silver); b.position.y = .07; amp.add(b);
     for (let i = 0; i < 4; i++) { const tb = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .12, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, .7, .2), toneMapped: false, transparent: true, opacity: .85 })); tb.position.set(-.2 + i * .13, .2, 0); amp.add(tb); } }
-  // record bins full of sleeves
+  // record bins: covers face the door, sleeves sit at uneven heights, handwritten genre dividers poke up between them
   const binMat = new THREE.MeshStandardMaterial({ color: 0x1a1b1f, metalness: .6, roughness: .5 }); onyxMats.push(binMat);
-  const SLV = 6 * 2 * 26, sleeves = new THREE.InstancedMesh(new THREE.BoxGeometry(.31, .31, .008), new THREE.MeshStandardMaterial({ roughness: .65 }), SLV); sleeves.castShadow = true; scene.add(sleeves);
-  const pal = [0xe8e2d4, 0x1b1b1b, 0xc0392b, 0xe0b040, 0x2c5f8a, 0x7a3e8e, 0x3f7a4f, 0xd36b2c, 0x9aa0a6, 0xf0d9b5, 0x8a1c2b, 0x20b2aa];
-  const dmy = new THREE.Object3D(), col = new THREE.Color(); let si = 0;
-  [[cz - .55], [cz + 1.0]].forEach(([bz]) => { [cx - .6, cx + .55, cx + 1.7].forEach(bx => {
+  const tileMat = (m, cols, rows, frontOnly) => { m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aTile;' + (frontOnly ? '\nattribute float aFront;' : ''))
+      .replace('#include <uv_vertex>', `#include <uv_vertex>\n#ifdef USE_MAP\n float tl = ${frontOnly ? `aFront > .5 ? aTile : ${(cols * rows - 1).toFixed(1)}` : 'aTile'}; vMapUv = (uv * .96 + .02 + vec2(mod(tl, ${cols.toFixed(1)}), ${(rows - 1).toFixed(1)} - floor(tl / ${cols.toFixed(1)}))) / vec2(${cols.toFixed(1)}, ${rows.toFixed(1)});\n#endif`); };
+    m.customProgramCacheKey = () => 'tile' + cols + rows + frontOnly; return m; };
+  const PER = 26, COLS = 6 * 2, SLV = COLS * PER, sgeo = new THREE.BoxGeometry(.31, .31, .008);
+  { const f = new Float32Array(sgeo.attributes.position.count); for (let v = 16; v < 20; v++) f[v] = 1; sgeo.setAttribute('aFront', new THREE.BufferAttribute(f, 1)); }
+  const sTile = new Float32Array(SLV); sgeo.setAttribute('aTile', new THREE.InstancedBufferAttribute(sTile, 1));
+  const sleeveMat = tileMat(new THREE.MeshStandardMaterial({ color: 0xcfc3a6, roughness: .55 }), 8, 8, true);
+  const sleeves = new THREE.InstancedMesh(sgeo, sleeveMat, SLV); sleeves.castShadow = true; sleeves.receiveShadow = true; scene.add(sleeves);
+  const dgeo = new THREE.PlaneGeometry(.32, .4), dTile = new Float32Array(COLS * 2); dgeo.setAttribute('aTile', new THREE.InstancedBufferAttribute(dTile, 1));
+  const divMat = tileMat(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85, side: THREE.DoubleSide, alphaTest: .5, transparent: false }), 8, 3, false);
+  const divs = new THREE.InstancedMesh(dgeo, divMat, COLS * 2); divs.castShadow = true; scene.add(divs); divs.visible = false;
+  const DIV_TXT = [['STAFF PICKS', '店長おすすめ'], ['DETROIT', 'デトロイト'], ['TECHNO', 'テクノ'], ['ELECTRO', 'エレクトロ'], ['PUNK', 'パンク'], ['POST-PUNK', 'ポストパンク'], ['NEW WAVE', 'ニューウェーブ'], ['GOTH', 'ゴス'],
+    ['INDUSTRIAL', 'インダストリアル'], ['EBM', 'EBM'], ['NOISE', 'ノイズ'], ['DUB', 'ダブ'], ['JAZZ', 'ジャズ'], ['和ジャズ', 'JAPANESE JAZZ'], ['JUNGLE', 'ジャングル'], ['DRUM & BASS', 'ドラムンベース'],
+    ['HARDCORE', 'ハードコア'], ['ACID', 'アシッド'], ['AMBIENT', 'アンビエント'], ['BREAKS', 'ブレイクス'], ['HOUSE', 'ハウス'], ['SOUL / FUNK', 'ソウル'], ['NEW IN!', '新入荷'], ['£1 BIN', '¥100']];
+  const dmy = new THREE.Object3D(); let si = 0, di = 0; const rndS = flRng(4242);
+  [[cz - .55], [cz + 1.0]].forEach(([bz], row) => { [cx - .6, cx + .55, cx + 1.7].forEach((bx, bi) => {
       add(new THREE.BoxGeometry(1.05, .55, .04), binMat, bx, .45, bz - .32); add(new THREE.BoxGeometry(1.05, .75, .04), binMat, bx, .45, bz + .32);
       [-.52, .52].forEach(o => add(new THREE.BoxGeometry(.04, .7, .68), binMat, bx + o, .4, bz)); add(new THREE.BoxGeometry(1.05, .04, .66), binMat, bx, .1, bz);
-      [-.26, .26].forEach(o => { for (let k = 0; k < 26; k++) { dmy.position.set(bx + o, .58, bz - .27 + k * .021); dmy.rotation.set(-.32 + rnd(-.05, .05), rnd(-.03, .03), 0); dmy.updateMatrix();
-        sleeves.setMatrixAt(si, dmy.matrix); sleeves.setColorAt(si, col.setHex(pal[(Math.random() * pal.length) | 0]).multiplyScalar(rnd(.6, 1))); si++; } });
-      const card = add(new THREE.BoxGeometry(.3, .07, .005), new THREE.MeshStandardMaterial({ color: 0x8e8a82, roughness: .8 }), bx - .26, .78, bz - .28, -.32); });
+      [-.26, .26].forEach((o, oi) => { const col = (row * 3 + bi) * 2 + oi, flipBin = row === 0 && bi === 1; // FLIP.bin is the middle front bin
+        const dk = flipBin && oi === 0 ? [1, 13] : [2 + ((rndS() * 6) | 0), 12 + ((rndS() * 8) | 0)];
+        const pulled = (rndS() * PER) | 0;
+        for (let k = 0; k < PER; k++) { const z = bz - .27 + k * .021, jy = (rndS() < .35 ? rndS() * .05 : 0) + (k === pulled && k > 3 ? .11 : 0);
+          dmy.position.set(bx + o + (rndS() - .5) * .012, .58 + jy, z); dmy.rotation.set(.3 + (rndS() - .5) * .06, Math.PI + (rndS() - .5) * .05, (rndS() - .5) * .02); dmy.updateMatrix();
+          sleeves.setMatrixAt(si, dmy.matrix); sleeves.setColorAt(si, new THREE.Color().setScalar(.82 + rndS() * .18)); sTile[si] = (rndS() * 63) | 0; si++;
+          const d = dk.indexOf(k); if (d >= 0 && di < COLS * 2) { dmy.position.set(bx + o, .625, z - .011); dmy.rotation.set(.3, Math.PI, 0); dmy.updateMatrix(); divs.setMatrixAt(di, dmy.matrix);
+            dTile[di] = flipBin && oi === 0 && d === 0 ? 0 : 1 + ((col * 2 + d) % (DIV_TXT.length - 1)); di++; } } }); });
     solid(cx + .55, bz, 3.4, .7); });
-  sleeves.instanceMatrix.needsUpdate = true; sleeves.instanceColor.needsUpdate = true;
+  divs.count = di; sleeves.instanceMatrix.needsUpdate = true; sleeves.instanceColor.needsUpdate = true; divs.instanceMatrix.needsUpdate = true;
+  // the art is drawn once the marker font has landed, in small slices so nothing stutters
+  const fontReady = Promise.race([document.fonts.load('48px "Permanent Marker"'), new Promise(r => setTimeout(r, 3000))]).catch(() => {});
+  fontReady.then(() => { const dc = document.createElement('canvas'); dc.width = 2048; dc.height = 960; const x = dc.getContext('2d');
+    DIV_TXT.forEach(([en, jp], i) => { const ox = (i % 8) * 256, oy = Math.floor(i / 8) * 320, R = flRng(i * 31 + 5), right = i % 2, card = i === 0 ? '#ffe45c' : ['#f2ead8', '#e9e2cf', '#fdfaf2', '#d9e8f0'][i % 4];
+      x.save(); x.translate(ox, oy); x.fillStyle = card; const tw = 186, tx = right ? 256 - tw - 6 : 6; x.beginPath(); x.moveTo(tx + 10, 4); x.lineTo(tx + tw - 10, 4); x.quadraticCurveTo(tx + tw, 4, tx + tw, 16); x.lineTo(tx + tw, 70); x.lineTo(250, 70); x.lineTo(250, 314); x.lineTo(6, 314); x.lineTo(6, 70); x.lineTo(tx, 70); x.lineTo(tx, 16); x.quadraticCurveTo(tx, 4, tx + 10, 4); x.fill();
+      x.strokeStyle = 'rgba(0,0,0,.18)'; x.lineWidth = 2; x.stroke(); x.fillStyle = 'rgba(120,90,40,.08)'; for (let n = 0; n < 40; n++) x.fillRect(6 + R() * 240, 70 + R() * 240, 2, 2);
+      x.translate(tx + tw / 2, 44); x.rotate((R() - .5) * .08); x.fillStyle = i === 0 ? '#c0141c' : ['#111', '#1b2a8a', '#111', '#a3121a'][i % 4]; x.textAlign = 'center';
+      let s = 40; x.font = `${s}px "Permanent Marker", "Comic Sans MS", cursive`; while (x.measureText(en).width > tw - 16 && s > 14) { s -= 2; x.font = `${s}px "Permanent Marker", "Comic Sans MS", cursive`; } x.fillText(en, 0, 12);
+      x.rotate(.04); x.font = '18px "Permanent Marker", DotGothic16, sans-serif'; x.globalAlpha = .75; x.fillText(jp, 0, 54); x.restore(); });
+    const dt = new THREE.CanvasTexture(dc); dt.colorSpace = THREE.SRGBColorSpace; dt.anisotropy = 8; divMat.map = dt; divMat.needsUpdate = true; divs.visible = true;
+    // cover atlas: the crate's thirty plus invented ones, all original art
+    const ac2 = document.createElement('canvas'); ac2.width = ac2.height = 2048; const ax = ac2.getContext('2d'); ax.fillStyle = '#cfc3a6'; ax.fillRect(0, 0, 2048, 2048);
+    const FA = ['Null Signal', 'Kaoru Ishida Quartet', 'The Rotary Club', 'Vexed Unit', 'Sodium Lamps', 'Dead Air Theory', 'Kenji Mori Trio', 'Bassline Cartel', 'Pylon Choir', 'Cold Ferry', 'Static Saints', 'Orbit 9', 'Concrete Sea', 'Haruka Sextet', 'Sub Rosa Sound', 'The Wet Matches'],
+      FT = ['Transit', 'Low Tide', 'Ghost Freight', 'Blue Hour', 'System Error', 'Dub Siren', 'Night Shift', 'Neon Rites', 'Rust Belt', 'Paper Moons', 'Rewind', 'Afterburn', 'Static', 'Minato', 'Steel Rain', 'Undertow'], FG = Object.keys(FL_STYLE);
+    const tex = new THREE.CanvasTexture(ac2); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    let t = 0; const step = () => { for (let n = 0; n < 6 && t < 63; n++, t++) { const al = t < ALBUMS.length ? ALBUMS[t] : [FA[(t * 7) % FA.length], FT[(t * 5) % FT.length], 1980 + t % 20, FG[t % FG.length]];
+        ax.drawImage(flCoverC(al, t + (t < ALBUMS.length ? 0 : 100)), (t % 8) * 256, Math.floor(t / 8) * 256, 256, 256); }
+      if (t < 63) setTimeout(step, 30); else { sleeveMat.map = tex; sleeveMat.color.set(0xffffff); sleeveMat.needsUpdate = true; tex.needsUpdate = true; } };
+    setTimeout(step, 400); });
   // framed pictures on the back wall: the band, the ULTRARABBIT mark, the gig poster
   { const fMat = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: .35, metalness: .4 }), mat = new THREE.MeshStandardMaterial({ color: 0xece8df, roughness: .9 }), wz = z1 - .03;
     [['frame_ultrarabbit', cx - 1.15, 1.0, 1.0, false], ['frame_poster', cx + 1.15, .8, 1.44, false]] /* the band photo moved to a polaroid on the counter */.forEach(([n, fx, pw, ph, matted]) => {
@@ -1335,7 +1522,7 @@ const dogSwap = () => { const away = player.position.distanceTo(DOG_HOME) > 7 &&
   else { dog.mode = 'counter'; dog.g.position.copy(DOG_HOME); dog.yaw = Math.PI / 2; dog.state = 'sit'; dogSit(); dog.modeT = rnd(25, 45); } };
 const shopTidy = () => { const w = new THREE.Vector3(); scene.updateMatrixWorld(true);
   scene.traverse(o => { if (!o.isMesh || SHOP_INNER.includes(o)) return; let p = o; while (p) { if (p === dog.g || p === refl || p === PLQ.light) return; p = p.parent; } o.getWorldPosition(w); if (inShop(w) && w.y < SHOP.h - .2 && w.y > .05) { o.castShadow = false; SHOP_INNER.push(o); } }); };
-const escHint = () => { const on = !!(PLQ.on || TOY.on || VEND.on || INVV.on); const e = $('esch'); if (e && e.classList.contains('on') !== on) e.classList.toggle('on', on); };
+const escHint = () => { const on = !!(PLQ.on || TOY.on || VEND.on || INVV.on || FLIP.on); const e = $('esch'); if (e && e.classList.contains('on') !== on) e.classList.toggle('on', on); };
 const shopCull = () => { const c = SHOP.x0 / 2 + SHOP.x1 / 2, d = Math.hypot(camera.position.x - c, camera.position.z - (SHOP.z0 + SHOP.z1) / 2), want = d < 26 || REC.on || ARC.on; if (want !== shopNear) { shopNear = want; for (const m of SHOP_INNER) m.visible = want; } };
 function updateDog(dt) {
   if (!dog.ready) return; dog.mixer.update(dt); dog.t += dt;
@@ -1550,10 +1737,11 @@ fetch('sickride/index.html', { method: 'HEAD' }).then(r => ARC.hasGame = r.ok).c
 // what Karen can use with E, besides picking things up
 const REC = { on: false, t: 0 };
 const nearThing = () => {
-  if (state.mode !== 'loco' || REC.on || ARC.on || PLQ.on || VEND.on || TOY.on) return null; const P = player.position;
+  if (state.mode !== 'loco' || REC.on || ARC.on || PLQ.on || VEND.on || TOY.on || FLIP.on) return null; const P = player.position;
   if (DECK.ready && inShop(P) && Math.hypot(P.x - DECK.C.x, P.z - DECK.C.z) < 1.35 && P.z > DECK.C.z) return { kind: 'deck', label: 'Look at the record 見る', at: DECK.C };
   for (let i = 0; i < PLAQUES.length; i++) { const q = PLAQUES[i]; if (Math.hypot(P.x - q.x, P.z - q.z) < 2.2) return { kind: 'plaque', i, label: 'Read plaque 読む', at: q }; }
   if (VEND.ready && !TOY.on && !VEND.done && Math.hypot(P.x - VEND.front.x, P.z - VEND.front.z) < 1.1) return { kind: 'vend', label: 'Use keypad 入力', at: VEND.pad };
+  if (inShop(P) && Math.abs(P.x - FLIP.bin.x) < .7 && Math.abs(P.z - FLIP.bin.z) < 1.05) return { kind: 'flip', label: 'Flip through records 捲る', at: FLIP.at };
   if (ARC.ready && Math.hypot(P.x - ARC.front.x, P.z - ARC.front.z) < 1.0) return { kind: 'arcade', label: 'Play SICK RIDE 遊ぶ', at: tmpA.set(ARC.g.position.x - .3, 1.6, ARC.g.position.z) };
   return null; };
 const tmpA = new THREE.Vector3();
@@ -1600,7 +1788,7 @@ const plqUpdate = dt => { if (!PLQ.on) return; PLQ.t += dt; if (PLQ.t > 11 && !k
       if (D.y < -.215) { D.y = rnd(.14, .2); D.x = rnd(-.4, .4); D.v = 0; D.wait = rnd(1, 4); D.y0 = D.y; } }
     D.d.position.set(D.x, D.y, 0); D.m.uniforms.c.value.set(D.x / .9 + .5, D.y / .45 + .5); D.m.uniforms.hl.value = hl;
     const L = D.y0 - D.y; D.tr.visible = L > .006; if (D.tr.visible) { D.tr.scale.y = L; D.tr.position.set(D.x, D.y + L / 2, -.0003); } } };
-const tryThing = () => { if (PLQ.on) { setPlq(false); return true; } if (REC.on) { setRec(false); return true; } const t = nearThing(); if (!t) return false; if (t.kind === 'deck') setRec(true); else if (t.kind === 'plaque') setPlq(true, t.i); else if (t.kind === 'vend') { if (VEND.done) karenThink('vendwrong', { pri: 2 }); else setVend(true); } else openArcade(); return true; };
+const tryThing = () => { if (PLQ.on) { setPlq(false); return true; } if (REC.on) { setRec(false); return true; } const t = nearThing(); if (!t) return false; if (t.kind === 'deck') setRec(true); else if (t.kind === 'plaque') setPlq(true, t.i); else if (t.kind === 'flip') flipOpen(); else if (t.kind === 'vend') { if (VEND.done) karenThink('vendwrong', { pri: 2 }); else setVend(true); } else openArcade(); return true; };
 // the isometric close-up of the deck, full screen
 const recCamera = () => { if (!REC.on || !DECK.ready) return; if (performance.now() - (REC.st || 0) > 25000) { setRec(false); return; } const C = DECK.mid, fov = 22, el = (performance.now() - (REC.st || 0)) / 1000, t = Math.min(1, el / .9), e = 1 - Math.pow(1 - t, 3);
   /* an isometric three-quarter view from the customer side, front right, the whole deck in frame; a narrow lens keeps it flat */
@@ -3150,6 +3338,7 @@ function updateBars() {
 const keys = new Set(); let touchRun = false;
 addEventListener('keydown', e => {
   const k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+  if (FLIP.on) { if (k === 'escape' || k === 'e') { if (!e.repeat) flipClose(); } else if (k === 'arrowleft' || k === 'a' || k === 'arrowup' || k === 'w') flipGo(-1); else if (k === 'arrowright' || k === 'd' || k === ' ' || k === 'arrowdown' || k === 's') flipGo(1); return; }
   if (e.repeat) return;
   if (cineOn) { if ([' ', 'escape', 'enter'].includes(k)) $('cine')._end && $('cine')._end(); return; }
   if (ARC.on) { if (k === 'escape') closeArcade(); return; }
@@ -3408,7 +3597,7 @@ function update(dt) {
 }
 
 const clock = new THREE.Clock();
-renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 1 / 20); if (ARC.on) return; if (INVV.on) { invvTick(dt); return; } /* the world holds still behind the glass while an item is inspected */ if (gal.on) { if (gal.built) { updateGallery(dt); gal.composer.render(dt); } else { trip.enabled = true; trip.uniforms.amt.value = 1.4; trip.uniforms.time.value = performance.now() / 1000 * 3; composer.render(dt); } return; } /* loading: the barrel's trip loops until the simulation is ready */ update(dt); karenUpdate(dt);
+renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 1 / 20); if (ARC.on) return; if (INVV.on) { invvTick(dt); return; } if (FLIP.on) { flipTick(dt); return; } /* the world holds still behind the glass while an item is inspected */ if (gal.on) { if (gal.built) { updateGallery(dt); gal.composer.render(dt); } else { trip.enabled = true; trip.uniforms.amt.value = 1.4; trip.uniforms.time.value = performance.now() / 1000 * 3; composer.render(dt); } return; } /* loading: the barrel's trip loops until the simulation is ready */ update(dt); karenUpdate(dt);
   mosh.enabled = false; composer.render(dt); if (TOY.on) renderer.render(TOY.scene, TOY.cam); }); // the glitch now lives on the Head alone
 camera.position.set(0, 3, -6); camera.lookAt(0, 1, 0);
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
@@ -3418,7 +3607,7 @@ const hot = window.claude?.hot;
 hot?.snapshot(() => ({ x: player.position.x, z: player.position.z, yaw: state.yaw, cam }));
 const restore = d => { if (d && typeof d.x === 'number') { player.position.set(d.x, 0, d.z); state.yaw = d.yaw || 0; if (d.cam) Object.assign(cam, d.cam); } };
 hot ? hot.ready(restore) : restore(hot?.data);
-window.__k = { SHOP_INNER, shopNearF: () => shopNear, renderer, scene, catStamp, CATSUB, cat, dog, dogSwap, INVV, invView, BIZ, bizShout, solids, waterAt, VEND, setVend, vkpPress, TOY, toyEnd, head, chimp, WALL, wallHit, wallSeen, PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
+window.__k = { FLIP, flipOpen, flipClose, flipGo, ALBUMS, SHOP_INNER, shopNearF: () => shopNear, renderer, scene, catStamp, CATSUB, cat, dog, dogSwap, INVV, invView, BIZ, bizShout, solids, waterAt, VEND, setVend, vkpPress, TOY, toyEnd, head, chimp, WALL, wallHit, wallSeen, PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
 }
 </script>
 </body></html>
