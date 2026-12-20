@@ -130,7 +130,7 @@ export function createStorm(host) {
   const rocks = []; const dmy = new THREE.Object3D();
   const spawnRock = (o = {}) => { if (rocks.length >= PER * 6 - 2) return null; const a = rr(0, 6.283), lane = R() < (o.lane ?? .35), rad = lane ? rr(0, 6) : Math.pow(R(), .7) * 26 + 3;
     const r = Object.assign({ k: (R() * 6) | 0, x: lane ? rr(-7, 7) : Math.cos(a) * rad, y: lane ? rr(-4, 4) : Math.sin(a) * rad * .7, z: -RANGE + rr(0, 40), s: lane ? rr(.7, 2.6) : Math.pow(R(), 2.2) * 5.5 + .6, rx: rr(0, 6), ry: rr(0, 6), sp: rr(-.6, .6), hp: 1, vx: rr(-.6, .6), vy: rr(-.4, .4) }, o);
-    r.hp = r.hp || (r.s > 3.2 ? 3 : 1); rocks.push(r); return r; };
+    r.hp = r.hp || (r.s > 4.2 ? 2 : 1); /* one shot for most rocks, two for the biggest */ rocks.push(r); return r; };
   // gaussian data field: splats scrolled in the shader
   const splatMat = (op, scroll) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { op: { value: op }, boost: U.boost, off: U.off, sc: { value: scroll ? 1 : 0 } },
     vertexShader: `attribute float sz; attribute vec3 color; varying vec3 vC; varying float vF; uniform float boost, off, sc; void main(){ vC = color; vec3 p = position; if (sc > .5) p.z = mod(p.z + off, ${RANGE.toFixed(1)}) - ${RANGE.toFixed(1)} + 8.; vec4 mv = modelViewMatrix*vec4(p,1.); vF = smoothstep(260.,30.,-mv.z)*smoothstep(1.5,8.,-mv.z); gl_PointSize = sz*(300./-mv.z)*(1.+boost*.6); gl_Position = projectionMatrix*mv; }`,
@@ -281,7 +281,7 @@ export function createStorm(host) {
     ship.position.set(G.x, G.y, 0); G.bank = G.bank || 0; G.bankV = G.bankV || 0; G.yaw = G.yaw || 0; G.pit = G.pit || 0; { const k = 34, c = 2 * Math.sqrt(k), h = Math.min(dt, 1 / 30); G.bankV += ((-G.vx * .05) - G.bank) * k * h - G.bankV * c * h; G.bank += G.bankV * h; }
     G.yaw += (-G.vx * .045 - G.yaw) * Math.min(1, dt * 4); G.pit += (G.vy * .03 - G.pit) * Math.min(1, dt * 4); ship.rotation.set(G.pit - .06, G.yaw, G.bank + Math.sin(G.t * 1.3) * .03);
     /* a whoosh as she rolls into a turn, panned to the side she leans, louder the harder she rolls */
-    G.wCd = (G.wCd || 0) - dt; const rollRate = Math.abs(G.bankV); if (ix && ix !== G.lastIx && G.wCd <= 0) { G.wCd = .45; sfx.pan = ix * .55; sfx(Math.abs(G.vx) > 12 ? 'whoosh' : 'bank', Math.abs(G.vx) > 12 ? .5 : .42, rr(.92, 1.08), 2); } G.lastIx = ix; G.roll = rollRate; /* banks hard into turns and shows her flank */
+    G.wCd = (G.wCd || 0) - dt; const rollRate = Math.abs(G.bankV); if (ix && ix !== G.lastIx && G.wCd <= 0) { G.wCd = .45; sfx.pan = ix * .55; sfx(Math.abs(G.vx) > 12 ? 'whoosh' : 'bank', Math.abs(G.vx) > 12 ? 1.3 : 1.15, rr(.92, 1.08), 2); } G.lastIx = ix; G.roll = rollRate; /* banks hard into turns and shows her flank */
     flares.forEach(f => f.scale.setScalar(f.userData.s * (1 + U.boost.value * .5) * (.9 + Math.random() * .2)));
     // script: who speaks when
     const cue = (k, t) => { if (G.t >= t && !G.said.has(k)) { G.said.add(k); say(k); } };
@@ -294,7 +294,7 @@ export function createStorm(host) {
       shipWire.visible = mode > 0; shipMeshes.forEach(o => { o.visible = mode < 2; o.material.opacity = mode === 1 ? .5 : 1; if (o.userData.sh) o.userData.sh.uniforms.band.value = mode === 1 ? 1 : 0; }); }
     // spawning
     const ramp = Math.min(1, G.t / 46), dens = G.t > 48 ? 4 : 1.4 + ramp * 9; G.spawn += dt * dens * (speed / 60); while (G.spawn > 1) { G.spawn -= 1; spawnRock({ lane: .06 + ramp * .24 }); } /* a handful of rocks at first, then it builds */
-    if (G.t > 48.5 && !G.wall) { G.wall = { gx: rr(-4.5, 4.5), gy: rr(-2.5, 2.5), z: -RANGE }; cue('p2', 48.5); for (let i = 0; i < 110; i++) { const a = rr(0, 6.283), rad = 4.2 + Math.pow(R(), .8) * 26; spawnRock({ x: G.wall.gx + Math.cos(a) * rad, y: G.wall.gy + Math.sin(a) * rad * .8, z: -RANGE - rr(0, 8), s: rr(2.4, 5), lane: 0, vx: 0, vy: 0, hp: 4, wall: true }); } }
+    if (G.t > 48.5 && !G.wall) { G.wall = { gx: rr(-4.5, 4.5), gy: rr(-2.5, 2.5), z: -RANGE }; cue('p2', 48.5); for (let i = 0; i < 110; i++) { const a = rr(0, 6.283), rad = 4.2 + Math.pow(R(), .8) * 26; spawnRock({ x: G.wall.gx + Math.cos(a) * rad, y: G.wall.gy + Math.sin(a) * rad * .8, z: -RANGE - rr(0, 8), s: rr(2.4, 5), lane: 0, vx: 0, vy: 0, hp: 2, wall: true }); } }
     // rocks: move, collide, draw
     rockSets.forEach(s => s.count = 0); G.hitT += dt; const sx = G.x, sy = G.y;
     for (let i = rocks.length - 1; i >= 0; i--) { const r = rocks[i]; r.z += speed * dt; r.x += r.vx * dt; r.y += r.vy * dt;
@@ -314,7 +314,7 @@ export function createStorm(host) {
     G.fireCd -= dt; if ((keys.has(' ') || keys.has('j') || keys.has('enter') || M.down) && G.fireCd <= 0) { G.fireCd = .1; const s = shots.find(s => !s.on); if (s) { G.gun ^= 1; s.on = true; s.life = 1.4; s.m.visible = true; s.m.position.set(G.x + (G.gun ? .7 : -.7), G.y + .1, -2.6);
       let tgt; if (aimed) { const tt = Math.max(.05, (-aimed.r.z) / (240 + speed)); tgt = v3.set(aimed.r.x + aimed.r.vx * tt, aimed.r.y + aimed.r.vy * tt, aimed.r.z + speed * tt); } else { M.ray.setFromCamera(M.ndc, F.cam); tgt = v3.copy(M.ray.ray.origin).addScaledVector(M.ray.ray.direction, 200); } s.v.subVectors(tgt, s.m.position).normalize().multiplyScalar(240); s.m.lookAt(s.m.position.clone().add(s.v)); zap(); } }
     shots.forEach(s => { if (!s.on) return; s.life -= dt; s.m.position.addScaledVector(s.v, dt); if (s.life <= 0 || s.m.position.z < -300) { s.on = false; s.m.visible = false; return; }
-      for (let i = rocks.length - 1; i >= 0; i--) { const r = rocks[i]; if (r.debris || Math.abs(r.z - s.m.position.z) > r.s + 3) continue; if (s.m.position.distanceTo(v3.set(r.x, r.y, r.z)) < r.s + .5) { s.on = false; s.m.visible = false; r.hp--; if (r.hp <= 0) { rocks.splice(i, 1); shatter(r); G.kills++; G.opt = Math.min(1, G.opt + .05); } else { r.s *= .9; blast(r.x, r.y, r.z, .5); } break; } } });
+      for (let i = rocks.length - 1; i >= 0; i--) { const r = rocks[i]; if (r.debris || Math.abs(r.z - s.m.position.z) > r.s + 3) continue; if (s.m.position.distanceTo(v3.set(r.x, r.y, r.z)) < r.s + 1.1) { s.on = false; s.m.visible = false; r.hp--; if (r.hp <= 0) { rocks.splice(i, 1); shatter(r); G.kills++; G.opt = Math.min(1, G.opt + .05); } else { r.s *= .9; blast(r.x, r.y, r.z, .5); } break; } } });
     rings.forEach(g => { if (g.t > .6) { g.m.visible = false; return; } g.t += dt; g.m.position.z += speed * dt; g.m.scale.setScalar(g.s * (2 + g.t * 26)); g.m.material.opacity = 1 - g.t / .6; });
     blasts.forEach(b => { if (b.t > 1.2) { b.p.visible = b.fl.visible = false; b.li.intensity = 0; return; } b.t += dt; b.p.position.z += speed * dt; b.fl.position.z = b.li.position.z = b.p.position.z; b.p.material.uniforms.k.value = b.s * (1 + b.t * 3.5); b.p.material.uniforms.op.value = 1.4 * (1 - b.t / 1.2); b.fl.scale.setScalar(b.s * 7 * Math.max(0, 1 - b.t * 1.6)); b.fl.material.color.setRGB(1, .55 + .45 * Math.max(0, 1 - b.t * 4), .25 + .75 * Math.max(0, 1 - b.t * 6)); b.li.intensity = 600 * Math.max(0, 1 - b.t * 2); });
     // lightning
@@ -330,7 +330,7 @@ export function createStorm(host) {
     // gap marker for the wall
     const gapEl = q('.gap'); if (G.wall) G.wall.z += speed * dt; if (G.wall && !G.wall.passed) { if (G.wall.z > -2) G.wall.passed = true; const [gx, gy, gz] = toScr(v3.set(G.wall.gx, G.wall.gy, G.wall.z)); if (gz < 1) { const s = Math.max(40, 4.2 * 2 * 700 / Math.max(6, -G.wall.z)); Object.assign(gapEl.style, { display: 'block', left: gx + 'px', top: gy + 'px', width: s + 'px', height: s + 'px' }); } } else gapEl.style.display = 'none';
     // engine sound follows speed
-    if (SND.eng) { const ac = AC(); SND.eng.o1.frequency.setTargetAtTime(48 + speed * .12, ac.currentTime, .2); SND.eng.o2.frequency.setTargetAtTime(72 + speed * .18, ac.currentTime, .2); SND.eng.wg.gain.setTargetAtTime(.02 + U.boost.value * .05 + Math.min(.16, (G.roll || 0) * .11), ac.currentTime, .1); /* air rushes over the hull as she rolls */ }
+    if (SND.eng) { const ac = AC(); SND.eng.o1.frequency.setTargetAtTime(48 + speed * .12, ac.currentTime, .2); SND.eng.o2.frequency.setTargetAtTime(72 + speed * .18, ac.currentTime, .2); SND.eng.wg.gain.setTargetAtTime(.02 + U.boost.value * .05 + Math.min(.3, (G.roll || 0) * .2), ac.currentTime, .1); /* air rushes over the hull as she rolls */ }
     // HUD
     const pct = Math.max(0, Math.round(G.hull)); q('.hullp').textContent = pct + '%'; q('.hullb').style.width = pct + '%'; q('.optp').textContent = Math.round(G.opt * 100) + '%'; q('.optb').style.width = (G.opt * 100) + '%'; q('.kn').textContent = G.kills;
     const c = speed / 85; q('.sv').textContent = c.toFixed(2) + ' c'; const arc = q('.arc'); arc.style.strokeDashoffset = 400 - Math.min(400, c * 260); arc.style.stroke = optOn ? '#ff2a6d' : '#2af6ff';
