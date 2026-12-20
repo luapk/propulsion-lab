@@ -10,7 +10,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const LEN = 60, RANGE = 420;
 let seed = 11; const R = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, rr = (a, b) => a + R() * (b - a);
-const CREW = { comms: { name: 'COMMS', jp: '通信士 · COMMS OFFICER', col: '#9fe8ff' }, psy: { name: 'PSYSQUATCH', jp: '砲手 · GUNNER', col: '#ffb347' }, gravity: { name: 'GRAVITY', jp: '操縦士 · PILOT', col: '#ff5f8a' } };
+const CREW = { comms: { name: 'GORLIN', jp: '通信士 · COMMS', col: '#9fe8ff' }, psy: { name: 'PSYSQUATCH', jp: '砲手 · GUNNER', col: '#ffb347' }, gravity: { name: 'GRAVITY', jp: '操縦士 · PILOT', col: '#ff5f8a' } };
 const LINES = { g0: ['comms', 'Welcome aboard StormCunt, Captain. Everyone strapped in? Right. Let’s go.'], g1: ['comms', 'She’s all yours, Captain. Arrows to steer. Keep her nose in the gaps.'],
   p1: ['psy', 'Rocks! Big ugly rocks! Hit the fire button and turn them to dust!'], c1: ['gravity', 'Hull’s holding. Keep clearing the field and build speed. Hit optimum velocity and we phase right through the debris.'],
   g2: ['comms', 'That’s optimum velocity. She’s half here, half not. Don’t think about it, just fly.'], p2: ['psy', 'Big one dead ahead! Thread the needle, Captain!'],
