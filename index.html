@@ -1597,14 +1597,15 @@ const vkpBuild = () => { const d = document.createElement('div'); d.id = 'vkp'; 
   const tc = document.createElement('div'); tc.id = 'toycap'; tc.innerHTML = '<b>KEEKEEOKEY</b><i>キーキーオーキー · KEYRING</i><span>ADDED TO INVENTORY 持ち物</span>'; document.body.appendChild(tc); vkpDraw(); };
 const vkpPress = v => { if (!VEND.on || VEND.busy) return; const kk = VEND.keyUV && VEND.keyUV.find(q => q.v === v); if (kk && VEND.flash) { VEND.flash.position.copy(VEND.tx(kk.u, kk.vt)); VEND.flash.position.z += .0008; VEND.flash.material.opacity = .4; setTimeout(() => { VEND.flash.material.opacity = 0; }, 110); }
   VEND.msg = '';
-  if (v === '*') { VEND.code = ''; beep(660, .08); }
+  playSfx(Math.random() < .5 ? 'vkey_1' : 'vkey_2', VEND.pad, .95 + Math.random() * .1, 1.2);
+  if (v === '*') { VEND.code = ''; beep(660, .08, 'square', .03); }
   else if (v === '#') {
     if (VEND.code === '10') { VEND.busy = true; VEND.msg = '10'; beep(1568, .09, 'square', .05); setTimeout(() => beep(2093, .16, 'square', .05), 110); vkpDraw();
       setTimeout(() => { setVend(false); setTimeout(vendDispense, 420); }, 700); return; }
     VEND.msg = 'Err'; VEND.code = ''; beep(180, .35, 'sawtooth', .05); VEND.wrong++; karenThink('vendwrong', { pri: VEND.wrong === 1 ? 2 : 1 }); setTimeout(() => { VEND.msg = ''; vkpDraw(); }, 900); }
-  else { if (VEND.code.length >= 4) VEND.code = ''; VEND.code += v; beep(1320 + (+v) * 40, .06); }
+  else { if (VEND.code.length >= 4) VEND.code = ''; VEND.code += v; beep(1320 + (+v) * 40, .05, 'square', .025); }
   vkpDraw(); };
-const setVend = on => { if (!$('vkp')) vkpBuild(); $('recfade').classList.add('on'); setTimeout(() => { VEND.on = on; VEND.t = 0; VEND.code = ''; VEND.msg = ''; VEND.busy = false; vkpDraw();
+const setVend = on => { if (!$('vkp')) vkpBuild(); if (on && !VEND.done) setTimeout(() => playSfx('vcoin', VEND.pad, 1, 1.1), 120); /* coin in */ $('recfade').classList.add('on'); setTimeout(() => { VEND.on = on; VEND.t = 0; VEND.code = ''; VEND.msg = ''; VEND.busy = false; vkpDraw();
     document.body.classList.toggle('rec-on', on); keys.clear(); state.speed = 0; $('recfade').classList.remove('on'); }, 220); };
 addEventListener('pointerdown', e => { if (!VEND.on || !VEND.face || e.target !== renderer.domElement) return; const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
   const h = rc.intersectObject(VEND.face, false)[0]; if (!h || !h.uv) return; const u = h.uv.x, vt = 1 - h.uv.y; const key = VEND.keyUV.find(q => Math.abs(q.u - u) < 34 / 2048 && Math.abs(q.vt - vt) < 30 / 3448); if (key) vkpPress(key.v); });
@@ -1618,9 +1619,9 @@ const vendSoldOut = () => { if (!VEND.face) return; const c = document.createEle
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const fw = VEND.face.geometry.parameters.width, fh = VEND.face.geometry.parameters.height;
   const st = new THREE.Mesh(new THREE.PlaneGeometry(fw * .3, fw * .3 * 200 / 512), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 1, toneMapped: false, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
   st.position.set(VEND.face.position.x + (.365 - .5) * fw, VEND.face.position.y + (.5 - .587) * fh, VEND.face.position.z + .002); VEND.face.parent.add(st); };
-const vendDispense = () => { VEND.done = true; setTimeout(vendSoldOut, 900); VEND.shake = 1; playSfx('can_1', VEND.g.position, .6, .9); setTimeout(() => playSfx('can_2', VEND.g.position, .5, .7), 260); beep(90, .4, 'sine', .12);
+const vendDispense = () => { VEND.done = true; setTimeout(vendSoldOut, 900); VEND.shake = 1; playSfx('vend', VEND.g.position, 1, 1.2); playSfx('can_1', VEND.g.position, .6, .5); beep(90, .4, 'sine', .08); setTimeout(() => playSfx('vvoice', VEND.g.position, 1, 1.3), 1300); /* the machine's little speaker wishes her a merry Christmas */
   setTimeout(() => { const it = { id: 'keyring', name: 'Keekeeokey keyring', icon: 'key', col: '#ffd27a', desc: 'Keekeeoke, keyring sized. From the toy machine behind the torii. Code 10.' }; INV.add(it); setTimeout(() => invView(INV.items.find(x => x.id === 'keyring')), 350);
-    karenThink('vendtoy', { pri: 2, delay: 1.6 }); chimp.idleT = 0; KW.keyShop = true; }, 1100); };
+    karenThink('vendtoy', { pri: 2, delay: 3.0, wait: 30 }); chimp.idleT = 0; KW.keyShop = true; }, 1100); };
 const toyBuild = () => { const sc = new THREE.Scene(); sc.background = new THREE.Color(0x060608); sc.environment = scene.environment;
   const key = new THREE.SpotLight(0xfff1dc, 60, 12, .5, .6, 1.5); key.position.set(2.2, 3, 3); sc.add(key); const rim = new THREE.PointLight(0x9fd8ff, 14, 8); rim.position.set(-2.4, 1.2, -2); sc.add(rim); const rim2 = new THREE.PointLight(0xff4fd8, 8, 8); rim2.position.set(2.4, -1, -2); sc.add(rim2);
   sc.add(new THREE.AmbientLight(0xffffff, .25)); const cam = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, .05, 50); cam.position.set(0, .1, 3.2); cam.lookAt(0, 0, 0);
@@ -2588,7 +2589,7 @@ const fail = err => { $('ptext').textContent = 'Something failed to load. Reload
 // models ship as base64 text and the Head's voice as mp3s; read them all with real byte progress
 const VOICE = ['greet', 'stakes', 'two', 'death', 'yelp_1', 'yelp_2', 'yelp_3', 'yelp_4', 'correct_1', 'correct_2', 'correct_3',
   ...Array.from({ length: 20 }, (_, i) => 'riddle_' + String(i + 1).padStart(2, '0')), ...Array.from({ length: 20 }, (_, i) => 'wrong_' + String(i + 1).padStart(2, '0'))];
-const SFX = ['ui_close', 'kstep_w1', 'kstep_w2', 'kstep_w3', 'kstep_w4', 'kstep_w5', 'kstep_w6', 'kstep_w7', 'kstep_w8', 'kstep_r1', 'kstep_r2', 'kstep_r3', 'kstep_r4', 'kstep_r5', 'kstep_r6', 'kstep_r7', 'ui_open', 'ui_unlock', 'shipglitch_1', 'shipglitch_2', 'fountain', 'barrel_hit', 'barrel_roll_1', 'barrel_roll_2', 'headhit_1', 'headhit_2', 'headhit_3', 'headhit_4', 'crash', 'glitch', 'wood_1', 'wood_2', 'wood_3', 'can_1', 'can_2', 'karen_kick_1', 'karen_kick_2', 'karen_kick_3', 'karen_kick_4', 'karen_kick_5', 'karen_hurt_1', 'karen_hurt_2', 'str_fx_1', 'str_fx_2', 'str_fx_3', 'rain', 'catstep_1', 'catstep_2', 'data', 'scan', 'laser_1', 'laser_2', 'laser_3', 'purr', 'dog_growl_1', 'dog_growl_2', 'dog_growl_3', 'dog_bark', 'monk', 'catpov_1', 'catpov_2', 'catpov_3', 'catpov_4', 'catpov_5', 'ui_right', 'ui_wrong', 'head_melt', 'punch_1', 'punch_2', 'punch_3', 'crunch_1', 'crunch_2', 'cartoon', 'whoosh', 'fall_1', 'fall_2', ...Array.from({ length: 20 }, (_, i) => 'cat_' + (i + 1))];
+const SFX = ['vkey_1', 'vkey_2', 'vcoin', 'vend', 'vvoice', 'ui_close', 'kstep_w1', 'kstep_w2', 'kstep_w3', 'kstep_w4', 'kstep_w5', 'kstep_w6', 'kstep_w7', 'kstep_w8', 'kstep_r1', 'kstep_r2', 'kstep_r3', 'kstep_r4', 'kstep_r5', 'kstep_r6', 'kstep_r7', 'ui_open', 'ui_unlock', 'shipglitch_1', 'shipglitch_2', 'fountain', 'barrel_hit', 'barrel_roll_1', 'barrel_roll_2', 'headhit_1', 'headhit_2', 'headhit_3', 'headhit_4', 'crash', 'glitch', 'wood_1', 'wood_2', 'wood_3', 'can_1', 'can_2', 'karen_kick_1', 'karen_kick_2', 'karen_kick_3', 'karen_kick_4', 'karen_kick_5', 'karen_hurt_1', 'karen_hurt_2', 'str_fx_1', 'str_fx_2', 'str_fx_3', 'rain', 'catstep_1', 'catstep_2', 'data', 'scan', 'laser_1', 'laser_2', 'laser_3', 'purr', 'dog_growl_1', 'dog_growl_2', 'dog_growl_3', 'dog_bark', 'monk', 'catpov_1', 'catpov_2', 'catpov_3', 'catpov_4', 'catpov_5', 'ui_right', 'ui_wrong', 'head_melt', 'punch_1', 'punch_2', 'punch_3', 'crunch_1', 'crunch_2', 'cartoon', 'whoosh', 'fall_1', 'fall_2', ...Array.from({ length: 20 }, (_, i) => 'cat_' + (i + 1))];
 const STR_VOICE = ['mutter_1', 'mutter_2', 'mutter_3', 'mutter_4', 'mutter_5', 'mutter_6', 'reply_1', 'reply_2', 'reply_3', 'reply_4', 'reply_5', 'ko'];
 const voiceRaw = {}, voiceBuf = {};
 let gotAll = 0; const totalAll = 1300000 + 2749724 + 4454220 + 2412792 + 2458344 + 3001149 + 1150000 + 872780 + 996872;
@@ -3026,7 +3027,10 @@ function karenUpdate(dt) {
     if (Math.hypot(P.x - BASIN.x, P.z - BASIN.z) < 3.4) karenThink('water', { pri: 0, once: 'session' });
     KW.carT -= dt; if (KW.carT <= 0) { KW.carT = rnd(80, 140); karenThink('cars', { pri: 0, once: 'session' }); }
   }
-  // play when the coast is clear
+  karQTick(now);
+}
+/* the thought queue also runs while a full-screen view (the inventory viewer) has the frame */
+function karQTick(now = karNow()) {
   for (let i = karQ.length - 1; i >= 0; i--) if (now > karQ[i].until) karQ.splice(i, 1);
   if (karQ.length && !karBusy()) { // story beats first, then oldest; ordinary thoughts keep 12 s apart (8 s for pri 1) and wait for a kick to finish
     const ready = karQ.filter(q => now >= q.at && (q.pri === 2 || (now - karLast > (q.pri ? 8 : 12) && (state.mode !== 'move' || state.move?.dance)))).sort((a, b) => b.pri - a.pri || a.at - b.at)[0];
@@ -3711,7 +3715,7 @@ const rewTick = dt => { REW.t += dt; const hold = .35; rewPass.uniforms.time.val
   rewApply(Math.max(0, REW.pos)); updateCity(0, envNow());
   const left = Math.max(0, REW.pos * REW.dtS), s = Math.floor(left), fr = Math.floor((left - s) * 25); $('rewtc').textContent = '00:00:' + String(s).padStart(2, '0') + ':' + String(fr).padStart(2, '0');
   if (REW.pos <= 0) rewEnd(); };
-renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 1 / 20); if (ARC.on) return; if (INVV.on) { invvTick(dt); return; } if (FLIP.on) { flipTick(dt); return; } if (STORM.mod && STORM.mod.on) { STORM.mod.tick(dt); return; } if (PUZ.mod && PUZ.mod.on) { PUZ.mod.tick(dt); return; } /* the world holds still behind the glass while an item is inspected */ if (gal.on) { if (gal.built) { updateGallery(dt); gal.composer.render(dt); } else { trip.enabled = true; trip.uniforms.amt.value = 1.4; trip.uniforms.time.value = performance.now() / 1000 * 3; composer.render(dt); } return; } /* loading: the barrel's trip loops until the simulation is ready */ if (REW.on) rewTick(dt); else { update(dt); karenUpdate(dt); }
+renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 1 / 20); if (ARC.on) return; if (INVV.on) { invvTick(dt); karQTick(); return; } if (FLIP.on) { flipTick(dt); return; } if (STORM.mod && STORM.mod.on) { STORM.mod.tick(dt); return; } if (PUZ.mod && PUZ.mod.on) { PUZ.mod.tick(dt); return; } /* the world holds still behind the glass while an item is inspected */ if (gal.on) { if (gal.built) { updateGallery(dt); gal.composer.render(dt); } else { trip.enabled = true; trip.uniforms.amt.value = 1.4; trip.uniforms.time.value = performance.now() / 1000 * 3; composer.render(dt); } return; } /* loading: the barrel's trip loops until the simulation is ready */ if (REW.on) rewTick(dt); else { update(dt); karenUpdate(dt); }
   mosh.enabled = false; composer.render(dt); if (TOY.on) renderer.render(TOY.scene, TOY.cam); }); // the glitch now lives on the Head alone
 camera.position.set(0, 3, -6); camera.lookAt(0, 1, 0);
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
