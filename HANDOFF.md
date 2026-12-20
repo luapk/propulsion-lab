@@ -1,0 +1,159 @@
+# PROPULSION LAB · handoff
+
+*Written at the end of the 20 December 2026 session. Start a new chat with: "Clone github.com/luapk/propulsion-lab and read HANDOFF.md first."*
+
+PROPULSION LAB is the 3D street playground for **SICK RIDE**, Paul's retro beat-em-up starring his own character, **Karen Dio**. It runs on three.js, has no build step, and every asset is in this repo.
+
+## Where things live
+
+| What | Where |
+|---|---|
+| Source of truth | GitHub `luapk/propulsion-lab`, branch `main`. Everything the game loads is here. |
+| Playable build | https://propulsion-lab-six.vercel.app/ (redeploys on every push to `main`) |
+| Claude artifact | https://claude.ai/artifact/PcctwBK9gApfUcEtkZwBdg (private, slug `b722342c-99d6-46e7-b4cf-bc73b742bc47`) |
+| Helper scripts | `tools/` (model packing, voice processing, test harness template) |
+
+**The artifact is nearly full.** One artifact version holds at most 512 files, and this one already holds 510. My recommendation:
+
+- Treat **Vercel as the main playable link** and GitHub as the master copy.
+- Update the artifact only after the audio has been merged into fewer files (see the open items).
+
+**Working rule from Paul:** push every change to GitHub, and update the artifact too while there is room. Paul has given blanket permission for downloads and generations. Tell him something was "updated", not "published".
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `index.html` | The whole plaza game in one ES module (about 3,800 lines). Plaza, Karen, NPCs, record shop, inventory, quests and the main loop. |
+| `storm.js` | Stage 2: the StormCunt bridge, then the asteroid flight. Loaded on demand with `import()`. |
+| `puzzle.js` | Stage 3: building the Manko Arashi. Built, but currently **parked**: winning the asteroid run returns Karen to the plaza. |
+| `roof.js` | The rooftop bar and the glass elevator. Imported statically, and everything is placed in world space. |
+| `*-model.txt` | Base64 GLB models, loaded with `loadB64(file)` then `loader.parse(...)`. |
+| `audio/` | Voice lines and sound effects (436 files). |
+| `video/head_cinematic_v2.mp4` | Plays when the Head is defeated. |
+| `tex/`, `img/` | Textures. |
+| `sickride/` | The arcade game shown inside the in-world cabinet. |
+
+### Main loop
+
+The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks these in order, and the first one that is active takes the frame:
+
+1. `ARC.on` (the arcade cabinet)
+2. `INVV.on` (the inventory viewer; it still runs Karen's thought queue through `karQTick()`)
+3. `FLIP.on` (the record-crate flip view)
+4. `STORM.mod.on` (stage 2)
+5. `PUZ.mod.on` (stage 3)
+6. `gal.on` (the hologram shooter)
+7. Otherwise the plaza: `update(dt)` plus `karenUpdate(dt)`
+
+### Test hooks
+
+`window.__k` exposes most game state to tests. `window.__camOverride = [px,py,pz, tx,ty,tz, topDown?]` pins the camera.
+
+## Conventions
+
+- **Writing style:** UK English, no em dashes, no hype or adspeak.
+- **Karen's thoughts:**
+  - Lines live in `KAR_LINES` as `moment_N`.
+  - Trigger one with `karenThink(moment, { pri, once, delay, wait })`.
+  - Audio file: `audio/kar_<moment_N>.mp3`.
+  - Process raw takes with `tools/karproc.sh rawv/<key>.mp3`.
+- **Sound effects:**
+  - Add the name to the `SFX` array, then call `playSfx(name, pos, rate, vol)`.
+  - `storm.js` has its own sample bank, `sfx(name, vol, rate, max)`.
+- **Inventory:** `INV.add(item)` plays the `ui_unlock` chime. `invModel(item)` builds the spinning model shown in the viewer.
+- **Kickable props:** objects in the `bodies` array. An optional `shelf: {x0,x1,z0,z1,y}` lets a prop rest on a surface, such as the briefcase and whisky bottle on the salaryman's bench.
+- **Performance:**
+  - Never toggle the visibility of anything that contains a light. It changes the light count, which rebuilds every shader.
+  - Keep point lights to a minimum.
+  - The rooftop's lights only switch on while Karen is up there or riding the lift: `ROOF.setLit`.
+- **Models:**
+  - Pack them with `tools/packgen.mjs in.glb out.glb <ratio> <error> <textureRes>`, then `base64 -w0 out.glb > name-model.txt`.
+  - Aim for about 20k triangles and 1k textures.
+  - Merge several models into one file (as `tools/mergefurn.mjs` does) to save file slots.
+- **Animations:** Meshy rig and animation clips are merged in with `tools/appendanim.mjs base out clip=file.glb`.
+- **Testing:**
+  - Playwright with Chrome on SwiftShader. Start from `tools/test_template.py`, which redirects jsdelivr requests to local `node_modules/three`.
+  - The game clock runs very slowly under SwiftShader, so tests jump state forward (for example `LIFTS.t = 7.45`) instead of waiting.
+
+## Characters, voices and services
+
+| Character | Role and look | Voice (ElevenLabs ID) | Model | Notes |
+|---|---|---|---|---|
+| Karen | Lead | `PhMfR7GeFidQPO3z2YAq` | `eleven_v4` | |
+| Gorlin | Comms officer, Scottish, gas mask; on the CRT feed | `TLS15X9bCEDl1vGoUK57` | `eleven_multilingual_v2` | |
+| Gravity | Pilot, red hair, Russian | Natasha `rl5Q2u6U81iTG1BKztyX` | `eleven_v4` | Every prompt must start with `[strong Russian accent]`, or the accent drifts. |
+| Psysquatch | Gunner, antlers | Wendell troll `m2FyY53BxwLLDu7VNDFb` | `eleven_v4` | Pitched down about 2.5 semitones: `asetrate=44100*0.87,aresample=44100,atempo=1.149`. |
+
+- **Other characters:** Keekeeoke (the chimp, kept on the keyring), Atticus (the Captain, `corsair-model.txt`), the Head (the floating skull), the salaryman (`BIZ`, on the south bench), the priestess and the Stranger.
+- **Ship names:** the ship is StormCunt. Its pink rebuild is the Manko Arashi, which leads to the Manga Pinko dimension.
+- **CRT video feeds:** `audio/pilot_feed.mp4`, `gravity_feed.mp4`, `psy_feed.mp4` and `keekee_feed.mp4`. These were made on Higgsfield with seedance from Paul's stills.
+- **Higgsfield** is used for videos and images. Pass Paul's existing Higgsfield images as job IDs (find them with `find_assets_by_id`) instead of uploading them again.
+- **Meshy** is used for models.
+- **ElevenLabs:** download every take yourself. Call `creative_get_flow_run_status` with `_save_result_to_file`, then curl the download URL. The in-chat audio widget does not reliably reach Paul.
+
+## Map notes (world units are metres)
+
+- The plaza is bounded at ±19 (`LIM`). The record shop's front is at z = 21, x from 16.8 to 25.6.
+- The Head floats at (-5, 2.35, -6). It now **stays destroyed** once beaten.
+- **The two south buildings:**
+  - **West tower:** x -20 to -8, 74 m tall.
+  - **East building:** x -5 to 17, now **25.8 m tall**. The rooftop bar sits on it.
+  - **The alley** between them (x -8 to -5) holds the glass elevator shaft at (-6.5, z -22.2).
+- **Rooftop:**
+  - Deck at `FY = 26`, spanning x -4.7 to 16.7 and z -29.5 to -21.25.
+  - Walkable areas are listed in `WALK`. The pool overhangs the plaza at x 4 to 12.6, z -22.6 to -17.3, with a walkway down each side.
+  - Elevator: E at the street door rides up, and E at the roof door (which faces east onto the deck) rides down. The state machine is `LIFTS` / `liftTick`, with a cinematic camera in `liftCamera`.
+- **Stages:**
+  - The SC barrel (5.6, 9.4) tips and rolls when kicked, then opens the hologram shooter.
+  - Clearing the shooter offers "Board StormCunt" (stage 2).
+  - Winning stage 2 returns Karen to the plaza.
+
+## What is done (this session, briefly)
+
+- **Stage 2:**
+  - Flight: mouse aiming and firing, arrow keys steer (up is up), springy banking with whooshes, a slow difficulty ramp, and markers only on rocks that are actually on course to hit the ship.
+  - Rocks shatter properly, and almost all of them break with one shot.
+  - The bridge screens show spinning RGB DNA helixes, the crew links are particle streams, and Paul's sound effects are wired in.
+- **Stage 3:** one-axis rotation, a slot indicator showing where each piece goes, a magnet pull, a lock animation and the inventory chime. All parked for now.
+- **Cat view:** flickers between normal and wireframe throughout, and leaps through a standing neon 10. Wireframe flickers use the hologram energy-field pops.
+- **Head:** stays dead and plays the new cinematic when beaten.
+- **Wraith:** switched off (`WRAITH_ON = false`). The rewind effect only ever came from him.
+- **Rooftop bar:**
+  - The elevator.
+  - The bar column with its bottles and menu screens, and the glass canopy.
+  - The infinity pool with loungers and ladders.
+  - Paul's Meshy furniture at real sizes.
+  - Palms, steam vents, and dark glass facades on the towers around the deck.
+- **Props and decoration:**
+  - The briefcase and whisky bottle on the bench.
+  - The Mr. Bungle flyposter.
+  - The Found Sound shirts by the arcade cabinet.
+  - The toy machine, centred and 10% bigger.
+  - The Stranger's bag model (5 cm tall).
+- **Pickups** play 1.8 times faster.
+- **Dance chips:**
+  - Dances 1 to 5 are now **fragments** of one chip, which assembles itself in the item viewer.
+  - Dance 6 (the Float) gives no fragment, but the bag is still an inventory item.
+
+## Open items and ideas
+
+1. **Wraith comeback** (reminder set for 21 Dec): bring him back once, as a character who normally talks backwards, so that reversing him finally lets you hear what he says. Before re-enabling the rewind, check the bug that lingered after it finished.
+2. **The complete chip** (reminder set for 21 Dec): design the character who has forgotten how to dance, and the moment Karen gives them the chip.
+3. **Stage 3** is ready to switch back on: in `boardStorm`'s `onEnd`, call `startPuzzle()` again.
+4. **Rooftop:**
+  - Karen has no lines on the roof yet. The `roof` moment needs new `KAR_LINES` and recorded audio.
+  - Patrons and bartenders could be added (concept art: robot bartenders).
+  - Music could change when she's up there.
+5. **Artifact file limit:** merge the audio into a few sprite files to get well under 512, or carry on with Vercel only.
+6. **Performance check on a real machine.** The SwiftShader test rig can't measure it. If it's still slow, look at the start-up loads (about 40 base64 models at 1 to 6 MB each, all decoded on load). Possible fixes:
+  - lazy-load anything that isn't on screen at the start
+  - convert the models to binary `.glb` files served directly instead of base64
+  - Meshopt-compress the large ones
+7. **Older questions still open:** whether "LOCK · 捕捉" in the Captain's sight should go too; the barrier 15 m further on; photos of the bandmates Eva and Andy.
+
+## Starting the next chat
+
+1. Ask Claude to attach `luapk/propulsion-lab` and clone it.
+2. Run `npm i three@0.170.0 @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer sharp playwright` for tools and tests. Fonts can be skipped.
+3. To keep updating the same artifact, give the new chat its slug. Mind the file limit.

@@ -1,0 +1,12 @@
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { prune, dedup, weld, simplify, textureCompress } from '@gltf-transform/functions';
+import { MeshoptSimplifier } from 'meshoptimizer';
+import sharp from 'sharp';
+const [,, src, out, ratio, err, res] = process.argv;
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+const d = await io.read(src); await MeshoptSimplifier.ready;
+await d.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: +ratio, error: +err }), dedup(), prune(), textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 85, resize: [+res, +res] }));
+await io.write(out, d);
+let tri = 0; for (const m of d.getRoot().listMeshes()) for (const p of m.listPrimitives()) tri += p.getIndices().getCount() / 3;
+console.log(out, 'tris', tri);
