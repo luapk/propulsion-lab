@@ -224,7 +224,24 @@ body.rec-on #hud,body.rec-on #keys,body.rec-on #keystog,body.rec-on #rpanels,bod
 @keyframes mscroll{to{transform:translateX(-100%)}}
 #mvol{flex:none;width:84px;accent-color:var(--yel);cursor:pointer}
 #rpanels{position:absolute;right:16px;top:86px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
-#rpanels #music,#rpanels #envp{position:static}
+#rpanels #music,#rpanels #envp,#rpanels #invp{position:static}
+#invp{pointer-events:auto;width:290px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;position:relative}
+#invp .invhead{display:flex;justify-content:space-between;align-items:center;padding-right:30px}
+#invp .invn{font:900 12px/1 "Orbitron","DotGothic16",sans-serif;letter-spacing:.06em;color:#ffffffb0}
+#invp .invhead .lab{white-space:nowrap;font-size:11px;letter-spacing:.12em}#invp .invn{white-space:nowrap}
+#invp .invgrid{display:grid;grid-template-columns:repeat(4,60px);justify-content:space-between;gap:6px}
+#invp .slot{width:60px;height:60px;border-radius:12px;background:#ffffff0c;box-shadow:inset 0 0 0 1px #ffffff1c;display:grid;place-items:center;border:0;padding:0;cursor:default;color:inherit}
+#invp .slot.full{cursor:pointer;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--ic) 30%,transparent),#ffffff08 70%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ic) 60%,transparent)}
+#invp .slot.full:hover,#invp .slot.sel{box-shadow:inset 0 0 0 2px var(--ic),0 0 14px color-mix(in srgb,var(--ic) 45%,transparent)}
+#invp .slot svg{width:62%;height:62%;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ic) 70%,transparent))}
+#invp .invinfo{display:flex;flex-direction:column;gap:4px;min-height:38px}
+#invp .invinfo b{font:900 12px/1.1 "Orbitron","DotGothic16",sans-serif;letter-spacing:.06em}
+#invp .invinfo span{font:400 10.5px/1.35 "Orbitron","DotGothic16",sans-serif;letter-spacing:.04em;color:#ffffffa8}
+#invp .ptog{position:absolute;right:8px;top:6px}
+#rpanels #invp.min{position:static}#rpanels #invp.min .ptog{position:static}
+#invc{font-style:normal;color:var(--yel);margin-left:4px}
+#invp.new{animation:invnew 1.4s ease}
+@keyframes invnew{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 2px var(--yel),0 0 24px #ffe14d88}}
 .ptog{flex:none;border:0;background:none;color:var(--ink);display:flex;align-items:center;gap:6px;font-size:11px;cursor:pointer;padding:4px 2px 4px 6px;border-radius:999px}
 .ptog b{font-size:12px;transition:transform .2s}
 .ptog .pl{display:none;white-space:nowrap}
@@ -276,6 +293,12 @@ body.rec-on #hud,body.rec-on #keys,body.rec-on #keystog,body.rec-on #rpanels,bod
   <label class="row"><button class="sw" id="gtog" role="switch" aria-checked="false" aria-label="Golden hour on or off"><i></i></button><span class="lab dot">Golden hour 夕暮れ <kbd>G</kbd></span></label>
   <button class="ptog" data-p="envp" aria-expanded="false" aria-label="Show or hide the weather panel"><span class="pl dot">Weather 天気</span><b>▾</b></button>
  </div>
+ <div id="invp" class="glass min" aria-label="Karen's inventory">
+  <div class="invhead"><span class="lab dot">Inventory 持ち物 <kbd>I</kbd></span><span class="invn" id="invn">0 / 8</span></div>
+  <div class="invgrid" id="invgrid"></div>
+  <div class="invinfo" id="invinfo"><b>Empty handed</b><span>Things Karen picks up are kept here.</span></div>
+  <button class="ptog" data-p="invp" aria-expanded="false" aria-label="Show or hide the inventory"><span class="pl dot">Inventory 持ち物 <em id="invc"></em></span><b>▾</b></button>
+ </div>
  </div>
 </div>
 <div id="bars" class="glass"><div class="hp" id="hpK"><b>KAREN DIO <small>カレン</small><span class="code">P1</span></b><i><u></u></i></div><span class="vs">VS</span><div class="hp" id="hpO"><b>STRANGER <small>見知らぬ人</small><span class="code">CPU</span></b><i><u></u></i></div></div>
@@ -322,7 +345,7 @@ const MOVES = [
   { id: 'float', key: '6', label: 'Float', dance: true, col: 0xff4fd8, colName: 'bag', trip: true },
 ];
 const unlocked = new Set(); // dances unlock one data chip at a time; Float comes from the Stranger's bag
-$('keys').innerHTML = [['WASD', 'Move'], ['Shift', 'Run'], ...MOVES.map(m => [m.key.toUpperCase(), m.label]), ['E', 'Pick up'], ['C', 'Hide controls'], ['R', 'Reset crates'], ['M', 'Mute voices'], ['N', 'Music'], ['H', 'Rain'], ['G', 'Golden hour'], ['Drag', 'Look']]
+$('keys').innerHTML = [['WASD', 'Move'], ['Shift', 'Run'], ...MOVES.map(m => [m.key.toUpperCase(), m.label]), ['E', 'Pick up'], ['C', 'Hide controls'], ['R', 'Reset crates'], ['M', 'Mute voices'], ['N', 'Music'], ['H', 'Rain'], ['G', 'Golden hour'], ['I', 'Inventory'], ['Drag', 'Look']]
   .map(([k, l]) => `<div class="k${MOVES.find(m => m.dance && m.key === k) ? ' locked' : ''}" data-k="${k.toLowerCase()}"><kbd>${k}</kbd>${l}</div>`).join('');
 $('pads').innerHTML = MOVES.map(m => `<button data-m="${m.id}" class="${m.dance ? '' : 'hot'}">${m.label}</button>`).join('') + '<button data-m="run">Run</button>';
 
@@ -1055,7 +1078,22 @@ const chips = CHIP_SPOTS.map(([x, z, dance]) => { const g = new THREE.Group(); g
 for (const c of chips) { c.g.visible = false; c.beam.visible = false; }
 let chipsOpen = false;
 const releaseChips = () => { if (chipsOpen) return; chipsOpen = true; karenThink('chips', { pri: 2, wait: 14, once: 'player' }); $('chipn').textContent = '0/5'; chips.forEach((c, i) => { if (!c.got) c.t = .6 + i * .45; }); showKO('', 'Data chips released · 5 signals on the plaza', 2.4); playSfx('scan', player.position, 1, .8); };
-const unlockDance = m => { if (!m || unlocked.has(m.id)) return; unlocked.add(m.id); const el = document.querySelector(`.k[data-k="${m.key}"]`); el && el.classList.remove('locked');
+/* Karen's inventory: everything she picks up is kept here, so later puzzles can ask INV.has(id) */
+const INV = { items: [], max: 8, sel: null };
+const INV_ICON = { chip: '<svg viewBox="0 0 40 40"><rect x="9" y="9" width="22" height="22" rx="4" fill="currentColor" opacity=".9"/><rect x="14" y="14" width="12" height="12" rx="2" fill="#0b0b14"/><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M14 9V4M20 9V4M26 9V4M14 31v5M20 31v5M26 31v5M9 14H4M9 20H4M9 26H4M31 14h5M31 20h5M31 26h5"/></g></svg>',
+  bag: '<svg viewBox="0 0 40 40"><path d="M12 13h16l3 21H9z" fill="currentColor" opacity=".85"/><path d="M15 13c0-4 2-7 5-7s5 3 5 7" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="20" cy="24" r="4" fill="#0b0b14"/></svg>' };
+INV.add = it => { if (INV.items.some(x => x.id === it.id)) return; INV.items.push(it); INV.render(it.id); const p = $('invp'); p.classList.remove('new'); void p.offsetWidth; p.classList.add('new'); };
+INV.has = id => INV.items.some(x => x.id === id);
+INV.render = (selId = INV.sel) => { const g = $('invgrid'); g.innerHTML = ''; for (let i = 0; i < INV.max; i++) { const it = INV.items[i], b = document.createElement('button'); b.className = 'slot' + (it ? ' full' : ''); b.tabIndex = it ? 0 : -1;
+    if (it) { b.style.setProperty('--ic', it.col); b.style.color = it.col; b.innerHTML = INV_ICON[it.icon] || INV_ICON.chip; b.setAttribute('aria-label', it.name); b.onclick = () => { INV.sel = it.id; INV.render(); renderer.domElement.focus(); }; if (it.id === selId) b.classList.add('sel'); } else b.setAttribute('aria-hidden', 'true');
+    g.appendChild(b); }
+  const cur = INV.items.find(x => x.id === selId) || INV.items[INV.items.length - 1]; INV.sel = cur ? cur.id : null;
+  $('invinfo').innerHTML = cur ? `<b>${cur.name}</b><span>${cur.desc}</span>` : '<b>Empty handed</b><span>Things Karen picks up are kept here.</span>';
+  $('invn').textContent = `${INV.items.length} / ${INV.max}`; $('invc').textContent = INV.items.length ? '· ' + INV.items.length : ''; };
+window.INV = INV;
+const unlockDance = m => { if (!m || unlocked.has(m.id)) return; unlocked.add(m.id);
+  if (m.trip) INV.add({ id: 'bag', name: "The Stranger's bag", icon: 'bag', col: '#ff4fd8', desc: 'Small, plastic, glowing faintly. Opened once. Unlocked the Float.' });
+  else if (m.dance) { const hx = '#' + m.col.toString(16).padStart(6, '0'); INV.add({ id: 'chip_' + m.colName, name: `Data chip · ${m.colName[0].toUpperCase() + m.colName.slice(1)}`, icon: 'chip', col: hx, desc: `Holds a dance. Unlocked ${m.label} (key ${m.key}).` }); } const el = document.querySelector(`.k[data-k="${m.key}"]`); el && el.classList.remove('locked');
   setTimeout(() => { playSfx('scan', player.position, 1, 1); const u = $('unlock'); u.style.setProperty('--uc', '#' + m.col.toString(16).padStart(6, '0'));
     $('ukey').textContent = m.key; const hx = m.col.toString(16).padStart(6, '0').toUpperCase();
     $('uc1').textContent = 'PL ' + String(2100 + +m.key * 37).padStart(4, '0'); $('uc2').textContent = 'DN 0' + m.key + '/06'; $('uc3').textContent = '#' + hx; $('uname').textContent = `${m.label.toUpperCase()} · KEY ${m.key} · ダンス解放`; u.classList.add('on'); clearTimeout(u._t); u._t = setTimeout(() => u.classList.remove('on'), 3200); }, 500); };
@@ -1412,6 +1450,8 @@ function buildGallery() {
     spots.forEach(([f, x, ht, yaw]) => loadB64(f).then(b => loader.parse(b, '', g => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), k = ht / (bb.max.y - bb.min.y); m.scale.setScalar(k); m.position.y = -bb.min.y * k;
       m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; if (f === 'crew-pilot-model.txt' && o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(mt => { if (mt.emissive) { mt.emissiveIntensity = 0; } mt.envMapIntensity = .4; mt.roughness = Math.max(mt.roughness ?? .5, .62); if (mt.color) mt.color.multiplyScalar(.62); }); } } }); const grp = new THREE.Group(); grp.add(m); grp.position.set(GAL_SHIP.x + x, 0, GAL_SHIP.z + 2.2 + Math.abs(x) * .35); grp.rotation.y = yaw; grp.userData = { f, home: grp.position.clone(), yaw }; S2.add(grp);
       const mixer = new THREE.AnimationMixer(m), clip = g.animations.find(a => a.name === 'idle') || g.animations[0]; if (clip) { const a = mixer.clipAction(clip); a.play(); a.time = Math.random() * clip.duration; } gal.crew.push({ g: grp, mixer }); }, e => console.error('crew', f, e))).catch(e => console.error('crew', f, e))); }
+  // Paul's Mixamo 'Shake Fist', played by the Antlerpunk in the finale: bone names match, so only the root translation is dropped (the FBX is in centimetres)
+  import('three/addons/loaders/FBXLoader.js').then(({ FBXLoader }) => new FBXLoader().load('anim/shake_fist.fbx', f => { const clip = f.animations[0]; if (!clip) return; clip.tracks = clip.tracks.filter(t => !t.name.endsWith('.position')); clip.name = 'fist'; gal.fistClip = clip; }, undefined, e => console.error('fist fbx', e))).catch(e => console.error('fbx loader', e));
   // the Captain
   return loadB64('corsair-model.txt').then(b => new Promise((res, rej) => loader.parse(b, '', res, rej))).then(gltf => {
     const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), sc = 1.85 / (bb.max.y - bb.min.y); m.scale.setScalar(sc); m.position.y = -bb.min.y * sc;
@@ -1493,13 +1533,16 @@ function galFire() {
     $('galn').textContent = gal.hits; $('galn').classList.remove('pop'); void $('galn').offsetWidth; $('galn').classList.add('pop'); }
 }
 /* the finale: the crew lined up as a movie poster, the Captain in the middle, the ship hanging behind them, flickering between wireframe and solid */
-function galHero() { const z0 = GAL_SHIP.z + 3.6, cap = gal.cap; gal.hero = { t: 0, flick: .4 }; $('gal').classList.add('hero');
+function galFistOn(on) { const c = gal.crew && gal.crew.find(x => x.g.userData.f === 'crew-antler-model.txt'); if (!c || !gal.fistClip) return;
+  if (!c.idle) c.idle = c.mixer._actions[0]; if (!c.fist) { c.fist = c.mixer.clipAction(gal.fistClip); c.fist.setLoop(THREE.LoopRepeat); }
+  if (on) { c.fist.reset().play(); c.idle && c.fist.crossFadeFrom(c.idle, .5, false); } else if (c.fist.isRunning()) { c.idle && c.idle.reset().play(); c.idle && c.idle.crossFadeFrom(c.fist, .4, false); } }
+function galHero() { const z0 = GAL_SHIP.z + 3.6, cap = gal.cap; gal.hero = { t: 0, flick: .4 }; galFistOn(true); gal.intro = null; $('gal').classList.remove('intro'); gal.cam.up.set(0, 1, 0); gal.scene.fog.density = .02; $('gal').classList.add('hero');
   cap.g.position.set(0, 0, z0 + .55); cap.g.rotation.y = 0; cap.vel.set(0, 0, 0);
   const order = { 'crew-sentinel-model.txt': [-.85, -.2, .16], 'chimp-model.txt': [.82, -.15, -.16], 'crew-antler-model.txt': [-1.7, -.95, .26], 'crew-pilot-model.txt': [1.65, -.95, -.26] }; /* a V: the Captain at the point, the crew fanning back behind him */
   gal.crew.forEach(c => { const o = order[c.g.userData.f]; if (o) { c.g.position.set(o[0], 0, z0 + o[1]); c.g.rotation.y = o[2]; } });
   gal.ship.position.set(0, 5.6, GAL_SHIP.z - 2.5); if (gal.shipM) gal.shipM.rotation.y = -.3;
   gal.cam.fov = 46; gal.cam.updateProjectionMatrix(); gal.cam.position.set(0, .4, z0 + 4.4); if (gal.crewLight) gal.crewLight.intensity = 9; galHumStart(); }
-function galHeroReset() { $('gal').classList.remove('hero'); galHumStop(); if (!gal.hero) return; gal.hero = null; gal.crew.forEach(c => { c.g.position.copy(c.g.userData.home); c.g.rotation.y = c.g.userData.yaw; }); gal.ship.position.set(GAL_SHIP.x, GAL_SHIP.h, GAL_SHIP.z); if (gal.shipM) gal.shipM.rotation.y = -.6;
+function galHeroReset() { $('gal').classList.remove('hero'); galHumStop(); galFistOn(false); if (!gal.hero) return; gal.hero = null; gal.crew.forEach(c => { c.g.position.copy(c.g.userData.home); c.g.rotation.y = c.g.userData.yaw; }); gal.ship.position.set(GAL_SHIP.x, GAL_SHIP.h, GAL_SHIP.z); if (gal.shipM) gal.shipM.rotation.y = -.6;
   if (gal.shipTex) gal.shipTex.visible = true; if (gal.shipWire) gal.shipWire.visible = false; gal.cam.fov = 48; gal.cam.updateProjectionMatrix(); if (gal.crewLight) gal.crewLight.intensity = 26; }
 const galMsg = (a, b = '', c = '', low = false) => { $('galmsg').classList.toggle('low', low); $('galmsg').innerHTML = `<b>${a}</b>${b ? `<span>${b}</span>` : ''}${c ? `<i>${c}</i>` : ''}`; $('galmsg').classList.toggle('on', !!a); };
 /* the simulation's own soundtrack: fades up when the Captain's game opens, fades out when it closes */
@@ -1512,10 +1555,10 @@ function openGallery() { SCB.opened = true; try { music.pause(); danceMusic.paus
   if (rainGain && ac) rainGain.gain.setTargetAtTime(0, ac.currentTime, .2); if (fountGain && ac) fountGain.gain.setTargetAtTime(0, ac.currentTime, .2);
   document.body.classList.add('gal-on'); $('gal').classList.add('on'); if (!gal.built) galMsg('<span class="galspin"></span>', 'Loading…');
   const start = () => { gal.active.forEach(T => gal.scene.remove(T.g)); gal.active = []; gal.fx.forEach(f => f.o.forEach(o => gal.scene.remove(o))); gal.fx = []; gal.hits = gal.shots = gal.spawned = 0; gal.time = 0; gal.spawnT = 1.6; gal.cd = 0; gal.knocks = 0; $('galn').textContent = '0';
-    gal.cap.g.position.set(0, 0, 2); gal.cap.g.rotation.y = Math.PI; gal.cap.vel = new THREE.Vector3(); gal.lastShot = -9; galHeroReset(); gal.flash0 = performance.now(); gal.mol && gal.mol.forEach(b => { b.on = 0; }); gal.state = 'intro'; gal.t = 0; galMsg(''); gal.intro = { t: 0 }; $('gal').classList.add('intro'); };
+    gal.cap.g.position.set(0, 0, 2); gal.cap.g.rotation.y = Math.PI; gal.cap.vel = new THREE.Vector3(); gal.lastShot = -9; galHeroReset(); gal.flash0 = 0; if (gal.trip) gal.trip.enabled = false; gal.mol && gal.mol.forEach(b => { b.on = 0; }); gal.state = 'intro'; gal.t = 0; galMsg(''); gal.intro = { t: 0 }; $('gal').classList.add('intro'); };
   if (gal.built) start(); else (gal.building ? gal.buildP : (gal.buildP = buildGallery())).then(start).catch(e => { console.error('gallery', e); closeGallery(); });
 }
-function closeGallery() { galHeroReset(); galMusicStop(); try { musicLive && musicOn && music.play().catch(() => {}); } catch (e) {} karenThink('galback', { pri: 1, delay: 1.2, once: 'session' }); gal.on = false; gal.state = 'off'; document.body.classList.remove('gal-on'); $('gal').classList.remove('on'); galMsg(''); clock.getDelta(); }
+function closeGallery() { galHeroReset(); SCB.flashT0 = 0; if (tripT <= 0) { trip.enabled = false; trip.uniforms.amt.value = 0; } galMusicStop(); try { musicLive && musicOn && music.play().catch(() => {}); } catch (e) {} karenThink('galback', { pri: 1, delay: 1.2, once: 'session' }); gal.on = false; gal.state = 'off'; document.body.classList.remove('gal-on'); $('gal').classList.remove('on'); galMsg(''); clock.getDelta(); }
 function updateGallery(dt) {
   if (!gal.built) return; gal.t += dt; gal.cd -= dt; const cap = gal.cap;
   if (gal.trip) { const k = gal.flash0 ? 1 - (performance.now() - gal.flash0) / 1200 : 0; gal.trip.enabled = k > 0; if (k > 0) { gal.trip.uniforms.amt.value = 1.4 * k ** 1.5; gal.trip.uniforms.time.value = performance.now() / 1000 * 3; } }
@@ -2262,7 +2305,7 @@ applyMusic(false);
 // controls bar: collapsible, remembered
 // weather and music panels: minimised by default, remembered per browser
 const setPanel = (id, open, save = true) => { $(id).classList.toggle('min', !open); $(id).querySelector('.ptog').setAttribute('aria-expanded', open); if (save) try { const o = JSON.parse(localStorage.getItem('pl-panels') || '{}'); o[id] = open; localStorage.setItem('pl-panels', JSON.stringify(o)); } catch (e) {} };
-{ let o = {}; try { o = JSON.parse(localStorage.getItem('pl-panels') || '{}'); } catch (e) {} for (const id of ['music', 'envp']) setPanel(id, !!o[id], false); }
+{ let o = {}; try { o = JSON.parse(localStorage.getItem('pl-panels') || '{}'); } catch (e) {} for (const id of ['music', 'envp', 'invp']) setPanel(id, !!o[id], false); INV.render(); }
 document.querySelectorAll('.ptog').forEach(b => b.addEventListener('click', () => { const id = b.dataset.p; setPanel(id, $(id).classList.contains('min')); renderer.domElement.focus(); }));
 const setKeysOpen = open => { document.body.classList.toggle('keys-off', !open); $('keystog').setAttribute('aria-expanded', open); document.documentElement.style.setProperty('--kh', $('keys').offsetHeight + 'px'); try { localStorage.setItem('sickride-keys', open ? '1' : '0'); } catch (e) {} };
 $('keystog').addEventListener('click', () => { setKeysOpen(document.body.classList.contains('keys-off')); renderer.domElement.focus(); });
@@ -2759,6 +2802,7 @@ addEventListener('keydown', e => {
   if (k === 'c') setKeysOpen(document.body.classList.contains('keys-off'));
   if (k === 'h') { rainOn = !rainOn; applyEnv(false); }
   if (k === 'g') { golden = !golden; applyEnv(); }
+  if (k === 'i') setPanel('invp', $('invp').classList.contains('min'));
   if (k === 'n') { musicOn = !musicOn; applyMusic(musicLive); saveMusic(); }
   if (k === 'm') { muted = !muted; setKey('m', muted); if (muted) { try { voiceSrc?.stop(); } catch (e) {} try { strSrc?.stop(); } catch (e) {} } }
   if (k === 'r') { resetBodies(); state.hits = 0; $('hits').textContent = 0; }
@@ -2944,7 +2988,7 @@ function update(dt) {
 }
 
 const clock = new THREE.Clock();
-renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 1 / 20); if (ARC.on) return; if (gal.on) { if (gal.built) { updateGallery(dt); gal.composer.render(dt); } return; } update(dt); karenUpdate(dt);
+renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 1 / 20); if (ARC.on) return; if (gal.on) { if (gal.built) { updateGallery(dt); gal.composer.render(dt); } else { trip.enabled = true; trip.uniforms.amt.value = 1.4; trip.uniforms.time.value = performance.now() / 1000 * 3; composer.render(dt); } return; } /* loading: the barrel's trip loops until the simulation is ready */ update(dt); karenUpdate(dt);
   mosh.enabled = false; composer.render(dt); }); // the glitch now lives on the Head alone
 camera.position.set(0, 3, -6); camera.lookAt(0, 1, 0);
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
@@ -2954,7 +2998,7 @@ const hot = window.claude?.hot;
 hot?.snapshot(() => ({ x: player.position.x, z: player.position.z, yaw: state.yaw, cam }));
 const restore = d => { if (d && typeof d.x === 'number') { player.position.set(d.x, 0, d.z); state.yaw = d.yaw || 0; if (d.cam) Object.assign(cam, d.cam); } };
 hot ? hot.ready(restore) : restore(hot?.data);
-window.__k = { PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
+window.__k = { INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
 }
 </script>
 </body></html>
