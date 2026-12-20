@@ -13,12 +13,12 @@ A playable 3D street playground for Karen Dio, built with three.js. It runs as a
 
 - **Karen Dio**: the player.
 - **The Head**: a giant chrome skull that asks riddles when kicked. Three right answers destroy it.
-- **The Stranger**: mutters, and fights back if kicked.
+- **The Stranger**: Karen calls him Captain Crack Sparrow. He mutters, dances, and fights back if kicked.
 - **The robot cat**: sardonic. Sweep it and you see the world as the cat for 20 seconds.
 - **Sammy**: tells jokes outside the Found Sound record shop.
 - **The Cyan Wraith**: haunts the plaza once Karen has taken the Stranger's trip.
 - **The shop dog**: a chihuahua on the Found Sound counter that snarls when Karen comes close.
-- **The bouncer**: a 7 ft robot on the rooftop lift's street door. Awake, he won't let Karen up; wait for him to nap, then slip past. Kick him and he fights back.
+- **The bouncer**: a 7 ft robot on the rooftop lift's street door. He won't let Karen up: two tries earn a rebuke each, the third a punch that knocks her out. Kick him and you get the same punch. He can't be beaten.
 - **The S.C. barrel**: kick it to open the Captain's shooting gallery: ten skull targets in a black mirrored void, shot with a laser pistola.
 
 ## Files

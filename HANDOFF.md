@@ -89,8 +89,16 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
 | Gorlin | Comms officer, Scottish, gas mask; on the CRT feed | `TLS15X9bCEDl1vGoUK57` | `eleven_multilingual_v2` | |
 | Gravity | Pilot, red hair, Russian | Natasha `rl5Q2u6U81iTG1BKztyX` | `eleven_v4` | Every prompt must start with `[strong Russian accent]`, or the accent drifts. |
 | Psysquatch | Gunner, antlers | Wendell troll `m2FyY53BxwLLDu7VNDFb` | `eleven_v4` | Pitched down about 2.5 semitones: `asetrate=44100*0.87,aresample=44100,atempo=1.149`. |
+| The bouncer | 7 ft robot on the lift door | The Curator `gJ4a5qWqzRc6NDQT0dIz` | `eleven_v4` | Pitched down 5 semitones with Rubber Band, robot rig in code (see Characters). |
 
-- **The bouncer** (`BNC`, `bouncer-model.txt`): Paul's Meshy "Iron Sentinel", a 7 ft (2.13 m) robot beside the lift's street door. Karen is 1.7 m. All 11 of his Meshy actions are used: he stands guard (the first frame of Stand_Talking_Angry, held), patrols a short beat into the plaza with Walk_Turn_Left/Right, does Alert_Quick_Turn_Right when Karen approaches on his right, steps in front of the door and does Finger_Wag_No, Shouting_Angrily if she presses E, and Stand_Talking_Angry if she loiters. Every 35 to 50 s, with Karen more than 5 m away, he lies down (sleep) for 18 to 26 s: only then can she take the lift. A kick within 7 m wakes him. Kick him and he fights (Punch_Combo_5, Boxing_Guard_Right_Straight_Kick, Running to chase), staying within 9 m of his post; he can't be knocked out. Subtitles only for now, no voice. `BNC_GATE = false` stops him blocking the lift. His turn clips move his whole body, so `bncPlay` bakes that motion into his position and heading.
+- **The bouncer** (`BNC`, `bouncer-model.txt`): Paul's Meshy "Iron Sentinel", a 7 ft (2.13 m) robot beside the lift's street door. Karen is 1.7 m.
+  - He guards (the first frame of Stand_Talking_Angry, held), patrols a short beat with Walk_Turn_Left/Right, and does Alert_Quick_Turn_Right when Karen approaches on his right. At the door he steps in front of it.
+  - Pressing E at the door counts as a try: the first gets Finger_Wag_No and a `no` line, the second Shouting_Angrily and a `warn` line. Karen answers each (`bncno`, `bncwarn`). The third try gets a punch (Punch_Combo_5, cut after its first hit) that knocks her out instantly. He forgets the count once she has kept away for 20 s.
+  - Kick him and the same one punch comes straight back (with a `fight` line); he runs her down within 9 m of his post. He can't be beaten. After a knockout he says "Next." and Karen's next getting-up line is `bncko`.
+  - **The rooftop is unreachable while he's there.** No sleep or nap for now (Paul's call). `BNC_GATE = false` stops him blocking the lift, for testing.
+  - Voice: ElevenLabs "The Curator" (`gJ4a5qWqzRc6NDQT0dIz`, `eleven_v4`), pitched down 5 semitones offline with Rubber Band (`rubberband=pitch=0.7492:pitchq=quality:transients=crisp`, then Karen's trim and loudnorm chain). The robot sound is built live in `bncRig`: a second copy 12 ms late and detuned -18 cents, ring modulation by a 62 Hz sine, light tanh grit and a 1.4 kHz grille resonance, all dry. Tune `BNC_FX`. Lines are `BNC_LINES`, files `audio/bnc_<kind>_N.mp3`, HRTF-placed at his head.
+  - Sounds: Paul's robot footsteps (`sfx_bnc_step_1..3`, plus `sfx_bnc_step_big` when running) and metal impacts (`sfx_bnc_hit_1..2`, when Karen kicks him and when his punch lands).
+  - His turn clips move his whole body, so `bncPlay` bakes that motion into his position and heading. Meshy action not used for now: sleep.
 - **Other characters:** Keekeeoke (the chimp, kept on the keyring), Atticus (the Captain, `corsair-model.txt`), the Head (the floating skull), the salaryman (`BIZ`, on the south bench), the priestess and the Stranger.
 - **Ship names:** the ship is StormCunt. Its pink rebuild is the Manko Arashi, which leads to the Manga Pinko dimension.
 - **CRT video feeds:** `audio/pilot_feed.mp4`, `gravity_feed.mp4`, `psy_feed.mp4` and `keekee_feed.mp4`. These were made on Higgsfield with seedance from Paul's stills.
@@ -109,7 +117,7 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
 - **Rooftop:**
   - Deck at `FY = 26`, spanning x -4.7 to 16.7 and z -29.5 to -21.25.
   - Walkable areas are listed in `WALK`. The pool overhangs the plaza at x 4 to 12.6, z -22.6 to -17.3, with a walkway down each side.
-  - Elevator: E at the street door rides up (only while the bouncer is napping), and E at the roof door (which faces east onto the deck) rides down. The state machine is `LIFTS` / `liftTick`, with a cinematic camera in `liftCamera`.
+  - Elevator: E at the street door would ride up, but the bouncer blocks it (see Characters); `BNC_GATE = false` lets Karen through, and E at the roof door (which faces east onto the deck) rides down. The state machine is `LIFTS` / `liftTick`, with a cinematic camera in `liftCamera`.
 - **Stages:**
   - The SC barrel (5.6, 9.4) tips and rolls when kicked, then opens the hologram shooter.
   - Clearing the shooter offers "Board StormCunt" (stage 2).
@@ -139,7 +147,8 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
   - The Stranger's bag model (5 cm tall).
 - **Pickups** play 1.8 times faster.
 - **Audio packs:** the clips are packed into six files (see Audio packs), taking the artifact from 510 files to 92.
-- **The bouncer** guards the lift's street door (see Characters).
+- **The bouncer** guards the lift's street door, with his voice, Karen's comebacks and Paul's robot sounds (see Characters).
+- **Karen and the Stranger:** her grunge lines about him are gone. She now calls him Captain Crack Sparrow (`mutter`, `strreply`, `strfight`) and has a new `strdance` moment when she sees him dance, backflip or handstand within 12 m.
 - **Dance chips:**
   - Dances 1 to 5 are now **fragments** of one chip, which assembles itself in the item viewer.
   - Dance 6 (the Float) gives no fragment, but the bag is still an inventory item.
@@ -149,7 +158,7 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
 1. **Wraith comeback** (reminder set for 21 Dec): bring him back once, as a character who normally talks backwards, so that reversing him finally lets you hear what he says. Before re-enabling the rewind, check the bug that lingered after it finished.
 2. **The complete chip** (reminder set for 21 Dec): design the character who has forgotten how to dance, and the moment Karen gives them the chip.
 3. **Stage 3** is ready to switch back on: in `boardStorm`'s `onEnd`, call `startPuzzle()` again.
-4. **The bouncer's voice:** he only has subtitles (`BNC_LINES`). Give him an ElevenLabs voice (not chosen yet) and play his lines from where he stands, like Sammy's.
+4. **Getting past the bouncer:** for now nothing does, so the rooftop bar can't be reached in play. Decide what lets Karen in (Paul held the sleep action back for now).
 5. **Rooftop:**
   - Karen has no lines on the roof yet. The `roof` moment needs new `KAR_LINES` and recorded audio.
   - Patrons and bartenders could be added (concept art: robot bartenders).
