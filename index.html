@@ -806,10 +806,18 @@ const boards = [];
     { /* the gallery plaque at street level: gold, black type */ const N = 1024, cv = document.createElement('canvas'); cv.width = N; cv.height = N * .5; const x = cv.getContext('2d');
       const gr = x.createLinearGradient(0, 0, N, N * .5); gr.addColorStop(0, '#f6dc8a'); gr.addColorStop(.5, '#d4a93e'); gr.addColorStop(1, '#f0cf73'); x.fillStyle = gr; x.fillRect(0, 0, N, N * .5);
       x.strokeStyle = '#8a6a1c'; x.lineWidth = 10; x.strokeRect(14, 14, N - 28, N * .5 - 28); x.fillStyle = '#111'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      const draw = () => { x.fillStyle = gr; x.fillRect(19, 19, N - 38, N * .5 - 38); x.fillStyle = '#111'; x.font = '900 46px "Orbitron", sans-serif'; x.fillText('CULTURE MUTATION THROUGH', N / 2, 150); x.fillText('KULTURE SUBVERSION', N / 2, 212);
-        x.font = '500 34px "Orbitron", sans-serif'; x.fillText('Acrylic on chrome', N / 2, 300); x.fillText('anwot (2026)', N / 2, 350); pt.needsUpdate = true; };
+      const bc = document.createElement('canvas'), rc = document.createElement('canvas'); bc.width = rc.width = N; bc.height = rc.height = N * .5; const bx = bc.getContext('2d'), rx = rc.getContext('2d');
+      const words = (c, off = 0) => { c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 46px "Orbitron", sans-serif'; c.fillText('CULTURE MUTATION THROUGH', N / 2 + off, 150 + off); c.fillText('KULTURE SUBVERSION', N / 2 + off, 212 + off);
+        c.font = '500 34px "Orbitron", sans-serif'; c.fillText('Acrylic on chrome', N / 2 + off, 300 + off); c.fillText('anwot (2026)', N / 2 + off, 350 + off); };
+      const draw = () => { x.fillStyle = gr; x.fillRect(19, 19, N - 38, N * .5 - 38);
+        /* cut into the metal: the lower lip of each groove catches light, the upper wall falls into shadow, the floor is filled black */
+        x.fillStyle = '#e9c870'; words(x, 1.6); x.fillStyle = '#5a4210'; words(x, -1.6); x.fillStyle = '#16110a'; words(x);
+        bx.filter = 'none'; bx.fillStyle = '#fff'; bx.fillRect(0, 0, N, N * .5); bx.filter = 'blur(1.6px)'; bx.fillStyle = '#000'; words(bx); bx.filter = 'none';
+        rx.fillStyle = '#434343'; rx.fillRect(0, 0, N, N * .5); rx.fillStyle = '#c4c4c4'; words(rx);
+        pt.needsUpdate = true; pb.needsUpdate = true; pr.needsUpdate = true; };
+      const pb = new THREE.CanvasTexture(bc), pr = new THREE.CanvasTexture(rc); pb.anisotropy = pr.anisotropy = 8;
       const pt = new THREE.CanvasTexture(cv); pt.colorSpace = THREE.SRGBColorSpace; pt.anisotropy = 8; draw(); document.fonts && document.fonts.ready.then(draw);
-      const pl = new THREE.Mesh(new THREE.BoxGeometry(.9, .45, .025), [frameM, frameM, frameM, frameM, new THREE.MeshPhysicalMaterial({ map: pt, metalness: .8, roughness: .26, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1.25 }), frameM]);
+      const pl = new THREE.Mesh(new THREE.BoxGeometry(.9, .45, .025), [frameM, frameM, frameM, frameM, new THREE.MeshPhysicalMaterial({ map: pt, bumpMap: pb, bumpScale: 1.6, roughnessMap: pr, metalness: .8, roughness: 1, clearcoat: .7, clearcoatRoughness: .08, envMapIntensity: 1.25 }), frameM]);
       pl.position.set(0, -y + 1.55, .05); g.add(pl); g.updateMatrixWorld(true); { const q = pl.getWorldPosition(new THREE.Vector3()); q.n = new THREE.Vector3(0, 0, 1).applyQuaternion(g.quaternion); q.mesh = pl; PLAQUES.push(q); } }
   }); }
 // neon signs (unlit planes with canvas lettering)
@@ -1331,20 +1339,39 @@ $('arcf').addEventListener('load', () => { try { const w = $('arcf').contentWind
   const st = d.createElement('style'); st.textContent = '#cab{max-width:min(96vw,calc((100vh - 90px) * 640 / 448))!important}'; d.head.appendChild(st); w.focus(); } catch (e) {} }); // the cabinet screen fills the window
 /* the plaque close-up: a hard cut to the gold face, rain beading and running down it, a light sliding across; Karen reads it once we're there */
 const PLQ = { on: false, i: 0, t: 0, drops: null, light: null };
-const plqDrops = q => { const g = new THREE.Group(), m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: .02, transmission: .92, thickness: .006, ior: 1.33, clearcoat: 1, transparent: true, opacity: .9, envMapIntensity: 1.6 });
-  const tm = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .12, depthWrite: false, blending: THREE.AdditiveBlending }), list = [];
-  for (let k = 0; k < 26; k++) { const r = rnd(.0035, .011), d = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), m); d.scale.set(1, 1.18, .42); const tr = new THREE.Mesh(new THREE.PlaneGeometry(r * 1.1, 1), tm); tr.visible = false;
-    const D = { d, tr, r, x: rnd(-.42, .42), y: rnd(-.2, .21), v: 0, wait: rnd(0, 4), y0: 0 }; D.y0 = D.y; g.add(d, tr); list.push(D); }
-  g.userData.list = list; g.position.z = .0125; q.mesh.add(g); return g; };
+const DROP_VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }';
+const DROP_FS = `uniform sampler2D map; uniform vec2 c, ruv; uniform float hl; varying vec2 vUv;
+  void main(){ vec2 p = vUv * 2. - 1.; float d = length(p); if (d > 1.) discard; float h = sqrt(1. - d * d);
+    vec2 suv = c - p * ruv * (.55 + .35 * h);                                  /* a lens: the plaque behind it, flipped and magnified */
+    vec3 col = texture2D(map, suv).rgb * .95;
+    col = mix(col, col * .14 + vec3(.01), smoothstep(.5, 1., d) * .9);           /* the curved edge bends light away: dark rim */
+    col += vec3(1., .88, .58) * smoothstep(.72, .93, d) * (1. - smoothstep(.93, 1., d)) * smoothstep(.1, -.7, p.y) * .55; /* light gathered on the lower lip */
+    vec2 hp = vec2(-.3 + hl * .18, .4); float s1 = smoothstep(.2, 0., length((p - hp) * vec2(1., 1.35))); float s2 = smoothstep(.07, 0., length(p - vec2(.34, -.42)));
+    col += vec3(1.) * (pow(s1, 1.6) * 2.2 + s2 * .5);
+    gl_FragColor = vec4(col, smoothstep(1., .9, d));
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+const plqDrops = q => { const g = new THREE.Group(), map = q.mesh.material[4].map, list = [];
+  const tm = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .09, depthWrite: false });
+  for (let k = 0; k < 9; k++) { const r = rnd(.0045, .0105), m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: DROP_VS, fragmentShader: DROP_FS,
+      uniforms: { map: { value: map }, c: { value: new THREE.Vector2() }, ruv: { value: new THREE.Vector2(r / .9, r * 1.22 / .45) }, hl: { value: 0 } } });
+    const d = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2.44), m); d.renderOrder = 6; const tr = new THREE.Mesh(new THREE.PlaneGeometry(r * .7, 1), tm); tr.visible = false;
+    const D = { d, m, tr, r, x: rnd(-.4, .4), y: rnd(-.18, .2), v: 0, wait: rnd(.3, 5), y0: 0, slide: 0 }; D.y0 = D.y; g.add(d, tr); list.push(D); }
+  g.userData.list = list; g.position.z = .0128; q.mesh.add(g); return g; };
 const setPlq = (on, i = PLQ.i) => { $('recfade').classList.add('on'); setTimeout(() => { PLQ.on = on; PLQ.i = i; PLQ.t = 0; const q = PLAQUES[i]; document.body.classList.toggle('rec-on', on); keys.clear(); state.speed = 0; $('recfade').classList.remove('on');
     if (on) { if (!q.drops) q.drops = plqDrops(q); q.drops.visible = true; if (!PLQ.light) { PLQ.light = new THREE.PointLight(0xffe8c4, .9, 2.4, 2); scene.add(PLQ.light); } PLQ.light.visible = true; karenThink('mural' + (i + 1), { pri: 2, delay: .8 }); }
     else { if (q.drops) q.drops.visible = false; if (PLQ.light) PLQ.light.visible = false; } }, 200); };
 const plqUpdate = dt => { if (!PLQ.on) return; PLQ.t += dt; const q = PLAQUES[PLQ.i], n = q.n, side = new THREE.Vector3(n.z, 0, -n.x);
   const d = .66 - Math.min(.08, PLQ.t * .012), drift = Math.sin(PLQ.t * .35) * .04; camera.position.copy(q).addScaledVector(n, d).addScaledVector(side, drift); camera.position.y += .015 + Math.sin(PLQ.t * .5) * .01; camera.up.set(0, 1, 0); camera.lookAt(q.x, q.y, q.z);
   PLQ.light.position.copy(q).addScaledVector(n, .55).addScaledVector(side, Math.sin(PLQ.t * .7) * .7); PLQ.light.position.y += .3; /* a glint sweeping across the wet gold */
-  for (const D of q.drops.userData.list) { if (D.v === 0) { D.wait -= dt; if (D.wait <= 0) { D.v = rnd(.012, .05); D.y0 = D.y; } } else { D.v = Math.min(D.v + dt * .01, .09); D.y -= D.v * dt; D.x += Math.sin(PLQ.t * 3 + D.r * 900) * .0004;
-      if (D.y < -.24) { D.y = rnd(.12, .21); D.x = rnd(-.42, .42); D.v = 0; D.wait = rnd(.5, 4); D.y0 = D.y; } }
-    D.d.position.set(D.x, D.y, D.r * .3); const L = D.y0 - D.y; D.tr.visible = L > .01; if (D.tr.visible) { D.tr.scale.y = L; D.tr.position.set(D.x, D.y + L / 2, .0005); } } };
+  const hl = Math.sin(PLQ.t * .7);
+  for (const D of q.drops.userData.list) { /* stick, then slip: water clings to metal until its weight wins, then runs and catches again */
+    if (D.v === 0) { D.wait -= dt; if (D.wait <= 0 && D.r > .0065) { D.v = rnd(.02, .04); D.slide = rnd(.04, .14); } }
+    else { D.v = Math.min(D.v + dt * .05, .11); const st = D.v * dt; D.y -= st; D.slide -= st; if (D.slide <= 0) { D.v = 0; D.wait = rnd(.4, 2.2); }
+      if (D.y < -.215) { D.y = rnd(.14, .2); D.x = rnd(-.4, .4); D.v = 0; D.wait = rnd(1, 4); D.y0 = D.y; } }
+    D.d.position.set(D.x, D.y, 0); D.m.uniforms.c.value.set(D.x / .9 + .5, D.y / .45 + .5); D.m.uniforms.hl.value = hl;
+    const L = D.y0 - D.y; D.tr.visible = L > .006; if (D.tr.visible) { D.tr.scale.y = L; D.tr.position.set(D.x, D.y + L / 2, -.0003); } } };
 const tryThing = () => { if (PLQ.on) { setPlq(false); return true; } if (REC.on) { setRec(false); return true; } const t = nearThing(); if (!t) return false; if (t.kind === 'deck') setRec(true); else if (t.kind === 'plaque') setPlq(true, t.i); else openArcade(); return true; };
 // the isometric close-up of the deck, full screen
 const recCamera = () => { if (!REC.on || !DECK.ready) return; const C = DECK.mid, fov = 22, el = (performance.now() - (REC.st || 0)) / 1000, t = Math.min(1, el / .9), e = 1 - Math.pow(1 - t, 3);
@@ -2886,8 +2913,54 @@ const pushOut = (p, r) => { for (const s of solids) {
     if (ox < oz) { p.x = p.x - s.x0 < s.x1 - p.x ? s.x0 - r : s.x1 + r; return [Math.sign(p.x - cx) || 1, 0]; } p.z = p.z - s.z0 < s.z1 - p.z ? s.z0 - r : s.z1 + r; return [0, Math.sign(p.z - cz) || 1]; } }
   return null; };
 
+/* the edge of the world: walk into it and a tactical stamp burns onto the invisible wall, crackling, while the wall itself flashes as a wireframe */
+const WALL = { t: -1, cool: 0, g: null, stamp: null, grid: null, arcs: null, arcMat: null, at: 0 };
+const wallStampTex = (() => { const c = document.createElement('canvas'); c.width = 2048; c.height = 640; const x = c.getContext('2d'); x.strokeStyle = x.fillStyle = '#fff';
+  x.lineWidth = 10; const cb = (a, b, sx, sy) => { x.beginPath(); x.moveTo(a + sx * 90, b); x.lineTo(a, b); x.lineTo(a, b + sy * 90); x.stroke(); };
+  cb(40, 40, 1, 1); cb(2008, 40, -1, 1); cb(40, 600, 1, -1); cb(2008, 600, -1, -1);
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 150px Orbitron, sans-serif'; x.fillText('FREE YOUR MIND', 1024, 205); x.fillText('TO PROCEED', 1024, 360);
+  x.font = '500 74px "DotGothic16", sans-serif'; x.fillText('心を解き放て ・ 前進せよ', 1024, 490);
+  x.font = '500 34px Orbitron, sans-serif'; x.textAlign = 'left'; x.fillText('SECTOR LIMIT // PL-07', 90, 92); x.textAlign = 'right'; x.fillText('ACCESS 拒否 · DENIED', 1958, 92);
+  x.textAlign = 'left'; x.fillText('REF 0x5F-NEO', 90, 560); x.textAlign = 'right'; x.fillText('進入禁止区域', 1958, 560);
+  x.lineWidth = 4; x.strokeRect(70, 125, 1908, 3); x.strokeRect(70, 520, 1908, 3);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; });
+const wallBuild = () => { const g = new THREE.Group();
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { map: { value: wallStampTex() }, time: { value: 0 }, a: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+    fragmentShader: `uniform sampler2D map; uniform float time, a; varying vec2 vUv; float h(float n){ return fract(sin(n) * 43758.5453); }
+      void main(){ float band = floor(vUv.y * 40.0), tick = floor(time * 18.0); float jit = (h(band + tick * 7.1) - .5) * .02 * step(.82, h(band * 3.3 + tick));
+        vec4 c = texture2D(map, vUv + vec2(jit, 0.)); float flick = .72 + .28 * h(tick * 1.7) ; float scan = .8 + .2 * sin(vUv.y * 600.0 - time * 30.0);
+        float crack = step(.965, h(floor(vUv.x * 120.0) + floor(vUv.y * 30.0) * 31.0 + tick * 3.0)) * .6;
+        gl_FragColor = vec4(vec3(.86, .94, 1.) * (c.a * flick * scan + crack * c.a), (c.a * flick * scan + crack * c.a) * a * .82); }` });
+  const stamp = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.125), mat); stamp.position.y = 1.55; stamp.renderOrder = 20; g.add(stamp);
+  const gp = [], W = 16, H = 9; for (let i = 0; i <= 32; i++) { const x = -W / 2 + W * i / 32; gp.push(x, 0, 0, x, H, 0); } for (let j = 0; j <= 18; j++) { const y = H * j / 18; gp.push(-W / 2, y, 0, W / 2, y, 0); }
+  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3));
+  const grid = new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, toneMapped: false })); grid.renderOrder = 19; g.add(grid);
+  const ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(6 * 3 * 14 * 2), 3));
+  const arcMat = new THREE.LineBasicMaterial({ color: 0xdff2ff, transparent: true, opacity: 0, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, toneMapped: false });
+  const arcs = new THREE.LineSegments(ag, arcMat); arcs.renderOrder = 21; arcs.frustumCulled = false; g.add(arcs);
+  g.visible = false; scene.add(g); Object.assign(WALL, { g, stamp, grid, arcs, arcMat }); };
+const wallArcs = () => { const a = WALL.arcs.geometry.attributes.position, v = a.array; let k = 0;
+  for (let n = 0; n < 6; n++) { let x = rnd(-1.8, 1.8), y = 1.55 + rnd(-.56, .56); const dx = rnd(-.09, .09), dy = rnd(-.05, .05);
+    for (let s2 = 0; s2 < 14; s2++) { const nx = x + dx + rnd(-.06, .06), ny = y + dy + rnd(-.06, .06); v[k++] = x; v[k++] = y; v[k++] = .01; v[k++] = nx; v[k++] = ny; v[k++] = .01; x = nx; y = ny; } }
+  a.needsUpdate = true; };
+const wallSeen = (hx, hz, p) => { /* is there something visible in front of her (a billboard, a shopfront)? then the wall isn't invisible here: no stamp */
+  const rc = new THREE.Raycaster(); rc.camera = camera; let seen = false;
+  for (const y of [.6, 1.3, 2.2]) { rc.set(new THREE.Vector3(p.x, y, p.z), new THREE.Vector3(hx, 0, hz)); rc.far = 1.6;
+    if (rc.intersectObjects(scene.children, true).some(h => h.object.isMesh && !h.object.isSkinnedMesh && h.object.visible && h.face && !(WALL.g && WALL.g.getObjectById(h.object.id)) && !player.getObjectById(h.object.id))) { seen = true; break; } }
+  return seen; };
+const wallHit = (hx, hz, p) => { if (WALL.t >= 0 || WALL.cool > 0) return; if (wallSeen(hx, hz, p)) { WALL.cool = .5; return; } if (!WALL.g) wallBuild();
+  const g = WALL.g, off = LIM + .36; if (hx) { g.position.set(hx * off, 0, THREE.MathUtils.clamp(p.z, -LIM + 1.8, LIM - 1.8)); g.rotation.y = -hx * Math.PI / 2; } else { g.position.set(THREE.MathUtils.clamp(p.x, -LIM + 1.8, LIM - 1.8), 0, hz * off); g.rotation.y = hz > 0 ? Math.PI : 0; }
+  g.visible = true; WALL.t = 0; WALL.at = 0;
+  if (ac) { galHoloSndLoad(); const go = () => { if (galHoloSnd.energy.length) { galHoloPlay(pickOne(galHoloSnd.energy), muted ? 0 : .7, 3.2, rnd(.95, 1.05)); } else if (WALL.t >= 0 && WALL.t < .6) setTimeout(go, 120); }; go(); } };
+const wallUpdate = dt => { if (WALL.cool > 0) WALL.cool -= dt; if (WALL.t < 0) return; WALL.t += dt; const t = WALL.t;
+  const a = t < .12 ? t / .12 : t > 3 ? Math.max(0, 1 - (t - 3) / .45) : 1; WALL.stamp.material.uniforms.a.value = a; WALL.stamp.material.uniforms.time.value = t;
+  WALL.grid.material.opacity = t < .05 ? t / .05 * .9 : Math.max(0, .9 * (1 - (t - .05) / .5)) + (t > .7 && t < .78 ? .35 : 0); /* one bright flash, a faint echo */
+  WALL.at -= dt; if (WALL.at <= 0) { wallArcs(); WALL.at = rnd(.04, .09); WALL.arcMat.opacity = Math.random() < .35 ? 0 : rnd(.4, .95) * a; }
+  if (t > 3.45) { WALL.t = -1; WALL.g.visible = false; WALL.cool = 1.2; } };
 function update(dt) {
   if (!mixer) return;
+  wallUpdate(dt);
   // locomotion input, camera-relative
   let ix = 0, iz = 0;
   if (keys.has('w') || keys.has('arrowup')) iz -= 1; if (keys.has('s') || keys.has('arrowdown')) iz += 1;
@@ -2909,7 +2982,9 @@ function update(dt) {
   { const p = player.position, shopLane = p.x > SHOP.x1 - 1.95 && p.x < SHOP.x1 - .6;
     const zMax = inShop(p) || (shopLane && p.z > 18.5) ? SHOP.z1 - .35 : LIM;
     const xMax = p.z > 11.5 ? SHOP.x1 - .35 : LIM, xMin = p.z > SHOP.z0 + .1 ? SHOP.x0 + .35 : -LIM;
-    p.x = THREE.MathUtils.clamp(p.x, xMin, xMax); p.z = THREE.MathUtils.clamp(p.z, -LIM, zMax); }
+    const hx = p.x > LIM && xMax === LIM ? 1 : p.x < -LIM && xMin === -LIM ? -1 : 0, hz = p.z > LIM && zMax === LIM ? 1 : p.z < -LIM ? -1 : 0;
+    p.x = THREE.MathUtils.clamp(p.x, xMin, xMax); p.z = THREE.MathUtils.clamp(p.z, -LIM, zMax);
+    if ((hx || hz) && state.speed > .4) wallHit(hx, hz, p); }
   pushOut(player.position, .35);
 
   // blend idle / walk / run by speed
@@ -3030,7 +3105,7 @@ const hot = window.claude?.hot;
 hot?.snapshot(() => ({ x: player.position.x, z: player.position.z, yaw: state.yaw, cam }));
 const restore = d => { if (d && typeof d.x === 'number') { player.position.set(d.x, 0, d.z); state.yaw = d.yaw || 0; if (d.cam) Object.assign(cam, d.cam); } };
 hot ? hot.ready(restore) : restore(hot?.data);
-window.__k = { PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
+window.__k = { WALL, wallHit, wallSeen, PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
 }
 </script>
 </body></html>
