@@ -21,6 +21,7 @@ const OUT = path.join(SRC, 'packs');
 // First match wins. Each pack follows a batch the game already loads together, so nothing loads earlier than before.
 const RULES = [
   ['loose', /^(music_.*|priest_song)$/],                                   // streamed by <audio> elements: stay as their own files
+  ['loose', /^sam_joke_7$/],                                               // not played (SAM_VO leaves it out), so kept out of the packs
   ['gal', /^(sfx_holo_\d+|sfx_shiphum|game_music|pilot_radio\d*)$/],       // the Captain's hologram shooter, on opening
   ['storm', /^(storm_.*|sfx_(cannon|boom|blast|pass)\d+|sfx_swell|sfx_bank)$/], // stage 2, on boarding
   ['rec', /^kar_rec_\d+$/],                                                // Karen's record reviews, on opening the crate
