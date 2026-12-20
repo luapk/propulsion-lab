@@ -10,11 +10,11 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 const LEN = 60, RANGE = 420;
 let seed = 11; const R = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, rr = (a, b) => a + R() * (b - a);
-const CREW = { gravity: { name: 'GRAVITY', jp: '操縦士 · PILOT', col: '#9fe8ff' }, psy: { name: 'PSYSQUATCH', jp: '砲手 · GUNNER', col: '#ffb347' }, crimson: { name: 'CRIMSON', jp: '航法士 · NAVIGATOR', col: '#ff5f8a' } };
-const LINES = { g0: ['gravity', 'Welcome aboard StormCunt, Captain. Everyone strapped in? Right. Let’s go.'], g1: ['gravity', 'She’s all yours, Captain. Arrows to steer. Keep her nose in the gaps.'],
-  p1: ['psy', 'Rocks! Big ugly rocks! Hit the fire button and turn them to dust!'], c1: ['crimson', 'Hull’s holding. Keep clearing the field and build speed. Hit optimum velocity and we phase right through the debris.'],
-  g2: ['gravity', 'That’s optimum velocity. She’s half here, half not. Don’t think about it, just fly.'], p2: ['psy', 'Big one dead ahead! Thread the needle, Captain!'],
-  c2: ['crimson', 'We’re taking hits, Captain. Stay sharp.'], g3: ['gravity', 'We’re clear! Bloody beautiful flying, Captain.'] };
+const CREW = { comms: { name: 'COMMS', jp: '通信士 · COMMS OFFICER', col: '#9fe8ff' }, psy: { name: 'PSYSQUATCH', jp: '砲手 · GUNNER', col: '#ffb347' }, gravity: { name: 'GRAVITY', jp: '操縦士 · PILOT', col: '#ff5f8a' } };
+const LINES = { g0: ['comms', 'Welcome aboard StormCunt, Captain. Everyone strapped in? Right. Let’s go.'], g1: ['comms', 'She’s all yours, Captain. Arrows to steer. Keep her nose in the gaps.'],
+  p1: ['psy', 'Rocks! Big ugly rocks! Hit the fire button and turn them to dust!'], c1: ['gravity', 'Hull’s holding. Keep clearing the field and build speed. Hit optimum velocity and we phase right through the debris.'],
+  g2: ['comms', 'That’s optimum velocity. She’s half here, half not. Don’t think about it, just fly.'], p2: ['psy', 'Big one dead ahead! Thread the needle, Captain!'],
+  c2: ['gravity', 'We’re taking hits, Captain. Stay sharp.'], g3: ['comms', 'We’re clear! Bloody beautiful flying, Captain.'] };
 const NOISE = `vec3 h3(vec3 p){ p = vec3(dot(p,vec3(127.1,311.7,74.7)), dot(p,vec3(269.5,183.3,246.1)), dot(p,vec3(113.5,271.9,124.6))); return fract(sin(p)*43758.5453)*2.-1.; }
  float n3(vec3 p){ vec3 i=floor(p), f=fract(p), u=f*f*(3.-2.*f); return mix(mix(mix(dot(h3(i),f),dot(h3(i+vec3(1,0,0)),f-vec3(1,0,0)),u.x),mix(dot(h3(i+vec3(0,1,0)),f-vec3(0,1,0)),dot(h3(i+vec3(1,1,0)),f-vec3(1,1,0)),u.x),u.y),
   mix(mix(dot(h3(i+vec3(0,0,1)),f-vec3(0,0,1)),dot(h3(i+vec3(1,0,1)),f-vec3(1,0,1)),u.x),mix(dot(h3(i+vec3(0,1,1)),f-vec3(0,1,1)),dot(h3(i+vec3(1,1,1)),f-vec3(1,1,1)),u.x),u.y),u.z); }
@@ -72,7 +72,7 @@ export function createStorm(host) {
   const AC = () => host.ac && host.ac(); const vo = {}; let voSrc = null; const portraits = {};
   const loadVo = () => Object.keys(LINES).forEach(k => { if (vo[k]) return; vo[k] = 1; fetch(`audio/storm_${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).then(a => { if (a && AC()) AC().decodeAudioData(a).then(b => vo[k] = b).catch(() => {}); }).catch(() => {}); });
   const say = (k) => { const [who, txt] = LINES[k], c = CREW[who], com = q('.com'); com.querySelector('b').textContent = c.name; com.querySelector('b').style.color = c.col; com.querySelector('i').textContent = c.jp;
-    const v = com.querySelector('video'), img = com.querySelector('img'); if (who === 'gravity') { v.style.display = 'block'; img.style.display = 'none'; v.play().catch(() => {}); } else { v.style.display = 'none'; v.pause(); img.style.display = 'block'; img.src = portraits[who] || ''; }
+    const v = com.querySelector('video'), img = com.querySelector('img'); if (who === 'comms') { v.style.display = 'block'; img.style.display = 'none'; v.play().catch(() => {}); } else { v.style.display = 'none'; v.pause(); img.style.display = 'block'; img.src = portraits[who] || ''; }
     com.classList.add('on'); const p = com.querySelector('p'); p.textContent = ''; let i = 0; const b = vo[k] instanceof AudioBuffer ? vo[k] : null, dur = b ? b.duration : 3;
     clearInterval(say.iv); say.iv = setInterval(() => { i++; p.textContent = txt.slice(0, Math.ceil(txt.length * i / (dur * 30))); if (p.textContent.length >= txt.length) clearInterval(say.iv); }, 33);
     try { voSrc && voSrc.stop(); } catch (e) {} voSrc = null; const ac = AC(); if (b && ac) { const s = ac.createBufferSource(), g = ac.createGain(); g.gain.value = 1; s.buffer = b; s.connect(g).connect(ac.destination); s.start(); voSrc = s; }
@@ -222,7 +222,7 @@ export function createStorm(host) {
       m.traverse(o => { if (!o.isMesh) return; const e = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 40), wm); e.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); shipWire.add(e); }); shipWire.visible = false; shipPiv.add(shipWire);
     } catch (e) { console.warn('storm ship', e); }
     const [st0, st1, st2] = B.stations;
-    await Promise.all([seat('corsair-model.txt', 0, 1.15, Math.PI, .4, 1.85, 'atticus'), seat('crew-pilot-2-model.txt', st1.x, st1.z, st1.ry + Math.PI, 0, 1.85, 'crimson'), seat('crew-antler-2-model.txt', st0.x, st0.z, st0.ry + Math.PI, 0, 1.9, 'psy'), seat('crew-sentinel-2-model.txt', st2.x, st2.z, st2.ry + Math.PI, 0, 1.95, 'gravity')]);
+    await Promise.all([seat('corsair-model.txt', 0, 1.15, Math.PI, .4, 1.85, 'atticus'), seat('crew-pilot-2-model.txt', st1.x, st1.z, st1.ry + Math.PI, 0, 1.85, 'gravity'), seat('crew-antler-2-model.txt', st0.x, st0.z, st0.ry + Math.PI, 0, 1.9, 'psy'), seat('crew-sentinel-2-model.txt', st2.x, st2.z, st2.ry + Math.PI, 0, 1.95, 'comms')]);
     // portraits for the comms panel, shot on the bridge
     const rt = new THREE.WebGLRenderTarget(264, 192); rt.texture.colorSpace = THREE.SRGBColorSpace; const pc = new THREE.PerspectiveCamera(30, 264 / 192, .05, 30), cv = document.createElement('canvas'); cv.width = 264; cv.height = 192; const cx = cv.getContext('2d'), px = new Uint8Array(264 * 192 * 4);
     const studio = new THREE.Scene(); studio.background = new THREE.Color(0x08131c); studio.add(new THREE.HemisphereLight(0x9fc8ff, 0x101018, 1.6)); const sk = new THREE.DirectionalLight(0xffffff, 2.6); sk.position.set(1, 2, 3); studio.add(sk); const sr = new THREE.DirectionalLight(0x2af6ff, 2); sr.position.set(-3, 1, -2); studio.add(sr);
