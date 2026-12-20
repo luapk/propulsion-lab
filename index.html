@@ -1235,8 +1235,12 @@ const VEND = { g: new THREE.Group(), ready: false, on: false, done: false, code:
   VEND.front.set(P.x, 0, P.y).addScaledVector(VEND.n, 1.0); }
 const loadVend = () => loadB64('vending-model.txt').then(b => loader.parse(b, '', g => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), k = 1.85 / (bb.max.y - bb.min.y);
   m.scale.setScalar(k); m.position.y = -bb.min.y * k; m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); VEND.g.add(m);
-  const glow = new THREE.PointLight(0xfff0d0, 2.2, 3.2, 2); glow.position.set(0, 1.25, .9); VEND.g.add(glow); /* the display case throws a little light on the wet ground */
-  VEND.padLocal = new THREE.Vector3(.40 * k, (.12 - bb.min.y) * k, bb.max.z * k); VEND.g.updateMatrixWorld(true); VEND.pad.copy(VEND.padLocal).applyMatrix4(VEND.g.matrixWorld); VEND.ready = true;
+  const glow = new THREE.PointLight(0xfff0d0, 1.2, 3.2, 2); glow.position.set(0, 1.25, .9); VEND.g.add(glow); /* the display case throws a little light on the wet ground */
+  { /* the generated mesh smears the toys up close; a 2K front skin, flattened from the reference shot, sits a hair proud of the face */ const fw = bb.max.x - bb.min.x, fh = bb.max.y - bb.min.y;
+    const ft = new THREE.TextureLoader().load('tex/vend_front.jpg'); ft.colorSpace = THREE.SRGBColorSpace; ft.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh), new THREE.MeshStandardMaterial({ map: ft, roughness: .42, metalness: .25, emissive: 0xffffff, emissiveMap: ft, emissiveIntensity: .1, envMapIntensity: .8 }));
+    face.position.set((bb.min.x + bb.max.x) / 2, (bb.min.y + bb.max.y) / 2, bb.max.z + .004 / k); face.receiveShadow = true; m.add(face);
+    VEND.padLocal = new THREE.Vector3(((bb.min.x + bb.max.x) / 2 + .37 * fw) * k, .64 * fh * k, bb.max.z * k); } VEND.g.updateMatrixWorld(true); VEND.pad.copy(VEND.padLocal).applyMatrix4(VEND.g.matrixWorld); VEND.ready = true;
 }, e => console.error('vending', e))).catch(e => console.error('vending', e));
 const beep = (f = 1320, d = .07, type = 'square', v = .06) => { if (!ac || muted) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); };
 /* the red seven-segment readout */
@@ -1266,6 +1270,7 @@ const vendCamera = dt => { if (!VEND.on) return; VEND.t += dt; const n = VEND.n,
   camera.position.copy(VEND.pad).addScaledVector(n, .5).addScaledVector(side, .06 + Math.sin(VEND.t * .4) * .015); camera.position.y += .03; camera.up.set(0, 1, 0); camera.lookAt(VEND.pad.x + side.x * .14, VEND.pad.y, VEND.pad.z + side.z * .14); };
 /* the dispense: a clunk, the machine rocks, then a cut to the toy turning in the dark */
 const TOY = { on: false, t: 0, scene: null, cam: null, obj: null };
+const loadKeyring = () => loadB64('keyring-model.txt').then(b => loader.parse(b, '', g => { TOY.kk = g.scene; }, e => console.error('keyring', e))).catch(e => console.error('keyring', e));
 const vendDispense = () => { VEND.done = true; VEND.shake = 1; playSfx('can_1', VEND.g.position, .6, .9); setTimeout(() => playSfx('can_2', VEND.g.position, .5, .7), 260); beep(90, .4, 'sine', .12);
   setTimeout(toyShow, 1100); };
 const toyBuild = () => { const sc = new THREE.Scene(); sc.background = new THREE.Color(0x060608); sc.environment = scene.environment;
@@ -1273,11 +1278,12 @@ const toyBuild = () => { const sc = new THREE.Scene(); sc.background = new THREE
   sc.add(new THREE.AmbientLight(0xffffff, .25)); const cam = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, .05, 50); cam.position.set(0, .1, 3.2); cam.lookAt(0, 0, 0);
   const obj = new THREE.Group(); sc.add(obj);
   /* stand-in until the keyring model arrives: Keekeeoke himself, shrunk, frozen mid-groove, on a chrome ring and chain */
-  let top = .4; if (chimp.m) { const c = skClone(chimp.m); c.position.set(0, 0, 0); c.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(c), k = 1.0 / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3());
+  let top = .4; if (TOY.kk) { const c = TOY.kk; c.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(c), k = 1.25 / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3()); c.scale.multiplyScalar(k); c.position.set(-ctr.x * k, -ctr.y * k, -ctr.z * k); obj.add(c); }
+  else if (chimp.m) { const c = skClone(chimp.m); c.position.set(0, 0, 0); c.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(c), k = 1.0 / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3());
     c.scale.multiplyScalar(k); c.position.set(-ctr.x * k, -ctr.y * k - .1, -ctr.z * k); obj.add(c); top = .4; }
-  const chrome = new THREE.MeshStandardMaterial({ color: 0xe8e8ee, metalness: 1, roughness: .12 });
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xe8e8ee, metalness: 1, roughness: .12 }); if (!TOY.kk)
   for (let i = 0; i < 3; i++) { const l = new THREE.Mesh(new THREE.TorusGeometry(.026, .007, 10, 20), chrome); l.position.y = top + .03 + i * .045; l.rotation.y = i % 2 ? Math.PI / 2 : 0; obj.add(l); }
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(.15, .016, 16, 48), chrome); ring.position.y = top + .29; obj.add(ring);
+  if (!TOY.kk) { const ring = new THREE.Mesh(new THREE.TorusGeometry(.15, .016, 16, 48), chrome); ring.position.y = top + .29; obj.add(ring); }
   Object.assign(TOY, { scene: sc, cam, obj }); };
 const toyShow = () => { if (!TOY.scene) toyBuild(); $('recfade').classList.add('on'); setTimeout(() => { TOY.on = true; TOY.t = 0; document.body.classList.add('rec-on'); keys.clear(); state.speed = 0; $('recfade').classList.remove('on'); $('toycap').classList.add('on');
     karenThink('vendtoy', { pri: 2, delay: 1.3 });
@@ -2214,7 +2220,7 @@ const loadB64 = async url => { const b64 = new TextDecoder().decode(await grab(u
   try {
     const voiceP = Promise.all([...VOICE.map(n => ['head_' + n, n]), ...STR_VOICE.map(n => ['str_' + n, 's_' + n]), ...SFX.map(n => ['sfx_' + n, 'x_' + n])].map(async ([f, n]) => { try { voiceRaw[n] = await grab(`audio/${f}.mp3`); } catch (e) { console.error(e); } }));
     const [kb, ob, sb, tp, tm, cb] = await Promise.all([loadB64('karen-model.txt'), loadB64('oni-model.txt'), loadB64('skull-model.txt'), loadB64('tree_pine-model.txt'), loadB64('tree_maple-model.txt'), loadB64('cat-model.txt')]);
-    loadSCBarrel(); loadDog(); loadChimp(); loadDeck(); loadArcade(); loadBench(); loadPriest(); loadVend(); loadBiz();
+    loadSCBarrel(); loadDog(); loadChimp(); loadDeck(); loadArcade(); loadBench(); loadPriest(); loadVend(); loadBiz(); loadKeyring();
     Promise.all(['crate', 'drum', 'car', 'hand'].map(n => loadB64('prop_' + n + '-model.txt'))).then(bs => Promise.all(bs.map(b => new Promise((res, rej) => loader.parse(b, '', res, rej))))).then(onProps).catch(e => console.error('props', e));
     loader.parse(cb, '', onCat, e => console.error('cat', e));
     loadB64('sammy-model.txt').then(b => loader.parse(b, '', onSammy, e => console.error('sammy', e)));
