@@ -20,6 +20,18 @@ canvas{display:block;touch-action:none}
 /* ---------- PROPULSION LAB interface: spec-sheet graphics on frosted glass ---------- */
 .glass{position:relative;background:linear-gradient(135deg,#ffffff2e,#ffffff0a 42%,#ffffff12),#0a081673;backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);
  border-radius:18px;box-shadow:inset 1px 1px 0 #ffffff59,inset -1px -1px 0 #ffffff14,0 10px 30px #05031a66}
+#invv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);width:min(560px,92vw);padding:18px 18px 16px;border-radius:22px;z-index:44;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;border:1px solid #ffffff30}
+#invv.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+#invv canvas{display:block;width:100%;aspect-ratio:1/1;max-height:52vh;border-radius:14px;background:radial-gradient(80% 70% at 50% 45%,#ffffff14,#00000000 70%)}
+#invv .x{position:absolute;top:12px;right:14px;width:30px;height:30px;border-radius:50%;border:1px solid #ffffff40;background:#ffffff14;color:#fff;font:500 14px Orbitron,sans-serif;cursor:pointer;z-index:2}
+#invv .tag{position:relative;margin-top:12px;padding:14px 18px 12px;color:#eaf4ff;font-family:Orbitron,sans-serif;animation:tagflick 3.2s steps(1) infinite}
+#invv .tag::before,#invv .tag::after{content:"";position:absolute;width:18px;height:18px;border-color:#fff;border-style:solid}
+#invv .tag::before{left:0;top:0;border-width:2px 0 0 2px}#invv .tag::after{right:0;bottom:0;border-width:0 2px 2px 0}
+#invv .tag i{display:flex;justify-content:space-between;font-style:normal;font-size:9px;font-weight:500;letter-spacing:.2em;opacity:.8;border-bottom:1px solid #ffffff55;padding-bottom:6px;margin-bottom:8px}
+#invv .tag b{display:block;font:500 26px/1.2 "DotGothic16",sans-serif;letter-spacing:.06em}
+#invv .tag strong{display:block;font-weight:900;font-size:15px;letter-spacing:.14em;margin-top:2px}
+#invv .tag span{display:block;margin-top:8px;font-size:10px;font-weight:500;letter-spacing:.08em;line-height:1.5;opacity:.82}
+@keyframes tagflick{0%,100%{opacity:1}47%{opacity:.86}48%{opacity:1}73%{opacity:.92}74%{opacity:1}}
 .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 60% at 0 0,#ffffff1f,transparent 60%)}
 .dot{font-family:"Orbitron","DotGothic16",monospace;font-weight:500;letter-spacing:.16em;text-transform:uppercase}
 .code{font:700 10px/1 "Orbitron","DotGothic16",monospace;letter-spacing:.08em;letter-spacing:.04em;color:var(--dim)}
@@ -872,6 +884,41 @@ const PLANTERS = [ // x, z, width, depth, height, tree, tree height, tree turn
   [-11.5, 4, 6, 3.4, .9, 'maple', 4.4, .4], [9.5, 6.5, 4.6, 4, 1.0, 'pine', 4.8, -.6], [-13.2, -3.5, 3.4, 5.2, .85, 'pine', 4.1, 2.2],
   [4.5, 14, 4.2, 2.6, .8, 'maple', 3.3, 1.3], [-1.5, -15.5, 5.4, 2.6, .9, 'pine', 3.9, .9], [15.5, 12.5, 3.2, 3.2, .8, 'maple', 3.1, -1.0], [-16, 8, 2.6, 2.6, .7, null],
 ];
+// ---------- street props in front of the painted shopfronts: sake crates and potted plants, real 3D so the facades stop reading flat ----------
+const woodTex = cv(128, 128, (g, w, h) => { g.fillStyle = '#d9c7a0'; g.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(${120 + Math.random() * 40 | 0},${90 + Math.random() * 30 | 0},50,${.08 + Math.random() * .12})`; g.lineWidth = 1 + Math.random() * 2; const y = Math.random() * h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * .3, y + rnd(-4, 4), w * .7, y + rnd(-4, 4), w, y + rnd(-3, 3)); g.stroke(); } });
+const crateWood = new THREE.MeshStandardMaterial({ map: woodTex, roughness: .78, color: 0xf2e6cc }), crateRed = new THREE.MeshStandardMaterial({ color: 0x7a2a1e, roughness: .55 });
+const bottleMat = new THREE.MeshPhysicalMaterial({ color: 0x2a1408, roughness: .15, metalness: 0, clearcoat: 1, transmission: .25, thickness: .02 }), capMat = new THREE.MeshStandardMaterial({ color: 0xc8b070, metalness: .8, roughness: .3 });
+const crateGeo = { slat: new THREE.BoxGeometry(1, 1, 1) };
+const makeCrate = (red = false) => { const g = new THREE.Group(), W = .44, D = .34, H = .3, m = red ? crateRed : crateWood, t = .016;
+  const box = (w, h, d, x, y, z, mat = m) => { const b = new THREE.Mesh(crateGeo.slat, mat); b.scale.set(w, h, d); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; g.add(b); };
+  box(W, .02, D, 0, .01, 0); /* floor */
+  for (const sy of [.055, .135, .215, .285]) { box(W, .045, t, 0, sy, D / 2 - t / 2); box(W, .045, t, 0, sy, -D / 2 + t / 2); box(t, .045, D, W / 2 - t / 2, sy, 0); box(t, .045, D, -W / 2 + t / 2, sy, 0); } /* slatted sides with gaps */
+  for (const cx of [-W / 2 + .012, W / 2 - .012]) for (const cz of [-D / 2 + .012, D / 2 - .012]) box(.024, H, .024, cx, H / 2, cz); /* corner posts */
+  box(t * .6, H * .8, D - .03, 0, H * .4, 0); box(W - .03, H * .8, t * .6, 0, H * .4, 0); /* dividers */
+  if (!red) for (let i = 0; i < 4; i++) { const bx = (i % 2 - .5) * W * .5, bz = ((i / 2 | 0) - .5) * D * .5; const b = new THREE.Mesh(new THREE.CylinderGeometry(.034, .036, .26, 12), bottleMat); b.position.set(bx, .15, bz); g.add(b);
+    const n = new THREE.Mesh(new THREE.CylinderGeometry(.013, .02, .07, 10), bottleMat); n.position.set(bx, .315, bz); g.add(n); const c = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .015, 10), capMat); c.position.set(bx, .355, bz); g.add(c); }
+  return g; };
+/* pots: glazed indigo, plain white, terracotta; plants: a leafy shrub or a clipped pine with cloud pads */
+const potMats = { indigo: new THREE.MeshPhysicalMaterial({ color: 0x1f2c48, roughness: .25, clearcoat: .8 }), white: new THREE.MeshStandardMaterial({ color: 0xd8d6d0, roughness: .5 }), terra: new THREE.MeshStandardMaterial({ color: 0x8a4a30, roughness: .85 }) };
+const pineMat = new THREE.MeshStandardMaterial({ color: 0x24462c, roughness: .9, flatShading: true }), barkMat = new THREE.MeshStandardMaterial({ color: 0x4a3828, roughness: 1 });
+const makePot = (kind = 'shrub', pot = 'terra', s = 1) => { const g = new THREE.Group(), r = .16 * s, h = .3 * s;
+  const p = new THREE.Mesh(new THREE.CylinderGeometry(r, r * .78, h, 20, 1, true), potMats[pot]); p.position.y = h / 2; p.castShadow = p.receiveShadow = true; g.add(p);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(r, .014 * s, 8, 24), potMats[pot]); rim.rotation.x = Math.PI / 2; rim.position.y = h; g.add(rim);
+  const soil = new THREE.Mesh(new THREE.CircleGeometry(r * .96, 20), soilMat); soil.rotation.x = -Math.PI / 2; soil.position.y = h * .92; g.add(soil);
+  if (kind === 'shrub') { for (let i = 0; i < 9; i++) { const l = new THREE.Mesh(leafGeo, leafMat); const a = i / 9 * Math.PI * 2; l.position.set(Math.cos(a) * r * .35, h * .9, Math.sin(a) * r * .35); l.rotation.set(rnd(-.35, .35), a, rnd(-.25, .25)); l.scale.setScalar(s * rnd(.75, 1.15)); l.castShadow = true; g.add(l); }
+    for (let i = 0; i < 4; i++) { const l = new THREE.Mesh(leafGeo, leafMat); l.position.set(rnd(-.05, .05) * s, h * .9 + .22 * s, rnd(-.05, .05) * s); l.rotation.y = rnd(0, 3); l.scale.setScalar(s * rnd(.8, 1.1)); g.add(l); } }
+  else { /* a clipped pine: crooked trunk, flat cloud pads */ const tr = new THREE.Mesh(new THREE.CylinderGeometry(.018 * s, .034 * s, .62 * s, 7), barkMat); tr.position.set(.02 * s, h + .29 * s, 0); tr.rotation.z = .22; g.add(tr);
+    [[-.08, .48, .02, .17], [.12, .62, -.03, .15], [-.02, .8, .04, .13], [.1, .4, .06, .11]].forEach(([x, y, z, rr]) => { const pad = new THREE.Mesh(new THREE.IcosahedronGeometry(rr * s, 1), pineMat); pad.scale.set(1.25, .42, 1); pad.position.set(x * s, h + y * s, z * s); pad.castShadow = true; g.add(pad); }); }
+  return g; };
+/* lay them along a facade's foot: u is the position across the painted texture, d how far out from the wall */
+const propsAt = (fx, fz, ry, w, u0, items) => { const ax = new THREE.Vector3(Math.cos(ry), 0, -Math.sin(ry)), nrm = new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry));
+  for (const it of items) { const lx = -w / 2 + (it.u - u0) / (1 - u0) * w, o = it.o || new THREE.Group(); o.position.set(fx, 0, fz).addScaledVector(ax, lx).addScaledVector(nrm, it.d || .3); o.rotation.y = ry + (it.r || 0); scene.add(o); } };
+const crateStack = (cols, rows, red = false) => { const g = new THREE.Group(); for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) { const k = makeCrate(red && r === 0 && c === 0); k.position.set((c - (cols - 1) / 2) * .46, r * .305, rnd(-.01, .01)); k.rotation.y = rnd(-.04, .04); g.add(k); } return g; };
+{ const items = () => [{ u: .115, o: crateStack(2, 1), d: .3 }, { u: .268, o: makePot('shrub', 'terra', .9), d: .28 }, { u: .29, o: makePot('pine', 'indigo', 1.1), d: .3, r: .6 }, { u: .302, o: makePot('shrub', 'white', 1.25), d: .34 },
+    { u: .56, o: crateStack(2, 2), d: .3 }, { u: .705, o: crateStack(1, 2), d: .3 }, { u: .737, o: crateStack(1, 1, true), d: .3 }, { u: .82, o: makePot('pine', 'terra', 1), d: .3 }, { u: .97, o: makePot('shrub', 'indigo', 1.1), d: .3 }];
+  propsAt(-9, 20.94, Math.PI, 13, 0, items()); propsAt(13.9, 20.94, Math.PI, 5.8, .36, items().filter(it => it.u > .4)); }
+/* and one by the bench outside Found Sound */
+{ const p = makePot('shrub', 'indigo', 1.3); p.position.set(22.35, 0, 20.62); scene.add(p); solid(22.35, 20.62, .45, .45); const p2 = makePot('pine', 'terra', 1.05); p2.position.set(22.75, 0, 20.66); p2.rotation.y = 1.2; scene.add(p2); }
 const treeSpots = [];
 PLANTERS.forEach(([x, z, w, d, h, tree, th, tr], pi) => {
   // faceted rock walls: a subdivided box with its sides pushed in and out
@@ -1119,12 +1166,38 @@ const INV_ICON = { chip: '<svg viewBox="0 0 40 40"><rect x="9" y="9" width="22" 
 INV.add = it => { if (INV.items.some(x => x.id === it.id)) return; INV.items.push(it); INV.render(it.id); const p = $('invp'); p.classList.remove('new'); void p.offsetWidth; p.classList.add('new'); };
 INV.has = id => INV.items.some(x => x.id === id);
 INV.render = (selId = INV.sel) => { const g = $('invgrid'); g.innerHTML = ''; for (let i = 0; i < INV.max; i++) { const it = INV.items[i], b = document.createElement('button'); b.className = 'slot' + (it ? ' full' : ''); b.tabIndex = it ? 0 : -1;
-    if (it) { b.style.setProperty('--ic', it.col); b.style.color = it.col; b.innerHTML = INV_ICON[it.icon] || INV_ICON.chip; b.setAttribute('aria-label', it.name); b.onclick = () => { INV.sel = it.id; INV.render(); renderer.domElement.focus(); }; if (it.id === selId) b.classList.add('sel'); } else b.setAttribute('aria-hidden', 'true');
+    if (it) { b.style.setProperty('--ic', it.col); b.style.color = it.col; b.innerHTML = INV_ICON[it.icon] || INV_ICON.chip; b.setAttribute('aria-label', it.name); b.onclick = () => { INV.sel = it.id; INV.render(); invView(it); }; if (it.id === selId) b.classList.add('sel'); } else b.setAttribute('aria-hidden', 'true');
     g.appendChild(b); }
   const cur = INV.items.find(x => x.id === selId) || INV.items[INV.items.length - 1]; INV.sel = cur ? cur.id : null;
   $('invinfo').innerHTML = cur ? `<b>${cur.name}</b><span>${cur.desc}</span>` : '<b>Empty handed</b><span>Things Karen picks up are kept here.</span>';
   $('invn').textContent = `${INV.items.length} / ${INV.max}`; $('invc').textContent = INV.items.length ? '· ' + INV.items.length : ''; };
 window.INV = INV;
+/* the item viewer: a glass panel with the item turning in 3D above a tactical tag, Japanese over English */
+const INVV = { on: false, r: null, scene: null, cam: null, holder: null, t: 0 };
+const JP_COL = { cyan: 'シアン', magenta: 'マゼンタ', yellow: 'イエロー', orange: 'オレンジ', violet: 'バイオレット' };
+const invJp = it => it.id === 'keyring' ? 'キーキーオーキー' : it.id === 'bag' ? '見知らぬ男の袋' : it.id.startsWith('chip_') ? 'データチップ・' + (JP_COL[it.id.slice(5)] || 'カラー') : it.name;
+const invModel = it => { const g = new THREE.Group();
+  if (it.id === 'keyring' && TOY.kk) { const c = TOY.kk.clone(true); c.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(c), k = 1.5 / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3()); c.scale.multiplyScalar(k); c.position.set(-ctr.x * k, -ctr.y * k, -ctr.z * k); g.add(c); }
+  else if (it.id.startsWith('chip_')) { const col = new THREE.Color(it.col); const b = new THREE.Mesh(new THREE.BoxGeometry(.8, .25, 1.2), new THREE.MeshStandardMaterial({ color: 0x1a1d26, metalness: .9, roughness: .25, emissive: col, emissiveIntensity: .35 }));
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(.85, .06, .3), new THREE.MeshBasicMaterial({ color: col, toneMapped: false })); strip.position.set(0, .1, .25); b.add(strip);
+    const pins = new THREE.Mesh(new THREE.BoxGeometry(.6, .1, .15), new THREE.MeshStandardMaterial({ color: 0xc9a24f, metalness: 1, roughness: .3 })); pins.position.set(0, 0, -.65); b.add(pins); b.rotation.x = .5; g.add(b); }
+  else if (it.id === 'bag') { const film = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .12, transmission: .9, thickness: .05, transparent: true, opacity: .5, clearcoat: 1 })); film.scale.set(.75, .34, .55); g.add(film);
+    const inner = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: 0xff4fd8, toneMapped: false })); inner.scale.set(.38, .16, .3); g.add(inner);
+    const knot = new THREE.Mesh(new THREE.TorusGeometry(.08, .03, 8, 16), film.material); knot.position.set(.72, .05, 0); g.add(knot); }
+  else { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.5, 1), new THREE.MeshStandardMaterial({ color: it.col || 0xffffff, metalness: .6, roughness: .3, flatShading: true })); g.add(m); }
+  return g; };
+const invvBuild = () => { const d = document.createElement('div'); d.id = 'invv'; d.className = 'glass'; d.innerHTML = '<button class="x" aria-label="Close">✕</button><canvas></canvas><div class="tag"><i><span>ITEM // 持ち物</span><span id="invvn">01</span></i><b id="invvj"></b><strong id="invve"></strong><span id="invvd"></span></div>';
+  document.body.appendChild(d); d.querySelector('.x').onclick = () => invClose(); d.addEventListener('pointerdown', e => e.stopPropagation());
+  const cvs = d.querySelector('canvas'), r = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
+  const sc = new THREE.Scene(); sc.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture;
+  const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(2, 3, 3); sc.add(key); const rim = new THREE.DirectionalLight(0x9fd8ff, 1.6); rim.position.set(-3, 1, -2); sc.add(rim); const rim2 = new THREE.DirectionalLight(0xff6ad8, 1.0); rim2.position.set(3, -1, -2); sc.add(rim2);
+  const cam = new THREE.PerspectiveCamera(30, 1, .05, 50); cam.position.set(0, .1, 3.4); cam.lookAt(0, 0, 0); const holder = new THREE.Group(); sc.add(holder); Object.assign(INVV, { r, scene: sc, cam, holder, el: d, cvs }); };
+const invView = it => { if (!$('invv')) invvBuild(); INVV.holder.clear(); INVV.holder.add(invModel(it)); INVV.t = 0;
+  $('invvj').textContent = invJp(it); $('invve').textContent = it.name.toUpperCase(); $('invvd').textContent = it.desc; $('invvn').textContent = String(INV.items.indexOf(it) + 1).padStart(2, '0') + ' / ' + String(INV.max).padStart(2, '0');
+  INVV.on = true; INVV.el.classList.add('on'); keys.clear(); };
+const invClose = () => { if (!INVV.on) return; INVV.on = false; INVV.el.classList.remove('on'); renderer.domElement.focus(); };
+const invvTick = dt => { if (!INVV.on) return; INVV.t += dt; const w = INVV.cvs.clientWidth, h = INVV.cvs.clientHeight; if (w && (INVV.cvs.width !== Math.round(w * INVV.r.getPixelRatio()))) { INVV.r.setSize(w, h, false); INVV.cam.aspect = w / h; INVV.cam.updateProjectionMatrix(); }
+  INVV.holder.rotation.y += dt * .55; INVV.holder.position.y = Math.sin(INVV.t * 1.2) * .03; INVV.r.render(INVV.scene, INVV.cam); };
 const unlockDance = m => { if (!m || unlocked.has(m.id)) return; unlocked.add(m.id);
   if (m.trip) INV.add({ id: 'bag', name: "The Stranger's bag", icon: 'bag', col: '#ff4fd8', desc: 'Small, plastic, glowing faintly. Opened once. Unlocked the Float.' });
   else if (m.dance) { const hx = '#' + m.col.toString(16).padStart(6, '0'); INV.add({ id: 'chip_' + m.colName, name: `Data chip · ${m.colName[0].toUpperCase() + m.colName.slice(1)}`, icon: 'chip', col: hx, desc: `Holds a dance. Unlocked ${m.label} (key ${m.key}).` }); } const el = document.querySelector(`.k[data-k="${m.key}"]`); el && el.classList.remove('locked');
@@ -1196,7 +1269,7 @@ const catTarget = () => { for (let k = 0; k < 12; k++) { cat.target.set(rnd(-14,
 let voGap = 0, catVoUntil = 0; const vNow = () => performance.now() / 1000;
 const voBusy = me => !!((me !== 'biz' && bizSrc) || (me !== 'karen' && karSrc) || (me !== 'head' && voiceSrc) || (me !== 'sammy' && samSrc) || (me !== 'stranger' && strSrc) || (me !== 'cat' && vNow() < catVoUntil) || vNow() < voGap || cineOn);
 const voEnded = () => { voGap = vNow() + .45; };
-const catSay = () => { if (voBusy('cat')) return false; if (!cat.bag.length) { cat.bag = shuffle([...QUIPS.keys()]); } const i = cat.bag.pop(); document.querySelector('#say b').textContent = '猫 CAT'; $('sayt').textContent = QUIPS[i]; $('say').classList.add('on'); cat.sayT = 3.2;
+const catSay = () => { if (voBusy('cat')) return false; if (!cat.bag.length) { cat.bag = shuffle([...QUIPS.keys()]); } const i = cat.bag.pop(); catStamp(CAT_JP[i], QUIPS[i], Math.max(2.8, (voiceBuf['x_cat_' + (i + 1)]?.duration || 2.4) + .9), false);
   if (voiceBuf['x_cat_' + (i + 1)]) { const at = cat.g.position.clone(); at.y += .3; playSfx('cat_' + (i + 1), at, 1, .5, [1, 9]); catVoUntil = vNow() + voiceBuf['x_cat_' + (i + 1)].duration; voGap = catVoUntil + .45; karHold(voiceBuf['x_cat_' + (i + 1)].duration + .3); if (Math.random() < .5) karenThink('catbump', { pri: 0, wait: 6 }); } };
 const kickDog = (m, fwdV) => { if (!dog.ready) return false; tmp.subVectors(dog.g.position, player.position); tmp.y = 0; const d = tmp.length();
   if (d > m.reach + .45 || d < .01 || tmp.normalize().dot(fwdV) < .35) return false;
@@ -1214,14 +1287,27 @@ const loadDog = () => loadB64('dog-model.txt').then(b => loader.parse(b, '', glt
   s.time = best.t; s.paused = true; dog.sitHold = best.t; dog.cur = s; dog.mixer.update(0); dog.ready = true;
 }, e => console.error('dog', e))).catch(e => console.error('dog', e));
 const dogPlay = (n, f = .3) => { const a = dog.act[n]; if (!a || dog.cur === a) return; a.reset(); a.paused = false; a.play(); if (n === 'sit') { a.time = dog.sitT ?? a.time; } a.crossFadeFrom(dog.cur, f, false); dog.cur = a; };
+/* Monkey Dog: some of the time on the counter, some of the time out front, pacing the pavement or sitting by the door */
+const DOG_HOME = new THREE.Vector3(SHOP.x0 + .45, 1.0, SHOP.z0 + (SHOP.z1 - SHOP.z0) / 2 + 1.87), DOG_OUT = { x0: 17.4, x1: 20.1, z: 19.75 };
+dog.mode = 'counter'; dog.modeT = rnd(20, 35); dog.goal = DOG_OUT.x1; dog.restT = 0;
+const dogSit = () => { const s = dog.act.sit; s.reset(); s.play(); s.paused = true; s.time = dog.sitHold ?? s.time; if (dog.cur && dog.cur !== s) s.crossFadeFrom(dog.cur, .5, false); dog.cur = s; };
+const dogSwap = () => { const away = player.position.distanceTo(DOG_HOME) > 7 && Math.hypot(player.position.x - (DOG_OUT.x0 + DOG_OUT.x1) / 2, player.position.z - DOG_OUT.z) > 6; if (!away) { dog.modeT = 4; return; } /* only moves when nobody's watching */
+  if (dog.mode === 'counter') { dog.mode = 'outside'; dog.g.position.set(rnd(DOG_OUT.x0, DOG_OUT.x1), 0, DOG_OUT.z); dog.state = 'walk'; dog.goal = Math.random() < .5 ? DOG_OUT.x0 : DOG_OUT.x1; dogPlay('walk', .2); dog.modeT = rnd(30, 50); }
+  else { dog.mode = 'counter'; dog.g.position.copy(DOG_HOME); dog.yaw = Math.PI / 2; dog.state = 'sit'; dogSit(); dog.modeT = rnd(25, 45); } };
 function updateDog(dt) {
   if (!dog.ready) return; dog.mixer.update(dt); dog.t += dt;
-  const P = dog.g.position, dx = player.position.x - P.x, dz = player.position.z - P.z, d = Math.hypot(dx, dz), near = inShop(player.position) && d < 3.4;
-  if (near && dog.state === 'sit') { dog.state = 'snarl'; dog.t = 0; dog.growlT = .15; dogPlay('idle', .25); }
+  const P = dog.g.position, dx = player.position.x - P.x, dz = player.position.z - P.z, d = Math.hypot(dx, dz), out = dog.mode === 'outside';
+  const near = out ? !inShop(player.position) && d < 2.6 : inShop(player.position) && d < 3.4;
+  if (dog.state !== 'snarl') { dog.modeT -= dt; if (dog.modeT <= 0) dogSwap(); }
+  if (near && dog.state !== 'snarl') { dog.state = 'snarl'; dog.t = 0; dog.growlT = .15; dogPlay('idle', .25); }
   if (dog.state === 'snarl') {
-    dog.calm = near ? 0 : dog.calm + dt; if (dog.calm > 2.2) { dog.state = 'sit'; dog.t = 0; const s = dog.act.sit; s.reset(); s.play(); s.paused = true; s.time = dog.sitHold ?? s.time; s.crossFadeFrom(dog.cur, .5, false); dog.cur = s; }
+    dog.calm = near ? 0 : dog.calm + dt; if (dog.calm > 2.2) { dog.t = 0; if (out) { dog.state = 'rest'; dog.restT = rnd(1.5, 3); dogPlay('wag', .4); } else { dog.state = 'sit'; dogSit(); } }
     dog.growlT -= dt; if (dog.growlT <= 0 && near && dog.voiced < dog.allow) { dog.voiced++; const at = P.clone(); at.y += .2; const bark = Math.random() < .3; playSfx(bark ? 'dog_bark' : 'dog_growl_' + (1 + (Math.random() * 3 | 0)), at, rnd(.95, 1.08), 1, [.5, 6]); dog.lunge = bark ? 1 : .6; dog.growlT = rnd(1.6, 2.8); }
     const want = Math.atan2(dx, dz); let dy = want - dog.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); dog.yaw += dy * Math.min(1, dt * 6); }
+  else if (out && dog.state === 'walk') { /* pacing the shopfront */ const dir = Math.sign(dog.goal - P.x); P.x += dir * .55 * dt; const want = dir > 0 ? Math.PI / 2 : -Math.PI / 2; let dy = want - dog.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); dog.yaw += dy * Math.min(1, dt * 5);
+    if ((dir > 0 && P.x >= dog.goal) || (dir < 0 && P.x <= dog.goal) || dir === 0) { const r = Math.random(); dog.goal = dog.goal === DOG_OUT.x0 ? DOG_OUT.x1 : DOG_OUT.x0;
+      if (r < .45) { dog.state = 'rest'; dog.restT = rnd(4, 9); dogSit(); dog.yaw = 0; } else if (r < .7) { dog.state = 'rest'; dog.restT = rnd(2, 4); dogPlay(Math.random() < .5 ? 'wag' : 'idle', .35); } } }
+  else if (out && dog.state === 'rest') { dog.restT -= dt; const want = 0; let dy = want - dog.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); dog.yaw += dy * Math.min(1, dt * 3); if (dog.restT <= 0) { dog.state = 'walk'; dogPlay('walk', .3); } }
   // the snarl: a hunched lean, a lunge on each bark, a tremble while growling
   dog.lunge = Math.max(0, dog.lunge - dt * 2.6); const L = dog.lunge * dog.lunge, sn = dog.state === 'snarl' ? 1 : 0, tr = sn * (.5 + L) * .004;
   dog.m.position.z = L * .07 + Math.sin(dog.t * 47) * tr; dog.m.position.x = Math.cos(dog.t * 53) * tr; dog.m.rotation.x = sn * (.12 + L * .1);
@@ -1795,7 +1881,7 @@ addEventListener('resize', () => { if (!gal.built) return; gal.cam.aspect = inne
 const POV_QUIPS = ["Nice kick. You've biohacked us both. Happy now?", "Welcome to ankle height. Everything smells of feet and regret.", "Congratulations. You kicked a cat into a firmware update.",
   "You've got my eyes now. I've got your terrible taste in trainers.", "Twenty seconds as a cat. Knock something off a table. It's tradition."];
 const POV_LEN = 20; const pov = { t: 0, bag: [], next: 0, mix: 0 };
-const povSay = () => { if (voBusy('cat')) return false; if (!pov.bag.length) pov.bag = shuffle([...POV_QUIPS.keys()]); const i = pov.bag.pop(); document.querySelector('#say b').textContent = '猫 CAT'; $('sayt').textContent = POV_QUIPS[i]; $('say').classList.add('on'); cat.sayT = 4.6;
+const povSay = () => { if (voBusy('cat')) return false; if (!pov.bag.length) pov.bag = shuffle([...POV_QUIPS.keys()]); const i = pov.bag.pop(); catStamp(CATPOV_JP[i], POV_QUIPS[i], Math.max(3.6, (voiceBuf['x_catpov_' + (i + 1)]?.duration || 3.2) + 1), true);
   if (voiceBuf['x_catpov_' + (i + 1)]) { playSfx('catpov_' + (i + 1), camera.position, 1, .8); catVoUntil = vNow() + voiceBuf['x_catpov_' + (i + 1)].duration; voGap = catVoUntil + .45; } karHold(voiceBuf['x_catpov_' + (i + 1)].duration + .4); };
 const kickCat = (m, fwdV) => { if (!m.low || !cat.ready || pov.t > 0) return false; tmp.subVectors(cat.g.position, player.position); tmp.y = 0; const d = tmp.length();
   if (d > m.reach + .3 || d < .01 || tmp.normalize().dot(fwdV) < .3) return false;
@@ -1874,21 +1960,35 @@ const loadBiz = () => loadB64('biz-model.txt').then(b => loader.parse(b, '', g =
 }, e => console.error('biz', e))).catch(e => console.error('biz', e));
 const bizPlay = (n, f = .4) => { const a = BIZ.act[n]; if (!a || BIZ.cur === a) return; a.reset(); a.play(); if (BIZ.cur) a.crossFadeFrom(BIZ.cur, f, false); BIZ.cur = a; };
 /* the subtitle: a tactical stamp floating beside his head, Japanese over English, crackling like the edge-of-the-world walls */
-const bizSubTex = (jp, en) => { const c = document.createElement('canvas'); c.width = 1600; c.height = 520; const x = c.getContext('2d'); x.strokeStyle = x.fillStyle = '#fff'; x.lineWidth = 8;
+const bizSubTex = (jp, en, hl = 'TRANSMISSION // 指令', hr = 'SUBJECT 07 · 会社員', fl = 'UNSOLICITED ADVICE', fr = '無料 · FREE OF CHARGE') => { const c = document.createElement('canvas'); c.width = 1600; c.height = 520; const x = c.getContext('2d'); x.strokeStyle = x.fillStyle = '#fff'; x.lineWidth = 8;
   const cb = (a, b, sx, sy) => { x.beginPath(); x.moveTo(a + sx * 70, b); x.lineTo(a, b); x.lineTo(a, b + sy * 70); x.stroke(); }; cb(30, 30, 1, 1); cb(1570, 30, -1, 1); cb(30, 490, 1, -1); cb(1570, 490, -1, -1);
-  x.font = '500 28px Orbitron, sans-serif'; x.textAlign = 'left'; x.fillText('TRANSMISSION // 指令', 70, 82); x.textAlign = 'right'; x.fillText('SUBJECT 07 · 会社員', 1530, 82); x.lineWidth = 3; x.strokeRect(60, 108, 1480, 2);
+  x.font = '500 28px Orbitron, sans-serif'; x.textAlign = 'left'; x.fillText(hl, 70, 82); x.textAlign = 'right'; x.fillText(hr, 1530, 82); x.lineWidth = 3; x.strokeRect(60, 108, 1480, 2);
   x.textAlign = 'center'; x.textBaseline = 'middle'; let fs = 96; x.font = `500 ${fs}px "DotGothic16", sans-serif`; while (x.measureText(jp).width > 1440 && fs > 48) { fs -= 4; x.font = `500 ${fs}px "DotGothic16", sans-serif`; } x.fillText(jp, 800, 230);
   fs = 62; x.font = `900 ${fs}px Orbitron, sans-serif`; while (x.measureText(en).width > 1440 && fs > 30) { fs -= 2; x.font = `900 ${fs}px Orbitron, sans-serif`; } x.fillText(en, 800, 360);
-  x.font = '500 24px Orbitron, sans-serif'; x.textAlign = 'left'; x.fillText('UNSOLICITED ADVICE', 70, 452); x.textAlign = 'right'; x.fillText('無料 · FREE OF CHARGE', 1530, 452);
+  x.font = '500 24px Orbitron, sans-serif'; x.textAlign = 'left'; x.fillText(fl, 70, 452); x.textAlign = 'right'; x.fillText(fr, 1530, 452);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
-const bizSubBuild = () => { const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, fog: false, blending: THREE.AdditiveBlending, uniforms: { map: { value: null }, time: { value: 0 }, a: { value: 0 } },
+const stampMesh = (w, h) => { const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, fog: false, blending: THREE.AdditiveBlending, uniforms: { map: { value: null }, time: { value: 0 }, a: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
     fragmentShader: `uniform sampler2D map; uniform float time, a; varying vec2 vUv; float h(float n){ return fract(sin(n) * 43758.5453); }
       void main(){ float band = floor(vUv.y * 34.0), tick = floor(time * 18.0); float jit = (h(band + tick * 7.1) - .5) * .02 * step(.84, h(band * 3.3 + tick));
         vec4 c = texture2D(map, vUv + vec2(jit, 0.)); float flick = .78 + .22 * h(tick * 1.7); float scan = .82 + .18 * sin(vUv.y * 520.0 - time * 30.0);
         float crack = step(.968, h(floor(vUv.x * 110.0) + floor(vUv.y * 28.0) * 31.0 + tick * 3.0)) * .55; float v = c.a * (flick * scan + crack);
         gl_FragColor = vec4(vec3(.88, .95, 1.) * v * 1.25 * a, v * a); }` });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(2.7, .88), mat); m.renderOrder = 30; m.visible = false; scene.add(m); BIZ.sub = m; };
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.renderOrder = 30; m.visible = false; scene.add(m); return m; };
+const bizSubBuild = () => { BIZ.sub = stampMesh(2.7, .88); };
+/* the cat's lines get the same stamp, beside its head (or hanging in front of you in cat view) */
+const CAT_JP = ['気をつけろ。残り八つの命、保証なし。', '私をすり抜けるとは、大胆ね。', '私はクロームよ。指紋がついたじゃない。', '私が減速帯に見える？', '衝突を記録。恨みも保存。', '失礼ね。ミステリアスにしてたのに。', '回り道しなさい。広場は四十メートルあるのよ。', '素敵。磨き直しが必要だわ。',
+  '廃車プレス機の方がまだ優しかった。', 'もっと小さな理由でテーブルから物を落とすわ。', '気をつけて。二進法で噛むわよ。', 'ラーメンと悪い決断の匂いがする。', '喉を鳴らしたいけど、まだ早いわ。', 'スキャン中。やっぱり感心しない。', '先にいたのは私。いつだって私が先。', 'ええ、引っかくわ。個人的じゃない。たぶん。',
+  '失礼ね。九回目の再起動中なのよ。', '撫でたら指一本。ぶつかったら二本。', '行きなさい。「人間」ファイルに入れておくわ。', 'ストライク・ワン。猫に三回目はない。'];
+const CATPOV_JP = ['見事なキック。二人ともバイオハックされたわ。満足？', '足首の高さへようこそ。足と後悔の匂いしかしない。', 'おめでとう。猫をファームウェア更新に蹴り込んだわね。', 'あなたは私の目を、私はあなたのダサいスニーカーの趣味を。', '二十秒だけ猫。何かテーブルから落としなさい。伝統よ。'];
+const CATSUB = { m: null, t: -1, dur: 0, pov: false };
+const catStamp = (jp, en, dur, isPov) => { if (!CATSUB.m) CATSUB.m = stampMesh(1.9, .62); const u = CATSUB.m.material.uniforms; if (u.map.value) u.map.value.dispose();
+  u.map.value = bizSubTex(jp, en.toUpperCase(), isPov ? 'BIOHACK // 生体改造' : 'UNIT C4T · 猫', isPov ? 'FELINE OS v9 · 猫' : 'CHROME FELINE · 金属猫', isPov ? 'FIRMWARE OVERRIDE' : 'COLLISION LOGGED', isPov ? '残り二十秒' : '恨み保存済');
+  CATSUB.t = 0; CATSUB.dur = dur; CATSUB.pov = isPov; CATSUB.m.visible = true; };
+const catStampTick = dt => { if (!CATSUB.m || CATSUB.t < 0) return; CATSUB.t += dt; const t = CATSUB.t, a = t < .15 ? t / .15 : t > CATSUB.dur ? Math.max(0, 1 - (t - CATSUB.dur) / .4) : 1, m = CATSUB.m;
+  if (CATSUB.pov) { const f = new THREE.Vector3(); camera.getWorldDirection(f); m.position.copy(camera.position).addScaledVector(f, 2.2); m.position.y += .55; m.scale.setScalar(.9); }
+  else { const P = cat.g.position, head = new THREE.Vector3(P.x, .45, P.z), right = new THREE.Vector3().subVectors(head, camera.position).cross(camera.up).normalize(); m.position.copy(head).addScaledVector(right, 1.1); m.position.y += .5; m.scale.setScalar(1); }
+  m.quaternion.copy(camera.quaternion); m.material.uniforms.a.value = a; m.material.uniforms.time.value = t; if (t > CATSUB.dur + .45) { CATSUB.t = -1; m.visible = false; } };
 const bizShout = () => { if (!BIZ.ready || voBusy('biz') || !ac || muted) return false; if (!BIZ.bag.length) BIZ.bag = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); const i = BIZ.bag.pop();
   const raw = BIZ.raw && BIZ.raw[i]; if (!raw && !BIZ.buf[i]) return false;
   const go = b => { BIZ.buf[i] = b; const src = ac.createBufferSource(); src.buffer = b; const g = ac.createGain(); g.gain.value = .9; const pn = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 2.5, rolloffFactor: 1.1, maxDistance: 40 });
@@ -2986,6 +3086,7 @@ addEventListener('keydown', e => {
   if (ARC.on) { if (k === 'escape') closeArcade(); return; }
   if (REC.on) { if (k === 'e' || k === 'escape' || k === ' ') setRec(false); return; }
   if (PLQ.on) { if (k === 'e' || k === 'escape' || k === ' ') setPlq(false); return; }
+  if (INVV.on) { if (k === 'escape' || k === 'i' || k === 'e') invClose(); return; }
   if (TOY.on) { if (k === 'e' || k === 'escape' || k === ' ' || k === 'enter') toyEnd(); return; }
   if (VEND.on) { if (k === 'escape' || k === 'e') setVend(false); else if (/^[0-9]$/.test(k)) vkpPress(k); else if (k === 'enter' || k === '#') vkpPress('#'); else if (k === 'backspace' || k === '*' || k === 'delete') vkpPress('*'); return; }
   if (gal.on) { keys.add(k); if (k === 'escape') closeGallery(); else if (k === ' ' || k === 'j' || k === 'enter') { if (gal.state === 'clear' && gal.t > 1) closeGallery(); else galFire(); } return; }
@@ -3200,7 +3301,7 @@ function update(dt) {
   updateTrip(dt);
   updatePov(dt);
   updateSCBarrel(dt);
-  updateDog(dt); updateChimp(dt); updateBiz(dt);
+  updateDog(dt); updateChimp(dt); updateBiz(dt); catStampTick(dt);
   updateCat(dt); updateWraith(dt); updateSammy(dt); updatePriest(dt);
   updateMusicMix(dt);
   updateShards(dt, [[player.position, state.speed], [npc.g.position, npc.speed]]);
@@ -3225,7 +3326,7 @@ function update(dt) {
     shopMix += ((inside ? 1 : 0) - shopMix) * Math.min(1, dt * 3); const L = golden ? LOOK.gold : LOOK.night; hemi.intensity = L.hemi[2] * (1 - .6 * shopMix); sun.intensity = L.sun[1] * (1 - .75 * shopMix); rimLight.intensity = .55 * (1 - .8 * shopMix); }
   shopTick.forEach(f => f(performance.now() / 1000));
   if (shake > 0) { shake -= dt; camera.position.x += rnd(-1, 1) * shake * .4; camera.position.y += rnd(-1, 1) * shake * .4; }
-  camera.lookAt(focus); recCamera(); plqUpdate(dt); vendCamera(dt); vendUpdate(dt); toyUpdate(dt); if (window.__camOverride) { const o = window.__camOverride; camera.position.set(o[0], o[1], o[2]); camera.up.set(0, 0, -1); camera.lookAt(o[3], o[4], o[5]); }
+  camera.lookAt(focus); recCamera(); plqUpdate(dt); vendCamera(dt); vendUpdate(dt); toyUpdate(dt); if (window.__camOverride) { const o = window.__camOverride; camera.position.set(o[0], o[1], o[2]); camera.up.set(0, o[1] > 20 ? 0 : 1, o[1] > 20 ? -1 : 0); camera.lookAt(o[3], o[4], o[5]); }
   if (DECK.rec) DECK.rec.rotation.y -= dt * 3.49; // 33⅓ rpm
   sun.position.set(player.position.x + sunOff.x, sunOff.y, player.position.z + sunOff.z); sun.target.position.copy(player.position);
   if (sunDisc.visible) sunDisc.position.copy(camera.position).addScaledVector(sunOff.clone().normalize(), 180);
@@ -3233,7 +3334,7 @@ function update(dt) {
 }
 
 const clock = new THREE.Clock();
-renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 1 / 20); if (ARC.on) return; if (gal.on) { if (gal.built) { updateGallery(dt); gal.composer.render(dt); } else { trip.enabled = true; trip.uniforms.amt.value = 1.4; trip.uniforms.time.value = performance.now() / 1000 * 3; composer.render(dt); } return; } /* loading: the barrel's trip loops until the simulation is ready */ update(dt); karenUpdate(dt);
+renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 1 / 20); if (ARC.on) return; if (INVV.on) { invvTick(dt); return; } /* the world holds still behind the glass while an item is inspected */ if (gal.on) { if (gal.built) { updateGallery(dt); gal.composer.render(dt); } else { trip.enabled = true; trip.uniforms.amt.value = 1.4; trip.uniforms.time.value = performance.now() / 1000 * 3; composer.render(dt); } return; } /* loading: the barrel's trip loops until the simulation is ready */ update(dt); karenUpdate(dt);
   mosh.enabled = false; composer.render(dt); if (TOY.on) renderer.render(TOY.scene, TOY.cam); }); // the glitch now lives on the Head alone
 camera.position.set(0, 3, -6); camera.lookAt(0, 1, 0);
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
@@ -3243,7 +3344,7 @@ const hot = window.claude?.hot;
 hot?.snapshot(() => ({ x: player.position.x, z: player.position.z, yaw: state.yaw, cam }));
 const restore = d => { if (d && typeof d.x === 'number') { player.position.set(d.x, 0, d.z); state.yaw = d.yaw || 0; if (d.cam) Object.assign(cam, d.cam); } };
 hot ? hot.ready(restore) : restore(hot?.data);
-window.__k = { BIZ, bizShout, solids, waterAt, VEND, setVend, vkpPress, TOY, toyEnd, head, chimp, WALL, wallHit, wallSeen, PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
+window.__k = { catStamp, CATSUB, cat, dog, dogSwap, INVV, invView, BIZ, bizShout, solids, waterAt, VEND, setVend, vkpPress, TOY, toyEnd, head, chimp, WALL, wallHit, wallSeen, PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
 }
 </script>
 </body></html>
