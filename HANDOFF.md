@@ -116,7 +116,7 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
   - Rocks shatter properly, and almost all of them break with one shot.
   - The bridge screens show spinning RGB DNA helixes, the crew links are particle streams, and Paul's sound effects are wired in.
 - **Stage 3:** one-axis rotation, a slot indicator showing where each piece goes, a magnet pull, a lock animation and the inventory chime. All parked for now.
-- **Cat view:** flickers between normal and wireframe throughout, and leaps through a standing neon 10. Wireframe flickers use the hologram energy-field pops.
+- **Cat:** in the normal world the cat alone flashes into wireframe for a moment every 16 to 24 s. Kick it and you see through its eyes: the whole world is steady wireframe (Karen left standing where she kicked) until the 20 s are up, and the view leaps through a standing neon 10. The switches use the hologram energy-field pops.
 - **Head:** stays dead and plays the new cinematic when beaten.
 - **Wraith:** switched off (`WRAITH_ON = false`). The rewind effect only ever came from him.
 - **Rooftop bar:**
