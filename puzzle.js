@@ -28,6 +28,9 @@ const CSS = `body.pz-on>*:not(#pz):not(canvas):not(script):not(style){visibility
 #pz .tag{position:absolute;transform:translate(-50%,-140%);padding:6px 10px;border-radius:8px;background:#2a0a1ccc;border:1px solid #ff8fc8;font-size:10px;letter-spacing:.14em;white-space:nowrap;display:none}#pz .tag u{display:block;text-decoration:none;font:400 10px DotGothic16;opacity:.8;margin-top:2px}
 #pz .help{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:16px;font-size:9px;letter-spacing:.18em;opacity:.8;white-space:nowrap}#pz .help kbd{font:900 9px Orbitron;padding:3px 7px;border-radius:6px;background:#ffffff22;border:1px solid #ffffff44;margin-right:5px}
 #pz .toast{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);padding:9px 16px;border-radius:999px;background:#2a0a1cd0;border:1px solid #ff8fc8;font-size:11px;letter-spacing:.12em;opacity:0;transition:opacity .3s;white-space:nowrap}#pz .toast.on{opacity:1}
+#pz .kk{position:absolute;left:28px;top:96px;display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;background:#2a0a1cc8;border:1px solid #ff8fc866;max-width:420px;opacity:0;transform:translateY(-6px);transition:opacity .35s,transform .35s;pointer-events:none}#pz .kk.on{opacity:1;transform:none}
+#pz .kk .fd{position:relative;flex:0 0 132px;height:99px;border-radius:9px;overflow:hidden;border:1px solid #ff8fc888;background:#000}#pz .kk video{width:100%;height:100%;object-fit:cover;filter:contrast(1.15) sepia(.35) hue-rotate(285deg) saturate(1.6)}#pz .kk .fd::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0007 0 1px,transparent 1px 3px)}
+#pz .kk b{display:block;font-size:12px;letter-spacing:.2em;color:#ff8fc8}#pz .kk i{display:block;font-style:normal;font-size:9px;letter-spacing:.18em;opacity:.6;margin:2px 0 6px}#pz .kk p{margin:0;font-size:13px;line-height:1.35}
 #pz .act{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);padding:16px 30px;border-radius:999px;border:1px solid #ff8fc8;color:#fff;font:900 15px Orbitron;letter-spacing:.26em;background:linear-gradient(90deg,#ff2a8a66,#ff8fc844);box-shadow:0 0 30px #ff2a8a88;cursor:pointer;display:none;pointer-events:auto}#pz .act span{font:500 12px DotGothic16;margin-left:10px;opacity:.85}
 #pz .big{position:absolute;left:50%;top:20%;transform:translateX(-50%);text-align:center;display:none;text-shadow:2px 0 #ff2a8a,-2px 0 #9ff4ff;white-space:nowrap}#pz .big b{font-size:32px;font-weight:900;letter-spacing:.2em}#pz .big span{display:block;font:400 16px DotGothic16;letter-spacing:.5em;margin-top:6px}
 #pz .fade{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .5s}#pz .fade.blk{background:#000}#pz .fade.on{opacity:1}
@@ -39,10 +42,12 @@ export function createPuzzle(host) {
   const d = document.createElement('div'); d.id = 'pz';
   d.innerHTML = `<div class="tl"><b>STAGE 3 · BUILD THE MANKO ARASHI</b><span>マンコ嵐 · 組立 · 無重力</span></div><div class="esc"><kbd>ESC</kbd>ABORT · 中止</div>
     <div class="sheet"><h4><span>ASSEMBLY STEPS</span><span>組立手順</span></h4><ol>${STEPS.slice(1).map((s, i) => `<li data-s="${i + 1}"><i>${i + 1}</i><span>${s}</span></li>`).join('')}</ol><div class="parts">${PARTS.map(p => `<span data-p="${p.id}">${p.id}</span>`).join('')}</div></div>
-    <div class="tag"></div><div class="toast"></div><button class="act">ACTIVATE MANKO ARASHI ▶<span>起動 · E</span></button><div class="big"><b></b><span></span></div>
+    <div class="tag"></div><div class="toast"></div><div class="kk"><div class="fd"><video src="audio/keekee_feed.mp4" muted playsinline loop></video></div><div><b>KEEKEEOKE</b><i>組立係 · BUILDER</i><p></p></div></div><button class="act">ACTIVATE MANKO ARASHI ▶<span>起動 · E</span></button><div class="big"><b></b><span></span></div>
     <div class="help"><span><kbd>DRAG</kbd>MOVE PART</span><span><kbd>WHEEL</kbd>ZOOM</span><span><kbd>A D</kbd><kbd>W S</kbd><kbd>Q E</kbd>TURN 90°</span><span><kbd>RIGHT-DRAG</kbd>ORBIT</span></div>
     <div class="card"><b>MANGA PINKO</b><span>マンガピンコ次元 · DIMENSION</span></div><div class="fade"></div>`;
   document.body.appendChild(d); const q = s => d.querySelector(s);
+  const KKL = { 1: 'Orbs first. Both cryo-orbs onto the power module. Gently.', 2: 'Lovely. Now the core conduit, right through the middle.', 3: 'The little stabiliser goes on the nose. Mind the claws.', 4: 'Last bits. Tines at the back, spine at the front.' };
+  const kk = (m, ms = 4200) => { const k = q('.kk'), v = k.querySelector('video'); k.querySelector('p').textContent = m; k.classList.add('on'); v.currentTime = 0; v.play().catch(() => {}); clearTimeout(kk.t); kk.t = setTimeout(() => { k.classList.remove('on'); v.pause(); }, ms); };
   const toast = (m, ms = 2600) => { const t = q('.toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms); };
   const big = (en, jp, ms) => { const b = q('.big'); b.querySelector('b').textContent = en; b.querySelector('span').textContent = jp; b.style.display = 'block'; clearTimeout(big.t); if (ms) big.t = setTimeout(() => b.style.display = 'none', ms); };
   const fade = (on, blk) => { const f = q('.fade'); f.classList.toggle('blk', !!blk); f.classList.toggle('on', on); };
@@ -122,7 +127,7 @@ export function createPuzzle(host) {
   const slotWorld = p => tmp.copy(p.slot).add(asm.position), allowed = p => p.step === step || (p.step === 0);
   const refreshSheet = () => { d.querySelectorAll('.sheet li').forEach(li => { const s = +li.dataset.s; li.classList.toggle('done', s < step); li.classList.toggle('now', s === step); }); parts.forEach(p => d.querySelector(`.parts span[data-p="${p.id}"]`).classList.toggle('ok', p.placed)); };
   const placePart = (p, instant) => { p.placed = true; p.mesh.material = solidMat; p.edges.material = ghostMat; p.edges.visible = false; p.ghost.visible = false; p.qT.identity(); p.snapT = instant ? 1 : 0; p.from = p.grp.position.clone(); p.fromQ = p.q.clone(); if (!instant) { sSnap(); burst(slotWorld(p).clone()); }
-    const left = parts.filter(x => x.step === step && !x.placed).length; if (!left && step < 5) { step++; if (step <= 4) toast(`STEP ${step} · ${STEPS[step]}`, 3200); } refreshSheet();
+    const left = parts.filter(x => x.step === step && !x.placed).length; if (!left && step < 5) { step++; if (step <= 4) { toast(`STEP ${step} · ${STEPS[step]}`, 3200); kk(KKL[step] || STEPS[step]); } } refreshSheet();
     if (parts.every(x => x.placed)) { P.mode = 'ready'; setTimeout(() => { q('.act').style.display = 'block'; big('ASSEMBLY COMPLETE', '組立完了', 3000); }, 900); const kk = crew[0]; if (kk && kk.acts.superlove) { kk.cur.fadeOut(.4); kk.acts.superlove.reset().fadeIn(.4).play(); kk.cur = kk.acts.superlove; } } };
   const rings = []; const burst = pos => { for (let i = 0; i < 2; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(.4, .03, 6, 64), pink(new THREE.Color(2.6, .7, 1.6))); r.position.copy(pos); r.lookAt(cam.position); r.userData.t = -i * .12; scene.add(r); rings.push(r); } };
   const reset = () => { step = 1; held = null; parts.forEach((p, i) => { p.placed = false; p.mesh.material = holoMat(); p.edges.material = edgeMat; p.edges.visible = true; p.ghost.visible = true; p.snapT = undefined;
@@ -154,7 +159,7 @@ export function createPuzzle(host) {
   const end = (won) => { if (!P.on) return; P.on = false; P.mode = 'off'; padStop(); d.classList.remove('on'); document.body.classList.remove('pz-on'); q('.card').classList.remove('on'); fade(false); window.__pzOn = false; host.onEnd && host.onEnd(won); };
   const init = (async () => { await buildParts(); await Promise.all([loadChar('chimp-2-model.txt', 0, .5, -.05, 0, 1.25, 'sit', station), loadChar('corsair-model.txt', .55, .08, -1.25, -.12, 1.85, 'listen', station)]); P.ready = true; })();
   const start = async () => { if (P.on) return; P.on = true; window.__pzOn = true; document.body.classList.add('pz-on'); d.classList.add('on'); fade(true, true); await init; reset(); P.mode = 'build'; P.t = 0; idle = 0; padStart(); setTimeout(() => fade(false), 250);
-    setTimeout(() => { big('MANKO ARASHI', 'マンコ嵐 · 組立', 3200); }, 700); setTimeout(() => toast(`STEP 1 · ${STEPS[1]}`, 4200), 4200); };
+    setTimeout(() => { big('MANKO ARASHI', 'マンコ嵐 · 組立', 3200); }, 700); setTimeout(() => { toast(`STEP 1 · ${STEPS[1]}`, 4200); kk(KKL[1], 5200); }, 4200); };
   // ---------- tick ----------
   const size = () => { const w = innerWidth, h = innerHeight; if (cam.aspect !== w / h) { cam.aspect = w / h; cam.updateProjectionMatrix(); } if (composer._w !== w || composer._h !== h) { composer.setSize(w, h); composer._w = w; composer._h = h; } };
   const tagEl = q('.tag');
@@ -178,5 +183,5 @@ export function createPuzzle(host) {
       if (t > 5.4 && !P.card) { P.card = true; q('.card').classList.add('on'); fade(false); }
       if (t > 9) end(true); }
     composer.render(dt); };
-  return { start, tick, end, init, get on() { return P.on; }, P, parts, reset, cam, asm, get step() { return step; } };
+  return { kk, start, tick, end, init, get on() { return P.on; }, P, parts, reset, cam, asm, get step() { return step; } };
 }
