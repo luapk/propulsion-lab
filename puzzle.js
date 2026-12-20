@@ -43,7 +43,7 @@ export function createPuzzle(host) {
   d.innerHTML = `<div class="tl"><b>STAGE 3 · BUILD THE MANKO ARASHI</b><span>マンコ嵐 · 組立 · 無重力</span></div><div class="esc"><kbd>ESC</kbd>ABORT · 中止</div>
     <div class="sheet"><h4><span>ASSEMBLY STEPS</span><span>組立手順</span></h4><ol>${STEPS.slice(1).map((s, i) => `<li data-s="${i + 1}"><i>${i + 1}</i><span>${s}</span></li>`).join('')}</ol><div class="parts">${PARTS.map(p => `<span data-p="${p.id}">${p.id}</span>`).join('')}</div></div>
     <div class="tag"></div><div class="toast"></div><div class="kk"><div class="fd"><video src="audio/keekee_feed.mp4" muted playsinline loop></video></div><div><b>KEEKEEOKE</b><i>組立係 · BUILDER</i><p></p></div></div><button class="act">ACTIVATE MANKO ARASHI ▶<span>起動 · E</span></button><div class="big"><b></b><span></span></div>
-    <div class="help"><span><kbd>DRAG</kbd>MOVE PART</span><span><kbd>WHEEL</kbd>ZOOM</span><span><kbd>A D</kbd><kbd>W S</kbd><kbd>Q E</kbd>TURN 90°</span><span><kbd>RIGHT-DRAG</kbd>ORBIT</span></div>
+    <div class="help"><span><kbd>DRAG</kbd>MOVE PART</span><span><kbd>WHEEL</kbd>ZOOM</span><span><kbd>A D</kbd>TURN 90°</span><span><kbd>RIGHT-DRAG</kbd>ORBIT</span></div>
     <div class="card"><b>MANGA PINKO</b><span>マンガピンコ次元 · DIMENSION</span></div><div class="fade"></div>`;
   document.body.appendChild(d); const q = s => d.querySelector(s);
   const KKL = { 1: 'Orbs first. Both cryo-orbs onto the power module. Gently.', 2: 'Lovely. Now the core conduit, right through the middle.', 3: 'The little stabiliser goes on the nose. Mind the claws.', 4: 'Last bits. Tines at the back, spine at the front.' };
@@ -57,7 +57,9 @@ export function createPuzzle(host) {
   const sPick = () => { tone(660, 0, .12, 'triangle', .05, 990); }, sDrop = () => tone(500, 0, .14, 'triangle', .04, 330);
   const click = (t0, dur, f, v) => { const ac = AC(); if (!ac) return; const n = Math.floor(ac.sampleRate * dur), b = ac.createBuffer(1, n, ac.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
     const s = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + t0; s.buffer = b; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 2.5; g.gain.value = v; s.connect(bp).connect(g).connect(ac.destination); s.start(t); };
-  const sLock = () => { click(0, .05, 3800, .5); tone(120, 0, .28, 'sine', .22, 55); click(.07, .09, 1400, .45); tone(90, .07, .35, 'triangle', .12, 48); click(.16, .04, 5200, .3); }, sMag = () => { tone(1320, 0, .09, 'sine', .035, 1760); click(0, .02, 6000, .12); };
+  let chime = null; const chimeLoad = () => { const ac = AC(); if (!ac || chime) return; chime = 'loading'; fetch('audio/sfx_ui_unlock.mp3').then(r => r.arrayBuffer()).then(b => ac.decodeAudioData(b)).then(b => { chime = b; }).catch(() => { chime = null; }); };
+  const sChime = () => { const ac = AC(); if (!ac || !chime || chime === 'loading') return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = chime; g.gain.value = .8; s.connect(g).connect(ac.destination); s.start(); };
+  const sLock = () => { sChime(); click(0, .05, 3800, .5); tone(120, 0, .28, 'sine', .22, 55); click(.07, .09, 1400, .45); tone(90, .07, .35, 'triangle', .12, 48); click(.16, .04, 5200, .3); }, sMag = () => { tone(1320, 0, .09, 'sine', .035, 1760); click(0, .02, 6000, .12); };
   const sSnap = () => { tone(784, 0, .5, 'sine', .07); tone(1175, .08, .6, 'sine', .06); tone(1568, .16, .8, 'sine', .04); }, sNo = () => { tone(180, 0, .22, 'square', .03, 140); };
   const sTurn = () => tone(420, 0, .08, 'sine', .03, 520);
   const padStart = () => { const ac = AC(); if (!ac || pad) return; const g = ac.createGain(); g.gain.value = 0; g.connect(ac.destination); g.gain.linearRampToValueAtTime(.05, ac.currentTime + 3); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1200; lp.connect(g);
@@ -156,7 +158,7 @@ export function createPuzzle(host) {
   const reset = () => { step = 1; held = null; parts.forEach((p, i) => { p.placed = false; p.mesh.material = holoMat(); p.edges.material = edgeMat; p.edges.visible = true; p.ghost.visible = true; p.snapT = undefined;
       if (p.step === 0) { p.grp.position.copy(slotWorld(p)); p.q.identity(); p.qT.identity(); placePart(p, true); return; }
       const a = [0, 0, -2.3, -1.4, 2.0, 2.9, 1.2][i], r = 3.9 + (i % 2) * .6; p.home.set(Math.sin(a) * r, 1.4 + (i % 3) * 1.1, Math.cos(a) * r * .75 - .4); p.grp.position.copy(p.home);
-      const turns = [[0, 1, 0], [1, 0, 0], [0, 0, 1]], e = new THREE.Euler(Math.PI / 2 * ((i * 3) % 4), Math.PI / 2 * ((i + 1) % 4), Math.PI / 2 * (i % 2 ? 1 : 0)); p.q.setFromEuler(e); p.qT.copy(p.q); }); refreshSheet(); q('.act').style.display = 'none'; };
+      const e = new THREE.Euler(0, Math.PI / 2 * (1 + (i % 3)), 0); p.q.setFromEuler(e); p.qT.copy(p.q); /* turned about the vertical only: A and D put it right */ }); refreshSheet(); q('.act').style.display = 'none'; };
   // ---------- input ----------
   const setPtr = e => { const b = renderer.domElement.getBoundingClientRect(); ptr.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(ptr, cam); };
   const pickPart = () => { const hits = ray.intersectObjects(parts.filter(p => !p.placed).map(p => p.pick), false); return hits.length ? parts[hits[0].object.userData.part] : null; };
@@ -171,17 +173,17 @@ export function createPuzzle(host) {
   const turn = (axis, s) => { const p = held || hover; if (!p || p.placed) return; const qq = new THREE.Quaternion().setFromAxisAngle(axis, s * Math.PI / 2); p.qT.premultiply(qq); sTurn(); idle = 0; };
   const kd = e => { if (!P.on) return; const k = e.key.toLowerCase(); if (k === 'escape') { end(false); e.stopPropagation(); return; } if (P.mode === 'ready' && (k === 'e' || k === 'enter')) { activate(); return; } if (P.mode !== 'build') return;
     const up = new THREE.Vector3(0, 1, 0), right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
-    if (k === 'a') turn(up, -1); if (k === 'd') turn(up, 1); if (k === 'w') turn(right, -1); if (k === 's') turn(right, 1); if (k === 'q') turn(fwd, 1); if (k === 'e') turn(fwd, -1); };
+    if (k === 'a' || k === 'q') turn(up, -1); if (k === 'd' || k === 'e') turn(up, 1); };
   addEventListener('pointerdown', pd, true); addEventListener('pointermove', pm, true); addEventListener('pointerup', pu, true); addEventListener('keydown', kd, true); addEventListener('wheel', wheel, { passive: false, capture: true }); addEventListener('contextmenu', e => { if (P.on) e.preventDefault(); }, true);
   q('.act').addEventListener('click', () => activate());
   const trySnap = (p, released) => { const dist = p.grp.position.distanceTo(slotWorld(p)), ang = p.q.angleTo(new THREE.Quaternion()), near = dist < Math.max(.7, p.r * .35);
-    if (!near) return false; if (ang > .4) { if (released) { toast(`${p.id} · turn it to match the outline (A D W S Q E)`); sNo(); } return false; }
+    if (!near) return false; if (ang > .4) { if (released) { toast(`${p.id} · turn it to match the outline (A or D)`); sNo(); } return false; }
     if (!allowed(p)) { if (released) { toast(`Not yet · step ${step}: ${STEPS[step]}`); sNo(); p.drag = null; p.back = true; } return false; } placePart(p); return true; };
   // ---------- activation ----------
   const activate = () => { if (P.mode !== 'ready') return; P.mode = 'activate'; P.t = 0; q('.act').style.display = 'none'; q('.big').style.display = 'none'; riser(); host.onActivate && host.onActivate(); };
   const end = (won) => { if (!P.on) return; P.on = false; P.mode = 'off'; padStop(); d.classList.remove('on'); document.body.classList.remove('pz-on'); q('.card').classList.remove('on'); fade(false); window.__pzOn = false; host.onEnd && host.onEnd(won); };
   const init = (async () => { await buildParts(); await Promise.all([loadChar('chimp-2-model.txt', 0, .5, -.05, 0, 1.25, 'sit', station), loadChar('corsair-model.txt', .55, .08, -1.25, -.12, 1.85, 'listen', station)]); P.ready = true; })();
-  const start = async () => { if (P.on) return; P.on = true; window.__pzOn = true; document.body.classList.add('pz-on'); d.classList.add('on'); fade(true, true); await init; reset(); P.mode = 'build'; P.t = 0; idle = 0; padStart(); setTimeout(() => fade(false), 250);
+  const start = async () => { if (P.on) return; P.on = true; chimeLoad(); window.__pzOn = true; document.body.classList.add('pz-on'); d.classList.add('on'); fade(true, true); await init; reset(); P.mode = 'build'; P.t = 0; idle = 0; padStart(); setTimeout(() => fade(false), 250);
     setTimeout(() => { big('MANKO ARASHI', 'マンコ嵐 · 組立', 3200); }, 700); setTimeout(() => { toast(`STEP 1 · ${STEPS[1]}`, 4200); kk(KKL[1], 5200); }, 4200); };
   // ---------- tick ----------
   const size = () => { const w = innerWidth, h = innerHeight; if (cam.aspect !== w / h) { cam.aspect = w / h; cam.updateProjectionMatrix(); } if (composer._w !== w || composer._h !== h) { composer.setSize(w, h); composer._w = w; composer._h = h; } };
