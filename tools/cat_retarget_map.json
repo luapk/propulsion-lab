@@ -1,0 +1,82 @@
+{
+ "yaw": -90,
+ "root": "Bone_000",
+ "hips": "hips",
+ "map": {
+  "Bone_000": "hips",
+  "Bone_004": "hips",
+  "Bone_003": "spine2",
+  "Bone_002": "spine_05",
+  "Bone_001": "chest",
+  "Bone_035": "neck_01",
+  "Bone_034": "neck2",
+  "Bone_033": "head",
+  "Bone_027": "clavicle.R",
+  "Bone_026": "frontUpr.R",
+  "Bone_025": "frontLwr.R",
+  "Bone_024": "frontHorselink.R",
+  "Bone_023": "frontToe.R",
+  "Bone_032": "clavicle.L",
+  "Bone_031": "frontUpr.L",
+  "Bone_030": "frontLwr.L",
+  "Bone_029": "frontHorselink.L",
+  "Bone_028": "frontToe.L",
+  "Bone_018": "rearUpr.R",
+  "Bone_017": "rearLeg.R_02",
+  "Bone_016": "rearHorselink.R",
+  "Bone_015": "rearFoot.R",
+  "Bone_037": "rearToe.R",
+  "Bone_022": "rearUpr.L",
+  "Bone_021": "rearLeg.L_02",
+  "Bone_020": "rearHorselink.L",
+  "Bone_019": "rearFoot.L",
+  "Bone_040": "rearToe.L",
+  "Bone_014": "tail_01",
+  "Bone_013": "tail_02",
+  "Bone_012": "tail1",
+  "Bone_011": "tail_04",
+  "Bone_010": "tail2",
+  "Bone_009": "tail_06",
+  "Bone_008": "tail3",
+  "Bone_007": "tail4",
+  "Bone_006": "tail_09",
+  "Bone_005": "tail_10"
+ },
+ "aim": {
+  "Bone_001": "Bone_035",
+  "Bone_000": "Bone_002"
+ },
+ "legs": [
+  [
+   "Bone_018",
+   "Bone_017",
+   "Bone_016",
+   "Bone_015"
+  ],
+  [
+   "rearUpr.R",
+   "rearLeg.R_02",
+   "rearHorselink.R",
+   "rearFoot.R"
+  ]
+ ],
+ "flat": {
+  "Bone_000": 0.3,
+  "Bone_004": 0.3,
+  "Bone_003": 0.3,
+  "Bone_002": 0.3,
+  "Bone_001": 0.6
+ },
+ "vert": {
+  "Bone_018": 0.45,
+  "Bone_017": 0.55,
+  "Bone_022": 0.45,
+  "Bone_021": 0.55
+ },
+ "ground": [
+  "Bone_015",
+  "Bone_019",
+  "Bone_023",
+  "Bone_028"
+ ]
+}

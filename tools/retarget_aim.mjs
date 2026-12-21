@@ -54,10 +54,13 @@ for (const sa of sr.listAnimations()) { const tk = tracks(sa); let tmax = 0; for
       const pw = tP.get(tRoot) ? worldOf(tP.get(tRoot), tP, tl, tW) : new THREE.Matrix4(); const lp = want.clone().applyMatrix4(pw.clone().invert()); const m = tRestLocal(tRoot); m.setPosition(lp); loc.set(tRoot, m); outT.set(lp.toArray(), f * 3); tW.clear(); }
     for (const n of tJ) { const c = aimChild.get(n); let lq = Q(n.getRotation());
       if (c) { const pw = tP.get(n) ? worldOf(tP.get(n), tP, tl, tW) : new THREE.Matrix4(), pq = rot(pw);
-        const curW = pq.clone().multiply(Q(n.getRotation())); const off = V(c.getTranslation()).applyQuaternion(curW).normalize();
-        const dS = SP(CFG.map[c.getName()]).sub(SP(CFG.map[n.getName()])).applyQuaternion(align).normalize();
+        const curW = pq.clone().multiply(Q(n.getRotation())); const off = pos(worldOf(c, tP, tl, tW)).sub(pos(worldOf(n, tP, tl, tW))).normalize(); tW.clear(); /* world positions, so the aim bone needn't be a direct child */
+        const dS = SP(CFG.map[c.getName()]).sub(SP(CFG.map[n.getName()])).applyQuaternion(align); if (CFG.flat && CFG.flat[n.getName()] !== undefined) dS.y *= CFG.flat[n.getName()]; if (CFG.vert && CFG.vert[n.getName()] !== undefined) { dS.x *= CFG.vert[n.getName()]; dS.z *= CFG.vert[n.getName()]; } dS.normalize(); /* vert: scale the level part, to stand a leg bone straighter */ /* flat: scale the vertical part of a spine bone's direction, to take the arch out */
         if (off.lengthSq() > 0 && dS.lengthSq() > 0) { const qa = new THREE.Quaternion().setFromUnitVectors(off, dS); lq = pq.clone().invert().multiply(qa.multiply(curW)).normalize(); } }
-      const m = tRestLocal(n); m.compose(n === tRoot ? new THREE.Vector3().fromArray(outT, f * 3) : V(n.getTranslation()), lq, V(n.getScale())); loc.set(n, m); tW.clear(); outR.get(n).set(lq.toArray(), f * 4); } });
+      const m = tRestLocal(n); m.compose(n === tRoot ? new THREE.Vector3().fromArray(outT, f * 3) : V(n.getTranslation()), lq, V(n.getScale())); loc.set(n, m); tW.clear(); outR.get(n).set(lq.toArray(), f * 4); }
+    /* ground: lift or drop the whole cat so its lowest foot is on the floor this frame */
+    if (CFG.ground) { const low = Math.min(...CFG.ground.map(nm => pos(worldOf(tBy.get(nm), tP, tl, tW)).y)); tW.clear(); const dy = tGround - low;
+      const pw = tP.get(tRoot) ? worldOf(tP.get(tRoot), tP, tl, tW) : new THREE.Matrix4(); tW.clear(); const wp = new THREE.Vector3().fromArray(outT, f * 3).applyMatrix4(pw); wp.y += dy; const lp = wp.applyMatrix4(pw.clone().invert()); outT.set(lp.toArray(), f * 3); } });
   const anim = T.createAnimation(sa.getName()), inp = T.createAccessor().setType('SCALAR').setArray(new Float32Array(times)).setBuffer(buf);
   for (const n of tJ) { const o = T.createAccessor().setType('VEC4').setArray(outR.get(n)).setBuffer(buf), s = T.createAnimationSampler().setInput(inp).setOutput(o).setInterpolation('LINEAR'); anim.addSampler(s).addChannel(T.createAnimationChannel().setTargetNode(n).setTargetPath('rotation').setSampler(s)); }
   { const o = T.createAccessor().setType('VEC3').setArray(outT).setBuffer(buf), s = T.createAnimationSampler().setInput(inp).setOutput(o).setInterpolation('LINEAR'); anim.addSampler(s).addChannel(T.createAnimationChannel().setTargetNode(tRoot).setTargetPath('translation').setSampler(s)); }
