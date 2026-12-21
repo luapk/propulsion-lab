@@ -212,6 +212,10 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
 
 The SC:3K world (StormCunt, the crew, the Overvoid, Manga Pinko) has its own wiki on the orphan **`wiki`** branch of this repo: Markdown pages in `pages/`, rendered Wikipedia-style by `index.html`, with Vercel previewing the branch at propulsion-lab-git-wiki-pauls-projects-522f6b11.vercel.app. Every fact carries a source tag (A = Anwot, canon; P = Paul; G = this game, not canon). Check it before writing crew lines.
 
-## Pyromonk (built, not placed yet)
+## Pyromonk (on the roof)
 
-The crew's shaman. Rigged on Meshy (multi-image, Meshy 7.5, remeshed to 150k faces, Mixamo skeleton). Meshy tasks: model `01a29966-ca5b-7184-83ea-dbb3f2f63e99`, rig `01a29969-58b8-7450-bdb9-1cded9320c67`. Actions: Long Breathe idle, Formal Bow, Sit Cross-legged, Mage Spell Cast, and two generated axe swings (chop, sweep). His pulsing red eye glow and translucent blue holographic axe are built in code (`eyes.js`, `axe.js` in the scratch viewer, not yet in this repo): the glow sits on the lenses in head-bone space at (+/-0.052, 0.127, 0.188), the axe is parented to `mixamorigRightHand` with rotation (-2.7797, 0.1154, -0.2181). Pack him with a heavy simplify before he goes in (the full model is about 21 MB).
+The crew's shaman (`PYRO`, `pyromonk-model.txt`). He stands at the roof's front rail at (0.5, -21.75), turned a touch (ry 0.12), looking out over the plaza, playing Long Breathe and Look Around at 0.8 speed. He loads with the statues the first time the roof lights (`loadPyro`), and only animates while it is lit (`updatePyro`). A small roof collider keeps Karen out of him.
+- Built on Meshy (multi-image front and back, Meshy 7.5, 150k faces, Mixamo skeleton), packed to 30k triangles with 1024 textures (2.9 MB). Meshy tasks: model `01a29966-ca5b-7184-83ea-dbb3f2f63e99`, rig `01a29969-58b8-7450-bdb9-1cded9320c67`. Other actions made for him, not used yet: Formal Bow, Sit Cross-legged, Mage Spell Cast, and two generated axe swings (chop, sweep).
+- **Eyes:** two additive red glow sprites and tiny red lights on the goggle lenses, parented to the head bone at (+/-0.052, 0.127, 0.206), pulsing slowly.
+- **Axe:** built in code (`pyroAxe`): a translucent blue hologram (fresnel rim, rolling scanlines, flicker, edge lines, a faint blue light), parented to `mixamorigRightHand` at rotation (-2.7797, 0.1154, -0.2181) so it stands upright like a staff in the idle.
+- He has no voice or lines yet.
