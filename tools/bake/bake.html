@@ -1,0 +1,48 @@
+<!DOCTYPE html><html><body>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/","three-mesh-bvh":"./node_modules/three-mesh-bvh/src/index.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshBVH } from 'three-mesh-bvh';
+const L = new GLTFLoader();
+const load = f => new Promise((res, rej) => L.load(f, res, undefined, rej));
+// static, skinned, world-space copy of every mesh in a posed scene
+const bakeGeo = root => { root.updateMatrixWorld(true); const out = []; root.traverse(o => { if (!o.isMesh) return; const g = o.geometry, n = g.attributes.position.count, P = new Float32Array(n * 3), v = new THREE.Vector3();
+  for (let i = 0; i < n; i++) { o.getVertexPosition(i, v); v.applyMatrix4(o.matrixWorld); P.set([v.x, v.y, v.z], i * 3); }
+  const s = new THREE.BufferGeometry(); s.setAttribute('position', new THREE.BufferAttribute(P, 3)); s.setAttribute('uv', g.attributes.uv.clone()); if (g.index) s.setIndex(g.index.clone()); out.push({ geo: s, mat: o.material }); }); return out; };
+const pose = (gltf, clip, t, rotY) => { const m = gltf.scene, w = new THREE.Group(); w.add(m); m.rotation.y = rotY; const mx = new THREE.AnimationMixer(m); const c = gltf.animations.find(a => a.name === clip); if (c) { mx.clipAction(c).play(); mx.setTime(t); } w.updateMatrixWorld(true); return w; };
+const imgData = (img, W, H) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H); return x.getImageData(0, 0, W, H); };
+window.bake = async (SIZE) => {
+  const go = await load('old.glb'), gn = await load('new.glb');
+  const wo = pose(go, 'idle', 0, 0), wn = pose(gn, 'idle', 0, Math.PI / 2);
+  const O = bakeGeo(wo), N = bakeGeo(wn);
+  const bb = g => { const b = new THREE.Box3(); g.forEach(x => { x.geo.computeBoundingBox(); b.union(x.geo.boundingBox); }); return b; };
+  const bo = bb(O), bn = bb(N), so = bo.getSize(new THREE.Vector3()), sn = bn.getSize(new THREE.Vector3()), co = bo.getCenter(new THREE.Vector3()), cn = bn.getCenter(new THREE.Vector3());
+  /* fit the new cat's posed box onto the old cat's, axis by axis */
+  N.forEach(x => { const p = x.geo.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, (p.getX(i) - cn.x) * so.x / sn.x + co.x, (p.getY(i) - cn.y) * so.y / sn.y + co.y, (p.getZ(i) - cn.z) * so.z / sn.z + co.z); p.needsUpdate = true; });
+  const ng = N[0].geo; ng.boundsTree = new MeshBVH(ng); const nimg = N[0].mat.map.image, NW = nimg.width, NH = nimg.height, nd = imgData(nimg, NW, NH).data;
+  const og = O[0].geo, oimg = O[0].mat.map.image; const out = new Uint8ClampedArray(SIZE * SIZE * 4), hit = new Uint8Array(SIZE * SIZE);
+  const P = og.attributes.position, U = og.attributes.uv, idx = og.index ? og.index.array : null, triN = idx ? idx.length / 3 : P.count / 3;
+  const nP = ng.attributes.position, nU = ng.attributes.uv, nIdx = ng.index.array;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), q = new THREE.Vector3(), tgt = {}, tri = new THREE.Triangle(), bc = new THREE.Vector3();
+  const ua = new THREE.Vector2(), ub = new THREE.Vector2(), uc = new THREE.Vector2();
+  for (let t = 0; t < triN; t++) { const i0 = idx ? idx[t * 3] : t * 3, i1 = idx ? idx[t * 3 + 1] : t * 3 + 1, i2 = idx ? idx[t * 3 + 2] : t * 3 + 2;
+    a.fromBufferAttribute(P, i0); b.fromBufferAttribute(P, i1); c.fromBufferAttribute(P, i2); ua.fromBufferAttribute(U, i0); ub.fromBufferAttribute(U, i1); uc.fromBufferAttribute(U, i2);
+    const x0 = Math.floor(Math.min(ua.x, ub.x, uc.x) * SIZE), x1 = Math.ceil(Math.max(ua.x, ub.x, uc.x) * SIZE), y0 = Math.floor(Math.min(ua.y, ub.y, uc.y) * SIZE), y1 = Math.ceil(Math.max(ua.y, ub.y, uc.y) * SIZE);
+    const d = (ub.x - ua.x) * (uc.y - ua.y) - (uc.x - ua.x) * (ub.y - ua.y); if (Math.abs(d) < 1e-12) continue;
+    for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) { const u = (px + .5) / SIZE, v = (py + .5) / SIZE;
+      const w1 = ((u - ua.x) * (uc.y - ua.y) - (uc.x - ua.x) * (v - ua.y)) / d, w2 = ((ub.x - ua.x) * (v - ua.y) - (u - ua.x) * (ub.y - ua.y)) / d, w0 = 1 - w1 - w2; if (w0 < -.01 || w1 < -.01 || w2 < -.01) continue;
+      const X = Math.min(SIZE - 1, Math.max(0, px)), Y = Math.min(SIZE - 1, Math.max(0, py)), o = Y * SIZE + X; if (hit[o]) continue;
+      q.set(a.x * w0 + b.x * w1 + c.x * w2, a.y * w0 + b.y * w1 + c.y * w2, a.z * w0 + b.z * w1 + c.z * w2);
+      ng.boundsTree.closestPointToPoint(q, tgt); const f = tgt.faceIndex; const j0 = nIdx[f * 3], j1 = nIdx[f * 3 + 1], j2 = nIdx[f * 3 + 2];
+      tri.set(new THREE.Vector3().fromBufferAttribute(nP, j0), new THREE.Vector3().fromBufferAttribute(nP, j1), new THREE.Vector3().fromBufferAttribute(nP, j2)); tri.getBarycoord(tgt.point, bc);
+      const tu = nU.getX(j0) * bc.x + nU.getX(j1) * bc.y + nU.getX(j2) * bc.z, tv = nU.getY(j0) * bc.x + nU.getY(j1) * bc.y + nU.getY(j2) * bc.z;
+      const sx = Math.min(NW - 1, Math.max(0, Math.floor(tu * NW))), sy = Math.min(NH - 1, Math.max(0, Math.floor(tv * NH))), si = (sy * NW + sx) * 4;
+      out[o * 4] = nd[si]; out[o * 4 + 1] = nd[si + 1]; out[o * 4 + 2] = nd[si + 2]; out[o * 4 + 3] = 255; hit[o] = 1; } }
+  /* grow the islands a few pixels so seams don't show the empty background */
+  for (let it = 0; it < 6; it++) { const h2 = hit.slice(); for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) { const o = y * SIZE + x; if (hit[o]) continue; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= SIZE || Y >= SIZE) continue; const k = Y * SIZE + X; if (hit[k]) { out.set(out.subarray(k * 4, k * 4 + 4), o * 4); h2[o] = 1; break; } } } hit.set(h2); }
+  const cv = document.createElement('canvas'); cv.width = cv.height = SIZE; cv.getContext('2d').putImageData(new ImageData(out, SIZE, SIZE), 0, 0);
+  return { png: cv.toDataURL('image/png'), oldSize: [oimg.width, oimg.height], newSize: [NW, NH], flipY: [O[0].mat.map.flipY, N[0].mat.map.flipY], newMat: { metal: N[0].mat.metalness, rough: N[0].mat.roughness, hasMR: !!N[0].mat.metalnessMap, hasN: !!N[0].mat.normalMap }, oldMat: { metal: O[0].mat.metalness, rough: O[0].mat.roughness } };
+};
+window.ready = true;
+</script></body></html>
