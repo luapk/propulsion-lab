@@ -27,7 +27,7 @@ export function buildRoof(scene, opt = {}) {
   const dw = DECK.x1 - DECK.x0 + .6, dd = DECK.z1 - DECK.z0 + .6, dcx = (DECK.x0 + DECK.x1) / 2, dcz = (DECK.z0 + DECK.z1) / 2;
   /* the deck: polished white marble slabs (tex/marble_w_*: 16 slabs of 1.2 m per 4.8 m tile, each cut from a different part of one veined block), clear-coated so the neon and the pool shine in it.
      The maps load the first time the roof lights; until then it's plain pale stone. */
-  const deckMat = new THREE.MeshPhysicalMaterial({ color: 0xc9c7c4, roughness: .18, metalness: 0, clearcoat: .55, clearcoatRoughness: .06, envMapIntensity: .55 });
+  const deckMat = new THREE.MeshPhysicalMaterial({ color: 0xc9c7c4, roughness: .18, metalness: 0, clearcoat: .8, clearcoatRoughness: .04, envMapIntensity: 1.1 }); R.deckMat = deckMat; /* glossier, and it reflects the roof's own neon environment (index.html: roofEnv) */
   R.loadMarble = () => { if (R.marbleAsked) return; R.marbleAsked = true; const tl = new THREE.TextureLoader();
     const mk = (f, srgb) => { const t = tl.load('tex/' + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
     Object.assign(deckMat, { map: mk('marble_w_c.jpg', true), normalMap: mk('marble_w_n.jpg'), roughnessMap: mk('marble_w_r.jpg'), roughness: 1, color: new THREE.Color(.92, .92, .92) }); deckMat.normalScale.set(.35, .35); deckMat.needsUpdate = true;
@@ -85,9 +85,9 @@ export function buildRoof(scene, opt = {}) {
     for (const [lx, I] of [[(PX0 + PX1) / 2, 22], [PX0 + 1.4, 11], [PX1 - 1.4, 11]]) { const pl = new THREE.PointLight(0x40e0ff, I, 8, 1.6); pl.position.set(lx, FY - .35, (PZ0 + PZ1) / 2); R.g.add(pl); R.lights.push(pl); }
     for (const lx of [5.0, 5.6, 8.5, 9.1]) { /* clear of the canopy legs at x 6.4 and 10 */ const lz = lx < 7 ? PZ0 : PZ0; const pts = [new THREE.Vector3(lx, FY - .7, lz + .15), new THREE.Vector3(lx, FY + .5, lz + .15), new THREE.Vector3(lx, FY + .65, lz - .1), new THREE.Vector3(lx, FY, lz - .35)];
       const t = add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, .025, 6), chrome)); }
-    /* two floating loungers */
+    /* (the two floating loungers are gone: Paul, 21 Dec) */
     const loungeM = new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: .4, metalness: .1 });
-    R.loungers = [[8.6, -19.2, .4], [10.6, -18.7, -.3]].map(([x, z, ry]) => { const g = add(new THREE.Group()); const b = new THREE.Mesh(new THREE.BoxGeometry(.7, .12, 1.8), loungeM); b.position.y = .04; g.add(b); const back = new THREE.Mesh(new THREE.BoxGeometry(.7, .1, .7), loungeM); back.position.set(0, .2, -.75); back.rotation.x = -.6; g.add(back);
+    R.loungers = [].map(([x, z, ry]) => { const g = add(new THREE.Group()); const b = new THREE.Mesh(new THREE.BoxGeometry(.7, .12, 1.8), loungeM); b.position.y = .04; g.add(b); const back = new THREE.Mesh(new THREE.BoxGeometry(.7, .1, .7), loungeM); back.position.set(0, .2, -.75); back.rotation.x = -.6; g.add(back);
       g.position.set(x, FY - .1, z); g.rotation.y = ry; g.userData.p = rr(0, 6); return g; });
     R.tick.push(t => { U.t.value = t; R.loungers.forEach((g, i) => { g.position.y = FY - .1 + Math.sin(t * .8 + g.userData.p) * .02; g.rotation.z = Math.sin(t * .6 + i) * .02; }); });
     /* the water itself isn't walkable */ R.solids.push({ x0: PX0 - .2, x1: PX1 + .2, z0: PZ0 - .2, z1: PZ1 + .5 }); }
@@ -163,7 +163,8 @@ export function buildRoof(scene, opt = {}) {
       m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.material) o.material.envMapIntensity = .6; } }); const g = add(new THREE.Group()); g.add(m); g.position.set(f.x, FY, f.z); g.rotation.y = f.ry; }); };
   // ---------- the gods of wind and thunder: Paul's gold Raijin and Fujin (Meshy, from his Nano 3 stills), 2.9 m tall on black plinths in the punter area behind the bar,
   // thunder on the left and wind on the right as on Sotatsu's screens, each turned a little towards the deck. The plinths stand now; the statues load the first time Karen goes up ----------
-  R.statues = { raijin: { x: -0.7, z: -31.0, ry: .35 }, fujin: { x: 5.9, z: -31.0, ry: -.35 } };
+  /* Paul, 21 Dec: Raijin moves to the far end of the terrace, against the glass balustrade, looking back across the deck at the lift door; Fujin stays behind the bar */
+  R.statues = { raijin: { x: 15.75, z: -26.3, ry: Math.atan2(-6.5 - 15.75, -22.2 + 26.3) }, fujin: { x: 5.9, z: -31.0, ry: -.35 } };
   { const stone = new THREE.MeshStandardMaterial({ color: 0x0b0b0e, roughness: .25, metalness: .4 });
     for (const st of Object.values(R.statues)) { const pl = add(new THREE.Mesh(new RoundedBoxGeometry(1.7, .55, 1.5, 3, .05), stone)); pl.position.set(st.x, FY + .275, st.z); pl.castShadow = pl.receiveShadow = true;
       const trim = add(new THREE.Mesh(new THREE.BoxGeometry(1.72, .025, 1.52), neon(0xffb860, 1.8))); trim.position.set(st.x, FY + .5, st.z); solid(st.x, st.z, 1.8, 1.6); } }
@@ -174,7 +175,7 @@ export function buildRoof(scene, opt = {}) {
     for (const [ox, I] of [[-.22, 55], [.22, 55]]) { const sp = new THREE.SpotLight(0xffb04a, I, 7, .38, .75, 1.6); const px = fx + Math.cos(st.ry) * ox, pz = fz - Math.sin(st.ry) * ox;
       sp.position.set(px, FY + .62, pz); sp.target.position.set(st.x + Math.cos(st.ry) * ox * .5, FY + 2.6, st.z - Math.sin(st.ry) * ox * .5); R.g.add(sp); R.g.add(sp.target); R.lights.push(sp); } }
   /* three potted plants for the sparser patches (Meshy T2.5 + N1 from Nano 3 stills): a white bird of paradise against the right-hand rail, a monstera in the open marble past the armchairs, a red Japanese maple between the bushes on the left */
-  R.plants = { strelitzia: { x: 16.05, z: -27.4, h: 2.1, ry: -1.9 }, monstera: { x: 12.6, z: -29.4, h: 1.6, ry: .6 }, maple: { x: -4.1, z: -28.7, h: 1.5, ry: 1.2 } };
+  R.plants = { strelitzia: { x: 16.05, z: -29.6, h: 2.1, ry: -1.9 }, /* moved down the rail to make room for Raijin */ monstera: { x: 12.6, z: -29.4, h: 1.6, ry: .6 }, maple: { x: -4.1, z: -28.7, h: 1.5, ry: 1.2 } };
   for (const p of Object.values(R.plants)) solid(p.x, p.z, .75, .75);
   R.loadPlant = (name, gltf) => { const p = R.plants[name]; if (!p || p.m) return; const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = p.h / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3());
     m.scale.setScalar(k); m.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k); m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.material) { o.material.side = THREE.DoubleSide; o.material.alphaTest = .4; } } });
