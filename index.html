@@ -2026,12 +2026,13 @@ function galBuildMolecule(S) { gal.mol = [];
   const cx = gal.molMid, geo = new THREE.PlaneGeometry(116, 168, 200, 300).rotateX(-Math.PI / 2); /* the molecule spans about 104 m across */ geo.translate(cx, 0, -76);
   const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 }, S: { value: sec }, C: { value: col } },
     vertexShader: 'varying vec3 vW; void main(){ vec3 p = position; p.y += .03; vW = p; gl_Position = projectionMatrix*modelViewMatrix*vec4(p,1.); }',
-    /* soft gradient fields, no swirls: each lit sector is a pool of its colour, brightest at the centre and deepening to the edge, slowly breathing on its own rhythm */
+    /* lit sectors are unmistakable: a full pool of saturated colour with a defined, slightly brighter rim, a flash as it wakes, then a slow pulse that never drops below bright. Unlit floor stays dark */
     fragmentShader: `uniform float t; uniform vec4 S[48]; uniform vec3 C[48]; varying vec3 vW; void main(){ vec3 c = vec3(0.);
-      for (int i = 0; i < 48; i++) { vec4 s = S[i]; if (s.w < 0.) continue; float d = distance(vW.xz, s.xy) / s.z; if (d >= 1.) continue; float fi = float(i);
-        float w = pow(1. - smoothstep(0., 1., d), 1.7) * smoothstep(s.w, s.w + 2.2, t), pulse = .5 + .5*sin(t*(.55 + fract(fi*.37)*.35) + fi*1.9);
-        vec3 col = mix(C[i]*.55, mix(C[i], vec3(1.), .18*pulse), 1. - d); c += col * w * (.35 + .65*pulse); }
-      gl_FragColor = vec4(min(c*.55, vec3(.75)), 1.); }` });
+      for (int i = 0; i < 48; i++) { vec4 s = S[i]; if (s.w < 0.) continue; float d = distance(vW.xz, s.xy) / s.z; if (d >= 1.) continue; float fi = float(i), age = t - s.w;
+        float w = (1. - smoothstep(.86, 1., d)) * smoothstep(0., .35, age), pulse = .5 + .5*sin(t*(.55 + fract(fi*.37)*.35) + fi*1.9), flash = exp(-age*2.2)*.7;
+        float rim = smoothstep(.72, .9, d) * (1. - smoothstep(.9, 1., d));
+        vec3 col = mix(C[i], vec3(1.), .04*pulse) * (1. - .4*d) + C[i]*rim*.6; c += col * w * (.7 + .3*pulse + flash); }
+      gl_FragColor = vec4(min(c*.42, vec3(.58)), 1.); } /* kept under the bloom threshold: bold colour, not a white-out */` });
   const sheet = new THREE.Mesh(geo, mat); sheet.renderOrder = 1; sheet.frustumCulled = false; S.add(sheet); gal.secMat = mat; }
 /* the HUD's little wireframe ship, turning on its own canvas */
 function galMiniShip(src) { try {
@@ -2279,8 +2280,8 @@ function updateGallery(dt) {
     const tgt = T.on ? .45 + .55 * Math.min(1, lit / (gal.mol.length * .6)) : 0; T.k += (tgt - T.k) * Math.min(1, dt * .7); T.pulse = Math.max(0, T.pulse - dt * .45);
     const P = T.pal, n = P.length, u = (tm / 11) % n, i0 = Math.floor(u), f = u - i0, e = f * f * (3 - 2 * f); T.ca.copy(P[i0]).lerp(P[(i0 + 1) % n], e); T.cb.copy(P[(i0 + 2) % n]).lerp(P[(i0 + 3) % n], e);
     const U2 = T.mat.uniforms; U2.t.value = tm; U2.k.value = T.k; U2.pulse.value = T.pulse; U2.ca.value.copy(T.ca); U2.cb.value.copy(T.cb);
-    T.fog.copy(T.ca).lerp(T.cb, .35).multiplyScalar(T.k * (.55 + T.pulse * .3)); gal.scene.fog.color.copy(T.fog); gal.scene.background.copy(T.fog);
-    /* no horizon: the mirror floor and its smoked layer take the field's colour too */ if (gal.smoke) gal.smoke.material.color.copy(T.fog); if (gal.mir && gal.mir.material.uniforms.color) gal.mir.material.uniforms.color.value.setRGB(.114 + T.k * .5, .122 + T.k * .5, .141 + T.k * .5); }
+    T.fog.copy(T.ca).lerp(T.cb, .35).multiplyScalar(T.k * (.55 + T.pulse * .3)); gal.scene.fog.color.copy(T.fog); gal.scene.background.copy(T.fog); T.floor = T.floor || new THREE.Color(); T.floor.copy(T.fog).multiplyScalar(.3); /* the unlit floor stays deep and dark so lit sectors stand out */
+    /* no horizon: the mirror floor and its smoked layer take the field's colour too */ if (gal.smoke) gal.smoke.material.color.copy(T.floor); if (gal.mir && gal.mir.material.uniforms.color) gal.mir.material.uniforms.color.value.setRGB(.114 + T.k * .12, .122 + T.k * .12, .141 + T.k * .12); }
   if (gal.msgT) { gal.msgT -= dt; if (gal.msgT <= 0) { gal.msgT = 0; if (gal.state === 'play') galMsg(''); } }
   if (gal.state === 'intro' && gal.t > 4.7) { gal.state = 'play'; gal.t = 0; setTimeout(galFeed, 1400); /* the pilot calls in from the ship */ galMsg('SIMULATION', 'Get to your ship', 'WASD to run · shoot the holograms', true); gal.msgT = 2.8; gal.intro = null; $('gal').classList.remove('intro'); gal.cam.up.set(0, 1, 0); gal.scene.fog.density = .02; }
   const shipD = Math.hypot(cap.g.position.x - GAL_SHIP.x, cap.g.position.z - GAL_SHIP.z), toGo = Math.max(0, shipD - GAL_SHIP.arrive);
