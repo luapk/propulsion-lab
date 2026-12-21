@@ -262,6 +262,7 @@ body.gal-on #hud,body.gal-on #keys,body.gal-on #keystog,body.gal-on #rpanels,bod
   box-shadow:0 3px 0 #2a2a2d,inset 0 1px 0 #fff;transition:transform .05s,box-shadow .05s}
 #vkp button:active,#vkp button.dn{transform:translateY(2px);box-shadow:0 1px 0 #2a2a2d,inset 0 1px 0 #fff}
 #vkp button.fn{font-size:11px;background:linear-gradient(180deg,#d9483b,#a52419 60%,#7d160e);color:#fff3ef}
+#ppk{position:fixed;right:5vw;bottom:9vh;padding:12px 16px;border-radius:10px;background:#05040ac8;color:#eaf4ff;font:500 10px Orbitron,sans-serif;letter-spacing:.18em;z-index:41;opacity:0;pointer-events:none;transition:opacity .25s;display:flex;flex-direction:column;gap:6px}#ppk.on{opacity:.85}#ppk b{font:700 12px DotGothic16,Orbitron,sans-serif;letter-spacing:.24em;color:#9dff9a}
 #vkp .hint{margin-top:12px;color:#8b8b90;font-size:9px;letter-spacing:.12em;text-align:center}
 #toycap{position:fixed;left:50%;bottom:calc(7vh + 44px);transform:translateX(-50%);text-align:center;z-index:41;opacity:0;transition:opacity .4s;pointer-events:none;font-family:Orbitron,sans-serif;color:#fff}
 #toycap.on{opacity:1}#toycap b{display:block;font-weight:900;font-size:34px;letter-spacing:.12em}#toycap i{display:block;font-style:normal;font-size:12px;letter-spacing:.3em;color:#ffd27a;margin-top:6px}#toycap span{display:block;margin-top:14px;font-size:10px;letter-spacing:.2em;color:#9fd8ff}
@@ -636,17 +637,18 @@ shopfront(-9, 20.94, Math.PI, 13); shopfront(13.9, 20.94, Math.PI, 5.8, shopMat,
 // ---------- Found Sound: a record shop Karen can walk into, through the open glass door on the right of its window ----------
 const SHOP = { x0: 16.8, x1: 25.6, z0: 21, z1: 26.7, h: 4.4 };
 const inShop = p => p.x > SHOP.x0 && p.x < SHOP.x1 && p.z > SHOP.z0 && p.z < SHOP.z1;
-const ALBUMS = [["Model 500","Deep Space",1995,"Detroit techno","デトロイト・テクノ","Juan Atkins. Detroit invented the future and forgot to send the invoice."],["Cybotron","Enter",1983,"Detroit techno","デトロイト・テクノ","Cybotron. Two blokes, a Roland and a grudge. Everything since is a remix."],["Underground Resistance","Revolution for Change",1992,"Detroit techno","デトロイト・テクノ","Underground Resistance. Faceless, furious, and right about the music industry."],["Drexciya","Neptune's Lair",1999,"Detroit electro","デトロイト・エレクトロ","Drexciya. An undersea Atlantis myth on drum machines. Nobody else even tried."],["Carl Craig","More Songs About Food and Revolutionary Art",1997,"Detroit techno","デトロイト・テクノ","Carl Craig. Jazz brain, techno hands, ridiculous album title."],["Jeff Mills","Waveform Transmission Vol. 1",1992,"Detroit techno","デトロイト・テクノ","Jeff Mills plays three decks the way other people breathe."],["The Clash","London Calling",1979,"Punk","パンク","The Clash. Punk discovered reggae, rockabilly and ambition. All at once."],["Ramones","Ramones",1976,"Punk","パンク","Four chords, one surname, fourteen songs before your tea's gone cold."],["Sex Pistols","Never Mind the Bollocks",1977,"Punk","パンク","Still upsetting people who iron their jeans."],["Buzzcocks","Another Music in a Different Kitchen",1978,"Punk","パンク","Buzzcocks. Punk, but they'd read a book about heartbreak."],["X-Ray Spex","Germfree Adolescents",1978,"Punk","パンク","Poly Styrene screaming at consumerism in seventy-eight. Early, as usual."],["Joy Division","Unknown Pleasures",1979,"Post-punk","ポストパンク","The most famous pulsar on a T-shirt. Most of the wearers never played it."],["Wire","Pink Flag",1977,"Post-punk","ポストパンク","Wire. Twenty-one songs, some under a minute. Efficiency as a threat."],["Gang of Four","Entertainment!",1979,"Post-punk","ポストパンク","Gang of Four. Funk with a Marxist reading list."],["Siouxsie and the Banshees","Juju",1981,"Post-punk","ポストパンク","Siouxsie. Gothic before goth had a uniform."],["The Fall","Hex Enduction Hour",1982,"Post-punk","ポストパンク","The Fall. Mark E. Smith, an hour of sneering. A masterpiece, apparently."],["Throbbing Gristle","20 Jazz Funk Greats",1979,"Industrial","インダストリアル","Contains no jazz. Contains no funk. Great title, though."],["Cabaret Voltaire","Red Mecca",1981,"Industrial","インダストリアル","Cabaret Voltaire. Sheffield's finest tape-loop paranoia."],["Einstürzende Neubauten","Halber Mensch",1985,"Industrial","インダストリアル","Neubauten. Played under a motorway bridge. With power tools."],["Front 242","Official Version",1987,"EBM","エレクトロニック・ボディ・ミュージック","Front 242. Electronic body music. Sunglasses indoors, mandatory."],["Ryo Fukui","Scenery",1976,"Japanese jazz","和ジャズ","Ryo Fukui taught himself piano in about six years. Rude, honestly."],["Hiroshi Suzuki","Cat",1976,"Japanese jazz","和ジャズ","Hiroshi Suzuki. Trombone so smooth it should come with a warning."],["Terumasa Hino","City Connection",1979,"Japanese jazz","和ジャズ","Hino's trumpet sounds like Tokyo at two in the morning."],["Masabumi Kikuchi","Susto",1981,"Japanese jazz","和ジャズ","Kikuchi. Jazz that drifted into the future and decided to stay."],["Yosuke Yamashita Trio","Clay",1974,"Japanese jazz","和ジャズ","Yamashita plays piano with his elbows. On purpose."],["Goldie","Timeless",1995,"Jungle","ジャングル","Timeless. The title track runs twenty-one minutes. Goldie doesn't do short."],["LTJ Bukem","Logical Progression",1996,"Jungle","ジャングル","LTJ Bukem. Jungle with a bubble bath and scented candles."],["Shy FX & UK Apachi","Original Nuttah",1994,"Jungle","ジャングル","Every rave in ninety-four lost its mind to this. Rightly."],["Roni Size / Reprazent","New Forms",1997,"Drum & bass","ドラムンベース","Roni Size. Bristol won the Mercury with a double bass and breakbeats."],["Omni Trio","The Haunted Science",1996,"Jungle","ジャングル","Omni Trio. Pianos and breakbeats, crying in a warehouse."]];
+const ALBUMS = [["Model 500","Deep Space",1995,"Detroit techno","デトロイト・テクノ","Juan Atkins. Detroit invented the future and forgot to send the invoice."],["Cybotron","Enter",1983,"Detroit techno","デトロイト・テクノ","Cybotron. Two blokes, a Roland and a grudge. Everything since is a remix."],["Underground Resistance","Revolution for Change",1992,"Detroit techno","デトロイト・テクノ","Underground Resistance. Faceless, furious, and right about the music industry."],["Drexciya","Neptune's Lair",1999,"Detroit electro","デトロイト・エレクトロ","Drexciya. An undersea Atlantis myth on drum machines. Nobody else even tried."],["Carl Craig","More Songs About Food and Revolutionary Art",1997,"Detroit techno","デトロイト・テクノ","Carl Craig. Jazz brain, techno hands, ridiculous album title."],["Jeff Mills","Waveform Transmission Vol. 1",1992,"Detroit techno","デトロイト・テクノ","Jeff Mills plays three decks the way other people breathe."],["The Clash","London Calling",1979,"Punk","パンク","The Clash. Punk discovered reggae, rockabilly and ambition. All at once."],["Ramones","Ramones",1976,"Punk","パンク","Four chords, one surname, fourteen songs before your tea's gone cold."],["Sex Pistols","Never Mind the Bollocks",1977,"Punk","パンク","Still upsetting people who iron their jeans."],["Buzzcocks","Another Music in a Different Kitchen",1978,"Punk","パンク","Buzzcocks. Punk, but they'd read a book about heartbreak."],["X-Ray Spex","Germfree Adolescents",1978,"Punk","パンク","Poly Styrene screaming at consumerism in seventy-eight. Early, as usual."],["Joy Division","Unknown Pleasures",1979,"Post-punk","ポストパンク","The most famous pulsar on a T-shirt. Most of the wearers never played it."],["Wire","Pink Flag",1977,"Post-punk","ポストパンク","Wire. Twenty-one songs, some under a minute. Efficiency as a threat."],["Gang of Four","Entertainment!",1979,"Post-punk","ポストパンク","Gang of Four. Funk with a Marxist reading list."],["Siouxsie and the Banshees","Juju",1981,"Post-punk","ポストパンク","Siouxsie. Gothic before goth had a uniform."],["The Fall","Hex Enduction Hour",1982,"Post-punk","ポストパンク","The Fall. Mark E. Smith, an hour of sneering. A masterpiece, apparently."],["Throbbing Gristle","20 Jazz Funk Greats",1979,"Industrial","インダストリアル","Contains no jazz. Contains no funk. Great title, though."],["Cabaret Voltaire","Red Mecca",1981,"Industrial","インダストリアル","Cabaret Voltaire. Sheffield's finest tape-loop paranoia."],["Einstürzende Neubauten","Halber Mensch",1985,"Industrial","インダストリアル","Neubauten. Played under a motorway bridge. With power tools."],["Front 242","Official Version",1987,"EBM","エレクトロニック・ボディ・ミュージック","Front 242. Electronic body music. Sunglasses indoors, mandatory."],["Ryo Fukui","Scenery",1976,"Japanese jazz","和ジャズ","Ryo Fukui taught himself piano in about six years. Rude, honestly."],["Hiroshi Suzuki","Cat",1976,"Japanese jazz","和ジャズ","Hiroshi Suzuki. Trombone so smooth it should come with a warning."],["Terumasa Hino","City Connection",1979,"Japanese jazz","和ジャズ","Hino's trumpet sounds like Tokyo at two in the morning."],["Masabumi Kikuchi","Susto",1981,"Japanese jazz","和ジャズ","Kikuchi. Jazz that drifted into the future and decided to stay."],["Yosuke Yamashita Trio","Clay",1974,"Japanese jazz","和ジャズ","Yamashita plays piano with his elbows. On purpose."],["Goldie","Timeless",1995,"Jungle","ジャングル","Timeless. The title track runs twenty-one minutes. Goldie doesn't do short."],["LTJ Bukem","Logical Progression",1996,"Jungle","ジャングル","LTJ Bukem. Jungle with a bubble bath and scented candles."],["Shy FX & UK Apachi","Original Nuttah",1994,"Jungle","ジャングル","Every rave in ninety-four lost its mind to this. Rightly."],["Prince","The Black Album",1987,"Funk","ファンク","Prince. The Black Album. Pulled a week before release in '87, and most copies destroyed. This one shouldn't exist."],["Roni Size / Reprazent","New Forms",1997,"Drum & bass","ドラムンベース","Roni Size. Bristol won the Mercury with a double bass and breakbeats."],["Omni Trio","The Haunted Science",1996,"Jungle","ジャングル","Omni Trio. Pianos and breakbeats, crying in a warehouse."]];
 // FLIP THROUGH RECORDS: one bin in Found Sound opens a crate of thirty records Karen has opinions about
 const FLIP = { on: false, built: false, cur: 0, t: 0, idle: 0, dwell: 0, said: new Set(), raw: {}, buf: {}, src: null, wheelT: 0, snd: 0,
   bin: { x: (SHOP.x0 + SHOP.x1) / 2 + .55, z: (SHOP.z0 + SHOP.z1) / 2 + 1.0 }, at: new THREE.Vector3((SHOP.x0 + SHOP.x1) / 2 + .55, 1.0, (SHOP.z0 + SHOP.z1) / 2 + 1.0) };
-const FL_GAP = .034, FL_STYLE = { 'Detroit techno': 'det', 'Detroit electro': 'det', 'Punk': 'punk', 'Post-punk': 'post', 'Industrial': 'ind', 'EBM': 'ind', 'Japanese jazz': 'jazz', 'Jungle': 'jung', 'Drum & bass': 'jung' };
+const FL_GAP = .034, FL_STYLE = { 'Detroit techno': 'det', 'Detroit electro': 'det', 'Punk': 'punk', 'Post-punk': 'post', 'Industrial': 'ind', 'EBM': 'ind', 'Japanese jazz': 'jazz', 'Jungle': 'jung', 'Drum & bass': 'jung', 'Funk': 'blk' };
 const flRng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 // fit a line of type into a width
 const flFit = (x, txt, font, size, maxW) => { let s = size; x.font = font.replace('#', s); while (x.measureText(txt).width > maxW && s > 10) { s -= 2; x.font = font.replace('#', s); } return s; };
 // original sleeve art per scene: nothing copied from the real covers, just the mood of the racks they sit in
 const flCoverC = (al, idx) => {
   const [artist, title, year, genre] = al, st = FL_STYLE[genre] || 'post', R = flRng(idx * 977 + 13), c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'), r = (a, b) => a + R() * (b - a);
+  if (st === 'blk') { x.fillStyle = '#070707'; x.fillRect(0, 0, 512, 512); const g = x.createLinearGradient(0, 0, 512, 512); g.addColorStop(0, 'rgba(255,255,255,.08)'); g.addColorStop(.45, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,.035)'); x.fillStyle = g; x.fillRect(0, 0, 512, 512); return c; } /* a plain black sleeve, nothing on it */
   if (st === 'det') {
     const hue = [200, 280, 320, 180, 40, 220][idx % 6]; const g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, `hsl(${hue},70%,6%)`); g.addColorStop(.62, `hsl(${hue + 30},80%,18%)`); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, 512, 512);
     for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(255,255,255,${r(.2, .9)})`; x.fillRect(r(0, 512), r(0, 300), 1.5, 1.5); }
@@ -698,7 +700,7 @@ const flCoverC = (al, idx) => {
   return c; };
 const flCover = (al, idx) => { const t = new THREE.CanvasTexture(flCoverC(al, idx)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 // the record itself: grooves, a label in the scene's colour
-const flDiscDraw = (al, idx) => { const x = FLIP.dctx, st = FL_STYLE[al[3]], col = { det: '#19c3ff', punk: '#ffd400', post: '#e8e2d4', ind: '#c0392b', jazz: '#2b4a8a', jung: '#7cff3a' }[st] || '#ddd';
+const flDiscDraw = (al, idx) => { const x = FLIP.dctx, st = FL_STYLE[al[3]], col = { det: '#19c3ff', punk: '#ffd400', post: '#e8e2d4', ind: '#c0392b', jazz: '#2b4a8a', jung: '#7cff3a', blk: '#1c1c1c' }[st] || '#ddd';
   x.fillStyle = '#060606'; x.fillRect(0, 0, 512, 512); for (let rr = 250; rr > 92; rr -= 1.6) { x.strokeStyle = `rgba(255,255,255,${.025 + .03 * Math.abs(Math.sin(rr * .7))})`; x.lineWidth = .8; x.beginPath(); x.arc(256, 256, rr, 0, 7); x.stroke(); }
   [214, 176, 138].forEach(rr => { x.strokeStyle = '#000'; x.lineWidth = 3; x.beginPath(); x.arc(256, 256, rr, 0, 7); x.stroke(); });
   x.fillStyle = col; x.beginPath(); x.arc(256, 256, 88, 0, 7); x.fill(); x.fillStyle = /#[cde7f]/.test(col) && st !== 'det' ? '#111' : '#fff'; x.textAlign = 'center';
@@ -709,7 +711,7 @@ const flWood = () => { const c = document.createElement('canvas'); c.width = 512
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 const flipBuild = () => { const d = document.createElement('div'); d.id = 'flip';
   d.innerHTML = '<canvas></canvas><div class="hd">FLIP THROUGH RECORDS<span>レコードを捲る · FOUND SOUND</span></div><button class="arw l glass" aria-label="Previous record">‹</button><button class="arw r glass" aria-label="Next record">›</button>'
-    + '<div class="tag"><i><span id="flipg"></span><span id="flipn">01 / 30</span></i><b id="flipj"></b><strong id="flipt"></strong><em id="flipa"></em><p id="flipk"><u>KAREN · カレン</u><span></span></p></div><div class="ft"><kbd>← →</kbd>FLIP &nbsp; <kbd>CLICK</kbd>PULL A SLEEVE &nbsp; <kbd>ESC</kbd>BACK</div>';
+    + '<div class="tag"><i><span id="flipg"></span><span id="flipn">01 / 30</span></i><b id="flipj"></b><strong id="flipt"></strong><em id="flipa"></em><p id="flipk"><u>KAREN · カレン</u><span></span></p></div><div class="ft"><kbd>← →</kbd>FLIP &nbsp; <kbd>CLICK</kbd>PULL A SLEEVE &nbsp; <span id="flipe" style="display:none"><kbd>E</kbd>TAKE THE SLIP &nbsp; </span><kbd>ESC</kbd>BACK</div>';
   document.body.appendChild(d); d.addEventListener('pointerdown', e => e.stopPropagation());
   d.querySelector('.l').onclick = () => flipGo(-1); d.querySelector('.r').onclick = () => flipGo(1);
   d.addEventListener('wheel', e => { e.preventDefault(); const n = performance.now(); if (n - FLIP.wheelT < 85) return; FLIP.wheelT = n; flipGo(e.deltaY > 0 || e.deltaX > 0 ? 1 : -1); }, { passive: false });
@@ -718,7 +720,7 @@ const flipBuild = () => { const d = document.createElement('div'); d.id = 'flip'
   const key = new THREE.DirectionalLight(0xfff1dc, 2.6); key.position.set(-1.6, 3.2, 2.2); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -1.4, right: 1.4, top: 1.6, bottom: -1.6, near: .5, far: 8 }); key.shadow.bias = -.0006; key.shadow.normalBias = .01; sc.add(key);
   const rim = new THREE.DirectionalLight(0xff5fd2, 1.4); rim.position.set(2.4, 1.2, -2.2); sc.add(rim); const rim2 = new THREE.DirectionalLight(0x6fd8ff, 1.1); rim2.position.set(-2.6, .8, -1.4); sc.add(rim2);
   // crate
-  const wood = new THREE.MeshStandardMaterial({ map: flWood(), roughness: .78 }), crate = new THREE.Group(), zF = .42, zB = -29 * FL_GAP - .16, depth = zF - zB, zc = (zF + zB) / 2, wIn = 1.1;
+  const wood = new THREE.MeshStandardMaterial({ map: flWood(), roughness: .78 }), crate = new THREE.Group(), zF = .42, zB = -(ALBUMS.length - 1) * FL_GAP - .16, depth = zF - zB, zc = (zF + zB) / 2, wIn = 1.1;
   const box = (w, h, dd, px, py, pz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), wood); m.position.set(px, py, pz); m.castShadow = m.receiveShadow = true; crate.add(m); return m; };
   box(wIn + .08, .04, depth, 0, .02, zc); [-1, 1].forEach(s => box(.04, .62, depth, s * (wIn / 2 + .02), .31, zc)); box(wIn + .08, .62, .04, 0, .31, zB - .02); box(wIn + .08, .3, .04, 0, .15, zF + .02);
   { const c = document.createElement('canvas'); c.width = 512; c.height = 96; const x = c.getContext('2d'); x.fillStyle = 'rgba(15,10,8,.82)'; x.font = '900 46px Impact, Arial Black, sans-serif'; x.textAlign = 'center'; x.fillText('FOUND SOUND', 256, 62); x.font = '400 20px DotGothic16'; x.fillText('ファウンド・サウンド  №7', 256, 88); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
@@ -733,10 +735,12 @@ const flipBuild = () => { const d = document.createElement('div'); d.id = 'flip'
   const dc = document.createElement('canvas'); dc.width = dc.height = 512; FLIP.dctx = dc.getContext('2d'); FLIP.dtex = new THREE.CanvasTexture(dc); FLIP.dtex.colorSpace = THREE.SRGBColorSpace; FLIP.dtex.anisotropy = 8;
   const dface = new THREE.MeshPhysicalMaterial({ map: FLIP.dtex, roughness: .32, metalness: .1, clearcoat: 1, clearcoatRoughness: .15 }), dedge = new THREE.MeshStandardMaterial({ color: 0x050505, roughness: .4 });
   const disc = new THREE.Mesh(new THREE.CylinderGeometry(.47, .47, .006, 96), [dedge, dface, dface]); disc.rotation.x = Math.PI / 2; disc.castShadow = true; const spin = new THREE.Group(); spin.add(disc); const hold = new THREE.Group(); hold.add(spin);
+  { const t = new THREE.TextureLoader().load(SLIP_TEX); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; /* the fan club slip tucked into The Black Album */
+    FLIP.slip = new THREE.Mesh(new THREE.PlaneGeometry(.44, .2475), new THREE.MeshStandardMaterial({ map: t, roughness: .8, side: THREE.DoubleSide })); FLIP.slip.castShadow = true; FLIP.slip.visible = false; FLIP.slipRise = 0; FLIP.slipFly = 0; }
   const cam = new THREE.PerspectiveCamera(30, 1, .05, 30); Object.assign(FLIP, { built: true, r, scene: sc, cam, el: d, cvs, crate, disc: hold, spin, rise: 0, focus: new THREE.Vector3(0, .5, 0), mx: 0, my: 0, ray: new THREE.Raycaster(), pt: new THREE.Vector2() });
   cvs.addEventListener('pointermove', e => { const b = cvs.getBoundingClientRect(); FLIP.mx = (e.clientX - b.left) / b.width * 2 - 1; FLIP.my = (e.clientY - b.top) / b.height * 2 - 1; FLIP.idle = 0; });
   cvs.addEventListener('click', e => { const b = cvs.getBoundingClientRect(); FLIP.pt.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height * 2 - 1)); FLIP.ray.setFromCamera(FLIP.pt, FLIP.cam);
-    const h = FLIP.ray.intersectObjects(FLIP.sl.map(s => s.m), false)[0]; if (h) { const i = h.object.userData.i; flipTo(i === FLIP.cur ? Math.min(29, i + 1) : i); } }); };
+    if (flipSlipReady() && FLIP.ray.intersectObject(FLIP.slip, false).length) { flipTakeSlip(); return; } const h = FLIP.ray.intersectObjects(FLIP.sl.map(s => s.m), false)[0]; if (h) { const i = h.object.userData.i; flipTo(i === FLIP.cur ? Math.min(ALBUMS.length - 1, i + 1) : i); } }); };
 // a short cardboard flick, made rather than loaded
 const flipSnd = n => { if (!ac || muted) return; const now = performance.now(); if (now - FLIP.snd < 45) return; FLIP.snd = now; const len = .11, b = ac.createBuffer(1, ac.sampleRate * len | 0, ac.sampleRate), d = b.getChannelData(0);
   for (let i = 0; i < d.length; i++) { const t = i / d.length; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 3) * (t < .02 ? t / .02 : 1); }
@@ -746,7 +750,14 @@ const flipTag = () => { const al = ALBUMS[FLIP.cur]; $('flipg').textContent = al
   $('flipj').textContent = al[4]; $('flipt').textContent = al[1]; $('flipa').textContent = al[0].toUpperCase() + ' · ' + al[2]; document.querySelector('#flipk span').textContent = ''; FLIP.type = null; };
 const flipTo = i => { i = Math.max(0, Math.min(ALBUMS.length - 1, i)); FLIP.idle = 0; if (i === FLIP.cur) return; const n = Math.abs(i - FLIP.cur); FLIP.cur = i; FLIP.dwell = 0; FLIP.rise = 0; flipStopVo(); flipSnd(Math.min(1.4, .8 + n * .1)); flipTag(); };
 const flipGo = d => flipTo(FLIP.cur + d);
-const flipLoad = () => ALBUMS.forEach((al, i) => { const n = i + 1; if (FLIP.raw[n] || FLIP.buf[n]) return; FLIP.raw[n] = 1; getAudio(`audio/kar_rec_${n}.mp3`).catch(() => null).then(a => { if (a) FLIP.raw[n] = a; }).catch(() => {}); });
+/* the fan club slip: Karen's line once she's taken it, played through the crate's own voice so it follows her review */
+const SLIP_TEX = 'tex/slip_b.jpg', SLIP_LINE = 'Whoah, that was a long time ago. I wonder if the number still works?';
+const flipSlipHere = () => ALBUMS[FLIP.cur][0] === 'Prince' && !INV.has('fanclub');
+const flipSlipReady = () => FLIP.built && flipSlipHere() && FLIP.slipRise > .85;
+const flipTakeSlip = () => { INV.add({ id: 'fanclub', name: 'Fan club slip', icon: 'slip', col: '#c9a0ff', desc: "Tucked inside The Black Album: Prince Fan Club '87, with a phone number in biro." }); FLIP.slipFly = .45; FLIP.slipLine = true; $('flipe').style.display = 'none'; FLIP.idle = 0; };
+const flipSayLine = (b, line) => { const el = document.querySelector('#flipk span'); FLIP.type = { line, t: 0, dur: b && !muted ? b.duration * .9 : .8, el };
+  if (b && !muted) { const s = ac.createBufferSource(); s.buffer = b; const g = ac.createGain(); g.gain.value = .95; s.connect(g).connect(ac.destination); s.onended = () => { if (FLIP.src === s) { FLIP.src = null; if (karSrc === s) karSrc = null; } }; FLIP.src = s; karSrc = s; s.start(); } };
+const flipLoad = () => { if (!FLIP.slipRaw) { FLIP.slipRaw = 1; getAudio('audio/kar_fanclub_1.mp3').then(a => { FLIP.slipRaw = a; }).catch(() => {}); } ALBUMS.forEach((al, i) => { const n = i + 1; if (FLIP.raw[n] || FLIP.buf[n]) return; FLIP.raw[n] = 1; getAudio(`audio/kar_rec_${n}.mp3`).catch(() => null).then(a => { if (a) FLIP.raw[n] = a; }).catch(() => {}); }); };
 const flipBuf = n => { if (FLIP.buf[n] || !ac || !(FLIP.raw[n] instanceof ArrayBuffer)) return FLIP.buf[n]; const raw = FLIP.raw[n]; FLIP.raw[n] = 2; ac.decodeAudioData(raw).then(b => FLIP.buf[n] = b).catch(() => {}); return null; };
 const flipSay = () => { const i = FLIP.cur, n = i + 1, line = ALBUMS[i][5], el = document.querySelector('#flipk span'); const b = flipBuf(n);
   if (!b && !muted && ac) return false; FLIP.said.add(i); FLIP.type = { line, t: 0, dur: b && !muted ? b.duration * .9 : .8, el };
@@ -763,6 +774,14 @@ const flipTick = dt => { escHint(); if (!FLIP.on) return; FLIP.t += dt; FLIP.idl
   if (FLIP.discFor !== cur) { FLIP.discFor = cur; FLIP.sl[cur].g.add(FLIP.disc); FLIP.disc.position.set(0, .5, 0); flDiscDraw(ALBUMS[cur], cur); }
   const up = FLIP.dwell > .45 ? .36 : 0; FLIP.rise += (up - FLIP.rise) * Math.min(1, dt * 3.2); FLIP.disc.position.y = .5 + FLIP.rise; FLIP.spin.rotation.z -= dt * (FLIP.rise > .2 ? 1.1 : 0);
   if (FLIP.dwell > .55 && !FLIP.said.has(cur)) flipSay();
+  // the slip: sits inside The Black Album's sleeve, slides up beside the record, E or a click takes it
+  if (FLIP.slip) { const here = flipSlipHere(), sl = FLIP.slip;
+    if (here && sl.parent !== FLIP.sl[cur].g) { FLIP.sl[cur].g.add(sl); FLIP.slipRise = 0; sl.scale.setScalar(1); }
+    if (here) { FLIP.slipRise += ((FLIP.dwell > .9 ? 1 : 0) - FLIP.slipRise) * Math.min(1, dt * 2.4); const r = FLIP.slipRise; sl.position.set(.2 + r * .16, .45 + r * .62, .0048); sl.rotation.set(0, 0, -.18 * r); }
+    else if (FLIP.slipFly > 0) { FLIP.slipFly -= dt; sl.position.y += dt * 1.6; sl.scale.multiplyScalar(Math.max(0, 1 - dt * 3)); }
+    sl.visible = here || FLIP.slipFly > 0; $('flipe').style.display = flipSlipReady() ? '' : 'none';
+    if (FLIP.slipLine && !FLIP.src) { if (FLIP.slipRaw instanceof ArrayBuffer && ac) { const raw = FLIP.slipRaw; FLIP.slipRaw = 2; ac.decodeAudioData(raw).then(b => FLIP.slipBuf = b).catch(() => { FLIP.slipBuf = 0; }); }
+      if (FLIP.slipBuf !== undefined || muted || !ac) { FLIP.slipLine = false; flipSayLine(FLIP.slipBuf, SLIP_LINE); } } }
   if (FLIP.type) { const T = FLIP.type; T.t += dt; const n = Math.min(T.line.length, Math.ceil(T.line.length * T.t / T.dur)); if (T.el.textContent.length !== n) T.el.textContent = T.line.slice(0, n); if (n >= T.line.length) FLIP.type = null; }
   // camera rides along the crate and leans with the mouse
   const fz = -cur * FL_GAP; FLIP.focus.z += (fz - FLIP.focus.z) * Math.min(1, dt * 6); const narrow = FLIP.cam.aspect < 1;
@@ -832,17 +851,17 @@ const shopTick = [];
   const DIV_TXT = [['STAFF PICKS', '店長おすすめ'], ['DETROIT', 'デトロイト'], ['TECHNO', 'テクノ'], ['ELECTRO', 'エレクトロ'], ['PUNK', 'パンク'], ['POST-PUNK', 'ポストパンク'], ['NEW WAVE', 'ニューウェーブ'], ['GOTH', 'ゴス'],
     ['INDUSTRIAL', 'インダストリアル'], ['EBM', 'EBM'], ['NOISE', 'ノイズ'], ['DUB', 'ダブ'], ['JAZZ', 'ジャズ'], ['和ジャズ', 'JAPANESE JAZZ'], ['JUNGLE', 'ジャングル'], ['DRUM & BASS', 'ドラムンベース'],
     ['HARDCORE', 'ハードコア'], ['ACID', 'アシッド'], ['AMBIENT', 'アンビエント'], ['BREAKS', 'ブレイクス'], ['HOUSE', 'ハウス'], ['SOUL / FUNK', 'ソウル'], ['NEW IN!', '新入荷'], ['£1 BIN', '¥100']];
-  const dmy = new THREE.Object3D(); let si = 0, di = 0; const rndS = flRng(4242);
+  const dmy = new THREE.Object3D(); let si = 0, di = 0; const rndS = flRng(4242); const BL = .15; /* the cabinets stand 15 cm higher, on a plinth */
   [[cz - .55], [cz + 1.0]].forEach(([bz], row) => { [cx - .6, cx + .55, cx + 1.7].forEach((bx, bi) => {
-      const lo = row === 0 ? -1 : 1; add(new THREE.BoxGeometry(1.05, .55, .04), binMat, bx, .45, bz + lo * .32); add(new THREE.BoxGeometry(1.05, .75, .04), binMat, bx, .45, bz - lo * .32); // the low lip faces the browser
-      [-.52, .52].forEach(o => add(new THREE.BoxGeometry(.04, .7, .68), binMat, bx + o, .4, bz)); add(new THREE.BoxGeometry(1.05, .04, .66), binMat, bx, .1, bz);
+      const lo = row === 0 ? -1 : 1; add(new THREE.BoxGeometry(1.05, .55, .04), binMat, bx, .45 + BL, bz + lo * .32); add(new THREE.BoxGeometry(1.05, .75, .04), binMat, bx, .45 + BL, bz - lo * .32); // the low lip faces the browser
+      [-.52, .52].forEach(o => add(new THREE.BoxGeometry(.04, .7, .68), binMat, bx + o, .4 + BL, bz)); add(new THREE.BoxGeometry(1.05, .04, .66), binMat, bx, .1 + BL, bz); add(new THREE.BoxGeometry(.98, BL + .06, .6), binMat, bx, (BL + .06) / 2, bz);
       [-.26, .26].forEach((o, oi) => { const col = (row * 3 + bi) * 2 + oi, flipBin = row === 1 && bi === 1, face = row === 0 ? 1 : -1; // front row faces the shop window, back row faces the back wall; FLIP.bin is the middle back bin
         const dk = flipBin && oi === 0 ? [PER - 1, 13] : [2 + ((rndS() * 6) | 0), 12 + ((rndS() * 8) | 0)];
         const pulled = (rndS() * PER) | 0;
         for (let k = 0; k < PER; k++) { const z = bz - .27 + k * .021, jy = (rndS() < .35 ? rndS() * .05 : 0) + (k === pulled && k > 3 ? .11 : 0);
-          dmy.position.set(bx + o + (rndS() - .5) * .012, .58 + jy, z); dmy.rotation.set(face * (.3 + (rndS() - .5) * .06), (face > 0 ? Math.PI : 0) + (rndS() - .5) * .05, (rndS() - .5) * .02); dmy.updateMatrix();
+          dmy.position.set(bx + o + (rndS() - .5) * .012, .58 + BL + jy, z); dmy.rotation.set(face * (.3 + (rndS() - .5) * .06), (face > 0 ? Math.PI : 0) + (rndS() - .5) * .05, (rndS() - .5) * .02); dmy.updateMatrix();
           sleeves.setMatrixAt(si, dmy.matrix); sleeves.setColorAt(si, new THREE.Color().setScalar(.82 + rndS() * .18)); sTile[si] = (rndS() * 63) | 0; si++;
-          const d = dk.indexOf(k); if (d >= 0 && di < COLS * 2) { dmy.position.set(bx + o, .625, z - .011 * face); dmy.rotation.set(face * .3, face > 0 ? Math.PI : 0, 0); dmy.updateMatrix(); divs.setMatrixAt(di, dmy.matrix);
+          const d = dk.indexOf(k); if (d >= 0 && di < COLS * 2) { dmy.position.set(bx + o, .625 + BL, z - .011 * face); dmy.rotation.set(face * .3, face > 0 ? Math.PI : 0, 0); dmy.updateMatrix(); divs.setMatrixAt(di, dmy.matrix);
             dTile[di] = flipBin && oi === 0 && d === 0 ? 0 : 1 + ((col * 2 + d) % (DIV_TXT.length - 1)); di++; } } }); });
     solid(cx + .55, bz, 3.4, .7); });
   divs.count = di; sleeves.instanceMatrix.needsUpdate = true; sleeves.instanceColor.needsUpdate = true; divs.instanceMatrix.needsUpdate = true;
@@ -867,7 +886,7 @@ const shopTick = [];
     setTimeout(step, 400); });
   // framed pictures on the back wall: the band, the ULTRARABBIT mark, the gig poster
   { const fMat = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: .35, metalness: .4 }), mat = new THREE.MeshStandardMaterial({ color: 0xece8df, roughness: .9 }), wz = z1 - .03;
-    [['frame_ultrarabbit', cx - 1.15, 1.0, 1.0, false], ['frame_poster', cx + 1.15, .8, 1.44, false]] /* the band photo moved to a polaroid on the counter */.forEach(([n, fx, pw, ph, matted]) => {
+    [['frame_ultrarabbit', cx - 1.15, 1.0, 1.0, false], ['frame_poster', cx + 1.15, .8, 1.44, false], ['poster_yes', cx + 2.4, .8, .8 * 502 / 399, false]] /* the band photo moved to a polaroid on the counter */.forEach(([n, fx, pw, ph, matted]) => {
       const t = texL.load(`tex/${n}.jpg`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
       const m = matted ? .1 : .03, fy = 2.05, b = .06;
       add(new THREE.BoxGeometry(pw + 2 * (m + b), ph + 2 * (m + b), .05), fMat, fx, fy, wz - .025);
@@ -904,10 +923,10 @@ const shopTick = [];
       put(new THREE.BoxGeometry(w * .46, .012, .012), new THREE.MeshStandardMaterial({ color: 0x2a1c14, roughness: .6 }), sx, topY + .005, dz - .006, 0, 0, rz);
       put(new THREE.CylinderGeometry(.004, .004, .1, 6), chrome, sx, railY - .045, .09); }); }
   // a flyposter pasted on the outside of the window
-  { const pt = texL.load('tex/poster_fs.jpg'); pt.colorSpace = THREE.SRGBColorSpace; pt.anisotropy = 8;
-    const pg = new THREE.PlaneGeometry(.82, 1.15, 6, 8), pp = pg.attributes.position; for (let i = 0; i < pp.count; i++) pp.setZ(i, Math.sin(pp.getX(i) * 9 + pp.getY(i) * 5) * .004);
+  { const pt = texL.load('tex/poster_crate.jpg'); pt.colorSpace = THREE.SRGBColorSpace; pt.anisotropy = 8; /* the crate character, square */
+    const pg = new THREE.PlaneGeometry(.95, .95, 6, 6), pp = pg.attributes.position; for (let i = 0; i < pp.count; i++) pp.setZ(i, Math.sin(pp.getX(i) * 9 + pp.getY(i) * 5) * .004);
     pg.computeVertexNormals(); const poster = add(pg, new THREE.MeshStandardMaterial({ map: pt, roughness: .55, side: THREE.FrontSide }), x0 + 1.55, 1.55, fz - .012, 0, Math.PI, .02, false);
-    add(new THREE.PlaneGeometry(.82, 1.15), new THREE.MeshStandardMaterial({ color: 0xd8d4c8, roughness: .9 }), x0 + 1.55, 1.55, fz - .006, 0, 0, -.02, false); }
+    add(new THREE.PlaneGeometry(.95, .95), new THREE.MeshStandardMaterial({ color: 0xd8d4c8, roughness: .9 }), x0 + 1.55, 1.55, fz - .006, 0, 0, -.02, false); }
   // second flyposter: Mescalculators, pasted beside it with a slightly different tilt
   { const pt = texL.load('tex/poster_mesc.jpg'); pt.colorSpace = THREE.SRGBColorSpace; pt.anisotropy = 8;
     const pg = new THREE.PlaneGeometry(.86, 1.15, 6, 8), pp = pg.attributes.position; for (let i = 0; i < pp.count; i++) pp.setZ(i, Math.sin(pp.getX(i) * 8 - pp.getY(i) * 6) * .004);
@@ -1448,6 +1467,7 @@ const releaseChips = () => { if (chipsOpen) return; chipsOpen = true; karenThink
 const INV = { items: [], max: 8, sel: null };
 const INV_ICON = { chip: '<svg viewBox="0 0 40 40"><rect x="9" y="9" width="22" height="22" rx="4" fill="currentColor" opacity=".9"/><rect x="14" y="14" width="12" height="12" rx="2" fill="#0b0b14"/><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M14 9V4M20 9V4M26 9V4M14 31v5M20 31v5M26 31v5M9 14H4M9 20H4M9 26H4M31 14h5M31 20h5M31 26h5"/></g></svg>',
   key: '<svg viewBox="0 0 40 40"><circle cx="20" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="20" cy="25" r="8" fill="currentColor" opacity=".9"/><circle cx="14.5" cy="18.5" r="3" fill="currentColor"/><circle cx="25.5" cy="18.5" r="3" fill="currentColor"/><circle cx="17" cy="24" r="1.4" fill="#0b0b14"/><circle cx="23" cy="24" r="1.4" fill="#0b0b14"/><path d="M17 29q3 2 6 0" stroke="#0b0b14" stroke-width="1.4" fill="none"/></svg>',
+  slip: '<svg viewBox="0 0 40 40"><rect x="5" y="11" width="30" height="18" rx="1.5" fill="currentColor" opacity=".9" transform="rotate(-8 20 20)"/><g stroke="#0b0b14" stroke-width="2" stroke-linecap="round" transform="rotate(-8 20 20)"><path d="M10 17h20M10 22h12"/></g></svg>',
   bag: '<svg viewBox="0 0 40 40"><path d="M12 13h16l3 21H9z" fill="currentColor" opacity=".85"/><path d="M15 13c0-4 2-7 5-7s5 3 5 7" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="20" cy="24" r="4" fill="#0b0b14"/></svg>' };
 INV.add = it => { if (INV.items.some(x => x.id === it.id)) return; INV.items.push(it); playSfx('ui_unlock', camera.position, 1, .75); INV.render(it.id); const p = $('invp'); p.classList.remove('new'); void p.offsetWidth; p.classList.add('new'); };
 INV.has = id => INV.items.some(x => x.id === id);
@@ -1461,9 +1481,10 @@ window.INV = INV;
 /* the item viewer: a glass panel with the item turning in 3D above a tactical tag, Japanese over English */
 const INVV = { on: false, r: null, scene: null, cam: null, holder: null, t: 0 };
 const JP_COL = { cyan: 'シアン', magenta: 'マゼンタ', yellow: 'イエロー', orange: 'オレンジ', violet: 'バイオレット' };
-const invJp = it => it.id === 'chip' ? (it.n >= 5 ? 'データチップ・完成' : 'チップの欠片・' + it.n + '/5') : it.id === 'keyring' ? 'キーキーオーキー' : it.id === 'bag' ? '見知らぬ男の袋' : it.id.startsWith('chip_') ? 'データチップ・' + (JP_COL[it.id.slice(5)] || 'カラー') : it.name;
+const invJp = it => it.id === 'fanclub' ? 'ファンクラブの紙片' : it.id === 'chip' ? (it.n >= 5 ? 'データチップ・完成' : 'チップの欠片・' + it.n + '/5') : it.id === 'keyring' ? 'キーキーオーキー' : it.id === 'bag' ? '見知らぬ男の袋' : it.id.startsWith('chip_') ? 'データチップ・' + (JP_COL[it.id.slice(5)] || 'カラー') : it.name;
 const invModel = it => { const g = new THREE.Group();
   if (it.id === 'keyring' && TOY.kk) { const c = TOY.kk.clone(true); c.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(c), k = 1.5 / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3()); c.scale.multiplyScalar(k); c.position.set(-ctr.x * k, -ctr.y * k, -ctr.z * k); g.add(c); }
+  else if (it.id === 'fanclub') { const t = new THREE.TextureLoader().load(SLIP_TEX); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; g.add(new THREE.Mesh(new THREE.PlaneGeometry(1.6, .9), new THREE.MeshStandardMaterial({ map: t, roughness: .8, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .25 }))); }
   else if (it.id === 'chip') { const order = ['denim', 'rhythmic', 'allnight', 'boom', 'hiphop'], have = new Map((it.frags || []).map(f => [f.name, f]));
     const base = new THREE.Group(); const L = 1.3, sl = L / 5;
     MOVES.filter(m => m.dance && !m.trip).slice(0, 5).forEach((m, k) => { const got = (it.frags || []).find(f => f.key === m.key), col = new THREE.Color(m.col), z = -L / 2 + sl * (k + .5);
@@ -1599,7 +1620,7 @@ const dogSwap = () => { const away = player.position.distanceTo(DOG_HOME) > 7 &&
   else { dog.mode = 'counter'; dog.g.position.copy(DOG_HOME); dog.yaw = Math.PI / 2; dog.state = 'sit'; dogSit(); dog.modeT = rnd(25, 45); } };
 const shopTidy = () => { const w = new THREE.Vector3(); scene.updateMatrixWorld(true);
   scene.traverse(o => { if (!o.isMesh || SHOP_INNER.includes(o)) return; let p = o; while (p) { if (p === dog.g || p === refl || p === PLQ.light) return; p = p.parent; } o.getWorldPosition(w); if (inShop(w) && w.y < SHOP.h - .2 && w.y > .05) { o.castShadow = false; SHOP_INNER.push(o); } }); };
-const escHint = () => { const on = !!(PLQ.on || TOY.on || VEND.on || INVV.on || FLIP.on); const e = $('esch'); if (e && e.classList.contains('on') !== on) e.classList.toggle('on', on); };
+const escHint = () => { const on = !!(PLQ.on || TOY.on || VEND.on || INVV.on || FLIP.on || PHONE.on); const e = $('esch'); if (e && e.classList.contains('on') !== on) e.classList.toggle('on', on); };
 const shopCull = () => { const c = SHOP.x0 / 2 + SHOP.x1 / 2, d = Math.hypot(camera.position.x - c, camera.position.z - (SHOP.z0 + SHOP.z1) / 2), want = d < 26 || REC.on || ARC.on; if (want !== shopNear) { shopNear = want; for (const m of SHOP_INNER) m.visible = want; } };
 function updateDog(dt) {
   if (!dog.ready) return; dog.mixer.update(dt); dog.t += dt;
@@ -1674,6 +1695,64 @@ const vendCamera = dt => { if (!VEND.on) return; VEND.t += dt; if (VEND.t > 30 &
 /* the dispense: a clunk, the machine rocks, then a cut to the toy turning in the dark */
 const TOY = { on: false, t: 0, scene: null, cam: null, obj: null };
 const loadKeyring = () => loadB64('keyring2-model.txt').then(b => loader.parse(b, '', g => { TOY.kk = g.scene; }, e => console.error('keyring', e))).catch(e => console.error('keyring', e));
+/* THE PAYPHONE: Paul's weathered green card-and-coin phone (Meshy, from the Nano 3 audition he picked), on a post by the north wall. E picks up and the camera closes on the front panel.
+   The 12 keys are real 3D buttons: click them or type. # dials, * clears, ESC or E hangs up. Japanese line tones (400 Hz dial tone, 16 Hz ringback) and real DTMF.
+   Karen calls from here later in the game: for now the fan club number off the slip rings out and anything else is not in service. */
+const PHONE = { g: new THREE.Group(), ready: false, on: false, num: '', t: 0, keys: [], n: new THREE.Vector3(0, 0, -1), pad: new THREE.Vector3(), look: new THREE.Vector3(), front: new THREE.Vector3(), state: 'idle', nodes: [], st: 0 };
+const PHONE_NUM = '6125550187', PHONE_KEYS = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['*', '0', '#']];
+const DTMF = { 1: [697, 1209], 2: [697, 1336], 3: [697, 1477], 4: [770, 1209], 5: [770, 1336], 6: [770, 1477], 7: [852, 1209], 8: [852, 1336], 9: [852, 1477], '*': [941, 1209], 0: [941, 1336], '#': [941, 1477] };
+{ const P = new THREE.Vector2(12.2, 19.72); PHONE.g.position.set(P.x, 0, P.y); PHONE.g.rotation.y = Math.PI; scene.add(PHONE.g); solid(P.x, P.y, .7, .55); PHONE.front.set(P.x, 0, P.y).addScaledVector(PHONE.n, .78);
+  const metal = new THREE.MeshStandardMaterial({ color: 0x3a3f44, metalness: .7, roughness: .55 }), rust = new THREE.MeshStandardMaterial({ color: 0x5a4636, metalness: .4, roughness: .8 }), add = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; PHONE.g.add(o); return o; };
+  add(new THREE.BoxGeometry(.14, 1.0, .14), metal, 0, .5, -.12); add(new THREE.BoxGeometry(.34, .05, .3), rust, 0, .025, -.12); /* post on a rusty foot */
+  add(new THREE.BoxGeometry(.6, .035, .4), metal, 0, 1.0, 0); add(new THREE.BoxGeometry(.6, .8, .025), metal, 0, 1.4, -.205); /* shelf and back plate */
+  const hood = add(new THREE.BoxGeometry(.66, .012, .46), new THREE.MeshStandardMaterial({ color: 0xcfe2ea, transparent: true, opacity: .28, roughness: .15, metalness: 0, depthWrite: false }), 0, 1.83, .01); hood.rotation.x = .22; hood.castShadow = false; /* the scratched plastic hood */
+  add(new THREE.BoxGeometry(.66, .03, .03), metal, 0, 1.8, -.2); }
+const loadPhone = () => loadB64('payphone-model.txt').then(b => loader.parse(b, '', g => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), K = .52 / (bb.max.y - bb.min.y);
+  m.scale.setScalar(K); m.position.set(0, 1.0175 - bb.min.y * K, 0); m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; PHONE.mesh = o; } }); PHONE.g.add(m); PHONE.g.updateMatrixWorld(true); PHONE.m = m;
+  const rc = new THREE.Raycaster(), surf = (x, y) => { const a = m.localToWorld(new THREE.Vector3(x, y, .7)), b = m.localToWorld(new THREE.Vector3(x, y, 0)); rc.set(a, b.sub(a).normalize()); const h = rc.intersectObject(m, true)[0]; return h ? m.worldToLocal(h.point.clone()).z : .3; };
+  /* keys: positions measured off a front-on render of the model (x .203/.263/.323, y .232/.177/.122/.065) */
+  const brass = new THREE.MeshStandardMaterial({ color: 0xb8954e, metalness: .75, roughness: .42 }), kg = new THREE.CylinderGeometry(.0205, .0215, .014, 28); kg.rotateX(Math.PI / 2);
+  PHONE_KEYS.forEach((row, r) => row.forEach((v, c) => { const x = .203 + c * .06, y = .232 - r * .0555, z = surf(x, y), g2 = new THREE.Group(); g2.position.set(x, y, z + .003); m.add(g2);
+    const body = new THREE.Mesh(kg, brass); body.castShadow = true; g2.add(body);
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x2 = cv.getContext('2d'), gr = x2.createRadialGradient(52, 48, 6, 64, 64, 64); gr.addColorStop(0, '#f2dc9a'); gr.addColorStop(.7, '#c49a52'); gr.addColorStop(1, '#7d5f2c'); x2.fillStyle = gr; x2.fillRect(0, 0, 128, 128);
+    x2.fillStyle = 'rgba(60,40,15,.25)'; for (let i = 0; i < 70; i++) x2.fillRect(Math.random() * 128, Math.random() * 128, 2, 2); /* grime */ x2.fillStyle = '#2a1e10'; x2.font = '900 78px Orbitron, Arial, sans-serif'; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.fillText(v, 64, v === '*' ? 74 : 68);
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; const cap = new THREE.Mesh(new THREE.CircleGeometry(.02, 28), new THREE.MeshStandardMaterial({ map: tx, metalness: .55, roughness: .45 })); cap.position.z = .0071; g2.add(cap);
+    PHONE.keys.push({ v, g: g2, z0: g2.position.z, hit: cap, dn: 0 }); }));
+  /* the cracked LCD shows what you dial */
+  const lc = document.createElement('canvas'); lc.width = 512; lc.height = 170; PHONE.lcdC = lc; PHONE.lcdT = new THREE.CanvasTexture(lc); PHONE.lcdT.colorSpace = THREE.SRGBColorSpace;
+  const lcd = new THREE.Mesh(new THREE.PlaneGeometry(.235, .078), new THREE.MeshBasicMaterial({ map: PHONE.lcdT, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); lcd.position.set(.025, .367, surf(.025, .367) + .002); m.add(lcd); phoneLcd();
+  m.localToWorld(PHONE.pad.set(.11, .2, surf(.11, .2))); m.localToWorld(PHONE.look.set(.11, .27, surf(.11, .27))); PHONE.ready = true; }, e => console.error('payphone', e))).catch(e => console.error('payphone', e));
+const phoneLcd = () => { const c = PHONE.lcdC; if (!c) return; const x = c.getContext('2d'), W = c.width, H = c.height; x.clearRect(0, 0, W, H); x.fillStyle = 'rgba(14,26,18,.95)'; x.textBaseline = 'middle';
+  const st = PHONE.state, n = PHONE.num, f = n.length > 6 ? '(' + n.slice(0, 3) + ') ' + n.slice(3, 6) + '-' + n.slice(6) : n;
+  x.font = '600 26px DotGothic16, monospace'; x.fillText(st === 'idle' ? '' : st === 'dial' ? (n ? 'ダイヤル' : '番号をどうぞ') : st === 'ring' ? '呼出中…' : '使用不可', 18, 34);
+  x.font = '900 50px monospace'; x.fillText(st === 'bad' ? 'NOT IN SERVICE' : f, 16, 112, W - 26); if (PHONE.lcdT) PHONE.lcdT.needsUpdate = true; };
+/* line tones, straight to the output: this is the handset at her ear */
+const phoneHush = () => { PHONE.nodes.forEach(n => { try { n.stop(); } catch (e) {} }); PHONE.nodes = []; clearTimeout(PHONE.tt); };
+const phoneOsc = (f, v, t0, t1, am) => { if (!ac || muted) return; const o = ac.createOscillator(), g = ac.createGain(), bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1400; bp.Q.value = .5; o.frequency.value = f; g.gain.value = 0;
+  const t = ac.currentTime; g.gain.setValueAtTime(0, t + t0); g.gain.linearRampToValueAtTime(v, t + t0 + .01); if (t1) { g.gain.setValueAtTime(v, t + t1 - .01); g.gain.linearRampToValueAtTime(0, t + t1); }
+  o.connect(bp).connect(g).connect(ac.destination); if (am) { const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = am; lg.gain.value = v * .5; l.connect(lg).connect(g.gain); g.gain.value = v * .5; l.start(t + t0); if (t1) l.stop(t + t1); PHONE.nodes.push(l); }
+  o.start(t + t0); if (t1) o.stop(t + t1 + .02); PHONE.nodes.push(o); };
+const phoneDialTone = () => { phoneHush(); phoneOsc(400, .05, 0, 0); };
+const phoneRing = () => { phoneHush(); const loop = () => { if (PHONE.state !== 'ring' || !PHONE.on) return; phoneOsc(400, .06, 0, 1, 16); PHONE.tt = setTimeout(loop, 3000); }; loop(); };
+const phoneBad = () => { phoneHush(); [950, 1400, 1800].forEach((f, i) => phoneOsc(f, .045, i * .34, i * .34 + .33)); const busy = () => { if (PHONE.state !== 'bad' || !PHONE.on) return; phoneOsc(400, .05, 0, .5); PHONE.tt = setTimeout(busy, 1000); }; PHONE.tt = setTimeout(busy, 1400); };
+const phoneCall = () => { PHONE.state = PHONE.num === PHONE_NUM ? 'ring' : 'bad'; phoneLcd(); PHONE.tt = setTimeout(() => { if (!PHONE.on) return; PHONE.state === 'ring' ? phoneRing() : phoneBad(); }, 900); phoneHush(); };
+const phonePress = v => { if (!PHONE.on) return; const k = PHONE.keys.find(q => q.v === v); if (k) k.dn = .16; PHONE.t = 0;
+  if (DTMF[v] && ac && !muted) { const [a, b] = DTMF[v]; const was = PHONE.nodes.slice(); phoneOsc(a, .05, 0, .14); phoneOsc(b, .05, 0, .14); PHONE.nodes = was.concat(PHONE.nodes.slice(was.length)); }
+  playSfx(Math.random() < .5 ? 'vkey_1' : 'vkey_2', PHONE.pad, 1.25 + Math.random() * .1, .55);
+  if (PHONE.state !== 'dial') { if (v === '*') { PHONE.state = 'dial'; PHONE.num = ''; phoneDialTone(); phoneLcd(); } return; } /* after a call, * gets a fresh line */
+  if (v === '*') { PHONE.num = ''; phoneDialTone(); }
+  else if (v === '#') { if (PHONE.num.length >= 3) phoneCall(); }
+  else { if (!PHONE.num) PHONE.nodes.filter(n => n.frequency && n.frequency.value === 400).forEach(n => { try { n.stop(); } catch (e) {} }); /* first digit kills the dial tone */ PHONE.num = (PHONE.num + v).slice(0, 10); if (PHONE.num.length === 10) setTimeout(() => { if (PHONE.on && PHONE.state === 'dial' && PHONE.num.length === 10) phoneCall(); }, 700); }
+  phoneLcd(); };
+const setPhone = on => { if (!$('ppk')) { const d = document.createElement('div'); d.id = 'ppk'; d.innerHTML = '<b>公衆電話 · PAYPHONE</b><span>TYPE OR CLICK THE KEYS</span><span># DIALS · * CLEARS · ESC HANGS UP</span>'; document.body.appendChild(d); }
+  $('recfade').classList.add('on'); setTimeout(() => { PHONE.on = on; PHONE.t = 0; PHONE.num = ''; PHONE.state = on ? 'dial' : 'idle'; phoneLcd(); $('ppk').classList.toggle('on', on);
+    if (on) { beep(140, .09, 'square', .05); setTimeout(phoneDialTone, 260); } else { phoneHush(); beep(120, .08, 'square', .05); }
+    document.body.classList.toggle('rec-on', on); keys.clear(); state.speed = 0; $('recfade').classList.remove('on'); }, 220); };
+const phoneKeysTick = dt => PHONE.keys.forEach(k => { if (k.dn > 0) k.dn = Math.max(0, k.dn - dt); const d = k.dn > 0 ? Math.min(1, (.16 - k.dn) * 30, k.dn * 12) : 0; k.g.position.z = k.z0 - d * .0065; });
+const phoneCamera = dt => { if (!PHONE.ready) return; phoneKeysTick(dt); if (!PHONE.on) return; PHONE.t += dt; if (PHONE.t > 45) { setPhone(false); return; } const n = PHONE.n, side = new THREE.Vector3(n.z, 0, -n.x);
+  camera.position.copy(PHONE.look).addScaledVector(n, .36).addScaledVector(side, -.04 + Math.sin(PHONE.t * .35) * .006); camera.position.y += .03; camera.up.set(0, 1, 0); camera.lookAt(PHONE.look.x, PHONE.look.y - .01, PHONE.look.z); };
+addEventListener('pointerdown', e => { if (!PHONE.on || e.target !== renderer.domElement) return; const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
+  const h = rc.intersectObjects(PHONE.keys.flatMap(k => k.g.children), false)[0]; if (!h) return; const k = PHONE.keys.find(q => q.g === h.object.parent); if (k) phonePress(k.v); });
 const vendSoldOut = () => { if (!VEND.face) return; const c = document.createElement('canvas'); c.width = 512; c.height = 200; const x = c.getContext('2d'); x.translate(256, 100); x.rotate(-.12);
   x.strokeStyle = x.fillStyle = '#e8261c'; x.lineWidth = 12; x.strokeRect(-230, -78, 460, 156); x.lineWidth = 4; x.strokeRect(-214, -62, 428, 124); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 72px Orbitron, sans-serif'; x.fillText('SOLD OUT', 0, -12); x.font = '500 40px "DotGothic16", sans-serif'; x.fillText('売切', 0, 44);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const fw = VEND.face.geometry.parameters.width, fh = VEND.face.geometry.parameters.height;
@@ -1816,12 +1895,13 @@ fetch('sickride/index.html', { method: 'HEAD' }).then(r => ARC.hasGame = r.ok).c
 // what Karen can use with E, besides picking things up
 const REC = { on: false, t: 0 };
 const nearThing = () => {
-  if (state.mode !== 'loco' || REC.on || ARC.on || PLQ.on || VEND.on || TOY.on || FLIP.on || LIFTS.on) return null; const P = player.position;
+  if (state.mode !== 'loco' || REC.on || ARC.on || PLQ.on || VEND.on || TOY.on || FLIP.on || LIFTS.on || PHONE.on) return null; const P = player.position;
   if (aloft()) { const d = liftDoorPt(true); return Math.hypot(P.x - d.x, P.z - d.z) < 1.5 ? { kind: 'lift', dir: -1, label: 'Down to the street 地上へ', at: tmpA.set(d.x, ROOF_Y + 2.2, d.z) } : null; }
   { const d = liftDoorPt(false); if (Math.hypot(P.x - d.x, P.z - d.z) < 1.6) return bncBlocks() ? { kind: 'bouncer', label: 'Up to the rooftop bar 屋上へ', at: tmpA.set(d.x, 2.4, d.z) } : { kind: 'lift', dir: 1, label: 'Up to the rooftop bar 屋上へ', at: tmpA.set(d.x, 2.4, d.z) }; }
   if (DECK.ready && inShop(P) && Math.hypot(P.x - DECK.C.x, P.z - DECK.C.z) < 1.35 && P.z > DECK.C.z) return { kind: 'deck', label: 'Look at the record 見る', at: DECK.C };
   for (let i = 0; i < PLAQUES.length; i++) { const q = PLAQUES[i]; if (Math.hypot(P.x - q.x, P.z - q.z) < 2.2) return { kind: 'plaque', i, label: 'Read plaque 読む', at: q }; }
   if (VEND.ready && !TOY.on && !VEND.done && Math.hypot(P.x - VEND.front.x, P.z - VEND.front.z) < 1.1) return { kind: 'vend', label: 'Use keypad 入力', at: VEND.pad };
+  if (PHONE.ready && Math.hypot(P.x - PHONE.front.x, P.z - PHONE.front.z) < 1.05) return { kind: 'phone', label: 'Use payphone 公衆電話', at: PHONE.pad };
   if (inShop(P) && Math.abs(P.x - FLIP.bin.x) < .7 && P.z - FLIP.bin.z > .25 && P.z - FLIP.bin.z < 1.35) return { kind: 'flip', label: 'Flip through records 捲る', at: FLIP.at };
   if (PRIEST.ready && !SING.on && Math.hypot(P.x - PRIEST.g.position.x, P.z - PRIEST.g.position.z) < 2.0) return { kind: 'priest', label: 'Ask directions 道を聞く', at: tmpA.set(PRIEST.g.position.x, 1.9, PRIEST.g.position.z) };
   if (ARC.ready && Math.hypot(P.x - ARC.front.x, P.z - ARC.front.z) < 1.0) return { kind: 'arcade', label: 'Play SICK RIDE 遊ぶ', at: tmpA.set(ARC.g.position.x - .3, 1.6, ARC.g.position.z) };
@@ -1870,7 +1950,7 @@ const plqUpdate = dt => { if (!PLQ.on) return; PLQ.t += dt; if (PLQ.t > 11 && !k
       if (D.y < -.215) { D.y = rnd(.14, .2); D.x = rnd(-.4, .4); D.v = 0; D.wait = rnd(1, 4); D.y0 = D.y; } }
     D.d.position.set(D.x, D.y, 0); D.m.uniforms.c.value.set(D.x / .9 + .5, D.y / .45 + .5); D.m.uniforms.hl.value = hl;
     const L = D.y0 - D.y; D.tr.visible = L > .006; if (D.tr.visible) { D.tr.scale.y = L; D.tr.position.set(D.x, D.y + L / 2, -.0003); } } };
-const tryThing = () => { if (PLQ.on) { setPlq(false); return true; } if (REC.on) { setRec(false); return true; } const t = nearThing(); if (!t) return false; if (t.kind === 'deck') setRec(true); else if (t.kind === 'plaque') setPlq(true, t.i); else if (t.kind === 'flip') flipOpen(); else if (t.kind === 'priest') singStart(); else if (t.kind === 'bouncer') bncRefuse(); else if (t.kind === 'lift') liftRide(t.dir); else if (t.kind === 'vend') { if (VEND.done) karenThink('vendwrong', { pri: 2 }); else setVend(true); } else openArcade(); return true; };
+const tryThing = () => { if (PLQ.on) { setPlq(false); return true; } if (REC.on) { setRec(false); return true; } const t = nearThing(); if (!t) return false; if (t.kind === 'deck') setRec(true); else if (t.kind === 'plaque') setPlq(true, t.i); else if (t.kind === 'flip') flipOpen(); else if (t.kind === 'priest') singStart(); else if (t.kind === 'bouncer') bncRefuse(); else if (t.kind === 'lift') liftRide(t.dir); else if (t.kind === 'vend') { if (VEND.done) karenThink('vendwrong', { pri: 2 }); else setVend(true); } else if (t.kind === 'phone') setPhone(true); else openArcade(); return true; };
 // the isometric close-up of the deck, full screen
 const recCamera = () => { if (!REC.on || !DECK.ready) return; if (performance.now() - (REC.st || 0) > 25000) { setRec(false); return; } const C = DECK.mid, fov = 22, el = (performance.now() - (REC.st || 0)) / 1000, t = Math.min(1, el / .9), e = 1 - Math.pow(1 - t, 3);
   /* an isometric three-quarter view from the customer side, front right, the whole deck in frame; a narrow lens keeps it flat */
@@ -2367,7 +2447,7 @@ const bizShout = () => { if (!BIZ.ready || voBusy('biz') || !ac || muted) return
 const updateBiz = dt => { if (!BIZ.ready) return; const P = BIZ.g.position, d = Math.hypot(player.position.x - P.x, player.position.z - P.z); if (d < 35) BIZ.mixer.update(dt);
   BIZ.cd -= dt; BIZ.next -= dt;
   if (BIZ.next <= 0 && BIZ.cur === BIZ.act.sitidle && !bizSrc) { bizPlay('arms', .6); BIZ.next = rnd(8, 16); setTimeout(() => { if (BIZ.cur === BIZ.act.arms && !bizSrc) bizPlay('sitidle', .6); }, rnd(3500, 6000)); } /* now and then he folds his arms and sulks */
-  if (d < 3.4 && BIZ.cd <= 0 && state.mode === 'loco' && !REC.on && !VEND.on && !PLQ.on) { if (bizShout()) BIZ.cd = rnd(9, 14); else BIZ.cd = 1; }
+  if (d < 3.4 && BIZ.cd <= 0 && state.mode === 'loco' && !REC.on && !VEND.on && !PLQ.on && !PHONE.on) { if (bizShout()) BIZ.cd = rnd(9, 14); else BIZ.cd = 1; }
   if (BIZ.sub && BIZ.subT >= 0) { BIZ.subT += dt; const t = BIZ.subT, a = t < .15 ? t / .15 : t > BIZ.subDur ? Math.max(0, 1 - (t - BIZ.subDur) / .4) : 1;
     const head = new THREE.Vector3(P.x, 1.45, P.z), right = new THREE.Vector3().subVectors(head, camera.position).cross(camera.up).normalize();
     BIZ.sub.position.copy(head).addScaledVector(right, 1.6); BIZ.sub.position.y += .5; BIZ.sub.quaternion.copy(camera.quaternion); /* locked beside his head, always turned to the viewer */
@@ -2812,7 +2892,7 @@ globalThis.plAudio = getAudio; // storm.js and puzzle.js use it too
   try {
     const voiceP = Promise.all([...VOICE.map(n => ['head_' + n, n]), ...STR_VOICE.map(n => ['str_' + n, 's_' + n]), ...SFX.map(n => ['sfx_' + n, 'x_' + n])].map(async ([f, n]) => { try { voiceRaw[n] = await getAudio(`audio/${f}.mp3`); } catch (e) { console.error(e); } }));
     const [kb, ob, sb, tp, tm, cb] = await Promise.all([loadB64('karen-model.txt'), loadB64('oni-model.txt'), loadB64('skull-model.txt'), loadB64('tree_pine-model.txt'), loadB64('tree_maple-model.txt'), loadB64('cat-model.txt')]);
-    loadSCBarrel(); loadDog(); loadChimp(); loadDeck(); loadArcade(); loadBench(); loadPriest(); loadVend(); loadBiz(); loadBouncer(); loadKeyring(); loadBagModel(); loadB64('furniture-model.txt').then(b => loader.parse(b, '', g => ROOF.loadFurniture(g), e => console.error('furniture', e))).catch(e => console.error('furniture', e)); setTimeout(shopTidy, 9000); setTimeout(shopTidy, 24000);
+    loadSCBarrel(); loadDog(); loadChimp(); loadDeck(); loadArcade(); loadBench(); loadPriest(); loadVend(); loadPhone(); loadBiz(); loadBouncer(); loadKeyring(); loadBagModel(); loadB64('furniture-model.txt').then(b => loader.parse(b, '', g => ROOF.loadFurniture(g), e => console.error('furniture', e))).catch(e => console.error('furniture', e)); setTimeout(shopTidy, 9000); setTimeout(shopTidy, 24000);
     Promise.all(['crate', 'drum', 'car', 'hand'].map(n => loadB64('prop_' + n + '-model.txt'))).then(bs => Promise.all(bs.map(b => new Promise((res, rej) => loader.parse(b, '', res, rej))))).then(onProps).catch(e => console.error('props', e));
     loader.parse(cb, '', onCat, e => console.error('cat', e));
     loadB64('sammy-model.txt').then(b => loader.parse(b, '', onSammy, e => console.error('sammy', e)));
@@ -3592,7 +3672,7 @@ const keys = new Set(); let touchRun = false;
 addEventListener('keydown', e => {
   if (window.__stormOn || window.__pzOn) return;
   const k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
-  if (FLIP.on) { if (k === 'escape' || k === 'e') { if (!e.repeat) flipClose(); } else if (k === 'arrowleft' || k === 'a' || k === 'arrowup' || k === 'w') flipGo(-1); else if (k === 'arrowright' || k === 'd' || k === ' ' || k === 'arrowdown' || k === 's') flipGo(1); return; }
+  if (FLIP.on) { if (k === 'e' && flipSlipReady()) { if (!e.repeat) flipTakeSlip(); } else if (k === 'escape' || k === 'e') { if (!e.repeat) flipClose(); } else if (k === 'arrowleft' || k === 'a' || k === 'arrowup' || k === 'w') flipGo(-1); else if (k === 'arrowright' || k === 'd' || k === ' ' || k === 'arrowdown' || k === 's') flipGo(1); return; }
   if (e.repeat) return;
   if (cineOn) { if ([' ', 'escape', 'enter'].includes(k)) $('cine')._end && $('cine')._end(); return; }
   if (ARC.on) { if (k === 'escape') closeArcade(); return; }
@@ -3600,6 +3680,7 @@ addEventListener('keydown', e => {
   if (PLQ.on) { if (k === 'e' || k === 'escape' || k === ' ') setPlq(false); return; }
   if (INVV.on) { if (k === 'escape' || k === 'i' || k === 'e') invClose(); return; }
   if (TOY.on) { if (k === 'e' || k === 'escape' || k === ' ' || k === 'enter') toyEnd(); return; }
+  if (PHONE.on) { if (k === 'escape' || k === 'e') setPhone(false); else if (/^[0-9]$/.test(k)) phonePress(k); else if (k === 'enter' || k === '#') phonePress('#'); else if (k === 'backspace' || k === '*' || k === 'delete') phonePress('*'); return; }
   if (VEND.on) { if (k === 'escape' || k === 'e') setVend(false); else if (/^[0-9]$/.test(k)) vkpPress(k); else if (k === 'enter' || k === '#') vkpPress('#'); else if (k === 'backspace' || k === '*' || k === 'delete') vkpPress('*'); return; }
   if (gal.on && gal.state === 'clear' && k === 'b') { boardStorm(); return; }
   if (gal.on && SCH.on) { if (k === 'escape' || k === ' ' || k === 'enter') schClose(); return; }
@@ -3849,7 +3930,7 @@ function update(dt) {
     shopMix += ((inside ? 1 : 0) - shopMix) * Math.min(1, dt * 3); const L = golden ? LOOK.gold : LOOK.night; hemi.intensity = L.hemi[2] * (1 - .78 * shopMix); sun.intensity = L.sun[1] * (1 - .88 * shopMix); rimLight.intensity = .55 * (1 - .9 * shopMix); }
   shopTick.forEach(f => f(performance.now() / 1000));
   if (shake > 0) { shake -= dt; camera.position.x += rnd(-1, 1) * shake * .4; camera.position.y += rnd(-1, 1) * shake * .4; }
-  camera.lookAt(focus); recCamera(); plqUpdate(dt); vendCamera(dt); vendUpdate(dt); toyUpdate(dt); liftCamera(dt); if (window.__camOverride) { const o = window.__camOverride; camera.position.set(o[0], o[1], o[2]); camera.up.set(0, o[6] ? 0 : 1, o[6] ? -1 : 0); camera.lookAt(o[3], o[4], o[5]); }
+  camera.lookAt(focus); recCamera(); plqUpdate(dt); vendCamera(dt); phoneCamera(dt); vendUpdate(dt); toyUpdate(dt); liftCamera(dt); if (window.__camOverride) { const o = window.__camOverride; camera.position.set(o[0], o[1], o[2]); camera.up.set(0, o[6] ? 0 : 1, o[6] ? -1 : 0); camera.lookAt(o[3], o[4], o[5]); }
   if (DECK.rec) DECK.rec.rotation.y -= dt * 3.49; // 33⅓ rpm
   sun.position.set(player.position.x + sunOff.x, player.position.y + sunOff.y, player.position.z + sunOff.z); sun.target.position.copy(player.position);
   if (sunDisc.visible) sunDisc.position.copy(camera.position).addScaledVector(sunOff.clone().normalize(), 180);
@@ -3951,7 +4032,7 @@ const hot = window.claude?.hot;
 hot?.snapshot(() => ({ x: player.position.x, z: player.position.z, yaw: state.yaw, cam }));
 const restore = d => { if (d && typeof d.x === 'number') { player.position.set(d.x, 0, d.z); state.yaw = d.yaw || 0; if (d.cam) Object.assign(cam, d.cam); } };
 hot ? hot.ready(restore) : restore(hot?.data);
-window.__k = { BNC, bncRig, bncPlay, bncBlocks, updateBouncer, kickBouncer, bncRefuse, nearThing, getUp, KSTAND, catWire, CATW, unlockDance, MOVES, ROOF, LIFTS, liftRide, afterCinematic, kickSCBarrel, PUZ, startPuzzle, STORM, boardStorm, gal, SING, PRIEST, singStart, catMsgPlace, cam, REW, WIRE, WEV, wireArm, startRewind, CATMSG, setWire, wr, pov, kickCat, FLIP, flipOpen, flipClose, flipGo, ALBUMS, SHOP_INNER, shopNearF: () => shopNear, renderer, scene, catStamp, CATSUB, cat, dog, dogSwap, INVV, invView, BIZ, bizShout, solids, waterAt, VEND, setVend, vkpPress, TOY, toyEnd, head, chimp, WALL, wallHit, wallSeen, PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
+window.__k = { PHONE, setPhone, phonePress, BNC, bncRig, bncPlay, bncBlocks, updateBouncer, kickBouncer, bncRefuse, nearThing, getUp, KSTAND, catWire, CATW, unlockDance, MOVES, ROOF, LIFTS, liftRide, afterCinematic, kickSCBarrel, PUZ, startPuzzle, STORM, boardStorm, gal, SING, PRIEST, singStart, catMsgPlace, cam, REW, WIRE, WEV, wireArm, startRewind, CATMSG, setWire, wr, pov, kickCat, FLIP, flipOpen, flipClose, flipGo, flipTo, flipTakeSlip, flipSlipReady, invView, invClose, ALBUMS, SHOP_INNER, shopNearF: () => shopNear, renderer, scene, catStamp, CATSUB, cat, dog, dogSwap, INVV, invView, BIZ, bizShout, solids, waterAt, VEND, setVend, vkpPress, TOY, toyEnd, head, chimp, WALL, wallHit, wallSeen, PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
 }
 </script>
 </body></html>

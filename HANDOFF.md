@@ -131,6 +131,9 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
   - Flight: mouse aiming and firing, arrow keys steer (up is up), springy banking with whooshes, a slow difficulty ramp, and markers only on rocks that are actually on course to hit the ship.
   - Rocks shatter properly, and almost all of them break with one shot.
   - The bridge screens show spinning RGB DNA helixes, the crew links are particle streams, and Paul's sound effects are wired in.
+  - **Set course:** after the bridge sweep the camera pushes in over the Captain's shoulder onto a nav screen (`NAV`, `navDraw`). ← → or the mouse choose, click or Enter engages. Destinations are `DEST`: Clear Sky, The Old Moon, and Manga Pinko (locked, "needs the Manko Arashi"). Launch waits for the choice. The choice only renames the HUD title for now; every course flies the same storm.
+  - **The ship:** the big blue engine halos, blue engine light and blue hull glow are gone (small near-white glints now). White contrails come off the wingtips (`TR`, `trailTick`), sampled at a fixed 60 a second so their length doesn't depend on frame rate.
+  - **Barrel roll:** a full 360 along her length on hard turns: snapping across from moving fast one way, or holding a turn to full lateral speed. Plays `sfx_turn1`; ordinary turns play `sfx_turn2`. Both were cut from Paul's long airy swoosh (`sfx_swell`) rise and fall. The old `sfx_bank` measured -47 LUFS, nearly silent, and is deleted.
 - **Stage 3:** one-axis rotation, a slot indicator showing where each piece goes, a magnet pull, a lock animation and the inventory chime. All parked for now.
 - **Cat:** in the normal world the cat alone flashes into wireframe for a moment every 16 to 24 s. Kick it and you see through its eyes: the whole world is steady wireframe (Karen left standing where she kicked) until the 20 s are up, and the view leaps through a standing neon 10. The switches use the hologram energy-field pops.
 - **Head:** stays dead and plays the new cinematic when beaten.
@@ -152,6 +155,12 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
 - **The bouncer** guards the lift's street door, with his voice, Karen's comebacks and Paul's robot sounds (see Characters).
 - **The cat's voice** is now Robot Cat Steve, all 25 lines re-recorded and finished with `tools/hqvoice.py`.
 - **Karen and the Stranger:** her grunge lines about him are gone. She now calls him Captain Crack Sparrow (`mutter`, `strreply`, `strfight`) and has a new `strdance` moment when he dances, backflips or does a handstand. She only says Stranger lines when he's within 4.5 m (`STR_NEAR`, checked at the top of `karenThink`), and the first one she ever says to him is `strfirst`: the Captain Crack Sparrow line in mock panic.
+- **Record shop:**
+  - The cabinets stand 15 cm higher on dark plinths (`BL`).
+  - Internet Girl's black-and-white "YES" poster (`tex/poster_yes.jpg`) hangs right of the gig poster. The crate character poster (`tex/poster_crate.jpg`, square) replaced the Found Sound poster on the glass.
+  - **Prince, The Black Album** is record 29 of 31 (plain black sleeve). Karen's line (`kar_rec_29`) is about it being pulled before release; the old 29 and 30 moved up to 30 and 31.
+  - **The fan club slip:** when that record comes up, Paul's pick of the Nano 3 auditions (option B, the photocopied coupon, `tex/slip_b.jpg`) slides up beside it. E or a click takes it into the inventory (`fanclub`, icon `slip`) and Karen says "Whoah, that was a long time ago. I wonder if the number still works?" (`kar_fanclub_1`, one "Whoah" only). The number on the slip is (612) 555-0187.
+- **The payphone** (`PHONE`): Paul's pick of three Nano 3 auditions, the weathered green card-and-coin phone, made on Meshy (T3 smart topology + N1 texture, from a logo-free reference) as `payphone-model.txt`. It stands on a post with a shelf and plastic hood at (12.2, 19.72) by the north wall. E picks up and the camera closes on the front panel. The 12 keys are 3D buttons laid over the model's keypad: click or type; # dials, * clears, ESC or E hangs up. Real DTMF and Japanese line tones. The cracked LCD shows the number. For now the fan club number rings out and anything else is "not in service": Karen's call is for later in the game.
 - **Dance chips:**
   - Dances 1 to 5 are now **fragments** of one chip, which assembles itself in the item viewer.
   - Dance 6 (the Float) gives no fragment, but the bag is still an inventory item.
@@ -171,7 +180,9 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
   - lazy-load anything that isn't on screen at the start
   - convert the models to binary `.glb` files served directly instead of base64
   - Meshopt-compress the large ones
-8. **Older questions still open:** whether "LOCK · 捕捉" in the Captain's sight should go too; the barrier 15 m further on; photos of the bandmates Eva and Andy.
+8. **Payphone call:** decide who answers when Karen rings (612) 555-0187 from the payphone, and what follows. `phoneCall` is where it goes.
+9. **Stage 2 courses:** the destinations only rename the HUD. They could change the route, the colours or the ending.
+10. **Older questions still open:** whether "LOCK · 捕捉" in the Captain's sight should go too; the barrier 15 m further on; photos of the bandmates Eva and Andy.
 
 ## Starting the next chat
 

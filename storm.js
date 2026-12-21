@@ -88,7 +88,7 @@ export function createStorm(host) {
     const wind = ac.createBufferSource(); wind.buffer = noiseBuf(3, false); wind.loop = true; const wb = ac.createBiquadFilter(); wb.type = 'bandpass'; wb.frequency.value = 900; wb.Q.value = .6; const wg = ac.createGain(); wg.gain.value = .025; wind.connect(wb).connect(wg).connect(out); wind.start();
     SND.eng = { out, o1, o2, lp, wb, wg, nodes: [o1, o2, bed, wind] }; };
   const sndStop = () => { const e = SND.eng; if (!e) return; const ac = AC(); e.out.gain.setTargetAtTime(0, ac.currentTime, .3); setTimeout(() => e.nodes.forEach(n => { try { n.stop(); } catch (x) {} }), 1500); SND.eng = null; };
-  const SFX = {}, SFXN = ['cannon1', 'cannon2', 'cannon3', 'cannon4', 'boom1', 'boom2', 'blast1', 'blast2', 'pass1', 'pass2', 'swell', 'bank', 'whoosh'];
+  const SFX = {}, SFXN = ['cannon1', 'cannon2', 'cannon3', 'cannon4', 'boom1', 'boom2', 'blast1', 'blast2', 'pass1', 'pass2', 'swell', 'turn1', 'turn2', 'ui_open', 'ui_unlock', 'scan'];
   const sfxLoad = () => { const ac = AC(); if (!ac || SFX.loading) return; SFX.loading = true; SFXN.forEach(n => getAudio('audio/sfx_' + n + '.mp3').then(b => ac.decodeAudioData(b)).then(buf => { SFX[n] = buf; }).catch(() => {})); };
   const live = []; const sfx = (n, vol = 1, rate = 1, max = 99) => { const ac = AC(), buf = SFX[n]; if (!ac || !buf) return null; const same = live.filter(l => l.n === n && l.end > ac.currentTime); if (same.length >= max) { try { same[0].s.stop(); } catch (e) {} }
     const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g); if (sfx.pan && ac.createStereoPanner) { const pn = ac.createStereoPanner(); pn.pan.value = sfx.pan; g.connect(pn); pn.connect(ac.destination); sfx.pan = 0; } else g.connect(ac.destination); s.start(); const l = { n, s, g, end: ac.currentTime + buf.duration / rate }; live.push(l); s.onended = () => { const i = live.indexOf(l); if (i >= 0) live.splice(i, 1); }; return l; };
@@ -162,9 +162,26 @@ export function createStorm(host) {
   F.cam.position.set(0, 2.1, 7.6);
   const ship = new THREE.Group(); F.scene.add(ship); const shipPiv = new THREE.Group(); ship.add(shipPiv);
   const spot = new THREE.SpotLight(0xd8ecff, 900, 160, .32, .6, 1.6); spot.position.set(0, .3, -2); ship.add(spot); ship.add(spot.target); spot.target.position.set(0, -.5, -40);
-  const flares = []; [[-.55, .05, 2.6], [.55, .05, 2.6], [0, .35, 2.7]].forEach(([x, y, z]) => { [[.9, 0x3fa0ff], [.28, 0xffffff]].forEach(([s, col]) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: col, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); sp.position.set(x, y, z); sp.scale.setScalar(s); sp.userData.s = s; ship.add(sp); flares.push(sp); }); });
-  const eng = new THREE.PointLight(0x4fa8ff, 40, 12, 2); eng.position.set(0, 0, 3); ship.add(eng);
+  const flares = []; [[-.55, .05, 2.6], [.55, .05, 2.6], [0, .35, 2.7]].forEach(([x, y, z]) => { [[.36, 0xcfe2ff], [.2, 0xffffff]].forEach(([s, col]) => /* small, near-white engine glints: the old big blue halos washed over the hull */ { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: col, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); sp.position.set(x, y, z); sp.scale.setScalar(s); sp.userData.s = s; ship.add(sp); flares.push(sp); }); });
+  const eng = new THREE.PointLight(0xe6eeff, 7, 8, 2); eng.position.set(0, 0, 3); ship.add(eng);
   let shipMeshes = [], shipWire = null;
+  /* white contrails off the wingtips: a ribbon each, laid in the wing plane so a barrel roll twists them, drifting back with the storm and fading out */
+  const TR = { N: 56, tips: [new THREE.Vector3(-1.7, .02, 1.2), new THREE.Vector3(1.7, .02, 1.2)], init: false, list: [] };
+  { const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, vertexShader: 'attribute float aA; varying float vA; void main(){ vA = aA; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: 'varying float vA; void main(){ gl_FragColor = vec4(vec3(.94,.96,1.), vA); }' });
+    TR.tips.forEach(() => { const N = TR.N, g = new THREE.BufferGeometry(), idx = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 6), 3)); g.setAttribute('aA', new THREE.BufferAttribute(new Float32Array(N * 2), 1));
+      for (let i = 0; i < N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(idx); const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.visible = false; F.scene.add(m);
+      TR.list.push({ m, p: Array.from({ length: N }, () => new THREE.Vector3()), sd: Array.from({ length: N }, () => new THREE.Vector3(1, 0, 0)), k: new Float32Array(N) }); }); }
+  const trTmp = new THREE.Vector3(), trSide = new THREE.Vector3();
+  const trailTick = (dt, speed, k) => { ship.updateMatrixWorld(true); trSide.set(1, 0, 0).transformDirection(ship.matrixWorld); TR.acc = (TR.acc || 0) + dt; const steps = Math.min(4, Math.floor(TR.acc * 60)); TR.acc -= steps / 60; const drift = speed / 60 * .03; /* short and lifting a touch, so it stays in the chase camera's view instead of streaming under it */ /* sampled at a fixed 60 a second, so the trail is the same length at any frame rate */
+    TR.list.forEach((T, j) => { trTmp.copy(TR.tips[j]).applyMatrix4(ship.matrixWorld); const N = TR.N;
+      if (!TR.init) for (let i = 0; i < N; i++) { T.p[i].copy(trTmp); T.p[i].z += i * .3; T.sd[i].copy(trSide); T.k[i] = 0; }
+      for (let s2 = 0; s2 < steps; s2++) for (let i = N - 1; i > 0; i--) { T.p[i].copy(T.p[i - 1]); T.p[i].z += drift; T.p[i].y += .011; T.sd[i].copy(T.sd[i - 1]); T.k[i] = T.k[i - 1]; } T.p[0].copy(trTmp); T.sd[0].copy(trSide); T.k[0] = k;
+      const pa = T.m.geometry.attributes.position, aa = T.m.geometry.attributes.aA;
+      for (let i = 0; i < N; i++) { const u = i / (N - 1), w = .03 + u * .13, P = T.p[i], D = T.sd[i]; pa.setXYZ(i * 2, P.x - D.x * w, P.y - D.y * w, P.z - D.z * w); pa.setXYZ(i * 2 + 1, P.x + D.x * w, P.y + D.y * w, P.z + D.z * w);
+        const a = Math.pow(1 - u, 1.6) * Math.min(1, i / 3) * T.k[i]; aa.setX(i * 2, a); aa.setX(i * 2 + 1, a); }
+      pa.needsUpdate = true; aa.needsUpdate = true; T.m.visible = true; }); TR.init = true; };
+  const trailHide = () => { TR.list.forEach(T => T.m.visible = false); TR.init = false; };
   // bolts and blasts
   const boltMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, .6, 1.7), toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
   const boltGeo = new THREE.CylinderGeometry(.07, .07, 3.4, 6); boltGeo.rotateX(Math.PI / 2); const shots = [];
@@ -220,11 +237,44 @@ export function createStorm(host) {
       const curve = new THREE.QuadraticBezierCurve3(a, m, b), N = 220, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), sz = new Float32Array(N), ph = new Float32Array(N * 4);
       for (let i = 0; i < N; i++) { const fast = Math.random() < .25; ph.set([Math.random(), fast ? rr(.55, 1.1) : rr(.06, .3), rr(-1, 1) * .05, rr(-1, 1) * .05], i * 4); const c = new THREE.Color(); Math.random() < .18 ? c.setRGB(.5, 1.6, 2.2) : c.setRGB(2.2, rr(.5, .9), rr(.25, .6)); col.set([c.r, c.g, c.b], i * 3); sz[i] = fast ? rr(.05, .09) : rr(.02, .06); }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('sz', new THREE.BufferAttribute(sz, 1));
-      const pts = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'attribute float sz; attribute vec3 color; varying vec3 vC; void main(){ vC = color; vec4 mv = modelViewMatrix*vec4(position,1.); gl_PointSize = sz*900./-mv.z; gl_Position = projectionMatrix*mv; }',
-        fragmentShader: 'varying vec3 vC; void main(){ vec2 d = gl_PointCoord-.5; float k = exp(-dot(d,d)*22.); gl_FragColor = vec4(vC*k, 1.); }' })); pts.frustumCulled = false; sc.add(pts);
+      const pts = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { kk: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'attribute float sz; attribute vec3 color; varying vec3 vC; void main(){ vC = color; vec4 mv = modelViewMatrix*vec4(position,1.); gl_PointSize = sz*900./-mv.z; gl_Position = projectionMatrix*mv; }',
+        fragmentShader: 'uniform float kk; varying vec3 vC; void main(){ vec2 d = gl_PointCoord-.5; float k = exp(-dot(d,d)*22.); gl_FragColor = vec4(vC*k*kk, 1.); }' })); pts.frustumCulled = false; sc.add(pts);
       const core = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(40)), new THREE.LineBasicMaterial({ color: new THREE.Color(.5, .14, .08), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); sc.add(core);
       return { curve, pts, ph, N }; });
     B.composer = new EffectComposer(renderer); B.composer.addPass(new RenderPass(sc, B.cam)); B.composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), .7, .5, .8)); B.composer.addPass(new OutputPass()); }
+  // ---------- nav screen: the Captain sets the course before launch ----------
+  const DEST = [{ en: 'CLEAR SKY', jp: '晴天', sub: 'STRAIGHT THROUGH THE STORM', col: [42, 246, 255], at: [.24, .42] },
+    { en: 'THE OLD MOON', jp: '古い月', sub: 'OUT PAST THE DEBRIS FIELD', col: [255, 190, 90], at: [.52, .26] },
+    { en: 'MANGA PINKO', jp: 'マンガピンコ', sub: 'LOCKED · NEEDS THE MANKO ARASHI', col: [255, 79, 216], at: [.8, .38], locked: true }];
+  const NAV = { on: false, done: false, sel: 0, hov: -1, t: 0, goT: 0, deny: 0, stars: Array.from({ length: 140 }, () => [Math.random(), Math.random() * .62, Math.random()]) };
+  { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; NAV.c = c; NAV.g = c.getContext('2d'); NAV.tex = new THREE.CanvasTexture(c); NAV.tex.colorSpace = THREE.SRGBColorSpace; NAV.tex.anisotropy = 4;
+    NAV.mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.25), new THREE.MeshBasicMaterial({ map: NAV.tex, toneMapped: false, transparent: true, opacity: .96, color: new THREE.Color(1.25, 1.25, 1.25), side: THREE.DoubleSide, depthWrite: false }));
+    NAV.mesh.position.set(0, 2.42, -1.2); NAV.mesh.rotation.x = .1; B.scene.add(NAV.mesh);
+    const fr = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(2.56, 1.31)), new THREE.LineBasicMaterial({ color: new THREE.Color(.4, 1.6, 2), toneMapped: false })); fr.position.copy(NAV.mesh.position); fr.rotation.copy(NAV.mesh.rotation); B.scene.add(fr); }
+  const navDraw = t => { const { g, c } = NAV, W = c.width, H = c.height, rgba = (rgb, a) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
+    g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(2,8,16,.86)'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(42,246,255,.07)'; g.lineWidth = 1; for (let x = 0; x < W; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for (let y = 0; y < H; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    NAV.stars.forEach(([x, y, b]) => { g.fillStyle = `rgba(220,240,255,${.25 + b * .6 * (.7 + .3 * Math.sin(t * 2 + b * 9))})`; g.fillRect(x * W, 40 + y * H, 1.5 + b * 1.5, 1.5 + b * 1.5); });
+    g.font = '700 22px Orbitron, monospace'; g.fillStyle = '#eaffff'; g.fillText('SET COURSE', 30, 44); g.font = '18px DotGothic16, monospace'; g.fillStyle = 'rgba(234,255,255,.7)'; g.fillText('航路設定 · CAPTAIN', 210, 43);
+    g.textAlign = 'right'; g.font = '600 15px monospace'; g.fillStyle = 'rgba(42,246,255,.8)'; g.fillText(NAV.done ? 'COURSE LOCKED' : NAV.on ? 'AWAITING CAPTAIN' : 'PLOTTING…', W - 30, 42); g.textAlign = 'left';
+    const home = [.1 * W, .62 * H]; g.fillStyle = '#fff'; g.beginPath(); g.arc(home[0], home[1], 6, 0, 7); g.fill(); g.font = '600 13px monospace'; g.fillStyle = 'rgba(255,255,255,.8)'; g.fillText('STORMCUNT', home[0] - 34, home[1] + 24);
+    const pick = NAV.hov >= 0 ? NAV.hov : NAV.sel;
+    DEST.forEach((dd, i) => { const on = i === pick && (NAV.on || NAV.done), x = dd.at[0] * W, y = dd.at[1] * H + 40, a = dd.locked ? .35 : 1;
+      g.setLineDash(dd.locked ? [4, 8] : [10, 6]); g.lineDashOffset = -t * 30; g.strokeStyle = rgba(dd.col, (on ? .95 : .3) * a); g.lineWidth = on ? 3 : 1.5; g.beginPath(); g.moveTo(home[0], home[1]); g.quadraticCurveTo((home[0] + x) / 2, Math.min(home[1], y) - 70, x, y); g.stroke(); g.setLineDash([]);
+      const r = 10 + (on ? 4 + Math.sin(t * 6) * 2 : 0); g.strokeStyle = rgba(dd.col, a); g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.fillStyle = rgba(dd.col, .9 * a); g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill();
+      // card
+      const cw = 300, cx = 30 + i * (cw + 17), cy = H - 150, ch = 112; g.fillStyle = on ? rgba(dd.col, .16) : 'rgba(255,255,255,.04)'; g.fillRect(cx, cy, cw, ch); g.strokeStyle = rgba(dd.col, on ? 1 : .35 * (dd.locked ? .7 : 1)); g.lineWidth = on ? 3 : 1.5; g.strokeRect(cx, cy, cw, ch);
+      g.fillStyle = rgba(dd.col, a); g.font = '700 14px monospace'; g.fillText('0' + (i + 1), cx + 14, cy + 26); g.font = '800 25px Orbitron, monospace'; g.fillStyle = dd.locked ? 'rgba(255,255,255,.4)' : '#fff'; g.fillText(dd.en, cx + 14, cy + 60);
+      g.font = '17px DotGothic16, monospace'; g.fillStyle = rgba(dd.col, .85 * a + .1); g.fillText(dd.jp, cx + 200 - (dd.jp.length > 3 ? 46 : 0), cy + 27); g.font = '12px monospace'; g.fillStyle = 'rgba(255,255,255,' + (.65 * a + .1) + ')'; g.fillText(dd.sub, cx + 14, cy + 90);
+      if (dd.locked && NAV.deny > 0 && i === pick) { g.fillStyle = `rgba(255,60,90,${Math.min(1, NAV.deny * 2)})`; g.font = '800 20px Orbitron, monospace'; g.fillText('ACCESS DENIED', cx + 40, cy - 14); } });
+    if (NAV.on && !NAV.done) { g.textAlign = 'center'; g.font = '600 14px monospace'; g.fillStyle = `rgba(234,255,255,${.55 + .45 * Math.sin(t * 4)})`; g.fillText('←  →  CHOOSE     CLICK / ENTER  ENGAGE', W / 2, H - 14); g.textAlign = 'left'; }
+    if (NAV.done) { const dd = DEST[NAV.sel]; g.textAlign = 'center'; g.font = '800 30px Orbitron, monospace'; g.fillStyle = rgba(dd.col, .6 + .4 * Math.sin(t * 14)); g.fillText('ENGAGING · ' + dd.en, W / 2, 104); g.textAlign = 'left'; }
+    g.fillStyle = 'rgba(0,0,0,.2)'; for (let y = (t * 40) % 3; y < H; y += 3) g.fillRect(0, y, W, 1); NAV.tex.needsUpdate = true; };
+  const navCam = new THREE.Vector3(.12, 2.62, 1.05), navLook = new THREE.Vector3(0, 2.4, -1.2);
+  const navBegin = () => { NAV.on = true; NAV.sel = 0; NAV.hov = -1; q('.ret').style.visibility = 'visible'; sfx('ui_open', .6); q('.bridge span').textContent = '航路設定 · SET COURSE'; };
+  const navMove = d => { NAV.hov = -1; NAV.sel = (NAV.sel + d + DEST.length) % DEST.length; sfx('scan', .35, 1.4); };
+  const navEngage = () => { if (!NAV.on || NAV.done) return; const dd = DEST[NAV.sel]; if (dd.locked) { NAV.deny = 1.2; sfx('scan', .5, .6); return; }
+    NAV.done = true; NAV.goT = S.t + 1.8; sfx('ui_unlock', .7); q('.ret').style.visibility = 'hidden'; G.dest = NAV.sel; q('.tl b').textContent = 'STAGE 2 · COURSE: ' + dd.en; q('.tl span').textContent = '航路 · ' + dd.jp + ' · ストームカント号'; };
+  const navHover = () => { M.ray.setFromCamera(M.ndc, B.cam); const h = M.ray.intersectObject(NAV.mesh, false)[0]; if (!h || !h.uv) { NAV.hov = -1; return -1; } const i = Math.max(0, Math.min(2, Math.floor((h.uv.x * 1024 - 30) / 317))); if (i !== NAV.hov && NAV.hov !== -2) { if (i !== NAV.sel) sfx('scan', .25, 1.6); NAV.sel = i; } NAV.hov = i; return i; };
   // ---------- loading ----------
   const loadGlb = async f => { const buf = await host.loadB64(f); return await new Promise((res, rej) => host.loader.parse(buf, '', res, rej)); };
   const seat = async (file, x, z, ry, y, ht, who) => { try { const g = await loadGlb(file), m = g.scene, bb = new THREE.Box3().setFromObject(m), k = ht / (bb.max.y - bb.min.y); m.scale.setScalar(k);
@@ -234,7 +284,9 @@ export function createStorm(host) {
   const init = (async () => {
     try { const g = await loadGlb('ship-model.txt'), m = g.scene, bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3()), k = 6.4 / Math.max(sz.x, sz.y, sz.z);
       m.scale.setScalar(k); m.position.copy(c).multiplyScalar(-k); shipPiv.add(m); shipPiv.rotation.y = Math.PI / 2;
-      m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); if (o.material.emissive) { o.material.emissive.setHex(0x16407a); o.material.emissiveIntensity = .35; } o.material.transparent = true; o.userData.op = o.material.opacity; shipMeshes.push(o);
+      { ship.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(ship.matrixWorld).invert(), wb = new THREE.Box3(); m.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); wb.union(o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld))); } });
+        if (isFinite(wb.max.x)) { const x = Math.max(1.05, Math.max(-wb.min.x, wb.max.x) * .94), y = wb.min.y + (wb.max.y - wb.min.y) * .4, z = wb.min.z + (wb.max.z - wb.min.z) * .72; TR.tips[0].set(-x, y, z); TR.tips[1].set(x, y, z); } }
+      m.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); if (o.material.emissive) { o.material.emissive.setHex(0x0c0e12); o.material.emissiveIntensity = .2; } o.material.transparent = true; o.userData.op = o.material.opacity; shipMeshes.push(o);
         o.material.onBeforeCompile = sh => { sh.uniforms.band = { value: 0 }; o.userData.sh = sh; sh.fragmentShader = 'uniform float band;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n if (band > .5 && mod(gl_FragCoord.y, 9.) < 4.5) discard;'); }; } });
       const wm = new THREE.LineBasicMaterial({ color: 0x3fd0ff, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }); m.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(shipPiv.matrixWorld).invert(); shipWire = new THREE.Group();
       m.traverse(o => { if (!o.isMesh) return; const e = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 40), wm); e.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); shipWire.add(e); }); shipWire.visible = false; shipPiv.add(shipWire);
@@ -252,15 +304,15 @@ export function createStorm(host) {
   // ---------- input ----------
   const M = { x: innerWidth / 2, y: innerHeight * .45, ndc: new THREE.Vector2(0, .1), down: false, ray: new THREE.Raycaster() };
   addEventListener('pointermove', e => { if (!S.on) return; M.x = e.clientX; M.y = e.clientY; M.moved = performance.now(); const rt = q('.ret'); if (rt) { rt.style.left = M.x + 'px'; rt.style.top = M.y + 'px'; } M.ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); }, true);
-  addEventListener('pointerdown', e => { if (!S.on) return; if (S.mode === 'fly' && e.button === 0) { M.down = true; e.stopPropagation(); } }, true); addEventListener('pointerup', () => { M.down = false; }, true);
-  const keys = new Set(); const kd = e => { if (!S.on) return; const k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault(); if (k === 'escape') { end(S.mode === 'cine'); return; } keys.add(k); };
+  addEventListener('pointerdown', e => { if (!S.on) return; if (S.mode === 'bridge' && NAV.on && e.button === 0) { if (navHover() >= 0) navEngage(); e.stopPropagation(); return; } if (S.mode === 'fly' && e.button === 0) { M.down = true; e.stopPropagation(); } }, true); addEventListener('pointerup', () => { M.down = false; }, true);
+  const keys = new Set(); const kd = e => { if (!S.on) return; const k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault(); if (k === 'escape') { end(S.mode === 'cine'); return; } if (S.mode === 'bridge' && NAV.on) { if (k === 'arrowleft' || k === 'a') navMove(-1); else if (k === 'arrowright' || k === 'd') navMove(1); else if (k === 'enter' || k === ' ' || k === 'e') navEngage(); return; } keys.add(k); };
   const ku = e => keys.delete(e.key.toLowerCase()); addEventListener('keydown', kd, true); addEventListener('keyup', ku, true);
   // ---------- state ----------
   const G = {}; const reset = (t0 = 0) => { Object.assign(G, { t: t0, x: 0, y: 0, vx: 0, vy: 0, hull: 100, kills: G.kills || 0, opt: t0 > 40 ? 1 : 0, optT: 0, optDone: t0 > 40, fireCd: 0, gun: 0, spawn: 0, said: new Set(t0 > 0 ? ['g1', 'p1', 'c1'].concat(t0 > 40 ? ['g2'] : []) : []), shake: 0, hitT: 9, flash: 0, nextBolt: rr(3, 6), wall: null, dead: 0, cleared: false });
     rocks.length = 0; for (let i = 0; i < 90; i++) { const r = spawnRock({ lane: .15 }); if (r) r.z = rr(-RANGE, -60); } shots.forEach(s => { s.on = false; s.m.visible = false; }); };
   const end = (won) => { if (!S.on) return; S.on = false; S.mode = 'off'; keys.clear(); sndStop(); try { voSrc && voSrc.stop(); } catch (e) {} const cv = q('.cine video'); cv.pause(); q('.cine').classList.remove('on'); d.classList.remove('on'); fade(false); window.__stormOn = false; document.body.classList.remove('storm-on'); host.onEnd && host.onEnd(won); };
   const start = async () => { if (S.on) return; S.on = true; sfxLoad(); window.__stormOn = true; document.body.classList.add('storm-on'); d.classList.add('on'); fade(true, true); hudShow(false); q('.com').classList.remove('on'); loadVo(); sndStart(); await init;
-    G.kills = 0; reset(0); S.mode = 'bridge'; S.t = 0; q('.bridge').style.display = 'block'; setTimeout(() => fade(false), 200); setTimeout(() => say('g0'), 1600); };
+    G.kills = 0; reset(0); S.mode = 'bridge'; S.t = 0; Object.assign(NAV, { on: false, done: false, sel: 0, hov: -1, deny: 0, cz: 0 }); q('.bridge span').textContent = 'ブリッジ · BRIDGE'; q('.tl b').textContent = 'STAGE 2 · CALIBRATE THE SHIP'; q('.tl span').textContent = '船体調整 · ストームカント号'; q('.bridge').style.display = 'block'; setTimeout(() => fade(false), 200); setTimeout(() => say('g0'), 1600); };
   // ---------- sizing ----------
   const size = (cam, comp) => { const w = W(), h = H(); if (cam.aspect !== w / h) { cam.aspect = w / h; cam.updateProjectionMatrix(); } if (comp._w !== w || comp._h !== h) { comp.setSize(w, h); comp._w = w; comp._h = h; } };
   // ---------- bridge tick ----------
@@ -289,11 +341,14 @@ export function createStorm(host) {
   const lp = new THREE.Vector3();
   const bridgeTick = dt => { S.t += dt; U.t.value += dt; if (B.dna) B.dna.forEach(d => dnaDraw(d, S.t)); B.crew.forEach(c => c.mixer.update(dt)); size(B.cam, B.composer);
     B.links.forEach(L => { const pa = L.pts.geometry.attributes.position; for (let i = 0; i < L.N; i++) { const o = i * 4; L.ph[o] = (L.ph[o] + L.ph[o + 1] * dt) % 1; L.curve.getPoint(L.ph[o], lp); const w = Math.sin(L.ph[o] * 9 + U.t.value * 3 + i) * .5 + .5; pa.setXYZ(i, lp.x + L.ph[o + 2] * w, lp.y + L.ph[o + 3] * w, lp.z + L.ph[o + 2] * (1 - w)); } pa.needsUpdate = true; });
-    const u = Math.min(1, S.t / BRIDGE_LEN), e = u * u * (3 - 2 * u), a = -2.6 + e * 2.45, rad = 6.2 - e * 3.3; B.cam.position.set(Math.sin(a) * rad, 3.8 - e * .9, 1.2 + Math.cos(a) * rad); B.cam.lookAt(0, 1.1 + e * .3, -.4 - e * 4.5);
+    const u = Math.min(1, S.t / BRIDGE_LEN), e = u * u * (3 - 2 * u), a = -2.6 + e * 2.45, rad = 6.2 - e * 3.3; B.cam.position.set(Math.sin(a) * rad, 3.8 - e * .9, 1.2 + Math.cos(a) * rad); lp.set(0, 1.1 + e * .3, -.4 - e * 4.5);
+    NAV.cz = Math.min(1, Math.max(0, (NAV.cz || 0) + (NAV.on ? dt : -dt) / 1.3)); const zc = NAV.cz * NAV.cz * (3 - 2 * NAV.cz); if (zc > 0) { B.cam.position.lerp(navCam, zc); lp.lerp(navLook, zc); } B.cam.lookAt(lp);
+    B.links.forEach(L => L.pts.material.uniforms.kk.value = 1 - zc); q('.bridge').style.opacity = String(1 - zc);
     U.flash.value = Math.max(0, U.flash.value - dt * 3); if (Math.random() < dt * .25) U.flash.value = 1;
     B.composer.render(dt);
-    if (S.t > BRIDGE_LEN - .5 && !S.launch) { S.launch = true; fade(true); if (SFX.pass1) sfx('pass1', .9); else boom(1.2, 1600, 1.4); }
-    if (S.t > BRIDGE_LEN) { S.launch = false; q('.bridge').style.display = 'none'; S.mode = 'fly'; hudShow(true); fade(false); q('.keys').classList.add('on'); setTimeout(() => q('.keys').classList.remove('on'), 5000); } };
+    navDraw(S.t); NAV.deny = Math.max(0, NAV.deny - dt); if (S.t > BRIDGE_LEN - .4 && !NAV.on) navBegin(); if (NAV.on && !NAV.done && M.moved && performance.now() - M.moved < 120) navHover();
+    if (NAV.done && S.t > NAV.goT - .5 && !S.launch) { S.launch = true; fade(true); if (SFX.pass1) sfx('pass1', .9); else boom(1.2, 1600, 1.4); }
+    if (NAV.done && S.t > NAV.goT) { S.launch = false; q('.bridge').style.display = 'none'; S.mode = 'fly'; hudShow(true); fade(false); q('.keys').classList.add('on'); setTimeout(() => q('.keys').classList.remove('on'), 5000); } };
   // ---------- flight tick ----------
   const v3 = new THREE.Vector3(), toScr = p => { v3.copy(p).project(F.cam); return [(v3.x * .5 + .5) * W(), (-v3.y * .5 + .5) * H(), v3.z]; };
   const lockEls = []; const lockEl = i => { if (!lockEls[i]) { const b = document.createElement('div'); b.className = 'lock'; const t = document.createElement('div'); t.className = 'lt'; q('.locks').append(b, t); lockEls[i] = [b, t]; } return lockEls[i]; };
@@ -301,11 +356,17 @@ export function createStorm(host) {
     const optOn = G.optT > 0, speed = (58 + G.t * .55) * (optOn ? 1.65 : 1); U.off.value += speed * dt; U.boost.value += ((optOn ? 1 : 0) - U.boost.value) * Math.min(1, dt * 4);
     // steering
     let ix = 0, iy = 0; if (keys.has('arrowleft') || keys.has('a')) ix -= 1; if (keys.has('arrowright') || keys.has('d')) ix += 1; if (keys.has('arrowup') || keys.has('w')) iy += 1; if (keys.has('arrowdown') || keys.has('s')) iy -= 1;
-    const dvx = ix * 24 - G.vx, dvy = iy * 16 - G.vy, acc = (ix && Math.sign(ix) !== Math.sign(G.vx) ? 95 : 62) * dt; G.vx += THREE.MathUtils.clamp(dvx * Math.min(1, dt * 6), -acc, acc); G.vy += THREE.MathUtils.clamp(dvy * Math.min(1, dt * 6), -acc * .75, acc * .75); G.x = THREE.MathUtils.clamp(G.x + G.vx * dt, -8, 8); G.y = THREE.MathUtils.clamp(G.y + G.vy * dt, -4.5, 4.5);
+    const vx0 = G.vx, dvx = ix * 24 - G.vx, dvy = iy * 16 - G.vy, acc = (ix && Math.sign(ix) !== Math.sign(G.vx) ? 95 : 62) * dt; G.vx += THREE.MathUtils.clamp(dvx * Math.min(1, dt * 6), -acc, acc); G.vy += THREE.MathUtils.clamp(dvy * Math.min(1, dt * 6), -acc * .75, acc * .75); G.x = THREE.MathUtils.clamp(G.x + G.vx * dt, -8, 8); G.y = THREE.MathUtils.clamp(G.y + G.vy * dt, -4.5, 4.5);
     ship.position.set(G.x, G.y, 0); G.bank = G.bank || 0; G.bankV = G.bankV || 0; G.yaw = G.yaw || 0; G.pit = G.pit || 0; { const k = 34, c = 2 * Math.sqrt(k), h = Math.min(dt, 1 / 30); G.bankV += ((-G.vx * .05) - G.bank) * k * h - G.bankV * c * h; G.bank += G.bankV * h; }
-    G.yaw += (-G.vx * .045 - G.yaw) * Math.min(1, dt * 4); G.pit += (G.vy * .03 - G.pit) * Math.min(1, dt * 4); ship.rotation.set(G.pit - .06, G.yaw, G.bank + Math.sin(G.t * 1.3) * .03);
-    /* a whoosh as she rolls into a turn, panned to the side she leans, louder the harder she rolls */
-    G.wCd = (G.wCd || 0) - dt; const rollRate = Math.abs(G.bankV); if (ix && ix !== G.lastIx && G.wCd <= 0) { G.wCd = .45; sfx.pan = ix * .55; sfx(Math.abs(G.vx) > 12 ? 'whoosh' : 'bank', Math.abs(G.vx) > 12 ? 1.3 : 1.15, rr(.92, 1.08), 2); } G.lastIx = ix; G.roll = rollRate; /* banks hard into turns and shows her flank */
+    G.yaw += (-G.vx * .045 - G.yaw) * Math.min(1, dt * 4); G.pit += (G.vy * .03 - G.pit) * Math.min(1, dt * 4); /* a full 360 roll along her length on hard turns: snapping across from flat out one way to the other, or holding a turn until she is at full lateral speed. Cut from the airy swoosh Paul sent, not the old flat bank */
+    G.rollCd = (G.rollCd || 0) - dt; G.wCd = (G.wCd || 0) - dt; G.holdT = ix && ix === G.lastIx ? (G.holdT || 0) + dt : 0; if (!ix || ix !== G.lastIx) G.rolledHold = false;
+    G.vxMax = Math.max(Math.abs(vx0), (G.vxMax || 0) - dt * 30); /* lateral speed she just had, so a quick tap across still counts */
+    const snap = ix && ix !== G.lastIx && (Math.sign(vx0) === -ix || !vx0) && G.vxMax > 12 && Math.sign(G.lastVx || 0) === -ix, flat = ix && !G.rolledHold && G.holdT > .45 && Math.abs(G.vx) > 20.5;
+    if ((snap || flat) && G.rollCd <= 0 && !G.rollT) { G.rollT = 1e-4; G.rollDir = -ix; G.rollCd = 1.7; G.rolledHold = true; G.wCd = .6; sfx.pan = ix * .5; sfx('turn1', 1.15, rr(.96, 1.04), 2); }
+    else if (ix && ix !== G.lastIx && G.wCd <= 0) { G.wCd = .45; sfx.pan = ix * .5; sfx('turn2', .55 + Math.min(1, Math.abs(G.vx - ix * 24) / 40) * .45, rr(.94, 1.06), 2); }
+    let rollA = 0; if (G.rollT) { G.rollT += dt / .78; if (G.rollT >= 1) G.rollT = 0; else { const u = G.rollT; rollA = G.rollDir * Math.PI * 2 * u * u * u * (u * (u * 6 - 15) + 10); } }
+    ship.rotation.set(G.pit - .06, G.yaw, G.bank + rollA + Math.sin(G.t * 1.3) * .03); G.lastIx = ix; if (Math.abs(vx0) > 6) G.lastVx = vx0; G.roll = Math.abs(G.bankV);
+    trailTick(dt, speed, .5 + Math.min(1, Math.abs(G.vx) / 24) * .3 + (G.rollT ? .2 : 0)); /* banks hard into turns and shows her flank */
     flares.forEach(f => f.scale.setScalar(f.userData.s * (1 + U.boost.value * .5) * (.9 + Math.random() * .2)));
     // script: who speaks when
     const cue = (k, t) => { if (G.t >= t && !G.said.has(k)) { G.said.add(k); say(k); } };
@@ -366,7 +427,7 @@ export function createStorm(host) {
   const deadTick = dt => { S.t += dt; if (S.t > 2.4) { const t0 = G.t > 48 ? 46 : G.t > 24 ? 24 : 0; reset(t0); S.mode = 'fly'; fade(false); q('.big').style.display = 'none'; } };
   const playCine = () => { const box = q('.cine'), v = box.querySelector('video'); v.src = 'audio/storm_clear.mp4'; v.currentTime = 0; setTimeout(() => { box.classList.add('on'); fade(false); v.play().catch(() => {}); setTimeout(() => sfx('pass2', 1), 2300); say('g3'); sndStop(); }, 380); setTimeout(() => { if (S.mode === 'cine') big('STORMCUNT CALIBRATED', '船体調整完了', 3500); }, 3200);
     v.onended = () => setTimeout(() => end(true), 900); box.onclick = () => end(true); setTimeout(() => { if (S.on && S.mode === 'cine') end(true); }, 9000); };
-  const tick = dt => { if (!S.on) return; if (S.mode === 'bridge') bridgeTick(dt); else if (S.mode === 'fly') flyTick(dt); else if (S.mode === 'dead') { deadTick(dt); F.composer.render(dt); } else if (S.mode === 'cine') { S.t += dt; } };
+  const tick = dt => { if (!S.on) return; if (S.mode === 'bridge') bridgeTick(dt); else if (S.mode === 'fly') flyTick(dt); else if (S.mode === 'dead') { deadTick(dt); F.composer.render(dt); } else if (S.mode === 'cine') { S.t += dt; } if (S.mode !== 'fly') trailHide(); };
   // ---------- cinematic renderer (offline): StormCunt bursts out of the storm into clear sky ----------
   const cineFrame = (t) => { size(F.cam, F.composer); U.t.value = 30 + t; const u = t / 5; U.off.value = 3000 + t * 140; U.boost.value = t < 2.6 ? 1 : Math.max(0, 1 - (t - 2.6) * 1.2);
     rockSets.forEach(s => s.count = 0); seed = 99; for (let i = 0; i < 90; i++) { const a = rr(0, 6.283), rad = rr(5, 30), z = ((rr(-RANGE, 0) + t * 140) % RANGE + RANGE) % RANGE - RANGE + 8, s = rr(.6, 4.5), set = rockSets[i % 6];
@@ -381,5 +442,5 @@ export function createStorm(host) {
     const cf = F.cam; cf.fov = 58 + Math.max(0, 2.6 - t) * 6; cf.updateProjectionMatrix(); cf.position.set(3.4 - u * 2.6, 1.2 + u * .6, 9 - u * 2); cf.lookAt(t < 2.6 ? ship.position : new THREE.Vector3(sx * .4, sy * .4 + .3, -60)); cf.rotation.z += Math.sin(t * 3) * .02;
     F.puffs.forEach(p => { p.position.z = ((p.position.z + 140 / 30 + RANGE) % RANGE) - RANGE + 20; p.material.opacity = .5 * (1 - open); }); rainMat.uniforms.boost.value = U.boost.value;
     fx.uniforms.hit.value = 0; F.composer.render(1 / 30); };
-  return { say, B, start, tick, end, get on() { return S.on; }, init, cineFrame, reset, G, S, say };
+  return { say, B, start, tick, end, get on() { return S.on; }, init, cineFrame, reset, G, S, NAV, TR };
 }
