@@ -145,6 +145,17 @@ export function buildRoof(scene, opt = {}) {
     R.furn.forEach(f => { const S = src[f.kind]; if (!S) return; const m = S.clone(true); m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), ctr = bb.getCenter(new THREE.Vector3());
       const spec = FURN[f.kind], k = (f.size || spec.v) / (spec.by === 'x' ? sz.x : sz.y); m.scale.multiplyScalar(k); m.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k);
       m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.material) o.material.envMapIntensity = .6; } }); const g = add(new THREE.Group()); g.add(m); g.position.set(f.x, FY, f.z); g.rotation.y = f.ry; }); };
+  // ---------- the gods of wind and thunder: Paul's gold Raijin and Fujin (Meshy, from his Nano 3 stills), 2.9 m tall on black plinths in the punter area behind the bar,
+  // thunder on the left and wind on the right as on Sotatsu's screens, each turned a little towards the deck. The plinths stand now; the statues load the first time Karen goes up ----------
+  R.statues = { raijin: { x: -0.7, z: -31.0, ry: .35 }, fujin: { x: 5.9, z: -31.0, ry: -.35 } };
+  { const stone = new THREE.MeshStandardMaterial({ color: 0x0b0b0e, roughness: .25, metalness: .4 });
+    for (const st of Object.values(R.statues)) { const pl = add(new THREE.Mesh(new RoundedBoxGeometry(1.7, .55, 1.5, 3, .05), stone)); pl.position.set(st.x, FY + .275, st.z); pl.castShadow = pl.receiveShadow = true;
+      const trim = add(new THREE.Mesh(new THREE.BoxGeometry(1.72, .025, 1.52), neon(0xffb860, 1.8))); trim.position.set(st.x, FY + .5, st.z); solid(st.x, st.z, 1.8, 1.6); } }
+  R.loadStatue = (name, gltf) => { const st = R.statues[name]; if (!st || st.m) return; const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = 2.9 / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3());
+    m.scale.setScalar(k); m.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k);
+    m.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const t = o.material && o.material.map; o.material = new THREE.MeshStandardMaterial({ map: t, color: 0xffe2a0, metalness: .95, roughness: .28, envMapIntensity: 1.4 }); }); /* solid polished gold */
+    const g = add(new THREE.Group()); g.add(m); g.position.set(st.x, FY + .55, st.z); g.rotation.y = st.ry; st.m = g; };
+
   // ---------- plants: palms and clipped bonsai in steel planters ----------
   const leafT = tex(128, 512, (x, W, H) => { x.clearRect(0, 0, W, H); x.strokeStyle = '#2f6b34'; x.lineWidth = 6; x.beginPath(); x.moveTo(W / 2, H); x.lineTo(W / 2, 0); x.stroke(); for (let i = 0; i < 26; i++) { const y = H - i * 19; x.fillStyle = `hsl(${120 + (i % 3) * 6},45%,${26 + (i % 4) * 4}%)`; x.beginPath(); x.moveTo(W / 2, y); x.quadraticCurveTo(W * .1, y - 20, 0, y - 34 + i); x.lineTo(W / 2, y - 8); x.fill(); x.beginPath(); x.moveTo(W / 2, y); x.quadraticCurveTo(W * .9, y - 20, W, y - 34 + i); x.lineTo(W / 2, y - 8); x.fill(); } });
   leafT.colorSpace = THREE.SRGBColorSpace; const leafM = new THREE.MeshStandardMaterial({ map: leafT, transparent: true, alphaTest: .4, side: THREE.DoubleSide, roughness: .7 });

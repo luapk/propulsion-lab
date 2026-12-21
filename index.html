@@ -3986,7 +3986,7 @@ function update(dt) {
   updateChips(dt);
   updateTrip(dt);
   updatePov(dt);
-  updateSCBarrel(dt); liftTick(dt); ROOF.setLit(aloft() || (LIFTS.on && LIFTS.ph !== 'open' && LIFTS.ph !== 'in')); ROOF.update(dt, performance.now() / 1000);
+  updateSCBarrel(dt); liftTick(dt); ROOF.setLit(aloft() || (LIFTS.on && LIFTS.ph !== 'open' && LIFTS.ph !== 'in')); if (ROOF.lit && !ROOF.statuesAsked) { ROOF.statuesAsked = true; ['raijin', 'fujin'].forEach(n => loadB64(`statue-${n}-model.txt`).then(b => loader.parse(b, '', g => ROOF.loadStatue(n, g), e => console.error('statue', n, e))).catch(e => console.error('statue', n, e))); } /* the gold gods load the first time she heads up */ ROOF.update(dt, performance.now() / 1000);
   updateDog(dt); updateChimp(dt); updateBiz(dt); catStampTick(dt); shopCull(); escHint(); wireTick(dt); rewRecord(dt);
   updateCat(dt); updateWraith(dt); updateSammy(dt); updateBouncer(dt); updatePriest(dt); singTick(dt);
   updateMusicMix(dt);

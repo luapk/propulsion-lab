@@ -144,6 +144,7 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
 - **Rooftop bar:**
   - **Deeper punter area:** the deck now runs 4 m further back (`DECK.z0` -33.5). The back row of sofas, armchairs and tables, the vents, palms, wall lights, billboard and the tower facades behind all moved back with it, the canopy reaches over it, and the building below (`buildings`, the 25.8 m block) was deepened to carry it.
   - **Pool:** it now starts at the line of black canopy legs (`POOL.z0` -21), not inside it; ladders moved clear of the legs. The whole plaza end is clear glass: the carbon shell is now a thin floor under the basin, with a water body (light under the surface, deep teal at the floor, light rippling through) behind the glass.
+  - **Raijin and Fūjin:** Paul's gold gods of thunder and wind (Nano 3 stills after Sōtatsu's screens, then Meshy T3 + N1, 40 credits), 2.9 m tall on black plinths with a warm trim line in the punter area behind the bar: thunder at (-0.7, -31) on the left, wind at (5.9, -31) on the right, each turned a little towards the deck. Re-materialled as polished gold in code (`R.loadStatue`). `statue-raijin-model.txt` and `statue-fujin-model.txt` load the first time Karen goes up, not at start-up.
   - **Karen vanishing when she left:** `roofClear`, which hides the old setback block on the roof, ran on every lift ride and hid anything standing up there, Karen included. It now runs once and never touches her.
   - The elevator.
   - The bar column with its bottles and menu screens, and the glass canopy.
