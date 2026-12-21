@@ -2780,14 +2780,13 @@ const talkEl = (() => { const d = document.createElement('div'); d.id = 'talk'; 
   d.querySelector('#talko').addEventListener('click', e => { const b = e.target.closest('button'); if (b && TALK.pick) TALK.pick(+b.dataset.i); }); return d; })();
 const talkLoad = () => { if (TALK.loaded) return; TALK.loaded = true; Object.keys(TALK_LINES).forEach(id => getAudio(`audio/talk_${id}.mp3`).then(a => { TALK.raw[id] = a; talkDecode(id); }).catch(() => {})); };
 const talkDecode = id => { if (TALK.buf[id] || !TALK.raw[id] || !ac) return; const raw = TALK.raw[id]; delete TALK.raw[id]; ac.decodeAudioData(raw).then(b => TALK.buf[id] = b).catch(() => {}); };
-/* Atticus's dub: a filtered tape echo under the dry voice (the ship link), placed at his head */
+/* each voice placed at its speaker's head; Karen's stays inside her head */
 const talkChain = who => { const out = ac.createGain(); out.gain.value = who === 'kar' ? .95 : .9;
   if (who === 'kar') { out.connect(ac.destination); return out; }
   const at = who === 'cap' ? (CAP.head ? CAP.head.getWorldPosition(new THREE.Vector3()) : CAP.g.position.clone().setY(ROOF_Y + 1.3)) : PYRO.g.position.clone().setY(ROOF_Y + 1.7);
   const pn = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 2, rolloffFactor: 1.1, maxDistance: 40, positionX: at.x, positionY: at.y, positionZ: at.z });
   out.connect(pn).connect(ac.destination);
-  if (who === 'cap') { const d = ac.createDelay(1.5); d.delayTime.value = .36; const fb = ac.createGain(); fb.gain.value = .34; const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 320; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1900; const wet = ac.createGain(); wet.gain.value = .2;
-    out.connect(d); d.connect(hp).connect(lp).connect(fb).connect(d); lp.connect(wet).connect(pn); }
+  /* Atticus is dry now (Paul, 21 Dec: no dub echo) */
   return out; };
 const talkSay = id => new Promise(res => { const [who, text] = TALK_LINES[id]; $('talkn').textContent = TALK_WHO[who]; $('talkt').textContent = text; $('talko').innerHTML = ''; talkEl.classList.add('on'); TALK.speaker = who;
   let done = false; const fin = () => { if (done) return; done = true; clearTimeout(tt); try { TALK.src && TALK.src.stop(); } catch (e) {} TALK.src = null; TALK.skip = null; setTimeout(res, 220); };
@@ -2819,6 +2818,17 @@ const loadCap = () => { if (CAP.asked) return; CAP.asked = true; const st = ROOF
     ROOF.solids && ROOF.solids.push({ x0: CAP.seat.x - .3, x1: CAP.seat.x + .3, z0: CAP.seat.z - .3, z1: CAP.seat.z + .3 });
     CAP.ready = true;
   }, e => console.error('captain', e))).catch(e => console.error('captain', e)); };
+/* the bartender: Paul's lanky robot with the amber eyes, inside the counter by the Captain's end, polishing a glass (Meshy T2.5 + N1, rigged, text-to-motion clip) */
+const BARK = { g: new THREE.Group(), ready: false, asked: false, mixer: null, at: { x: .72, z: -25.75 } };
+const loadBartender = () => { if (BARK.asked) return; BARK.asked = true; return loadB64('bartender-model.txt').then(b => loader.parse(b, '', gltf => {
+    const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = 1.86 / (bb.max.y - bb.min.y), c = bb.getCenter(new THREE.Vector3()); m.scale.setScalar(k); m.position.set(-c.x * k, -bb.min.y * k, -c.z * k);
+    m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; if (o.material && 'envMapIntensity' in o.material) o.material.envMapIntensity = 1.2; } });
+    BARK.g.add(m); BARK.g.position.set(BARK.at.x, ROOF_Y, BARK.at.z); BARK.g.rotation.y = Math.atan2(-.9, 1.6); scene.add(BARK.g);
+    /* his eyes glow: two small amber sprites would be heavier than the map's own emissive, so the texture's amber is lifted instead */
+    m.traverse(o => { if (o.isMesh && o.material && o.material.map) { o.material.emissive = new THREE.Color(1, .62, .12); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = .08; } });
+    BARK.mixer = new THREE.AnimationMixer(m); const clip = gltf.animations[0]; if (clip) { clip.tracks = clip.tracks.filter(t => !/Hips\.position$/.test(t.name)); BARK.mixer.clipAction(clip).play(); }
+    BARK.ready = true; }, e => console.error('bartender', e))).catch(e => console.error('bartender', e)); };
+const updateBartender = dt => { if (BARK.ready && ROOF.lit) BARK.mixer.update(dt); };
 let CAP_DY = -.12; /* how far below standing height his hips sit on the stool */
 const capPlay = (n, f = .5) => { const a = CAP.act[n]; if (!a || a === CAP.cur) return; a.reset(); a.setLoop(n === 'drink' ? THREE.LoopOnce : THREE.LoopRepeat); a.clampWhenFinished = false; a.play(); if (CAP.cur) a.crossFadeFrom(CAP.cur, f, false); CAP.cur = a; };
 const updateCap = dt => { if (!CAP.ready || !ROOF.lit) return; CAP.mixer.update(dt);
@@ -2844,7 +2854,7 @@ const talkCamera = dt => { if (!TALK.on) return; const t = performance.now() / 1
 const capTalk = async () => { if (TALK.on || !CAP.ready) return; talkBegin('cap', 'two'); karSit(true); if (CAP.cur === CAP.act.drink) capPlay('sitidle', .4);
   try {
     if (CAP.gave) { await talkSay('cap_rail'); return; }
-    if (!CAP.met) { await talkSay('cap_sit'); await talkSay('kar_know');
+    if (!CAP.met) { if (!CAP.seenCine) { CAP.seenCine = true; talkEl.classList.remove('on'); if (!(await cutPlay('video/arashi_meeting.mp4'))) { await talkSay('cap_sit'); await talkSay('kar_know'); } } else { await talkSay('cap_sit'); await talkSay('kar_know'); } /* no film yet (or it fails to load): the voiced lines instead */ /* the first time, the live-action cutscene carries his welcome and her reply */
       if (!INV.has('keyring')) { await talkSay('cap_empty'); return; } /* he'll greet her again when she comes back with it */
       CAP.met = true; await talkSay('cap_q'); const yes = await talkPick(['Yes', 'No']); if (yes === 1) await talkSay('cap_no'); await talkSay('cap_ask'); }
     else if (!INV.has('keyring')) { await talkSay('cap_empty'); return; }
@@ -3330,6 +3340,16 @@ const sculpt = (() => {
   return fn;
 })();
 
+/* live-action cutscenes: a full-screen film with its own dialogue baked in, letterboxed; Space, Enter, E or Esc skips; resolves when it ends */
+const CUT = { on: false };
+const cutPlay = src => new Promise(res => { let d = $('cutv'); if (!d) { d = document.createElement('div'); d.id = 'cutv';
+    d.style.cssText = 'position:fixed;inset:0;z-index:53;background:#000;display:none;place-items:center;opacity:0;transition:opacity .4s';
+    d.innerHTML = '<video playsinline preload="auto" style="width:100%;height:100%;object-fit:contain;background:#000"></video><button class="glass" style="position:absolute;right:18px;bottom:18px;padding:8px 12px;color:var(--ink);font:500 12px Orbitron,sans-serif;letter-spacing:.08em;border:0;cursor:pointer">SKIP · Space</button>';
+    document.body.appendChild(d); d.addEventListener('pointerdown', e => e.stopPropagation()); }
+  const v = d.querySelector('video'); let done = false, okv = false; const fin = () => { if (done) return; done = true; CUT.on = false; CUT.skip = null; d.style.opacity = 0; setTimeout(() => { d.style.display = 'none'; v.pause(); }, 420); res(okv); };
+  CUT.on = true; CUT.skip = () => { okv = true; fin(); }; keys.clear(); state.speed = 0; v.src = src; v.currentTime = 0; v.muted = !!muted; d.querySelector('button').onclick = CUT.skip; v.onended = () => { okv = true; fin(); }; v.onerror = fin; v.onplaying = () => { okv = true; };
+  d.style.display = 'grid'; requestAnimationFrame(() => d.style.opacity = 1);
+  v.play().catch(() => { v.muted = true; v.play().catch(fin); }); setTimeout(fin, 40000); });
 /* the matchbook in 3D: a back panel, a comb of ten red-headed matches on a striker, and the cover flap hinged at the top fold: front art outside, the clue in biro inside (tex/matchbook_*, flat scans made on Higgsfield to match the film) */
 const makeMatchbook = () => { const g = new THREE.Group(), tl = new THREE.TextureLoader(); const tx = (f, rot) => { const t = tl.load('tex/' + f); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rot) { t.center.set(.5, .5); t.rotation = Math.PI; } return t; };
   const card = new THREE.MeshStandardMaterial({ color: 0x0e0d10, roughness: .7 }), cream = new THREE.MeshStandardMaterial({ color: 0xe9dfc8, roughness: .9 });
@@ -3351,7 +3371,7 @@ const matchPlay = () => { if (MATCHV.on) return; if (!MATCHV.el) { const d = doc
     document.body.appendChild(d); d.addEventListener('pointerdown', e => { e.stopPropagation(); matchClose(); }); MATCHV.el = d; MATCHV.v = d.querySelector('video'); MATCHV.v.src = 'video/matchbook_open.mp4';
     MATCHV.v.addEventListener('ended', () => setTimeout(matchClose, 2600)); MATCHV.v.addEventListener('timeupdate', () => { if (MATCHV.v.currentTime > 3.2) $('matchcap').style.opacity = 1; }); }
   MATCHV.on = true; keys.clear(); state.speed = 0; const v = MATCHV.v; v.currentTime = 0; v.muted = !!muted; $('matchcap').style.opacity = 0; MATCHV.el.style.display = 'grid'; requestAnimationFrame(() => MATCHV.el.style.opacity = 1);
-  try { music.volume = Math.min(music.volume, .05); } catch (e) {} v.play().catch(() => {}); MATCHV.to = setTimeout(matchClose, 14000); };
+  v.play().catch(() => {}); MATCHV.to = setTimeout(matchClose, 14000); };
 const matchClose = () => { if (!MATCHV.on) return; MATCHV.on = false; clearTimeout(MATCHV.to); MATCHV.el.style.opacity = 0; setTimeout(() => { if (!MATCHV.on) { MATCHV.el.style.display = 'none'; MATCHV.v.pause(); } }, 380); renderer.domElement.focus(); };
 // ---------- the sun in the hand: a brass hatch in the plinth hides a fuse that winds up the arm into the gold core. Storm matches light it, the core becomes a sun, the worlds catch, the rings stand up into a gate ----------
 /* everything rides on the sculpture's slowly turning root (sculpt.root, scale 2), so it is built in its local space */
@@ -3596,7 +3616,7 @@ function updateMusicMix(dt) {
   shopMusicMix = THREE.MathUtils.clamp(shopMusicMix + (inShop(player.position) ? 1 : -1) * dt / 2.2, 0, 1);
   roofMusicMix = THREE.MathUtils.clamp(roofMusicMix + (player.position.y > 5 ? 1 : -1) * dt / 2.4, 0, 1); /* up on the roof the bar's own track takes over */
   const sm0 = shopMusicMix * shopMusicMix * (3 - 2 * shopMusicMix), rm = roofMusicMix * roofMusicMix * (3 - 2 * roofMusicMix), sm = sm0 * (1 - rm), outW = 1 - danceMix;
-  music.volume = base * outW * (1 - sm) * (1 - rm); shopMusic.volume = Math.min(1, base * SHOP_GAIN) * outW * sm; roofMusic.volume = Math.min(1, base * 1.15) * outW * rm; danceMusic.volume = Math.min(1, base * 1.35) * danceMix; // the dance section sits a little louder
+  music.volume = base * outW * (1 - sm) * (1 - rm); shopMusic.volume = Math.min(1, base * SHOP_GAIN) * outW * sm; roofMusic.volume = ((CUT.on || MATCHV.on) ? .12 : 1) * Math.min(1, base * 1.15) * outW * rm; danceMusic.volume = Math.min(1, base * 1.35) * danceMix; // the dance section sits a little louder
   const tl = document.querySelector('#music .title b'), want = rm > .5 ? 'Dusky Tokyo Night · Rooftop' : sm > .5 ? 'Faces · Found Sound' : 'The Charm of a Gravity Assist'; if (tl && tl.textContent !== want) tl.textContent = want;
   if (!musicOn || !musicLive) { if (!danceMusic.paused) danceMusic.pause(); if (!shopMusic.paused) shopMusic.pause(); if (!roofMusic.paused) roofMusic.pause(); return; }
   if (outW * rm > 0 && roofMusic.paused) roofMusic.play().catch(() => {}); if (outW * rm === 0 && !roofMusic.paused) roofMusic.pause();
@@ -4136,6 +4156,7 @@ addEventListener('keydown', e => {
   if (e.repeat) return;
   if (cineOn) { if ([' ', 'escape', 'enter'].includes(k)) $('cine')._end && $('cine')._end(); return; }
   if (SUN.cam) return;
+  if (CUT.on) { if (['e', 'escape', ' ', 'enter'].includes(k) && CUT.skip) CUT.skip(); return; }
   if (MATCHV.on) { if (['e', 'escape', ' ', 'enter', 'i'].includes(k)) matchClose(); return; }
   if (TALK.on) { if (TALK.pick && /^[1-4]$/.test(k)) TALK.pick(+k - 1); else if (!TALK.pick && [' ', 'enter', 'e'].includes(k) && TALK.skip) TALK.skip(); return; }
   if (ARC.on) { if (k === 'escape') closeArcade(); return; }
@@ -4368,7 +4389,7 @@ function update(dt) {
   updateChips(dt);
   updateTrip(dt);
   updatePov(dt);
-  updateSCBarrel(dt); liftTick(dt); updateRoofTalk(dt); updateCap(dt); updateSun(dt); if (TALK.on) karHold(.6); ROOF.setLit(aloft() || (LIFTS.on && LIFTS.ph !== 'open' && LIFTS.ph !== 'in')); if (ROOF.lit && !ROOF.statuesAsked) { ROOF.statuesAsked = true; loadPyro(); loadCap(); ['monstera', 'strelitzia', 'maple'].forEach(n => loadB64(`plant-${n}-model.txt`).then(b => loader.parse(b, '', g => ROOF.loadPlant(n, g), e => console.error('plant', n, e))).catch(e => console.error('plant', n, e))); ['raijin', 'fujin'].forEach(n => loadB64(`statue-${n}-model.txt`).then(b => loader.parse(b, '', g => ROOF.loadStatue(n, g), e => console.error('statue', n, e))).catch(e => console.error('statue', n, e))); } /* the gold gods load the first time she heads up */ ROOF.update(dt, performance.now() / 1000);
+  updateSCBarrel(dt); liftTick(dt); updateRoofTalk(dt); updateCap(dt); updateBartender(dt); updateSun(dt); if (TALK.on) karHold(.6); ROOF.setLit(aloft() || (LIFTS.on && LIFTS.ph !== 'open' && LIFTS.ph !== 'in')); if (ROOF.lit && !ROOF.statuesAsked) { ROOF.statuesAsked = true; loadPyro(); loadCap(); loadBartender(); ['monstera', 'strelitzia', 'maple'].forEach(n => loadB64(`plant-${n}-model.txt`).then(b => loader.parse(b, '', g => ROOF.loadPlant(n, g), e => console.error('plant', n, e))).catch(e => console.error('plant', n, e))); ['raijin', 'fujin'].forEach(n => loadB64(`statue-${n}-model.txt`).then(b => loader.parse(b, '', g => ROOF.loadStatue(n, g), e => console.error('statue', n, e))).catch(e => console.error('statue', n, e))); } /* the gold gods load the first time she heads up */ ROOF.update(dt, performance.now() / 1000);
   updateDog(dt); updateChimp(dt); updateBiz(dt); updateCraig(dt); updatePyro(dt); catStampTick(dt); shopCull(); escHint(); wireTick(dt); rewRecord(dt);
   updateCat(dt); updateWraith(dt); updateSammy(dt); updateBouncer(dt); updatePriest(dt); singTick(dt);
   updateMusicMix(dt);
@@ -4501,7 +4522,7 @@ const hot = window.claude?.hot;
 hot?.snapshot(() => ({ x: player.position.x, z: player.position.z, yaw: state.yaw, cam }));
 const restore = d => { if (d && typeof d.x === 'number') { player.position.set(d.x, 0, d.z); state.yaw = d.yaw || 0; if (d.cam) Object.assign(cam, d.cam); } };
 hot ? hot.ready(restore) : restore(hot?.data);
-window.__k = { matchPlay, MATCHV, THREE_V: THREE.Vector3, CAP, TALK, SUN, updateSun, updateCap, sculpt, MATCH_ITEM, invView, capTalk, pyroTalk, kickHatch, sunIgnite, sunHatchWorld, karSit, INV, cheatPass, ROOFTALK, updateRoofTalk, karenThink, karQ, ROOF, rain, roofMusic, getRoofMix: () => roofMusicMix, LIFTM, liftMusicStart, liftMusicStop, PYRO, loadPyro, CRAIG, craigSay, kickCraig, updateCraig, galHero, PERF, PHONE, setPhone, phonePress, BNC, bncRig, bncPlay, bncBlocks, updateBouncer, kickBouncer, bncRefuse, nearThing, getUp, KSTAND, catWire, CATW, unlockDance, MOVES, ROOF, LIFTS, liftRide, afterCinematic, kickSCBarrel, PUZ, startPuzzle, STORM, boardStorm, gal, SING, PRIEST, singStart, catMsgPlace, cam, REW, WIRE, WEV, wireArm, startRewind, CATMSG, setWire, wr, pov, kickCat, FLIP, flipOpen, flipClose, flipGo, flipTo, flipTakeSlip, flipSlipReady, invView, invClose, ALBUMS, SHOP_INNER, shopNearF: () => shopNear, renderer, scene, catStamp, CATSUB, cat, dog, dogSwap, INVV, invView, BIZ, bizShout, solids, waterAt, VEND, setVend, vkpPress, TOY, toyEnd, head, chimp, WALL, wallHit, wallSeen, PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
+window.__k = { BARK, cutPlay, CUT, matchPlay, MATCHV, THREE_V: THREE.Vector3, CAP, TALK, SUN, updateSun, updateCap, sculpt, MATCH_ITEM, invView, capTalk, pyroTalk, kickHatch, sunIgnite, sunHatchWorld, karSit, INV, cheatPass, ROOFTALK, updateRoofTalk, karenThink, karQ, ROOF, rain, roofMusic, getRoofMix: () => roofMusicMix, LIFTM, liftMusicStart, liftMusicStop, PYRO, loadPyro, CRAIG, craigSay, kickCraig, updateCraig, galHero, PERF, PHONE, setPhone, phonePress, BNC, bncRig, bncPlay, bncBlocks, updateBouncer, kickBouncer, bncRefuse, nearThing, getUp, KSTAND, catWire, CATW, unlockDance, MOVES, ROOF, LIFTS, liftRide, afterCinematic, kickSCBarrel, PUZ, startPuzzle, STORM, boardStorm, gal, SING, PRIEST, singStart, catMsgPlace, cam, REW, WIRE, WEV, wireArm, startRewind, CATMSG, setWire, wr, pov, kickCat, FLIP, flipOpen, flipClose, flipGo, flipTo, flipTakeSlip, flipSlipReady, invView, invClose, ALBUMS, SHOP_INNER, shopNearF: () => shopNear, renderer, scene, catStamp, CATSUB, cat, dog, dogSwap, INVV, invView, BIZ, bizShout, solids, waterAt, VEND, setVend, vkpPress, TOY, toyEnd, head, chimp, WALL, wallHit, wallSeen, PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
 }
 </script>
 </body></html>
