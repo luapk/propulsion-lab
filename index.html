@@ -1597,7 +1597,7 @@ const catPlay = (n, f = .25) => { const a = cat.act[n]; if (!a || cat.cur === a)
 const catTarget = () => { for (let k = 0; k < 12; k++) { cat.target.set(rnd(-14, 14), 0, rnd(-14, 14)); if (!waterAt(cat.target.x, cat.target.z) && !solids.some(s => cat.target.x > s.x0 - .5 && cat.target.x < s.x1 + .5 && cat.target.z > s.z0 - .5 && cat.target.z < s.z1 + .5)) break; } };
 // ---------- one voice at a time: every character checks the floor before speaking, and leaves a short gap after ----------
 let voGap = 0, catVoUntil = 0; const vNow = () => performance.now() / 1000;
-const voBusy = me => !!((me !== 'bouncer' && bncSrcNow()) || (me !== 'biz' && bizSrc) || (me !== 'karen' && karSrc) || (me !== 'head' && voiceSrc) || (me !== 'sammy' && samSrc) || (me !== 'stranger' && strSrc) || (me !== 'cat' && vNow() < catVoUntil) || vNow() < voGap || cineOn);
+const voBusy = me => !!((me !== 'bouncer' && bncSrcNow()) || (me !== 'biz' && bizSrc) || (me !== 'karen' && karSrc) || (me !== 'head' && voiceSrc) || (me !== 'sammy' && samSrc) || (me !== 'craig' && craigSrc) || (me !== 'stranger' && strSrc) || (me !== 'cat' && vNow() < catVoUntil) || vNow() < voGap || cineOn);
 const voEnded = () => { voGap = vNow() + .45; };
 const catSay = () => { if (voBusy('cat')) return false; if (!cat.bag.length) { cat.bag = shuffle([...QUIPS.keys()]); } const i = cat.bag.pop(); catStamp(CAT_JP[i], QUIPS[i], Math.max(2.8, (voiceBuf['x_cat_' + (i + 1)]?.duration || 2.4) + .9), false);
   if (voiceBuf['x_cat_' + (i + 1)]) { const at = cat.g.position.clone(); at.y += .3; playSfx('cat_' + (i + 1), at, 1, .5, [1, 9]); catVoUntil = vNow() + voiceBuf['x_cat_' + (i + 1)].duration; voGap = catVoUntil + .45; karHold(voiceBuf['x_cat_' + (i + 1)].duration + .3); if (Math.random() < .5) karenThink('catbump', { pri: 0, wait: 6 }); } };
@@ -2525,6 +2525,64 @@ const updateBiz = dt => { if (!BIZ.ready) return; const P = BIZ.g.position, d = 
     const head = new THREE.Vector3(P.x, 1.45, P.z), right = new THREE.Vector3().subVectors(head, camera.position).cross(camera.up).normalize();
     BIZ.sub.position.copy(head).addScaledVector(right, 1.6); BIZ.sub.position.y += .5; BIZ.sub.quaternion.copy(camera.quaternion); /* locked beside his head, always turned to the viewer */
     BIZ.sub.material.uniforms.a.value = a; BIZ.sub.material.uniforms.time.value = t; if (t > BIZ.subDur + .45) { BIZ.subT = -1; BIZ.sub.visible = false; } } };
+// ---------- Craig: old Scottish punk browsing the front bin by the window in Found Sound. Loves Hawkwind, won't be drawn into a fight ----------
+const CRAIG = { g: new THREE.Group(), ready: false, mixer: null, act: null, raw: {}, buf: {}, sub: null, subT: -1, src: null, yaw: 0, flinch: 0, bumpCd: 0, lingerT: 0, factCd: 6, mutterCd: 12, kickCd: 0,
+  n: { bump: 0, fact: 0, kick: 0 }, mutBag: [], voLoaded: false, met: false };
+let craigSrc = null;
+const CRAIG_LINES = {
+  hello: [["ここじゃ見ない顔だな。いい店だよ。奥の棚にはレアなのがある。じっくり探せばな。", "Ah've no' seen you in here before. Good shop, this. There's some proper rare stuff in the back bins, if ye take yer time lookin'."]],
+  bump: [["落ち着けよ。今、見てるんだ。", "Easy, hen. Ah'm browsin' here."], ["肘に気をつけろ。初回プレスを持ってるんだ。", "Mind the elbows. Ah've a first pressin' in ma hand."], ["おっと、すまん。ぼーっとしてた。時空を横滑り、ってやつだ。", "Och, sorry. Ah was miles away. Sideways through time, like."]],
+  fact: [["シルバー・マシーンは宇宙船の歌じゃない。カルバートの自転車だ。", "Silver Machine's no' about a spaceship. Calvert said it was his bike."], ["最初に歌ったのはカルバート。消されてレミーに差し替えだ。", "Calvert sang Silver Machine first. They wiped him and stuck Lemmy on."],
+    ["ホークウインドの前はグループX。次にホークウインド・ズー。で、ズーが取れた。", "Before Hawkwind they were Group X. Then Hawkwind Zoo. Then they lost the zoo."], ["レミーはB面用に『モーターヘッド』を書いた。「平行四辺形」が入った唯一のロックだとさ。", "Lemmy wrote 'Motorhead' for a Hawkwind B-side. Says it's the only rock song wi' 'parallelogram' in it."],
+    ["カナダ国境でコカインで捕まった。中身はスピード。それでもクビだ。", "They lifted Lemmy at the Canadian border for coke. It was speed. Sacked him anyway."], ["スペース・リチュアル。リバプール・スタジアム、72年12月22日。俺はいなかった。兄貴はいた。", "Space Ritual. Liverpool Stadium, twenty-second December seventy-two. Ah wisnae there. Ma brother was."],
+    ["ジャケットはバーニー・バブルス。6面に広がる。2枚持ってる。どっちもやらん。", "Barney Bubbles did that sleeve. Folds out tae six panels. Ah've two. Ye're no' gettin' either."]],
+  kick: [["やらんよ。ホークウインドを40回見た男だ。喧嘩はせん。", "Naw. Ah've seen Hawkwind forty times. Ah'm no' fightin' you."], ["好きなだけ蹴れ。パンクの上着を着たヒッピーだからな。", "Kick away, hen. Ah'm a hippie wi' a punk jacket."], ["それはスペースロックらしくないな。", "That's no' very space rock of ye."], ["もう気は済んだろ。俺はまだ見てる。", "Ye've had yer go. Ah'm still browsin'."]],
+  mutter: [["ホークウインドをHの棚に？スペースロックだ。宇宙の棚だろ。", "Who files Hawkwind under H? It's space rock. It goes under space."], ["『ウォリアー・オン・ジ・エッジ・オブ・タイム』。ムアコックも参加してる。", "Warrior on the Edge of Time. Moorcock's on that, ye know."]] };
+const CRAIG_HDR = { hello: ['NEW FACE // 初対面', 'CRAIG · クレイグ', 'FOUND SOUND REGULAR', '常連客'], bump: ['COLLISION // 接触', 'FOUND SOUND REGULAR', 'BROWSING IN PROGRESS', '邪魔しないで'], fact: ['HAWKWIND FACT // 豆知識', 'CRAIG · クレイグ', 'VERIFIED BY CRAIG', '本人談'],
+  kick: ['NON-COMBATANT // 非戦闘員', 'CRAIG · クレイグ', 'WILL NOT ENGAGE', '平和主義'], mutter: ['OVERHEARD // 独り言', 'CRAIG · クレイグ', 'TALKING TO THE RECORDS', 'レコードに話しかけ中'] };
+const CRAIG_AT = { x: (SHOP.x0 + SHOP.x1) / 2 - .6, z: (SHOP.z0 + SHOP.z1) / 2 - .55 - .75 }; /* the left bin of the front row, on the window side, facing it */
+CRAIG.g.position.set(CRAIG_AT.x, 0, CRAIG_AT.z); scene.add(CRAIG.g); solid(CRAIG_AT.x, CRAIG_AT.z, .55, .4);
+const loadCraig = () => loadB64('craig-model.txt').then(b => loader.parse(b, '', g => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), k = 1.78 / (bb.max.y - bb.min.y); m.scale.setScalar(k); m.position.y = -bb.min.y * k;
+  m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } }); CRAIG.g.add(m); CRAIG.m = m; CRAIG.mixer = new THREE.AnimationMixer(m);
+  const c = g.animations[0]; if (c) { CRAIG.act = CRAIG.mixer.clipAction(c); CRAIG.act.play(); CRAIG.mixer.setTime(Math.random() * c.duration); } CRAIG.ready = true; }, e => console.error('craig', e))).catch(e => console.error('craig', e));
+const craigLoadVo = () => { if (CRAIG.voLoaded) return; CRAIG.voLoaded = true; for (const [kind, arr] of Object.entries(CRAIG_LINES)) arr.forEach((_, i) => { const n = `craig_${kind}_${i + 1}`; getAudio(`audio/${n}.mp3`).then(a => { CRAIG.raw[n] = a; if (ac) craigDecode(n); }).catch(() => {}); }); };
+const craigDecode = n => { if (CRAIG.buf[n] || !CRAIG.raw[n] || !ac) return; const raw = CRAIG.raw[n]; delete CRAIG.raw[n]; ac.decodeAudioData(raw).then(b => CRAIG.buf[n] = b).catch(() => {}); };
+/* one line at a time, dry, HRTF-placed at his head; the stamp subtitle sits beside him like the salaryman's */
+const craigSay = (kind, i, force = false) => { if (!CRAIG.ready || (!force && voBusy('craig'))) return false; const n = `craig_${kind}_${i + 1}`; if (!CRAIG.buf[n]) { craigDecode(n); if (!muted && ac) return false; }
+  const b = CRAIG.buf[n], dur = b ? b.duration : 3.5; try { craigSrc?.stop?.(); } catch (e) {}
+  if (b && ac && !muted) { const src = ac.createBufferSource(); src.buffer = b; const gn = ac.createGain(); gn.gain.value = .85; const pn = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 2, rolloffFactor: 1.3, maxDistance: 40 });
+    const P = CRAIG.g.position; pn.positionX.value = P.x; pn.positionY.value = 1.6; pn.positionZ.value = P.z; src.connect(gn).connect(pn).connect(ac.destination);
+    src.onended = () => { if (craigSrc === src) { craigSrc = null; voEnded(); } }; craigSrc = src; src.start(); karHold(dur + .3); }
+  if (!CRAIG.sub) CRAIG.sub = stampMesh(2.7, .88); const [jp, en] = CRAIG_LINES[kind][i], h = CRAIG_HDR[kind];
+  if (CRAIG.sub.material.uniforms.map.value) CRAIG.sub.material.uniforms.map.value.dispose(); CRAIG.sub.material.uniforms.map.value = bizSubTex(jp, en.toUpperCase(), h[0], h[1], h[2], h[3]);
+  CRAIG.subT = 0; CRAIG.subDur = dur + 1.2; CRAIG.sub.visible = true; CRAIG.talkT = dur; return true; };
+const craigNext = kind => { const arr = CRAIG_LINES[kind]; const i = CRAIG.n[kind] % arr.length; return i; };
+/* kicks land, but he won't fight: a flinch, a line, back to the records */
+const kickCraig = (m, fwdV) => { if (!CRAIG.ready) return false; tmp.subVectors(CRAIG.g.position, player.position); tmp.y = 0; const d = tmp.length();
+  if (d > m.reach + .35 || d < .01 || tmp.normalize().dot(fwdV) < .35) return false;
+  CRAIG.flinch = 1; spark(new THREE.Vector3(CRAIG.g.position.x - tmp.x * .2, 1.1, CRAIG.g.position.z - tmp.z * .2));
+  if (CRAIG.kickCd <= 0) { const i = craigNext('kick'); if (craigSay('kick', i, true)) { CRAIG.n.kick++; CRAIG.kickCd = 3.5; } } return true; };
+const updateCraig = dt => { if (!CRAIG.ready) return; const P = CRAIG.g.position, d = Math.hypot(player.position.x - P.x, player.position.z - P.z);
+  if (d < 30) CRAIG.mixer.update(dt); if (d < 14) craigLoadVo();
+  CRAIG.bumpCd -= dt; CRAIG.factCd -= dt; CRAIG.mutterCd -= dt; CRAIG.kickCd -= dt; CRAIG.talkT = (CRAIG.talkT || 0) - dt;
+  const free = state.mode === 'loco' && !REC.on && !VEND.on && !PLQ.on && !PHONE.on;
+  // first meeting: the first time she comes near him (or walks into him) he says hello and points her at the back bins, where the Prince record and the fan club slip are
+  if (!CRAIG.met && free && d < 3.2 && inShop(player.position)) { if (craigSay('hello', 0)) { CRAIG.met = true; CRAIG.bumpCd = 5; CRAIG.factCd = Math.max(CRAIG.factCd, 12); CRAIG.mutterCd = Math.max(CRAIG.mutterCd, 30); } }
+  // Karen walks into him
+  if (CRAIG.met && free && d < .78 && state.speed > .35 && CRAIG.bumpCd <= 0) { CRAIG.flinch = Math.max(CRAIG.flinch, .5); if (craigSay('bump', craigNext('bump'))) { CRAIG.n.bump++; CRAIG.bumpCd = 6; CRAIG.factCd = Math.max(CRAIG.factCd, 7); } else CRAIG.bumpCd = .5; }
+  // she hangs about beside him: he can't help himself
+  if (free && d < 2.0 && state.speed < .2) CRAIG.lingerT += dt; else CRAIG.lingerT = Math.max(0, CRAIG.lingerT - dt * 2);
+  if (CRAIG.met && CRAIG.lingerT > 3 && CRAIG.factCd <= 0) { if (craigSay('fact', craigNext('fact'))) { CRAIG.n.fact++; CRAIG.factCd = rnd(9, 13); CRAIG.lingerT = 0; } else CRAIG.factCd = 1; }
+  // muttering to the records as she passes through the shop
+  if (CRAIG.met && free && d > 1.6 && d < 4.2 && inShop(player.position) && CRAIG.mutterCd <= 0) { if (!CRAIG.mutBag.length) CRAIG.mutBag = shuffle([0, 1]); if (craigSay('mutter', CRAIG.mutBag[CRAIG.mutBag.length - 1])) { CRAIG.mutBag.pop(); CRAIG.mutterCd = rnd(35, 55); } else CRAIG.mutterCd = 2; }
+  // while he talks he half-turns to her, then back to the bin; a kick knocks him back a step's worth
+  const toK = Math.atan2(player.position.x - P.x, player.position.z - P.z), want = CRAIG.talkT > 0 && d < 5 ? THREE.MathUtils.clamp(Math.atan2(Math.sin(toK), Math.cos(toK)), -.9, .9) : 0;
+  CRAIG.yaw += (want - CRAIG.yaw) * Math.min(1, dt * 3); CRAIG.flinch = Math.max(0, CRAIG.flinch - dt * 2.2);
+  CRAIG.g.rotation.set(-Math.sin(CRAIG.flinch * Math.PI) * .12, CRAIG.yaw, 0);
+  if (CRAIG.sub && CRAIG.subT >= 0) { CRAIG.subT += dt; const t = CRAIG.subT, a = t < .15 ? t / .15 : t > CRAIG.subDur ? Math.max(0, 1 - (t - CRAIG.subDur) / .4) : 1;
+    const head = new THREE.Vector3(P.x, 1.5, P.z), right = new THREE.Vector3().subVectors(head, camera.position).cross(camera.up).normalize();
+    CRAIG.sub.position.copy(head).addScaledVector(right, 1.5); CRAIG.sub.position.y += .45; CRAIG.sub.quaternion.copy(camera.quaternion); CRAIG.sub.scale.setScalar(.8);
+    CRAIG.sub.material.uniforms.a.value = a; CRAIG.sub.material.uniforms.time.value = t; if (t > CRAIG.subDur + .45) { CRAIG.subT = -1; CRAIG.sub.visible = false; } } };
 const samRaw = {}, samBuf = {}; let samSrc = null, samVoLoaded = false;
 const samLoadVo = () => { if (samVoLoaded) return; samVoLoaded = true; SAM_VO.forEach(n => getAudio(`audio/${n}.mp3`).catch(() => null).then(a => { if (a) samRaw[n] = a; }).catch(() => {})); };
 const samBufFor = n => { if (samBuf[n] || !ac || !samRaw[n]) return samBuf[n]; const raw = samRaw[n]; delete samRaw[n]; ac.decodeAudioData(raw).then(b => samBuf[n] = b).catch(() => {}); return null; };
@@ -2969,7 +3027,7 @@ globalThis.plAudio = getAudio; // storm.js and puzzle.js use it too
   try {
     const voiceP = Promise.all([...VOICE.map(n => ['head_' + n, n]), ...STR_VOICE.map(n => ['str_' + n, 's_' + n]), ...SFX.map(n => ['sfx_' + n, 'x_' + n])].map(async ([f, n]) => { try { voiceRaw[n] = await getAudio(`audio/${f}.mp3`); } catch (e) { console.error(e); } }));
     const [kb, ob, sb, tp, tm, cb] = await Promise.all([loadB64('karen-model.txt'), loadB64('oni-model.txt'), loadB64('skull-model.txt'), loadB64('tree_pine-model.txt'), loadB64('tree_maple-model.txt'), loadB64('cat-model.txt')]);
-    loadSCBarrel(); loadDog(); loadChimp(); loadDeck(); loadArcade(); loadBench(); loadPriest(); loadVend(); loadPhone(); loadBiz(); loadBouncer(); loadKeyring(); loadBagModel(); loadB64('furniture-model.txt').then(b => loader.parse(b, '', g => ROOF.loadFurniture(g), e => console.error('furniture', e))).catch(e => console.error('furniture', e)); setTimeout(shopTidy, 9000); setTimeout(shopTidy, 24000);
+    loadSCBarrel(); loadDog(); loadChimp(); loadDeck(); loadArcade(); loadBench(); loadPriest(); loadVend(); loadPhone(); loadBiz(); loadCraig(); loadBouncer(); loadKeyring(); loadBagModel(); loadB64('furniture-model.txt').then(b => loader.parse(b, '', g => ROOF.loadFurniture(g), e => console.error('furniture', e))).catch(e => console.error('furniture', e)); setTimeout(shopTidy, 9000); setTimeout(shopTidy, 24000);
     Promise.all(['crate', 'drum', 'car', 'hand'].map(n => loadB64('prop_' + n + '-model.txt'))).then(bs => Promise.all(bs.map(b => new Promise((res, rej) => loader.parse(b, '', res, rej))))).then(onProps).catch(e => console.error('props', e));
     loader.parse(cb, '', onCat, e => console.error('cat', e));
     loadB64('sammy-model.txt').then(b => loader.parse(b, '', onSammy, e => console.error('sammy', e)));
@@ -3946,6 +4004,7 @@ function update(dt) {
       if (kickWraith(state.move, fwd)) { any = true; wr.kicked = true; karenThink('wrkick', { pri: 1, delay: 1.2 }); }
       if (kickSammy(state.move, fwd)) { any = true; shake = .3; }
       if (kickBouncer(state.move, fwd)) { any = true; shake = .35; }
+      if (kickCraig(state.move, fwd)) { any = true; shake = .2; }
       if (kickCat(state.move, fwd)) { any = true; }
       if (kickDog(state.move, fwd)) { any = true; }
       if (kickSCBarrel(state.move, fwd)) { any = true; shake = .25; karenThink('barrel', { pri: 2, wait: 1 }); }
@@ -3994,7 +4053,7 @@ function update(dt) {
   updateTrip(dt);
   updatePov(dt);
   updateSCBarrel(dt); liftTick(dt); ROOF.setLit(aloft() || (LIFTS.on && LIFTS.ph !== 'open' && LIFTS.ph !== 'in')); if (ROOF.lit && !ROOF.statuesAsked) { ROOF.statuesAsked = true; ['raijin', 'fujin'].forEach(n => loadB64(`statue-${n}-model.txt`).then(b => loader.parse(b, '', g => ROOF.loadStatue(n, g), e => console.error('statue', n, e))).catch(e => console.error('statue', n, e))); } /* the gold gods load the first time she heads up */ ROOF.update(dt, performance.now() / 1000);
-  updateDog(dt); updateChimp(dt); updateBiz(dt); catStampTick(dt); shopCull(); escHint(); wireTick(dt); rewRecord(dt);
+  updateDog(dt); updateChimp(dt); updateBiz(dt); updateCraig(dt); catStampTick(dt); shopCull(); escHint(); wireTick(dt); rewRecord(dt);
   updateCat(dt); updateWraith(dt); updateSammy(dt); updateBouncer(dt); updatePriest(dt); singTick(dt);
   updateMusicMix(dt);
   updateShards(dt, [[player.position, state.speed], [npc.g.position, npc.speed]]);
@@ -4123,7 +4182,7 @@ const hot = window.claude?.hot;
 hot?.snapshot(() => ({ x: player.position.x, z: player.position.z, yaw: state.yaw, cam }));
 const restore = d => { if (d && typeof d.x === 'number') { player.position.set(d.x, 0, d.z); state.yaw = d.yaw || 0; if (d.cam) Object.assign(cam, d.cam); } };
 hot ? hot.ready(restore) : restore(hot?.data);
-window.__k = { cheatPass, galHero, PERF, PHONE, setPhone, phonePress, BNC, bncRig, bncPlay, bncBlocks, updateBouncer, kickBouncer, bncRefuse, nearThing, getUp, KSTAND, catWire, CATW, unlockDance, MOVES, ROOF, LIFTS, liftRide, afterCinematic, kickSCBarrel, PUZ, startPuzzle, STORM, boardStorm, gal, SING, PRIEST, singStart, catMsgPlace, cam, REW, WIRE, WEV, wireArm, startRewind, CATMSG, setWire, wr, pov, kickCat, FLIP, flipOpen, flipClose, flipGo, flipTo, flipTakeSlip, flipSlipReady, invView, invClose, ALBUMS, SHOP_INNER, shopNearF: () => shopNear, renderer, scene, catStamp, CATSUB, cat, dog, dogSwap, INVV, invView, BIZ, bizShout, solids, waterAt, VEND, setVend, vkpPress, TOY, toyEnd, head, chimp, WALL, wallHit, wallSeen, PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
+window.__k = { cheatPass, CRAIG, craigSay, kickCraig, updateCraig, galHero, PERF, PHONE, setPhone, phonePress, BNC, bncRig, bncPlay, bncBlocks, updateBouncer, kickBouncer, bncRefuse, nearThing, getUp, KSTAND, catWire, CATW, unlockDance, MOVES, ROOF, LIFTS, liftRide, afterCinematic, kickSCBarrel, PUZ, startPuzzle, STORM, boardStorm, gal, SING, PRIEST, singStart, catMsgPlace, cam, REW, WIRE, WEV, wireArm, startRewind, CATMSG, setWire, wr, pov, kickCat, FLIP, flipOpen, flipClose, flipGo, flipTo, flipTakeSlip, flipSlipReady, invView, invClose, ALBUMS, SHOP_INNER, shopNearF: () => shopNear, renderer, scene, catStamp, CATSUB, cat, dog, dogSwap, INVV, invView, BIZ, bizShout, solids, waterAt, VEND, setVend, vkpPress, TOY, toyEnd, head, chimp, WALL, wallHit, wallSeen, PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
 }
 </script>
 </body></html>

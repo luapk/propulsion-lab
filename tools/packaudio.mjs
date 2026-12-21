@@ -26,7 +26,7 @@ const RULES = [
   ['storm', /^(storm_.*|sfx_(cannon|boom|blast|pass|turn)\d+|sfx_swell)$/], // stage 2, on boarding
   ['rec', /^(kar_(rec|fanclub)_\d+|phone_.*)$/],                                    // Karen's record reviews and the fan club slip line, on opening the crate
   ['kar', /^kar_/],                                                        // Karen's thoughts, on the first click
-  ['sam', /^sam_/],                                                        // Sammy, when she first comes near
+  ['sam', /^(sam_|craig_)/],                                             // Sammy, and Craig in the shop beside him,                                                        // Sammy, when she first comes near
   ['boot', /.*/],                                                          // the Head, the Stranger, the salaryman, plaza sound effects: start screen
 ];
 

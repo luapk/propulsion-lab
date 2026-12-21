@@ -92,6 +92,7 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
 | Psysquatch | Gunner, antlers | Wendell troll `m2FyY53BxwLLDu7VNDFb` | `eleven_v4` | Pitched down about 2.5 semitones: `asetrate=44100*0.87,aresample=44100,atempo=1.149`. |
 | The bouncer | 7 ft robot on the lift door | The Curator `gJ4a5qWqzRc6NDQT0dIz` | `eleven_v4` | Pitched down 5 semitones with Rubber Band, robot rig in code (see Characters). |
 | The cat | Chrome robot cat in the plaza | Robot Cat Steve `zRqapYw7lB45dhfzbO0T` (Paul's Voice Design voice) | `eleven_v4` | Voice settings left at the voice's own, no audio tags, finished with `tools/hqvoice.py`. `QUIPS[i]` is `sfx_cat_<i+1>`, `POV_QUIPS[i]` is `sfx_catpov_<i+1>`. |
+| Craig | Old Scottish punk browsing in Found Sound | Scottish Paisley `YIn3yKpQSeXNJMF5CIuj` | `eleven_v4` | Short direction tags in brackets, finished with `tools/hqvoice.py`. Files `audio/craig_<kind>_N.mp3`, packed with Sammy's. |
 
 - **The bouncer** (`BNC`, `bouncer-model.txt`): Paul's Meshy "Iron Sentinel", a 7 ft (2.13 m) robot beside the lift's street door. Karen is 1.7 m.
   - He guards (the first frame of Stand_Talking_Angry, held), patrols a short beat with Walk_Turn_Left/Right, and does Alert_Quick_Turn_Right when Karen approaches on his right. At the door he steps in front of it.
@@ -101,6 +102,11 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
   - Voice: ElevenLabs "The Curator" (`gJ4a5qWqzRc6NDQT0dIz`, `eleven_v4`), pitched down 5 semitones offline with Rubber Band (`rubberband=pitch=0.7492:pitchq=quality:transients=crisp`, then Karen's trim and loudnorm chain). The robot sound is built live in `bncRig`: a second copy 12 ms late and detuned -18 cents, ring modulation by a 62 Hz sine, light tanh grit and a 1.4 kHz grille resonance, all dry. Tune `BNC_FX`. Lines are `BNC_LINES`, files `audio/bnc_<kind>_N.mp3`, HRTF-placed at his head.
   - Sounds: Paul's robot footsteps (`sfx_bnc_step_1..3`, plus `sfx_bnc_step_big` when running) and metal impacts (`sfx_bnc_hit_1..2`, when Karen kicks him and when his punch lands).
   - His turn clips move his whole body, so `bncPlay` bakes that motion into his position and heading. Meshy action not used for now: sleep.
+- **Craig** (`CRAIG`, `craig-model.txt`): Paul's old punk, 60, grey hair, all black, denim jacket, Docs. Scottish. Built on Meshy from Paul's pick of two Nano 3 auditions (T2.5 smart topology + N1, rigged), with one generated motion: flicking through a record bin, looped. He stands at the left bin of the front row, on the window side, facing it (`CRAIG_AT`), with a small collider.
+  - **First meeting** (`hello`): the first time Karen comes within 3.2 m in the shop he says hello and points her at the back bins, where the Prince record and the fan club slip are. Nothing else he says plays before it.
+  - **Bump** (`bump_1..3`, in order) when she walks into him; **facts** (`fact_1..7`, in rotation, all checked) when she stands within 2 m for 3 s; **mutters** (`mutter_1..2`) as she passes through the shop, every 35 to 55 s.
+  - **Kicks** land (a flinch and a spark) but he won't fight: `kick_1..4` in order. Nothing hurts him and he never leaves the bin.
+  - While he talks he half-turns towards her, then back to the records. Subtitles use the salaryman's stamp (`bizSubTex`) beside his head, Japanese over English, with Craig's own header text (`CRAIG_HDR`).
 - **Other characters:** Keekeeoke (the chimp, kept on the keyring), Atticus (the Captain, `corsair-model.txt`), the Head (the floating skull), the salaryman (`BIZ`, on the south bench), the priestess and the Stranger.
 - **Ship names:** the ship is StormCunt. Its pink rebuild is the Manko Arashi, which leads to the Manga Pinko dimension.
 - **CRT video feeds:** `audio/pilot_feed.mp4`, `gravity_feed.mp4`, `psy_feed.mp4` and `keekee_feed.mp4`. These were made on Higgsfield with seedance from Paul's stills.
@@ -201,3 +207,11 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
 1. Ask Claude to attach `luapk/propulsion-lab` and clone it.
 2. Run `npm i three@0.170.0 @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer sharp playwright` for tools and tests. Fonts can be skipped.
 3. To keep updating the same artifact, give the new chat its slug. Mind the file limit.
+
+## Lore wiki
+
+The SC:3K world (StormCunt, the crew, the Overvoid, Manga Pinko) has its own wiki on the orphan **`wiki`** branch of this repo: Markdown pages in `pages/`, rendered Wikipedia-style by `index.html`, with Vercel previewing the branch at propulsion-lab-git-wiki-pauls-projects-522f6b11.vercel.app. Every fact carries a source tag (A = Anwot, canon; P = Paul; G = this game, not canon). Check it before writing crew lines.
+
+## Pyromonk (built, not placed yet)
+
+The crew's shaman. Rigged on Meshy (multi-image, Meshy 7.5, remeshed to 150k faces, Mixamo skeleton). Meshy tasks: model `01a29966-ca5b-7184-83ea-dbb3f2f63e99`, rig `01a29969-58b8-7450-bdb9-1cded9320c67`. Actions: Long Breathe idle, Formal Bow, Sit Cross-legged, Mage Spell Cast, and two generated axe swings (chop, sweep). His pulsing red eye glow and translucent blue holographic axe are built in code (`eyes.js`, `axe.js` in the scratch viewer, not yet in this repo): the glow sits on the lenses in head-bone space at (+/-0.052, 0.127, 0.188), the axe is parented to `mixamorigRightHand` with rotation (-2.7797, 0.1154, -0.2181). Pack him with a heavy simplify before he goes in (the full model is about 21 MB).
