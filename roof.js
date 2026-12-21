@@ -132,7 +132,7 @@ export function buildRoof(scene, opt = {}) {
       for (let i = 0; i < SP.count; i++) SU.setXY(i, SP.getX(i) / .46 + .5, SP.getZ(i) / .46 + .5); const seat = new THREE.Mesh(sg, stoolM); seat.rotation.y = Math.random() * Math.PI * 2; seat.position.y = .74; s.add(seat);
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(.028, .028, .76, 24), chrome); pole.position.y = .39; s.add(pole); const foot = new THREE.Mesh(new THREE.TorusGeometry(.16, .012, 12, 48), chrome); foot.rotation.x = Math.PI / 2; foot.position.y = .3; s.add(foot);
       const base = new THREE.Mesh(new THREE.CylinderGeometry(.2, .22, .03, 48), chrome); base.position.y = .015; s.add(base); return s; };
-    const path = rtShape(BW + 1.05, BD + 1.05, 2.0); const pts = path.getSpacedPoints(16); pts.forEach((p, i) => { if (i === 16) return; if (Math.abs(p.x) < .7 && -p.y < 0) return; const s = stool(); s.position.set(p.x, 0, -p.y); g.add(s); });
+    const path = rtShape(BW + 1.05, BD + 1.05, 2.0); const pts = path.getSpacedPoints(16); pts.forEach((p, i) => { if (i === 16) return; if (Math.abs(p.x) < .7 && -p.y < 0) return; const s = stool(); s.position.set(p.x, 0, -p.y); g.add(s); (R.stools = R.stools || []).push({ x: BX + p.x, z: BZ - p.y, s }); });
     solid(BX, BZ, BW + .5, BD + .5); }
 
   // ---------- canopy: glass on curved steel ribs, neon along the ribs ----------
