@@ -59,6 +59,7 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
 - **Sound effects:**
   - Add the name to the `SFX` array, then call `playSfx(name, pos, rate, vol)`.
   - `storm.js` has its own sample bank, `sfx(name, vol, rate, max)`.
+- **Voice quality:** the connector's downloads are 44.1 kHz mono MP3 at about 192 kbps, the best it offers (no WAV). `tools/hqvoice.py` keeps that quality: it trims silence and applies one fixed gain to -18 LUFS (peak capped at -1 dBTP), with no EQ and no compression, and encodes once at 192 kbps. Use it for new voices whose character should come through as rendered. The older chain (`tools/karproc.sh`, used for Karen and the crew) re-encodes at 72 kbps and cuts below 90 Hz and above 9.5 kHz; those lines could be re-finished from fresh takes if they ever sound dull.
 - **Audio packs:**
   - Every clip the game decodes is loaded through `getAudio(url)` (in `index.html`; `storm.js` and `puzzle.js` reach it as `globalThis.plAudio`). Use it for any new loader instead of `fetch`.
   - After adding or changing any MP3, run `node tools/packaudio.mjs`. It rebuilds the packs, checks every slice against its original by hash, and fails if one differs. Nothing is re-encoded.
@@ -90,6 +91,7 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
 | Gravity | Pilot, red hair, Russian | Natasha `rl5Q2u6U81iTG1BKztyX` | `eleven_v4` | Every prompt must start with `[strong Russian accent]`, or the accent drifts. |
 | Psysquatch | Gunner, antlers | Wendell troll `m2FyY53BxwLLDu7VNDFb` | `eleven_v4` | Pitched down about 2.5 semitones: `asetrate=44100*0.87,aresample=44100,atempo=1.149`. |
 | The bouncer | 7 ft robot on the lift door | The Curator `gJ4a5qWqzRc6NDQT0dIz` | `eleven_v4` | Pitched down 5 semitones with Rubber Band, robot rig in code (see Characters). |
+| The cat | Chrome robot cat in the plaza | Robot Cat Steve `zRqapYw7lB45dhfzbO0T` (Paul's Voice Design voice) | `eleven_v4` | Voice settings left at the voice's own, no audio tags, finished with `tools/hqvoice.py`. `QUIPS[i]` is `sfx_cat_<i+1>`, `POV_QUIPS[i]` is `sfx_catpov_<i+1>`. |
 
 - **The bouncer** (`BNC`, `bouncer-model.txt`): Paul's Meshy "Iron Sentinel", a 7 ft (2.13 m) robot beside the lift's street door. Karen is 1.7 m.
   - He guards (the first frame of Stand_Talking_Angry, held), patrols a short beat with Walk_Turn_Left/Right, and does Alert_Quick_Turn_Right when Karen approaches on his right. At the door he steps in front of it.
@@ -148,6 +150,7 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
 - **Pickups** play 1.8 times faster.
 - **Audio packs:** the clips are packed into six files (see Audio packs), taking the artifact from 510 files to 92.
 - **The bouncer** guards the lift's street door, with his voice, Karen's comebacks and Paul's robot sounds (see Characters).
+- **The cat's voice** is now Robot Cat Steve, all 25 lines re-recorded and finished with `tools/hqvoice.py`.
 - **Karen and the Stranger:** her grunge lines about him are gone. She now calls him Captain Crack Sparrow (`mutter`, `strreply`, `strfight`) and has a new `strdance` moment when he dances, backflips or does a handstand. She only says Stranger lines when he's within 4.5 m (`STR_NEAR`, checked at the top of `karenThink`), and the first one she ever says to him is `strfirst`: the Captain Crack Sparrow line in mock panic.
 - **Dance chips:**
   - Dances 1 to 5 are now **fragments** of one chip, which assembles itself in the item viewer.
