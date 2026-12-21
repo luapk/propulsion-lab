@@ -7,6 +7,20 @@ export const FY = 26;                       // deck level: the south building is
 export const LIFT = { x: -6.5, z: -22.2, r: 1.45 };   // shaft centre: in the alley between the two south buildings, right behind the Head
 export const DECK = { x0: -4.7, x1: 16.7, z0: -33.5, z1: -21.25 };   // 4 m deeper at the back: room for punters behind the bar
 export const POOL = { x0: 4.0, x1: 12.6, z0: -21.0, z1: -17.3 };   // starts at the line of black canopy legs, not inside it
+/* vent steam, shared with the plaza: a tall billboard turned to the camera about its upright axis, the wisps drawn by domain-warped noise (Paul, 21 Dec: the sprite puffs were fake and washed the screen out) */
+export const STEAM_GEO = new THREE.PlaneGeometry(1.6, 3.4, 1, 1).translate(0, 1.7, 0);
+export const STEAM_VS = `varying vec2 vUv; varying vec3 vW; #include <fog_pars_vertex>
+  void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition; #include <fog_vertex> }`.replace(/(#include <[a-z_]+>)/g, '\n$1\n');
+export const STEAM_FS = `uniform float uT, uA, uSeed; varying vec2 vUv; varying vec3 vW; #include <fog_pars_fragment>
+  float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float n(vec2 p){ vec2 i = floor(p), f = fract(p), u = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), u.x), mix(h(i + vec2(0, 1)), h(i + vec2(1)), u.x), u.y); }
+  float fbm(vec2 p){ return .55 * n(p) + .3 * n(p * 2.1 + 3.7) + .15 * n(p * 4.3 - 1.9); }
+  void main(){ float y = vUv.y, t = uT; vec2 p = vec2((vUv.x - .5) * (1.2 + y * 1.6), y * 2.2);
+    vec2 q = vec2(fbm(p * 1.6 + vec2(uSeed, -t * .55)), fbm(p * 1.6 + vec2(uSeed + 4.1, -t * .42)));      /* domain warp: the wisps curl as they rise */
+    float d = fbm(p * 2.3 + q * 1.8 + vec2(sin(t * .3 + y * 2.) * .25, -t * .8));
+    float col = 1. - smoothstep(.0, .5 + y * .35, abs(vUv.x - .5) * 2. * (1.15 - y * .3));                 /* a column that widens as it climbs */
+    float a = smoothstep(.3, .78, d) * col * smoothstep(0., .08, y) * (1. - smoothstep(.45, 1., y)) * uA;
+    gl_FragColor = vec4(vec3(.62, .66, .74) * (.75 + .25 * d), a); #include <fog_fragment> }`.replace(/(#include <[a-z_]+>)/g, '\n$1\n');
 /* where Karen may stand: the deck, and a walkway down each side of the pool out over the plaza */
 export const WALK = [DECK, { x0: POOL.x0 - .95, x1: POOL.x0 - .25, z0: -22.8, z1: POOL.z1 - .1 }, { x0: POOL.x1 + .25, x1: POOL.x1 + .95, z0: -22.8, z1: POOL.z1 - .1 }];
 
@@ -33,6 +47,7 @@ export function buildRoof(scene, opt = {}) {
     Object.assign(deckMat, { map: mk('marble_w_c.jpg', true), normalMap: mk('marble_w_n.jpg'), roughnessMap: mk('marble_w_r.jpg'), roughness: 1, color: new THREE.Color(.92, .92, .92) }); deckMat.normalScale.set(.35, .35); deckMat.needsUpdate = true;
     const blk = (f, srgb, rep) => { const t = mk(f, srgb); t.repeat.set(rep, rep); return t; }; /* extrude UVs are in metres: one 1024 tile per 2.2 m of counter */
     { const z = mk('zebra.jpg', true); Object.assign(R.stoolMat, { map: z, color: new THREE.Color(1, 1, 1) }); R.stoolMat.needsUpdate = true; }
+    if (R.velvetMat) { const [rx, ry] = R.velvetRep, v = f => { const t = mk(f, f.endsWith('_c.jpg')); t.repeat.set(rx, ry); return t; }; Object.assign(R.velvetMat, { map: v('velvet_c.jpg'), normalMap: v('velvet_n.jpg'), roughnessMap: v('velvet_r.jpg'), color: new THREE.Color(1.25, 1.1, 1.1), roughness: 1 }); R.velvetMat.emissive = new THREE.Color(1, .3, .3); R.velvetMat.emissiveMap = R.velvetMat.map; R.velvetMat.emissiveIntensity = .22; /* a little glow so the red reads in the dark */ R.velvetMat.normalScale.set(1.1, 1.1); R.velvetMat.needsUpdate = true; }
     for (const [m, rep] of [[R.barBodyMat, .45], [R.barTopMat, .45]]) { Object.assign(m, { map: blk('marble_c.jpg', true, rep), normalMap: blk('marble_n.jpg', false, rep), roughnessMap: blk('marble_r.jpg', false, rep), roughness: m === R.barTopMat ? .5 : .7, color: new THREE.Color(1, 1, 1) }); m.normalScale.set(.4, .4); m.needsUpdate = true; } };
   const slab = (x0, x1, z0, z1) => { const geo = new THREE.BoxGeometry(x1 - x0, .3, z1 - z0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, P = geo.attributes.position, U = geo.attributes.uv;
     for (let i = 0; i < P.count; i++) U.setXY(i, (P.getX(i) + cx) / 4.8, -(P.getZ(i) + cz) / 4.8); /* world-space UVs: the slab pattern runs on across every piece of deck */
@@ -202,6 +217,13 @@ export function buildRoof(scene, opt = {}) {
     const fm = (w, h, seed) => new THREE.MeshStandardMaterial({ map: facade(w, h, seed), emissive: 0xffffff, emissiveMap: null, roughness: .15, metalness: .6, envMapIntensity: 1.2 });
     const panel = (w, h, seed) => { const m = fm(w, h, seed); m.emissiveMap = m.map; m.emissiveIntensity = .9; return new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); };
     const back = add(panel(15.2, 29, 1.3)); back.position.set(-3.0, FY + 14.5 - .3, DECK.z0 - .36);
+    /* Paul, 21 Dec: the bar's back wall in deep red tufted velvet, floor to 3.6 m, diamond buttoned, with a brass cap rail and a black skirting. Textures are generated (tex/velvet_c/n/r) and load with the marble; sheen gives the pile its soft bright edge */
+    { const vw = 4.8 - (DECK.x0 - .2), vh = 3.6, vx = (4.8 + DECK.x0 - .2) / 2, vz = DECK.z0 - .31;
+      const vm = R.velvetMat = new THREE.MeshPhysicalMaterial({ color: 0x8a0c16, roughness: .85, metalness: 0, sheen: 1, sheenRoughness: .42, sheenColor: new THREE.Color(1, .3, .34), envMapIntensity: .55 });
+      const vel = add(new THREE.Mesh(new THREE.PlaneGeometry(vw, vh), vm)); vel.position.set(vx, FY + vh / 2, vz); vel.receiveShadow = true; R.velvetRep = [vw / .85, vh / .85];
+      const brass = new THREE.MeshStandardMaterial({ color: 0xc9a04a, metalness: 1, roughness: .28 });
+      const cap = add(new THREE.Mesh(new THREE.BoxGeometry(vw + .04, .06, .09), brass)); cap.position.set(vx, FY + vh + .03, vz + .03);
+      const skirt = add(new THREE.Mesh(new THREE.BoxGeometry(vw + .04, .16, .05), new THREE.MeshStandardMaterial({ color: 0x07070a, roughness: .35, metalness: .3 }))); skirt.position.set(vx, FY + .08, vz + .02); }
     const left = add(panel(13.2, 22.2, 7.1)); left.position.set(-7.94, FY + 11.1 - .1, (DECK.z0 - .4 - 20.9) / 2); left.rotation.y = Math.PI / 2;
     const leftS = add(panel(12.2, 22.2, 3.7)); leftS.position.set(-14, FY + 11.1 - .1, -20.94); }
   // ---------- the big screen on the tower face, steam from the vents, wall lights ----------
@@ -214,8 +236,9 @@ export function buildRoof(scene, opt = {}) {
       x.fillStyle = 'rgba(0,0,0,.25)'; for (let y = (tt * 30) % 4; y < H; y += 4) x.fillRect(0, y, W, 2); t.needsUpdate = true; }); }
   { const sm = tex(128, 128, (x, W, H) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); });
     const puffs = []; for (const [vx, vz] of [[5.6, DECK.z0 + .2], [11.6, DECK.z0 + .2], [-0.4, DECK.z0 + .1]]) { const vent = add(new THREE.Mesh(new THREE.BoxGeometry(.8, .3, .5), steel)); vent.position.set(vx, FY + .15, vz);
-      for (let i = 0; i < 9; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: sm, transparent: true, depthWrite: false, opacity: 0, color: 0xd8d0e8 })); s.userData = { vx, vz, ph: i / 9 }; add(s); puffs.push(s); } }
-    R.tick.push(t => puffs.forEach(s => { const u = (t * .12 + s.userData.ph) % 1; s.position.set(s.userData.vx + Math.sin(u * 5 + s.userData.ph * 9) * .4 * u, FY + .3 + u * 5.5, s.userData.vz + u * .8); s.scale.setScalar(.6 + u * 3.2); s.material.opacity = .32 * Math.sin(u * Math.PI); })); }
+      const m = add(new THREE.Mesh(STEAM_GEO, new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uT: { value: Math.random() * 50 }, uA: { value: .26 }, uSeed: { value: Math.random() * 10 } }]), vertexShader: STEAM_VS, fragmentShader: STEAM_FS, transparent: true, depthWrite: false, fog: true })));
+      m.position.set(vx, FY + .28, vz + .1); m.scale.set(1.1, 1.5, 1); m.renderOrder = 5; puffs.push(m); }
+    R.steam = puffs; R.tick.push(t => puffs.forEach(m => { m.material.uniforms.uT.value = t; })); } /* index.html turns them to the camera and fades them near it, as on the plaza */
   for (const x of [-3.6, 0.2, 6.0, 9.8]) { const s = add(new THREE.Mesh(new THREE.BoxGeometry(.12, .5, .08), neon(0xffc080, 1.6))); s.position.set(x, FY + 2.2, DECK.z0 - .3); }
   { const amb = new THREE.PointLight(0xff4fd8, 5, 14, 1.8); /* night: low colour washes, the pool and the statues carry the light */ amb.position.set(10, FY + 3.5, -27); R.g.add(amb); R.lights.push(amb); const amb2 = new THREE.PointLight(0x40c8ff, 4, 14, 1.8); amb2.position.set(-2, FY + 3.5, -27); R.g.add(amb2); R.lights.push(amb2); }
 

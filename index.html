@@ -413,7 +413,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK } from './roof.js';
+import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK, STEAM_GEO, STEAM_VS, STEAM_FS } from './roof.js';
 {
 const $ = id => document.getElementById(id);
 const MOVES = [
@@ -1045,19 +1045,6 @@ for (let i = 0; i < 9; i++) {
 }
 // steam drifting up from vents near the planters
 const steamTex = cv(64, 64, g => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(220,230,255,.5)'); gr.addColorStop(1, 'rgba(220,230,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
-const STEAM_GEO = new THREE.PlaneGeometry(1.6, 3.4, 1, 1).translate(0, 1.7, 0);
-const STEAM_VS = `varying vec2 vUv; varying vec3 vW; #include <fog_pars_vertex>
-  void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition; #include <fog_vertex> }`.replace(/(#include <[a-z_]+>)/g, '\n$1\n');
-const STEAM_FS = `uniform float uT, uA, uSeed; varying vec2 vUv; varying vec3 vW; #include <fog_pars_fragment>
-  float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float n(vec2 p){ vec2 i = floor(p), f = fract(p), u = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), u.x), mix(h(i + vec2(0, 1)), h(i + vec2(1)), u.x), u.y); }
-  float fbm(vec2 p){ return .55 * n(p) + .3 * n(p * 2.1 + 3.7) + .15 * n(p * 4.3 - 1.9); }
-  void main(){ float y = vUv.y, t = uT; vec2 p = vec2((vUv.x - .5) * (1.2 + y * 1.6), y * 2.2);
-    vec2 q = vec2(fbm(p * 1.6 + vec2(uSeed, -t * .55)), fbm(p * 1.6 + vec2(uSeed + 4.1, -t * .42)));      /* domain warp: the wisps curl as they rise */
-    float d = fbm(p * 2.3 + q * 1.8 + vec2(sin(t * .3 + y * 2.) * .25, -t * .8));
-    float col = 1. - smoothstep(.0, .5 + y * .35, abs(vUv.x - .5) * 2. * (1.15 - y * .3));                 /* a column that widens as it climbs */
-    float a = smoothstep(.3, .78, d) * col * smoothstep(0., .08, y) * (1. - smoothstep(.45, 1., y)) * uA;
-    gl_FragColor = vec4(vec3(.62, .66, .74) * (.75 + .25 * d), a); #include <fog_fragment> }`.replace(/(#include <[a-z_]+>)/g, '\n$1\n');
 const steam = []; [[-8.2, 1.2], [7, 3.6], [2.4, 11.2], [-4.6, -13.2]].forEach(([x, z]) => {
   const grate = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .8), new THREE.MeshStandardMaterial({ color: 0x111318, metalness: .8, roughness: .4 })); grate.rotation.x = -Math.PI / 2; grate.position.set(x, .016, z); scene.add(grate);
   /* one tall billboard per vent, turned to face the camera about its upright axis, with the wisps drawn by noise in the shader (Paul, 21 Dec: the sprite puffs were fake and washed the screen out) */
@@ -1103,6 +1090,7 @@ function updateCity(dt, t) {
   cars.forEach(c => { const u = ((c.off + t * c.speed) % 140 + 140) % 140 - 70, y = [19, 25, 31][c.lane];
     if (c.lane === 2) { c.g.position.set(-8 + Math.sin(u * .05) * 3, y, u); c.g.rotation.y = -Math.PI / 2 * Math.sign(c.speed); }
     else { c.g.position.set(u, y + Math.sin(t + c.off) * .3, c.lane ? 4 : -6); c.g.rotation.y = c.speed > 0 ? 0 : Math.PI; } });
+  if (ROOF.steam && aloft()) ROOF.steam.forEach(m => { m.rotation.y = Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z); const dc = Math.hypot(camera.position.x - m.position.x, camera.position.z - m.position.z), dk = Math.hypot(player.position.x - m.position.x, player.position.z - m.position.z); m.material.uniforms.uA.value = .26 * THREE.MathUtils.smoothstep(dc, 1.2, 4) * (.55 + .45 * THREE.MathUtils.smoothstep(dk, .4, 1.4)); });
   steam.forEach(s => { const u = s.m.material.uniforms; u.uT.value += dt; s.m.rotation.y = Math.atan2(camera.position.x - s.x, camera.position.z - s.z); const dc = Math.hypot(camera.position.x - s.x, camera.position.z - s.z), dk = Math.hypot(player.position.x - s.x, player.position.z - s.z); u.uA.value = .32 * THREE.MathUtils.smoothstep(dc, 1.2, 4) * (.55 + .45 * THREE.MathUtils.smoothstep(dk, .4, 1.4)); s.m.visible = !aloft(); }); /* faint, and thinner still when the camera or Karen is in it, so it never fogs the screen */
 }
 
@@ -1657,9 +1645,12 @@ const QUIPS = ["Watch it. Eight lives left, no warranty.", "Bold of you to walk 
 const cat = { g: new THREE.Group(), mixer: null, act: {}, cur: null, state: 'idle', t: 0, pause: 2, target: new THREE.Vector3(), yaw: 0, speed: 0, cd: 0, bag: [], ready: false, push: new THREE.Vector3(), sayT: 0 };
 cat.g.position.set(-2, 0, 4); scene.add(cat.g);
 function onCat(gltf) {
-  const m = gltf.scene; m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
-  const bb = new THREE.Box3().setFromObject(m), sc = .55 / (bb.max.y - bb.min.y); m.scale.setScalar(sc); m.position.y = -bb.min.y * sc; cat.g.add(m);
+  /* Paul's new cybernetic sphynx cat (Meshy, 21 Dec): rigged sitting and facing -x, with the old robot cat's four clips retargeted onto it (tools/retarget_aim.mjs). It is turned to face +z and sized from its idle pose, not its rest pose */
+  const m = gltf.scene, w = new THREE.Group(); m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } }); w.add(m);
+  if (m.getObjectByName('Bone_000')) m.rotation.y = Math.PI / 2;
   cat.mixer = new THREE.AnimationMixer(m); for (const c of gltf.animations) { const a = cat.mixer.clipAction(c); cat.act[c.name] = a; if (c.name === 'cute' || c.name === 'sniff') { a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; } }
+  if (cat.act.idle) { cat.act.idle.play(); cat.mixer.update(0); } w.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(w, true), sc = .55 / (bb.max.y - bb.min.y); w.scale.setScalar(sc); w.position.y = -bb.min.y * sc; cat.g.add(w); if (cat.act.idle) cat.act.idle.stop();
   cat.mixer.addEventListener('finished', () => { if (cat.state === 'pose') { cat.state = 'idle'; cat.pause = rnd(1, 3); catPlay('idle'); } });
   catPlay('idle'); cat.ready = true;
 }
