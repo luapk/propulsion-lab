@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SC:3K Wiki</title>
+<style>
+  :root { --ink:#202122; --muted:#54595d; --link:#3366cc; --line:#a2a9b1; --soft:#f8f9fa; --pink:#ff4fd8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: #fff; font: 15px/1.6 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  header { display: flex; align-items: center; gap: 18px; padding: 10px 22px; border-bottom: 1px solid #eaecf0; position: sticky; top: 0; background: #fff; z-index: 5; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+  .logo b { font: 700 22px/1 Georgia, "Linux Libertine", "Times New Roman", serif; letter-spacing: .02em; }
+  .logo span { display: block; font-size: 11px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+  .mark { width: 34px; height: 34px; border-radius: 50%; background: conic-gradient(#000 0 50%, var(--pink) 0 100%); border: 2px solid #000; }
+  #q { margin-left: auto; width: min(380px, 50vw); padding: 7px 10px; border: 1px solid var(--line); border-radius: 2px; font: inherit; }
+  #menu { display: none; border: 0; background: none; font-size: 22px; cursor: pointer; }
+  .wrap { display: flex; max-width: 1240px; margin: 0 auto; }
+  nav { width: 210px; flex: none; padding: 18px 16px 40px 22px; font-size: 13.5px; }
+  nav ul { list-style: none; margin: 2px 0 12px; padding: 0; }
+  nav li { margin: 3px 0; }
+  nav p { margin: 14px 0 2px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+  nav p:first-child { margin-top: 0; }
+  nav a.on { font-weight: 700; color: var(--ink); }
+  main { flex: 1; min-width: 0; padding: 18px 28px 80px; }
+  a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
+  a.missing { color: #d73333; }
+  .from { color: var(--muted); font-size: 13px; margin: -6px 0 14px; }
+  h1, h2 { font-family: Georgia, "Linux Libertine", "Times New Roman", serif; font-weight: 400; border-bottom: 1px solid var(--line); line-height: 1.3; }
+  h1 { font-size: 30px; margin: 4px 0 10px; }
+  h2 { font-size: 23px; margin: 26px 0 8px; }
+  h3 { font-size: 16px; margin: 18px 0 4px; }
+  img { max-width: 100%; height: auto; }
+  main > img, main > p > img:only-child { display: block; border: 1px solid #c8ccd1; background: var(--soft); padding: 3px; margin: 8px 0; max-height: 420px; }
+  blockquote { margin: 14px 0; padding: 4px 18px; border-left: 4px solid var(--pink); background: #fff5fd; font-size: 17px; }
+  sup { font-size: 11px; line-height: 0; } sup a { white-space: nowrap; }
+  table { border-collapse: collapse; margin: 10px 0 16px; background: var(--soft); font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 5px 9px; vertical-align: top; text-align: left; }
+  th { background: #eaecf0; }
+  table.infobox { float: right; clear: right; width: 300px; margin: 0 0 16px 22px; font-size: 13px; }
+  table.infobox thead th { text-align: center; font-size: 16px; background: #000; color: #fff; }
+  table.infobox thead th:empty { display: none; }
+  table.infobox td:first-child { width: 36%; font-weight: 700; }
+  table.infobox img { display: block; margin: 0 auto; max-height: 300px; }
+  code { background: var(--soft); padding: 1px 4px; border-radius: 2px; font-size: 13px; }
+  .note { color: var(--muted); font-style: italic; }
+  .hits li { margin: 8px 0; } .hits small { display: block; color: var(--muted); }
+  footer { color: var(--muted); font-size: 12px; border-top: 1px solid #eaecf0; margin-top: 40px; padding-top: 10px; clear: both; }
+  @media (max-width: 820px) {
+    #menu { display: block; } nav { display: none; position: fixed; inset: 57px 0 0 0; background: #fff; overflow: auto; z-index: 4; width: auto; }
+    body.nav nav { display: block; } main { padding: 14px 16px 60px; }
+    table.infobox { float: none; width: 100%; margin: 0 0 16px; }
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+</head>
+<body>
+<header>
+  <button id="menu" aria-label="Menu">☰</button>
+  <a class="logo" href="#/main-page"><i class="mark"></i><div><b>SC:3K Wiki</b><span>The crime is black, the sentence is pink</span></div></a>
+  <input id="q" type="search" placeholder="Search the wiki" aria-label="Search the wiki">
+</header>
+<div class="wrap">
+  <nav id="nav"></nav>
+  <main id="page"><p class="note">Loading…</p></main>
+</div>
+<script>
+const cache = {};
+const get = async name => {
+  if (cache[name] !== undefined) return cache[name];
+  const r = await fetch('pages/' + name + '.md', { cache: 'no-cache' });
+  cache[name] = r.ok ? await r.text() : null;
+  return cache[name];
+};
+const slug = s => s.toLowerCase().trim().replace(/<[^>]+>/g, '').replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
+
+/* turn .md links into wiki routes, and ../img into img */
+const fixLinks = root => {
+  root.querySelectorAll('a[href]').forEach(a => {
+    const h = a.getAttribute('href');
+    const m = h.match(/^(?:\.\/)?(?:pages\/)?([\w-]+)\.md(?:#([\w-]+))?$/);
+    if (m) { a.setAttribute('href', '#/' + m[1] + (m[2] ? '/' + m[2] : '')); a.dataset.page = m[1]; }
+    else if (/^https?:/.test(h)) { a.target = '_blank'; a.rel = 'noopener'; }
+  });
+  root.querySelectorAll('img[src]').forEach(i => { i.src = i.getAttribute('src').replace(/^\.\.\/img\//, 'img/'); i.loading = 'lazy'; });
+};
+
+const render = md => {
+  const div = document.createElement('div');
+  div.innerHTML = marked.parse(md, { gfm: true });
+  div.querySelectorAll('h1,h2,h3').forEach(h => { if (!h.id) h.id = slug(h.textContent); });
+  /* a table straight after <!-- infobox --> becomes the infobox */
+  const walker = document.createTreeWalker(div, NodeFilter.SHOW_COMMENT);
+  const marks = []; while (walker.nextNode()) if (/infobox/.test(walker.currentNode.nodeValue)) marks.push(walker.currentNode);
+  marks.forEach(c => { let n = c.nextSibling; while (n && n.nodeType !== 1) n = n.nextSibling; if (n && n.tagName === 'TABLE') { n.classList.add('infobox'); const ths = n.querySelectorAll('thead th'); if (ths.length === 2 && !ths[1].textContent.trim()) { ths[1].remove(); ths[0].colSpan = 2; } } });
+  fixLinks(div);
+  return div;
+};
+
+let pages = [];
+const loadNav = async () => {
+  const md = await get('_sidebar');
+  const nav = document.getElementById('nav');
+  nav.innerHTML = ''; const d = render(md || '');
+  d.querySelectorAll('p').forEach(p => { if (p.querySelector('strong')) p.textContent = p.textContent; });
+  nav.append(...d.childNodes);
+  pages = [...new Set([...nav.querySelectorAll('a[data-page]')].map(a => a.dataset.page))];
+};
+
+const show = async () => {
+  document.body.classList.remove('nav');
+  const [name = 'main-page', anchor] = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  const main = document.getElementById('page');
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.page === name));
+  const md = await get(name);
+  if (md === null) { main.innerHTML = `<h1>${name}</h1><p>There is no page called <b>${name}</b> yet. Create <code>pages/${name}.md</code> on the <code>wiki</code> branch to start it.</p>`; return; }
+  main.innerHTML = '';
+  const d = render(md);
+  const h1 = d.querySelector('h1');
+  if (h1 && name !== 'main-page') { const f = document.createElement('div'); f.className = 'from'; f.textContent = 'From the SC:3K Wiki'; h1.after(f); }
+  main.append(...d.childNodes);
+  main.querySelectorAll('a[data-page]').forEach(a => { if (!pages.includes(a.dataset.page) && !['sources'].includes(a.dataset.page)) get(a.dataset.page).then(t => { if (t === null) a.classList.add('missing'); }); });
+  const foot = document.createElement('footer');
+  foot.innerHTML = `Source: <a href="pages/${name}.md">pages/${name}.md</a> on the <code>wiki</code> branch. Facts carry source tags: A = Anwot (canon), P = Paul, G = the game build. See <a href="#/editing-guide">Editing guide</a>.`;
+  main.append(foot);
+  document.title = (h1 ? h1.textContent + ' · ' : '') + 'SC:3K Wiki';
+  if (anchor) { const t = document.getElementById(anchor); if (t) { t.scrollIntoView(); return; } }
+  window.scrollTo(0, 0);
+};
+
+/* search: whole-text match across every page in the sidebar */
+let qt;
+document.getElementById('q').addEventListener('input', e => {
+  clearTimeout(qt); const q = e.target.value.trim().toLowerCase();
+  qt = setTimeout(async () => {
+    if (!q) { show(); return; }
+    const main = document.getElementById('page'); const hits = [];
+    for (const p of pages) {
+      const t = await get(p); if (!t) continue;
+      const plain = t.replace(/<[^>]+>/g, '').replace(/[#*|>\[\]()`]/g, ' ').replace(/\s+/g, ' ');
+      const i = plain.toLowerCase().indexOf(q); if (i < 0) continue;
+      const title = (t.match(/^#\s+(.+)$/m) || [, p])[1];
+      hits.push(`<li><a href="#/${p}">${title}</a><small>…${plain.slice(Math.max(0, i - 60), i + 90).replace(/</g, '&lt;')}…</small></li>`);
+    }
+    main.innerHTML = `<h1>Search: ${q.replace(/</g, '&lt;')}</h1>` + (hits.length ? `<ul class="hits">${hits.join('')}</ul>` : '<p>No pages mention that yet. It might belong in <a href="#/open-questions">Open questions</a>.</p>');
+  }, 180);
+});
+document.getElementById('menu').onclick = () => document.body.classList.toggle('nav');
+addEventListener('hashchange', () => { document.getElementById('q').value = ''; show(); });
+loadNav().then(show);
+</script>
+</body>
+</html>
