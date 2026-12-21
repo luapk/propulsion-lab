@@ -110,6 +110,8 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
 
 **Stage 2 crew voices** (from the earlier chat): Gorlin (comms) `TLS15X9bCEDl1vGoUK57` on `eleven_multilingual_v2`, no direction tags. Gravity is Natasha `rl5Q2u6U81iTG1BKztyX` on `eleven_v4`, every prompt starting `[strong Russian accent]`. Psysquatch is Wendell `m2FyY53BxwLLDu7VNDFb` on `eleven_v4`, pitched down with `asetrate=44100*0.87,aresample=44100,atempo=1.149`. Levels sit around -19 (Gorlin), -22 (Psysquatch) and -21.5 LUFS (Gravity).
 
+**Test cheat:** Option/Alt + Shift + P (or `?pass` in the address, applied on the first click) gives Karen the slip with the password learned, stands the bouncer down and puts her at the lift's street door (`cheatPass`).
+
 ## Map notes (world units are metres)
 
 - The plaza is bounded at ±19 (`LIM`). The record shop's front is at z = 21, x from 16.8 to 25.6.
