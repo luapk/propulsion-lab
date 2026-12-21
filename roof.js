@@ -25,7 +25,8 @@ export function buildRoof(scene, opt = {}) {
 
   // ---------- deck ----------
   const dw = DECK.x1 - DECK.x0 + .6, dd = DECK.z1 - DECK.z0 + .6, dcx = (DECK.x0 + DECK.x1) / 2, dcz = (DECK.z0 + DECK.z1) / 2;
-  const deckMat = opt.groundMat ? opt.groundMat : new THREE.MeshStandardMaterial({ color: 0x1a1a1f, roughness: .3, metalness: .2 });
+  const deckMat = opt.groundMat ? new THREE.MeshStandardMaterial({ map: opt.groundMat.map, normalMap: opt.groundMat.normalMap, normalScale: new THREE.Vector2(.9, .9), color: new THREE.Color(.34, .32, .36), roughness: .55, metalness: .1, envMapIntensity: .25 })
+    : new THREE.MeshStandardMaterial({ color: 0x1a1a1f, roughness: .3, metalness: .2 }); /* the plaza's stone, without its puddle reflections (they showed the plaza up here) and much darker: night on the deck */
   const slab = (x0, x1, z0, z1) => { const m = add(new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, .3, z1 - z0), [dark, dark, deckMat, dark, dark, dark])); m.position.set((x0 + x1) / 2, FY - .15, (z0 + z1) / 2); m.receiveShadow = true; return m; };
   slab(DECK.x0 - .3, DECK.x1 + .3, DECK.z0 - .3, POOL.z0 - .15); slab(DECK.x0 - .3, POOL.x0 - .15, POOL.z0 - .15, DECK.z1 + .3); slab(POOL.x1 + .15, DECK.x1 + .3, POOL.z0 - .15, DECK.z1 + .3);
   slab(POOL.x0 - 1.0, POOL.x0 - .15, DECK.z1 + .3, POOL.z1 + .1); slab(POOL.x1 + .15, POOL.x1 + 1.0, DECK.z1 + .3, POOL.z1 + .1); /* walkways out over the plaza */
@@ -71,7 +72,8 @@ export function buildRoof(scene, opt = {}) {
     const lip = add(new THREE.Mesh(new THREE.BoxGeometry(PX1 - PX0 + .3, .05, .1), neon(0x60f0ff, 2.2))); lip.position.set((PX0 + PX1) / 2, FY + .07, PZ1 + .05);
     for (const x of [PX0 - .15, PX1 + .15]) { const s = add(new THREE.Mesh(new THREE.BoxGeometry(.3, .16, PZ1 - PZ0 + .3), dark)); s.position.set(x, FY - .02, (PZ0 + PZ1) / 2); const l = add(new THREE.Mesh(new THREE.BoxGeometry(.04, .04, PZ1 - PZ0), neon(0x60f0ff, 1.8))); l.position.set(x + (x < PX0 ? .16 : -.16), FY + .07, (PZ0 + PZ1) / 2); }
     /* pool light glow and ladders */
-    const pl = new THREE.PointLight(0x40e0ff, 18, 9, 1.6); pl.position.set((PX0 + PX1) / 2, FY - .3, (PZ0 + PZ1) / 2); R.g.add(pl); R.lights.push(pl);
+    /* the pool is the up-light: three lamps under the water throwing cyan up onto the canopy, the rail and whoever stands at the edge */
+    for (const [lx, I] of [[(PX0 + PX1) / 2, 22], [PX0 + 1.4, 11], [PX1 - 1.4, 11]]) { const pl = new THREE.PointLight(0x40e0ff, I, 8, 1.6); pl.position.set(lx, FY - .35, (PZ0 + PZ1) / 2); R.g.add(pl); R.lights.push(pl); }
     for (const lx of [5.0, 5.6, 8.5, 9.1]) { /* clear of the canopy legs at x 6.4 and 10 */ const lz = lx < 7 ? PZ0 : PZ0; const pts = [new THREE.Vector3(lx, FY - .7, lz + .15), new THREE.Vector3(lx, FY + .5, lz + .15), new THREE.Vector3(lx, FY + .65, lz - .1), new THREE.Vector3(lx, FY, lz - .35)];
       const t = add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, .025, 6), chrome)); }
     /* two floating loungers */
@@ -110,7 +112,7 @@ export function buildRoof(scene, opt = {}) {
       scr('推進ラボ · BAR', '#40f4ff', (x, W, H, h) => { for (let i = 0; i < 9; i++) { x.strokeStyle = `hsla(${190 + i * 14},90%,60%,.85)`; x.lineWidth = 3; x.beginPath(); x.arc(W / 2, H / 2 + 24, 26 + i * 12, i * .5, i * .5 + 4); x.stroke(); } }),
       scr('ROOFTOP 屋上', '#ffb060', (x, W, H, h) => { x.fillStyle = '#ffb060'; for (let i = 0; i < 24; i++) { const v = .3 + .7 * Math.abs(Math.sin(i * 1.7)); x.fillRect(30 + i * 19, H - 30 - v * 170, 12, v * 170); } })];
     screens.forEach((t, i) => { const a = -Math.PI / 2 + (i - 1) * 1.15; const m = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.32, .82, 24, 1, true, a - .42, .84), new THREE.MeshBasicMaterial({ map: t, toneMapped: false, transparent: true, opacity: .92, side: THREE.DoubleSide, color: new THREE.Color(1.5, 1.5, 1.5) })); m.position.y = 2.42; g.add(m); });
-    const bl = new THREE.PointLight(0x40e0ff, 10, 7, 2); bl.position.set(0, 1.4, 0); g.add(bl); R.lights.push(bl);
+    const bl = new THREE.PointLight(0x40e0ff, 5, 6, 2); bl.position.set(0, 1.4, 0); g.add(bl); R.lights.push(bl);
     /* stools round the outside */
     const stoolM = new THREE.MeshPhysicalMaterial({ color: 0xece9e4, roughness: .45, sheen: .6, sheenColor: new THREE.Color(0xffffff), clearcoat: .2 });
     const stool = () => { const s = new THREE.Group(); const seat = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [.17, 0], [.2, .012], [.215, .04], [.21, .065], [.18, .08], [0, .085]].map(([r, y]) => new THREE.Vector2(r, y)), 48), stoolM); seat.position.y = .74; s.add(seat);
@@ -151,6 +153,12 @@ export function buildRoof(scene, opt = {}) {
   { const stone = new THREE.MeshStandardMaterial({ color: 0x0b0b0e, roughness: .25, metalness: .4 });
     for (const st of Object.values(R.statues)) { const pl = add(new THREE.Mesh(new RoundedBoxGeometry(1.7, .55, 1.5, 3, .05), stone)); pl.position.set(st.x, FY + .275, st.z); pl.castShadow = pl.receiveShadow = true;
       const trim = add(new THREE.Mesh(new THREE.BoxGeometry(1.72, .025, 1.52), neon(0xffb860, 1.8))); trim.position.set(st.x, FY + .5, st.z); solid(st.x, st.z, 1.8, 1.6); } }
+  /* up-lights: a warm spot set into each plinth's front edge, raking up the gold so the gods stand out of the dark */
+  for (const st of Object.values(R.statues)) { const fx = st.x + Math.sin(st.ry) * .62, fz = st.z + Math.cos(st.ry) * .62;
+    const puck = add(new THREE.Mesh(new THREE.CylinderGeometry(.09, .1, .05, 16), dark)); puck.position.set(fx, FY + .575, fz);
+    const lens = add(new THREE.Mesh(new THREE.CircleGeometry(.065, 16), neon(0xffc070, 3))); lens.rotation.x = -Math.PI / 2; lens.position.set(fx, FY + .602, fz);
+    for (const [ox, I] of [[-.22, 55], [.22, 55]]) { const sp = new THREE.SpotLight(0xffb04a, I, 7, .38, .75, 1.6); const px = fx + Math.cos(st.ry) * ox, pz = fz - Math.sin(st.ry) * ox;
+      sp.position.set(px, FY + .62, pz); sp.target.position.set(st.x + Math.cos(st.ry) * ox * .5, FY + 2.6, st.z - Math.sin(st.ry) * ox * .5); R.g.add(sp); R.g.add(sp.target); R.lights.push(sp); } }
   R.loadStatue = (name, gltf) => { const st = R.statues[name]; if (!st || st.m) return; const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = 2.9 / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3());
     m.scale.setScalar(k); m.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k);
     m.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const t = o.material && o.material.map; o.material = new THREE.MeshStandardMaterial({ map: t, color: 0xffe2a0, metalness: .95, roughness: .28, envMapIntensity: 1.4 }); }); /* solid polished gold */
@@ -188,7 +196,7 @@ export function buildRoof(scene, opt = {}) {
       for (let i = 0; i < 9; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: sm, transparent: true, depthWrite: false, opacity: 0, color: 0xd8d0e8 })); s.userData = { vx, vz, ph: i / 9 }; add(s); puffs.push(s); } }
     R.tick.push(t => puffs.forEach(s => { const u = (t * .12 + s.userData.ph) % 1; s.position.set(s.userData.vx + Math.sin(u * 5 + s.userData.ph * 9) * .4 * u, FY + .3 + u * 5.5, s.userData.vz + u * .8); s.scale.setScalar(.6 + u * 3.2); s.material.opacity = .32 * Math.sin(u * Math.PI); })); }
   for (const x of [-3.6, 0.2, 6.0, 9.8]) { const s = add(new THREE.Mesh(new THREE.BoxGeometry(.12, .5, .08), neon(0xffc080, 1.6))); s.position.set(x, FY + 2.2, DECK.z0 - .3); }
-  { const amb = new THREE.PointLight(0xff4fd8, 20, 16, 1.8); amb.position.set(10, FY + 3.5, -27); R.g.add(amb); R.lights.push(amb); const amb2 = new THREE.PointLight(0x40c8ff, 16, 16, 1.8); amb2.position.set(-2, FY + 3.5, -27); R.g.add(amb2); R.lights.push(amb2); }
+  { const amb = new THREE.PointLight(0xff4fd8, 5, 14, 1.8); /* night: low colour washes, the pool and the statues carry the light */ amb.position.set(10, FY + 3.5, -27); R.g.add(amb); R.lights.push(amb); const amb2 = new THREE.PointLight(0x40c8ff, 4, 14, 1.8); amb2.position.set(-2, FY + 3.5, -27); R.g.add(amb2); R.lights.push(amb2); }
 
   // ---------- the glass elevator: shaft, cab, doors at street level (facing the plaza) and on the roof (facing the deck) ----------
   const E = new THREE.Group(); E.position.set(LIFT.x, 0, LIFT.z); R.g.add(E); R.E = E;

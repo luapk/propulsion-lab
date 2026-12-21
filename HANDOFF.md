@@ -219,3 +219,9 @@ The crew's shaman (`PYRO`, `pyromonk-model.txt`). He stands at the roof's front 
 - **Eyes:** two additive red glow sprites and tiny red lights on the goggle lenses, parented to the head bone at (+/-0.052, 0.127, 0.206), pulsing slowly.
 - **Axe:** built in code (`pyroAxe`): a translucent blue hologram (fresnel rim, rolling scanlines, flicker, edge lines, a faint blue light), parented to `mixamorigRightHand` at rotation (-2.7797, 0.1154, -0.2181) so it stands upright like a staff in the idle.
 - He has no voice or lines yet.
+
+## Rooftop at night, and the lift music
+
+- **Night on the roof:** once the camera is above 12 m, `roofMix` pulls the hemisphere light down 82%, the sun 90%, the rim light 85%, the environment 50% and exposure 10%. The roof's colour washes are down to 5 and 4 (from 20 and 16) and the bar light to 5. The deck uses its own dark stone material, without the plaza's puddle shader (its reflections were showing the plaza up there).
+- **Up-lights:** each statue plinth has a puck with a glowing lens in its front edge and two warm spots (`0xffb04a`, 55) raking up the gold. The pool is the other up-light: three lamps under the water (22, 11, 11). All of them switch with `ROOF.setLit`.
+- **Lift music** (`LIFTM`): an 8-bar loop from Paul's "Singaporean Lounge" (46.13 to 60.70 s, cut on the kick, about 132 BPM), in `audio/lift_loop.mp3` with 0.3 s of the track either side; it plays from `loopStart` 0.3 s to `loopEnd` 14.8653 s. It fades in when a ride starts (both directions) and out when Karen steps off, and the other music ducks 85% under it. It respects the music toggle.
