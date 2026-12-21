@@ -13,8 +13,8 @@ const getAudio = u => globalThis.plAudio ? globalThis.plAudio(u) : fetch(u).then
 const LEN = 60, RANGE = 420;
 let seed = 11; const R = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, rr = (a, b) => a + R() * (b - a);
 const CREW = { comms: { name: 'GORLIN', jp: '通信士 · COMMS', col: '#9fe8ff' }, psy: { name: 'PSYSQUATCH', jp: '砲手 · GUNNER', col: '#ffb347' }, gravity: { name: 'GRAVITY', jp: '操縦士 · PILOT', col: '#ff5f8a' } };
-const LINES = { g0: ['comms', 'Welcome aboard StormCunt, Captain. Everyone strapped in? Right. Let’s go.'], g1: ['comms', 'She’s all yours, Captain. Arrows to steer. Keep her nose in the gaps.'],
-  p1: ['psy', 'Rocks! Big ugly rocks! Hit the fire button and turn them to dust!'], c1: ['gravity', 'Hull’s holding. Keep clearing the field and build speed. Hit optimum velocity and we phase right through the debris.'],
+const LINES = { g0: ['comms', 'Welcome aboard StormCunt, Captain. Everyone strapped in? Set us a course and let’s go.'], g1: ['comms', 'She’s all yours, Captain. Arrows to steer. Keep her nose in the gaps.'],
+  p1: ['psy', 'Microdots! Big ugly microdots! Hit the fire button and turn them to dust!'], c1: ['gravity', 'Hull’s holding. Keep clearing the dots and build speed. Hit optimum velocity and we phase right through the continuum.'],
   g2: ['comms', 'That’s optimum velocity. She’s half here, half not. Don’t think about it, just fly.'], p2: ['psy', 'Big one dead ahead! Thread the needle, Captain!'],
   c2: ['gravity', 'We’re taking hits, Captain. Stay sharp.'], g3: ['comms', 'We’re clear! Bloody beautiful flying, Captain.'] };
 const NOISE = `vec3 h3(vec3 p){ p = vec3(dot(p,vec3(127.1,311.7,74.7)), dot(p,vec3(269.5,183.3,246.1)), dot(p,vec3(113.5,271.9,124.6))); return fract(sin(p)*43758.5453)*2.-1.; }
@@ -46,6 +46,8 @@ body.storm-on canvas{cursor:none}#storm .ret{position:absolute;width:46px;height
 #storm .fade{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .35s}#storm .fade.blk{background:#000}#storm .fade.on{opacity:1}
 #storm .cine{position:absolute;inset:0;background:#000;display:none;align-items:center;justify-content:center;pointer-events:auto}#storm .cine.on{display:flex}#storm .cine video{width:100%;height:100%;object-fit:cover}
 #storm .cine::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0004 0 1px,transparent 1px 3px);pointer-events:none}
+@keyframes psyhue{0%{color:#ff4fd8}25%{color:#ffd400}50%{color:#2af6ff}75%{color:#7cff3a}100%{color:#ff4fd8}}@keyframes psyrot{to{filter:hue-rotate(360deg)}}
+#storm .tr b,#storm .kills b,#storm .tl b{animation:psyhue 9s linear infinite}#storm .spd svg,#storm .opt .bar{animation:psyrot 7s linear infinite}
 #storm .bridge{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);text-align:center;display:none}#storm .bridge b{display:block;font-size:22px;font-weight:900;letter-spacing:.3em}#storm .bridge span{font:400 13px DotGothic16;letter-spacing:.4em;opacity:.8}`;
 
 export function createStorm(host) {
@@ -55,11 +57,11 @@ export function createStorm(host) {
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   const d = document.createElement('div'); d.id = 'storm';
   d.innerHTML = `<div class="vig"></div><div class="esc"><kbd>ESC</kbd>ABORT · 中止</div><div class="tl"><b>STAGE 2 · CALIBRATE THE SHIP</b><span>船体調整 · ストームカント号</span></div>
-    <div class="tr"><i>CLEAR SKY IN</i><b class="dist">6.00 KM</b><span class="tmr">01:00 · 残り</span></div>
+    <div class="tr"><i>CONTINUUM EXIT IN</i><b class="dist">6.00 KM</b><span class="tmr">01:00 · 残り</span></div>
     <div class="com"><div class="fd"><video data-w="comms" src="audio/pilot_feed.mp4" muted playsinline loop preload="auto"></video><video data-w="gravity" src="audio/gravity_feed.mp4" muted playsinline loop preload="auto"></video><video data-w="psy" src="audio/psy_feed.mp4" muted playsinline loop preload="auto"></video><img alt=""></div><div class="tx"><b></b><i></i><p></p></div></div>
     <div class="opt"><i><span>OPTIMUM · 最適</span><span class="optp">0%</span></i><div class="bar"><div class="optb" style="width:0"></div></div></div>
     <div class="hull"><i><span>HULL · 船体</span><span class="hullp">100%</span></i><div class="bar"><div class="hullb"></div></div></div>
-    <div class="kills"><i><span>ROCKS · 撃破</span><span></span></i><b class="kn">0</b></div>
+    <div class="kills"><i><span>MICRODOTS · 撃破</span><span></span></i><b class="kn">0</b></div>
     <div class="spd"><svg viewBox="0 0 420 70"><path d="M20 66 A420 420 0 0 1 400 66" fill="none" stroke="#ffffff22" stroke-width="5"/><path class="arc" d="M20 66 A420 420 0 0 1 400 66" fill="none" stroke="#2af6ff" stroke-width="5" stroke-dasharray="400" stroke-dashoffset="400" style="filter:drop-shadow(0 0 6px #2af6ff)"/></svg><b class="sv">0.00 c</b><span>VELOCITY · 速度</span></div>
     <div class="big"><b></b><span></span></div><div class="locks"></div><div class="gap"></div><div class="ret"></div>
     <div class="keys"><span><kbd>← → ↑ ↓</kbd>STEER</span><span><kbd>MOUSE</kbd>AIM</span><span><kbd>CLICK / SPACE</kbd>FIRE</span></div>
@@ -102,8 +104,9 @@ export function createStorm(host) {
   const skyMat = () => new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: U,
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
     fragmentShader: NOISE + `uniform float t, flash, clear; varying vec3 vP; void main(){ vec3 d = vP; float c = fbm(d*3.+vec3(0.,0.,t*.05)); float c2 = fbm(d*7.-vec3(t*.03,0.,0.));
-      vec3 base = mix(vec3(.006,.01,.022), vec3(.035,.05,.085), smoothstep(-.3,.6,d.y+c*.6)); base += vec3(.03,.045,.08)*smoothstep(.1,.6,c2)*(.6+d.y);
-      base += vec3(.55,.62,.95)*flash*smoothstep(.0,.8,c+.4)*smoothstep(-.2,.7,d.y)*1.2;
+      /* the psychedelic continuum: domain-warped colour that keeps sliding round the wheel */ float w = fbm(d*2.2 + vec3(c*1.6, c2*1.3, t*.04)); vec3 hue = .5 + .5*cos(6.2832*(vec3(0.,.33,.67) + w*1.3 + d.y*.25 + t*.025));
+      vec3 base = hue * (.04 + .11*smoothstep(-.2,.7,w + d.y*.3)); base += (.5 + .5*cos(6.2832*(vec3(.6,.1,.35) + c2*2. - t*.03))) * .07 * smoothstep(.15,.6,c2);
+      base += vec3(1.,.55,1.)*flash*smoothstep(.0,.8,c+.4)*smoothstep(-.2,.7,d.y)*1.;
       vec3 night = mix(vec3(.02,.045,.1), vec3(.1,.2,.38), smoothstep(-.2,.5,d.y)); float stars = step(.9985, fract(sin(dot(floor(d*900.), vec3(12.9898,78.233,45.164)))*43758.5453)) * smoothstep(-.1,.3,d.y);
       vec3 md = normalize(vec3(.25,.32,-1.)); float mo = max(0., dot(d, md)); night += vec3(.95,.97,1.)*smoothstep(.9994,.9997,mo)*3. + vec3(.35,.45,.7)*pow(mo, 60.)*.8 + stars*1.4;
       night += vec3(.08,.1,.16)*smoothstep(.3,.8,c2)*smoothstep(.4,-.2,d.y); base = mix(base, night, clear); gl_FragColor = vec4(base,1.); }` });
@@ -113,22 +116,24 @@ export function createStorm(host) {
   const tunnel = (rad, a, spd) => { const g = new THREE.CylinderGeometry(rad, rad, 900, 64, 1, true); g.rotateX(Math.PI / 2); F.scene.add(new THREE.Mesh(g, new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, uniforms: U,
       vertexShader: 'varying vec3 vW; varying float vZ; void main(){ vW = position; vec4 mv = modelViewMatrix*vec4(position,1.); vZ = -mv.z; gl_Position = projectionMatrix*mv; }',
       fragmentShader: NOISE + `uniform float t, flash, boost, off, clear; varying vec3 vW; varying float vZ; void main(){ float ang = atan(vW.y, vW.x); vec3 p = vec3(cos(ang)*2.2, sin(ang)*2.2, vW.z*.018 - off*.018*${spd.toFixed(2)});
-        float c = fbm(p) + .35*fbm(p*2.7+3.); float dens = smoothstep(-.05,.55,c); vec3 col = mix(vec3(.015,.024,.045), vec3(.09,.115,.17), smoothstep(.2,.9,c));
-        float side = smoothstep(-1.,1.,sin(ang+.6)); col += vec3(.5,.58,.95)*flash*dens*pow(side,3.)*1.1; col += vec3(.0,.06,.09)*boost;
+        float c = fbm(p) + .35*fbm(p*2.7+3.); float dens = smoothstep(-.05,.55,c); vec3 hue = .5 + .5*cos(6.2832*(vec3(0.,.33,.67) + c*1.4 + p.z*.35 + t*.04)); vec3 col = hue * mix(.03, .22, smoothstep(.2,.9,c));
+        float side = smoothstep(-1.,1.,sin(ang+.6)); col += vec3(1.,.55,1.)*flash*dens*pow(side,3.)*.9; col += hue*.12*boost;
         float fade = smoothstep(4.,40.,vZ) * (1.-smoothstep(260.,520.,vZ)); gl_FragColor = vec4(col, dens*${a.toFixed(2)}*fade*(1.-clear)); }` }))); };
   tunnel(70, .95, .9); tunnel(46, .7, 1.1); tunnel(28, .45, 1.3);
-  F.scene.add(new THREE.HemisphereLight(0x5a7cb0, 0x0a0c14, 1.3)); const rim = new THREE.DirectionalLight(0x7fb0ff, 3.2); rim.position.set(10, 25, -60); F.scene.add(rim);
-  const key = new THREE.DirectionalLight(0xc8d6f0, 2.4); key.position.set(-30, 40, 20); F.scene.add(key); const bolt = new THREE.DirectionalLight(0xcfd8ff, 0); bolt.position.set(40, 60, -80); F.scene.add(bolt);
+  F.hemi = new THREE.HemisphereLight(0xb48cff, 0x14081c, 1.0); F.scene.add(F.hemi); const rim = new THREE.DirectionalLight(0xff9ae6, 3.0); rim.position.set(10, 25, -60); F.scene.add(rim);
+  const key = new THREE.DirectionalLight(0xf0e0ff, 2.0); key.position.set(-30, 40, 20); F.scene.add(key); const bolt = new THREE.DirectionalLight(0xffb0ff, 0); bolt.position.set(40, 60, -80); F.scene.add(bolt);
   // rocks
-  const rockGeos = []; for (let k = 0; k < 6; k++) { const g0 = new THREE.IcosahedronGeometry(1, 5); g0.deleteAttribute('normal'); g0.deleteAttribute('uv'); const g = mergeVertices(g0), p = g.attributes.position, v = new THREE.Vector3();
-    const o = [rr(0, 99), rr(0, 99), rr(0, 99)], sq = [rr(.7, 1.3), rr(.6, 1.1), rr(.7, 1.4)], cols = new Float32Array(p.count * 3);
-    const n = (x, y, z) => Math.sin(x * 1.7 + o[0]) * Math.sin(y * 1.9 + o[1]) * Math.sin(z * 2.1 + o[2]) + .5 * Math.sin(x * 4.3 + o[1]) * Math.sin(y * 3.7 + o[2]) * Math.sin(z * 4.1 + o[0]) + .22 * Math.sin(x * 9.1 + o[2]) * Math.sin(y * 8.3) * Math.sin(z * 9.7 + o[1]) + .1 * Math.sin(x * 21 + o[0]) * Math.sin(y * 19 + o[2]) * Math.sin(z * 23) + .05 * Math.sin(x * 47) * Math.sin(y * 43 + o[1]) * Math.sin(z * 41 + o[2]);
-    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const dd = n(v.x, v.y, v.z); let s = 1 + dd * .28;
-      for (let c = 0; c < 3; c++) { const cx = Math.sin(o[c] * 3), cy = Math.cos(o[c] * 2), cz = Math.sin(o[c] * 5), q2 = Math.hypot(v.x - cx * .9, v.y - cy * .9, v.z - cz * .9); if (q2 < .45) s -= (.45 - q2) * .5; }
-      v.multiplyScalar(s); v.x *= sq[0]; v.y *= sq[1]; v.z *= sq[2]; p.setXYZ(i, v.x, v.y, v.z); const sh = .4 + dd * .35 + (R() - .5) * .08; cols.set([sh * .98, sh * .9, sh * .84], i * 3); }
-    g.setAttribute('color', new THREE.BufferAttribute(cols, 3)); g.computeVertexNormals(); rockGeos.push(g); }
-  const rockMat = new THREE.MeshStandardMaterial({ color: 0x9a928a, roughness: .93, metalness: .05, vertexColors: true });
-  const PER = 70, rockSets = rockGeos.map(g => { const m = new THREE.InstancedMesh(g, rockMat, PER); m.count = 0; m.frustumCulled = false; F.scene.add(m); return m; });
+  /* microdots: the tiny tablets, blown up to boulder size in the continuum. Six turned profiles (flat, tall, domed, chipped), each its own colour, speckled and faintly lit from within */
+  const DOT_COL = [[.78, .7, .38], [.06, .95, .45], [.93, .8, .46], [.58, .85, .42], [.0, .1, .16], [.15, .95, .46]];
+  const rockGeos = DOT_COL.map((hc, k) => { const h = [.95, 1.3, .8, 1.1, .9, 1.0][k], dome = [0, 0, .22, .06, 0, .12][k], bev = .22, pts = [];
+    pts.push(new THREE.Vector2(0, -h / 2)); for (let i = 0; i <= 6; i++) { const a = -Math.PI / 2 + i / 6 * Math.PI / 2; pts.push(new THREE.Vector2(1 - bev + Math.cos(a) * bev, -h / 2 + bev + Math.sin(a) * bev)); }
+    for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI / 2; pts.push(new THREE.Vector2(1 - bev + Math.cos(a) * bev, h / 2 - bev + Math.sin(a) * bev)); } for (let i = 1; i <= 6; i++) { const u = i / 6; pts.push(new THREE.Vector2((1 - bev) * (1 - u), h / 2 + dome * Math.sin(u * Math.PI / 2))); }
+    const g = new THREE.LatheGeometry(pts, 40), p = g.attributes.position, cols = new Float32Array(p.count * 3), c = new THREE.Color(), v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); if (k === 3 && v.y > .1 && v.x > .35) { v.y -= (v.x - .35) * .5; p.setY(i, v.y); } /* one chipped edge */ const sp = Math.sin(v.x * 37 + v.z * 23) * Math.sin(v.y * 41 + v.x * 19) > .82 ? .55 : 1; /* speckles */
+      c.setHSL(hc[0] + (R() - .5) * .02, hc[1], hc[2] * (sp < 1 ? .7 : 1) * (.94 + R() * .1)); cols.set([c.r, c.g, c.b], i * 3); }
+    g.setAttribute('color', new THREE.BufferAttribute(cols, 3)); g.computeVertexNormals(); return g; });
+  const rockMats = DOT_COL.map(hc => new THREE.MeshStandardMaterial({ roughness: .62, metalness: .02, vertexColors: true, emissive: new THREE.Color().setHSL(hc[0], hc[1], .3), emissiveIntensity: .12 }));
+  const PER = 70, rockSets = rockGeos.map((g, k) => { const m = new THREE.InstancedMesh(g, rockMats[k], PER); m.count = 0; m.frustumCulled = false; F.scene.add(m); return m; });
   const rocks = []; const dmy = new THREE.Object3D();
   const spawnRock = (o = {}) => { if (rocks.length >= PER * 6 - 2) return null; const a = rr(0, 6.283), lane = R() < (o.lane ?? .35), rad = lane ? rr(0, 6) : Math.pow(R(), .7) * 26 + 3;
     const r = Object.assign({ k: (R() * 6) | 0, x: lane ? rr(-7, 7) : Math.cos(a) * rad, y: lane ? rr(-4, 4) : Math.sin(a) * rad * .7, z: -RANGE + rr(0, 40), s: lane ? rr(.7, 2.6) : Math.pow(R(), 2.2) * 5.5 + .6, rx: rr(0, 6), ry: rr(0, 6), sp: rr(-.6, .6), hp: 1, vx: rr(-.6, .6), vy: rr(-.4, .4) }, o);
@@ -140,15 +145,15 @@ export function createStorm(host) {
   const splatGeo = (N, fill, size) => { const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), sz = new Float32Array(N), c = new THREE.Color(); for (let i = 0; i < N; i++) { fill(i, pos, c); col.set([c.r, c.g, c.b], i * 3); sz[i] = size * rr(.5, 1.5); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('sz', new THREE.BufferAttribute(sz, 1)); return g; };
   const addPts = (g, m) => { const p = new THREE.Points(g, m); p.frustumCulled = false; F.scene.add(p); return p; };
-  addPts(splatGeo(9000, (i, p, c) => { p.set([Math.round(rr(-14, 14)) * 3, Math.round(rr(-8, 8)) * 3, rr(-RANGE, 0)], i * 3); c.setHSL(rr(.5, .56), .9, .55); }, .5), splatMat(.55, true));
-  addPts(splatGeo(14000, (i, p, c) => { const a = rr(0, 6.283), rad = rr(6, 34); p.set([Math.cos(a) * rad, Math.sin(a) * rad * .75, rr(-RANGE, 0)], i * 3); R() < .12 ? c.setHSL(.9, .9, .6) : c.setHSL(rr(.52, .6), .7, rr(.35, .7)); }, .8), splatMat(.22, true));
+  addPts(splatGeo(9000, (i, p, c) => { p.set([Math.round(rr(-14, 14)) * 3, Math.round(rr(-8, 8)) * 3, rr(-RANGE, 0)], i * 3); c.setHSL(R(), .9, .58); }, .5), splatMat(.55, true));
+  addPts(splatGeo(14000, (i, p, c) => { const a = rr(0, 6.283), rad = rr(6, 34); p.set([Math.cos(a) * rad, Math.sin(a) * rad * .75, rr(-RANGE, 0)], i * 3); c.setHSL(R(), .85, rr(.4, .7)); }, .8), splatMat(.22, true));
   // scan shells around locked rocks
   const shellGeo = splatGeo(260, (i, p, c) => { const v = new THREE.Vector3(rr(-1, 1), rr(-1, 1), rr(-1, 1)).normalize().multiplyScalar(1.15); p.set([v.x, v.y, v.z], i * 3); c.setHSL(.52, 1, .6); }, .35);
   const shells = [0, 1, 2].map(() => { const p = addPts(shellGeo, splatMat(.9, false)); p.visible = false; return p; });
   // rain / speed streaks
   const rainMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { off: U.off, boost: U.boost },
-    vertexShader: `attribute float aEnd; uniform float off, boost; varying float vA; void main(){ vec3 p = position; p.z = mod(p.z + off*1.4, 170.) - 160.; p.z += aEnd*(2.5 + boost*10.); p.y -= aEnd*.3; vA = aEnd; gl_Position = projectionMatrix*modelViewMatrix*vec4(p,1.); }`,
-    fragmentShader: 'uniform float boost; varying float vA; void main(){ gl_FragColor = vec4(mix(vec3(.55,.64,.78), vec3(.6,.9,1.), boost)*(.3+boost*.3)*(1.-vA*.6), 1.); }' });
+    vertexShader: `attribute float aEnd; uniform float off, boost; varying float vA; varying float vH; void main(){ vec3 p = position; vH = fract(position.x*.031 + position.y*.017 + position.z*.004); p.z = mod(p.z + off*1.4, 170.) - 160.; p.z += aEnd*(2.5 + boost*10.); p.y -= aEnd*.3; vA = aEnd; gl_Position = projectionMatrix*modelViewMatrix*vec4(p,1.); }`,
+    fragmentShader: 'uniform float boost; varying float vA; varying float vH; void main(){ vec3 h = .55 + .45*cos(6.2832*(vec3(0.,.33,.67) + vH)); gl_FragColor = vec4(mix(h, vec3(1.), .25 + boost*.3)*(.32+boost*.3)*(1.-vA*.6), 1.); }' });
   { const N = 2600, pos = new Float32Array(N * 6), e = new Float32Array(N * 2); for (let i = 0; i < N; i++) { const x = rr(-30, 30), y = rr(-18, 18), z = rr(-160, 10); pos.set([x, y, z, x + .02, y, z], i * 6); e.set([0, 1], i * 2); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aEnd', new THREE.BufferAttribute(e, 1)); const l = new THREE.LineSegments(g, rainMat); l.frustumCulled = false; F.scene.add(l); }
   // storm puffs
@@ -156,7 +161,7 @@ export function createStorm(host) {
     const tex = new THREE.CanvasTexture(c); F.puffs = []; for (let i = 0; i < 80; i++) { const a = rr(0, 6.283), rad = rr(10, 40); const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: new THREE.Color(.16, .19, .26), transparent: true, opacity: .5, depthWrite: false, rotation: rr(0, 6) }));
       sp.position.set(Math.cos(a) * rad, Math.sin(a) * rad * .7, rr(-RANGE, 0)); sp.scale.setScalar(rr(18, 42)); sp.userData.a = a; F.scene.add(sp); F.puffs.push(sp); } }
   // lightning bolt
-  const boltLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: new THREE.Color(3, 3.2, 4), toneMapped: false, fog: false })); boltLine.visible = false; F.scene.add(boltLine);
+  const boltLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: new THREE.Color(3.4, 1.6, 3.8), toneMapped: false, fog: false })); boltLine.visible = false; F.scene.add(boltLine);
   const newBolt = () => { const pts = []; let p = new THREE.Vector3(rr(-120, 120), 80, rr(-280, -180)); pts.push(p.clone()); for (let i = 0; i < 24; i++) { p = p.clone().add(new THREE.Vector3(rr(-6, 6), -rr(4, 7), rr(-3, 3))); pts.push(p.clone()); } boltLine.geometry.dispose(); boltLine.geometry = new THREE.BufferGeometry().setFromPoints(pts); };
   // the ship
   F.cam.position.set(0, 2.1, 7.6);
@@ -186,10 +191,10 @@ export function createStorm(host) {
   const boltMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, .6, 1.7), toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
   const boltGeo = new THREE.CylinderGeometry(.07, .07, 3.4, 6); boltGeo.rotateX(Math.PI / 2); const shots = [];
   for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(boltGeo, boltMat); m.visible = false; F.scene.add(m); shots.push({ m, on: false, v: new THREE.Vector3(), life: 0 }); }
-  const blastGeo = splatGeo(160, (i, p, c) => { const v = new THREE.Vector3(rr(-1, 1), rr(-1, 1), rr(-1, 1)).normalize().multiplyScalar(rr(.2, 1)); p.set([v.x, v.y, v.z], i * 3); c.setHSL(rr(.02, .1), 1, rr(.5, .7)); }, .8);
+  const blastGeo = splatGeo(160, (i, p, c) => { const v = new THREE.Vector3(rr(-1, 1), rr(-1, 1), rr(-1, 1)).normalize().multiplyScalar(rr(.2, 1)); p.set([v.x, v.y, v.z], i * 3); c.setHSL(R(), 1, rr(.55, .72)); }, .8);
   const blasts = []; for (let i = 0; i < 10; i++) { const mat = splatMat(1.4, false); mat.uniforms.k = { value: 0 }; mat.vertexShader = mat.vertexShader.replace('vec3 p = position;', 'vec3 p = position * k;'); mat.vertexShader = 'uniform float k;\n' + mat.vertexShader;
-    const p = addPts(blastGeo, mat); p.visible = false; const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffa040, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); fl.visible = false; F.scene.add(fl);
-    const li = new THREE.PointLight(0xff8a3a, 0, 40, 1.8); F.scene.add(li); blasts.push({ p, fl, li, t: 9, s: 1 }); }
+    const p = addPts(blastGeo, mat); p.visible = false; const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xff7ae0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); fl.visible = false; F.scene.add(fl);
+    const li = new THREE.PointLight(0xc070ff, 0, 40, 1.8); F.scene.add(li); blasts.push({ p, fl, li, t: 9, s: 1 }); }
   const ringTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.strokeStyle = '#fff'; for (let i = 0; i < 6; i++) { g.globalAlpha = [.08, .2, .5, 1, .5, .15][i]; g.lineWidth = 3; g.beginPath(); g.arc(128, 128, 104 + i * 3, 0, 6.283); g.stroke(); } return new THREE.CanvasTexture(c); })();
   const rings = []; for (let i = 0; i < 8; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTex, color: new THREE.Color(1.6, 1.1, .7), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); m.visible = false; F.scene.add(m); rings.push({ m, t: 9, s: 1 }); }
   const shatter = r => { blast(r.x, r.y, r.z, r.s * 1.25, true); const near = Math.max(.35, Math.min(1, 60 / Math.max(20, -r.z))); if (r.s > 2.4) sfx(pick(['blast1', 'blast2']), .55 * near, rr(.95, 1.05), 2); else sfx(pick(['boom1', 'boom2']), .6 * near, rr(.92, 1.1), 3); const g = rings.find(g => g.t > .6) || rings[0]; g.t = 0; g.s = r.s; g.m.position.set(r.x, r.y, r.z); g.m.visible = true;
@@ -243,8 +248,8 @@ export function createStorm(host) {
       return { curve, pts, ph, N }; });
     B.composer = new EffectComposer(renderer); B.composer.addPass(new RenderPass(sc, B.cam)); B.composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), .7, .5, .8)); B.composer.addPass(new OutputPass()); }
   // ---------- nav screen: the Captain sets the course before launch ----------
-  const DEST = [{ en: 'CLEAR SKY', jp: '晴天', sub: 'STRAIGHT THROUGH THE STORM', col: [42, 246, 255], at: [.24, .42] },
-    { en: 'THE OLD MOON', jp: '古い月', sub: 'OUT PAST THE DEBRIS FIELD', col: [255, 190, 90], at: [.52, .26] },
+  const DEST = [{ en: 'CLEAR SKY', jp: '晴天', sub: 'STRAIGHT THROUGH THE CONTINUUM', col: [42, 246, 255], at: [.24, .42] },
+    { en: 'THE OLD MOON', jp: '古い月', sub: 'OUT PAST THE MICRODOT FIELD', col: [255, 190, 90], at: [.52, .26] },
     { en: 'MANGA PINKO', jp: 'マンガピンコ', sub: 'LOCKED · NEEDS THE MANKO ARASHI', col: [255, 79, 216], at: [.8, .38], locked: true }];
   const NAV = { on: false, done: false, sel: 0, hov: -1, t: 0, goT: 0, deny: 0, stars: Array.from({ length: 140 }, () => [Math.random(), Math.random() * .62, Math.random()]) };
   { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; NAV.c = c; NAV.g = c.getContext('2d'); NAV.tex = new THREE.CanvasTexture(c); NAV.tex.colorSpace = THREE.SRGBColorSpace; NAV.tex.anisotropy = 4;
@@ -405,7 +410,8 @@ export function createStorm(host) {
     // lightning
     G.nextBolt -= dt; if (G.nextBolt <= 0) { G.nextBolt = G.t > 25 && G.t < 48 ? rr(2, 5) : rr(4, 9); G.flash = 1; newBolt(); boltLine.visible = true; setTimeout(thunder, rr(200, 900)); }
     G.flash = Math.max(0, G.flash - dt * (G.flash > .6 ? 2 : 4)); U.flash.value = G.flash * (G.flash > .5 || Math.random() > .3 ? 1 : .2); bolt.intensity = U.flash.value * 4.5; boltLine.visible = G.flash > .35;
-    F.puffs.forEach(p => { p.position.z += speed * dt * .9; if (p.position.z > 20) p.position.z -= RANGE; const lit = U.flash.value * Math.pow(Math.max(0, Math.cos(p.userData.a - .7)), 4) * .7; p.material.color.setRGB(.16 + lit * .7, .19 + lit * .75, .26 + lit * .9); });
+    F.puffs.forEach(p => { p.position.z += speed * dt * .9; if (p.position.z > 20) p.position.z -= RANGE; const lit = U.flash.value * Math.pow(Math.max(0, Math.cos(p.userData.a - .7)), 4) * .7; p.material.color.setHSL((p.userData.a * .16 + G.t * .03) % 1, .75, .22 + lit * .5); });
+    F.scene.fog.color.setHSL((G.t * .02 + .75) % 1, .55, .06); F.hemi.color.setHSL((G.t * .02 + .8) % 1, .6, .7); /* the continuum's haze drifts round the wheel */
     // camera: chase behind and slightly above, lagging the ship, shaking on hits
     G.shake = Math.max(0, G.shake - dt * 1.5); const sk = G.shake * G.shake, cf = F.cam;
     cf.fov += ((optOn ? 76 : 64) - cf.fov) * Math.min(1, dt * 2); cf.updateProjectionMatrix();

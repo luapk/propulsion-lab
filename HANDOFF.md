@@ -108,6 +108,8 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
 - **Meshy** is used for models.
 - **ElevenLabs:** download every take yourself. Call `creative_get_flow_run_status` with `_save_result_to_file`, then curl the download URL. The in-chat audio widget does not reliably reach Paul.
 
+**Stage 2 crew voices** (from the earlier chat): Gorlin (comms) `TLS15X9bCEDl1vGoUK57` on `eleven_multilingual_v2`, no direction tags. Gravity is Natasha `rl5Q2u6U81iTG1BKztyX` on `eleven_v4`, every prompt starting `[strong Russian accent]`. Psysquatch is Wendell `m2FyY53BxwLLDu7VNDFb` on `eleven_v4`, pitched down with `asetrate=44100*0.87,aresample=44100,atempo=1.149`. Levels sit around -19 (Gorlin), -22 (Psysquatch) and -21.5 LUFS (Gravity).
+
 ## Map notes (world units are metres)
 
 - The plaza is bounded at ±19 (`LIM`). The record shop's front is at z = 21, x from 16.8 to 25.6.
@@ -131,6 +133,7 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
   - Flight: mouse aiming and firing, arrow keys steer (up is up), springy banking with whooshes, a slow difficulty ramp, and markers only on rocks that are actually on course to hit the ship.
   - Rocks shatter properly, and almost all of them break with one shot.
   - The bridge screens show spinning RGB DNA helixes, the crew links are particle streams, and Paul's sound effects are wired in.
+  - **The psychedelic continuum:** the asteroids are now **microdots**: six turned tablet profiles (flat, tall, domed, chipped), each its own colour, speckled and faintly lit (`DOT_COL`, `rockGeos`, `rockMats`; the variable names still say rock). The sky, the tunnel walls, the clouds, the haze, the speed streaks, the data fields, the blasts and the lightning all cycle through colour. HUD copy: "CONTINUUM EXIT IN", "MICRODOTS · 撃破"; the title, distance and kill count cycle colour and the speed arc and optimum bar hue-rotate. Three lines re-recorded for it (`storm_g0`, `storm_p1`, `storm_c1`) in the crew's usual voices. The crew video feeds are silent loops, so new lines never need the video touched.
   - **Set course:** after the bridge sweep the camera pushes in over the Captain's shoulder onto a nav screen (`NAV`, `navDraw`). ← → or the mouse choose, click or Enter engages. Destinations are `DEST`: Clear Sky, The Old Moon, and Manga Pinko (locked, "needs the Manko Arashi"). Launch waits for the choice. The choice only renames the HUD title for now; every course flies the same storm.
   - **The ship:** the big blue engine halos, blue engine light and blue hull glow are gone (small near-white glints now). White contrails come off the wingtips (`TR`, `trailTick`), sampled at a fixed 60 a second so their length doesn't depend on frame rate.
   - **Barrel roll:** a full 360 along her length on hard turns: snapping across from moving fast one way, or holding a turn to full lateral speed. Plays `sfx_turn1`; ordinary turns play `sfx_turn2`. Both were cut from Paul's long airy swoosh (`sfx_swell`) rise and fall. The old `sfx_bank` measured -47 LUFS, nearly silent, and is deleted.
@@ -155,6 +158,7 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
 - **The bouncer** guards the lift's street door, with his voice, Karen's comebacks and Paul's robot sounds (see Characters).
 - **The cat's voice** is now Robot Cat Steve, all 25 lines re-recorded and finished with `tools/hqvoice.py`.
 - **Karen and the Stranger:** her grunge lines about him are gone. She now calls him Captain Crack Sparrow (`mutter`, `strreply`, `strfight`) and has a new `strdance` moment when he dances, backflips or does a handstand. She only says Stranger lines when he's within 4.5 m (`STR_NEAR`, checked at the top of `karenThink`), and the first one she ever says to him is `strfirst`: the Captain Crack Sparrow line in mock panic.
+- **Gun run, Turrell fields:** once Atticus runs onto the compound (the LSD molecule floor map), the black void turns into deep, slowly pulsing colour fields: a huge soft sphere of light with a glowing aperture ahead, the fog, background and mirror floor taking the same colour so the horizon dissolves (`gal.turrell`). It deepens as more of the molecule lights, each new atom sends a slow swell through it, and the colours drift through deep magenta, ultramarine, crimson and violet.
 - **Record shop:**
   - The cabinets stand 15 cm higher on dark plinths (`BL`).
   - Internet Girl's black-and-white "YES" poster (`tex/poster_yes.jpg`) hangs right of the gig poster. The crate character poster (`tex/poster_crate.jpg`, square) replaced the Found Sound poster on the glass.
