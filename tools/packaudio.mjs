@@ -24,7 +24,7 @@ const RULES = [
   ['loose', /^sam_joke_7$/],                                               // not played (SAM_VO leaves it out), so kept out of the packs
   ['gal', /^(sfx_holo_\d+|sfx_shiphum|game_music|pilot_radio\d*)$/],       // the Captain's hologram shooter, on opening
   ['storm', /^(storm_.*|sfx_(cannon|boom|blast|pass|turn)\d+|sfx_swell)$/], // stage 2, on boarding
-  ['rec', /^kar_(rec|fanclub)_\d+$/],                                    // Karen's record reviews and the fan club slip line, on opening the crate
+  ['rec', /^(kar_(rec|fanclub)_\d+|phone_.*)$/],                                    // Karen's record reviews and the fan club slip line, on opening the crate
   ['kar', /^kar_/],                                                        // Karen's thoughts, on the first click
   ['sam', /^sam_/],                                                        // Sammy, when she first comes near
   ['boot', /.*/],                                                          // the Head, the Stranger, the salaryman, plaza sound effects: start screen

@@ -164,7 +164,9 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
   - Internet Girl's black-and-white "YES" poster (`tex/poster_yes.jpg`) hangs right of the gig poster. The crate character poster (`tex/poster_crate.jpg`, square) replaced the Found Sound poster on the glass.
   - **Prince, The Black Album** is record 29 of 31 (plain black sleeve). Karen's line (`kar_rec_29`) is about it being pulled before release; the old 29 and 30 moved up to 30 and 31.
   - **The fan club slip:** when that record comes up, Paul's pick of the Nano 3 auditions (option B, the photocopied coupon, `tex/slip_b.jpg`) slides up beside it. E or a click takes it into the inventory (`fanclub`, icon `slip`) and Karen says "Whoah, that was a long time ago. I wonder if the number still works?" (`kar_fanclub_1`, one "Whoah" only). The number on the slip is (612) 555-0187.
-- **The payphone** (`PHONE`): Paul's pick of three Nano 3 auditions, the weathered green card-and-coin phone, made on Meshy (T3 smart topology + N1 texture, from a logo-free reference) as `payphone-model.txt`. It stands on a post with a shelf and plastic hood at (12.2, 19.72) by the north wall. E picks up and the camera closes on the front panel. The 12 keys are 3D buttons laid over the model's keypad: click or type; # dials, * clears, ESC or E hangs up. Real DTMF and Japanese line tones. The cracked LCD shows the number. For now the fan club number rings out and anything else is "not in service": Karen's call is for later in the game.
+- **The payphone** (`PHONE`): Paul's pick of three Nano 3 auditions, the weathered green card-and-coin phone, made on Meshy (T3 smart topology + N1 texture, from a logo-free reference) as `payphone-model.txt`. It stands on a post with a shelf and plastic hood at (12.2, 19.72) by the north wall. E picks up and the camera closes on the front panel. The 12 keys are 3D buttons laid over the model's keypad: click or type; # dials, * clears, ESC or E hangs up. Real DTMF and Japanese line tones. The cracked LCD shows the number. Any other number is "not in service".
+- **The hotline and the password** (`PHONE_LINE`, `phoneAnswer`, `phoneCallTick`): the fan club number rings twice and a far too enthusiastic 80s DJ answers (ElevenLabs "Johnny Dynamite" `CeNX9CMwmxDxUF5Q2Inm`, `eleven_v4`, filtered offline to a phone line: `audio/phone_fanline.mp3`, in the rec pack). Subtitles run in the phone panel. At "Ken. Sent. Me." (14.7 s) the slip's back gets the password and the item viewer pops up with the slip, which shows its front, then flips to the back and holds (`invView(it, true)`). The back is `tex/slip_b_blank.jpg` until then, `tex/slip_b_back.jpg` after ("Ken sent me" in blue biro, made on Nano 3 to match option B). When the line hangs up Karen says `fanline_1` ("A secret signing. On a roof. Off a hotline from 1987. Totally normal. Fine. I'll give it a go.").
+- **Getting past the bouncer:** nothing prompts it. With the password learned, clicking the slip in the inventory within 5 m of the bouncer (`invUse`, `bncCanHear`, `bncPassword`) makes Karen say "Ken sent me. Apparently." (`pwsay_1`), and he answers "Ken. Of course it was Ken. Lift's open." (`bnc_pass_1`, through his robot rig), then goes back to his post. `BNC.passed` stops him blocking from then on. Clicking the slip anywhere else just opens the viewer as normal.
 - **Dance chips:**
   - Dances 1 to 5 are now **fragments** of one chip, which assembles itself in the item viewer.
   - Dance 6 (the Float) gives no fragment, but the bag is still an inventory item.
@@ -174,7 +176,7 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
 1. **Wraith comeback** (reminder set for 21 Dec): bring him back once, as a character who normally talks backwards, so that reversing him finally lets you hear what he says. Before re-enabling the rewind, check the bug that lingered after it finished.
 2. **The complete chip** (reminder set for 21 Dec): design the character who has forgotten how to dance, and the moment Karen gives them the chip.
 3. **Stage 3** is ready to switch back on: in `boardStorm`'s `onEnd`, call `startPuzzle()` again.
-4. **Getting past the bouncer:** for now nothing does, so the rooftop bar can't be reached in play. Decide what lets Karen in (Paul held the sleep action back for now).
+4. **The signing on the roof:** the hotline promises a signing at the rooftop bar. Nothing is up there yet to pay it off.
 5. **Rooftop:**
   - Karen has no lines on the roof yet. The `roof` moment needs new `KAR_LINES` and recorded audio.
   - Patrons and bartenders could be added (concept art: robot bartenders).
@@ -184,9 +186,8 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
   - lazy-load anything that isn't on screen at the start
   - convert the models to binary `.glb` files served directly instead of base64
   - Meshopt-compress the large ones
-8. **Payphone call:** decide who answers when Karen rings (612) 555-0187 from the payphone, and what follows. `phoneCall` is where it goes.
-9. **Stage 2 courses:** the destinations only rename the HUD. They could change the route, the colours or the ending.
-10. **Older questions still open:** whether "LOCK · 捕捉" in the Captain's sight should go too; the barrier 15 m further on; photos of the bandmates Eva and Andy.
+8. **Stage 2 courses:** the destinations only rename the HUD. They could change the route, the colours or the ending.
+9. **Older questions still open:** whether "LOCK · 捕捉" in the Captain's sight should go too; the barrier 15 m further on; photos of the bandmates Eva and Andy.
 
 ## Starting the next chat
 
