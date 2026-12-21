@@ -148,7 +148,7 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
 - **Pickups** play 1.8 times faster.
 - **Audio packs:** the clips are packed into six files (see Audio packs), taking the artifact from 510 files to 92.
 - **The bouncer** guards the lift's street door, with his voice, Karen's comebacks and Paul's robot sounds (see Characters).
-- **Karen and the Stranger:** her grunge lines about him are gone. She now calls him Captain Crack Sparrow (`mutter`, `strreply`, `strfight`) and has a new `strdance` moment when she sees him dance, backflip or handstand within 12 m.
+- **Karen and the Stranger:** her grunge lines about him are gone. She now calls him Captain Crack Sparrow (`mutter`, `strreply`, `strfight`) and has a new `strdance` moment when he dances, backflips or does a handstand. She only says Stranger lines when he's within 4.5 m (`STR_NEAR`, checked at the top of `karenThink`), and the first one she ever says to him is `strfirst`: the Captain Crack Sparrow line in mock panic.
 - **Dance chips:**
   - Dances 1 to 5 are now **fragments** of one chip, which assembles itself in the item viewer.
   - Dance 6 (the Float) gives no fragment, but the bag is still an inventory item.
