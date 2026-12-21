@@ -25,9 +25,15 @@ export function buildRoof(scene, opt = {}) {
 
   // ---------- deck ----------
   const dw = DECK.x1 - DECK.x0 + .6, dd = DECK.z1 - DECK.z0 + .6, dcx = (DECK.x0 + DECK.x1) / 2, dcz = (DECK.z0 + DECK.z1) / 2;
-  const deckMat = opt.groundMat ? new THREE.MeshStandardMaterial({ map: opt.groundMat.map, normalMap: opt.groundMat.normalMap, normalScale: new THREE.Vector2(.9, .9), color: new THREE.Color(.34, .32, .36), roughness: .55, metalness: .1, envMapIntensity: .25 })
-    : new THREE.MeshStandardMaterial({ color: 0x1a1a1f, roughness: .3, metalness: .2 }); /* the plaza's stone, without its puddle reflections (they showed the plaza up here) and much darker: night on the deck */
-  const slab = (x0, x1, z0, z1) => { const m = add(new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, .3, z1 - z0), [dark, dark, deckMat, dark, dark, dark])); m.position.set((x0 + x1) / 2, FY - .15, (z0 + z1) / 2); m.receiveShadow = true; return m; };
+  /* the deck: polished white marble slabs (tex/marble_w_*: 16 slabs of 1.2 m per 4.8 m tile, each cut from a different part of one veined block), clear-coated so the neon and the pool shine in it.
+     The maps load the first time the roof lights; until then it's plain pale stone. */
+  const deckMat = new THREE.MeshPhysicalMaterial({ color: 0xc9c7c4, roughness: .18, metalness: 0, clearcoat: .55, clearcoatRoughness: .06, envMapIntensity: .55 });
+  R.loadMarble = () => { if (R.marbleAsked) return; R.marbleAsked = true; const tl = new THREE.TextureLoader();
+    const mk = (f, srgb) => { const t = tl.load('tex/' + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+    Object.assign(deckMat, { map: mk('marble_w_c.jpg', true), normalMap: mk('marble_w_n.jpg'), roughnessMap: mk('marble_w_r.jpg'), roughness: 1, color: new THREE.Color(.92, .92, .92) }); deckMat.normalScale.set(.35, .35); deckMat.needsUpdate = true; };
+  const slab = (x0, x1, z0, z1) => { const geo = new THREE.BoxGeometry(x1 - x0, .3, z1 - z0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, P = geo.attributes.position, U = geo.attributes.uv;
+    for (let i = 0; i < P.count; i++) U.setXY(i, (P.getX(i) + cx) / 4.8, -(P.getZ(i) + cz) / 4.8); /* world-space UVs: the slab pattern runs on across every piece of deck */
+    const m = add(new THREE.Mesh(geo, [dark, dark, deckMat, dark, dark, dark])); m.position.set((x0 + x1) / 2, FY - .15, (z0 + z1) / 2); m.receiveShadow = true; return m; };
   slab(DECK.x0 - .3, DECK.x1 + .3, DECK.z0 - .3, POOL.z0 - .15); slab(DECK.x0 - .3, POOL.x0 - .15, POOL.z0 - .15, DECK.z1 + .3); slab(POOL.x1 + .15, DECK.x1 + .3, POOL.z0 - .15, DECK.z1 + .3);
   slab(POOL.x0 - 1.0, POOL.x0 - .15, DECK.z1 + .3, POOL.z1 + .1); slab(POOL.x1 + .15, POOL.x1 + 1.0, DECK.z1 + .3, POOL.z1 + .1); /* walkways out over the plaza */
   /* a carbon fascia band round the deck edge, with a thin cyan light line */
@@ -233,7 +239,7 @@ export function buildRoof(scene, opt = {}) {
   /* the shaft is solid on the roof except through its door */
   R.solids.push({ x0: LIFT.x - LIFT.r - .1, x1: LIFT.x + LIFT.r + .1, z0: LIFT.z - LIFT.r - .1, z1: LIFT.z + LIFT.r + .1, lift: true });
 
-  R.lit = true; R.setLit = on => { if (R.lit === on) return; R.lit = on; R.lights.forEach(l => { l.visible = on; }); };
+  R.lit = true; R.setLit = on => { if (on) R.loadMarble(); if (R.lit === on) return; R.lit = on; R.lights.forEach(l => { l.visible = on; }); };
   R.update = (dt, t) => { R.t = t; R.doorTick(t, dt); if (R.lit) R.tick.forEach(f => f(t, dt)); };
   return R;
 }

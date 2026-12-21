@@ -1934,7 +1934,7 @@ const tmpA = new THREE.Vector3();
 const setRec = on => { $('recfade').classList.add('on'); setTimeout(() => { REC.on = on; REC.t = 0; REC.st = performance.now(); if (!on) recRestoreFov(); document.body.classList.toggle('rec-on', on); $('reccap').classList.toggle('on', on); keys.clear(); state.speed = 0; $('recfade').classList.remove('on'); }, 260); };
 const openArcade = () => { if (ARC.on) return; ARC.on = true; keys.clear(); state.speed = 0; const el = $('arc'), f = $('arcf');
   el.classList.toggle('nogame', ARC.hasGame === false); if (ARC.hasGame !== false && !f.src) f.src = 'sickride/index.html';
-  el.classList.add('on'); try { music.pause(); danceMusic.pause(); shopMusic.pause(); ac && ac.suspend(); } catch (e) {} setTimeout(() => { try { f.contentWindow && f.contentWindow.focus(); } catch (e) {} f.focus(); }, 50); };
+  el.classList.add('on'); try { music.pause(); danceMusic.pause(); shopMusic.pause(); roofMusic.pause(); ac && ac.suspend(); } catch (e) {} setTimeout(() => { try { f.contentWindow && f.contentWindow.focus(); } catch (e) {} f.focus(); }, 50); };
 const closeArcade = () => { if (!ARC.on) return; ARC.on = false; const f = $('arcf'); f.removeAttribute('src'); $('arc').classList.remove('on'); try { ac && ac.resume(); } catch (e) {} musicLive && musicOn && music.play().catch(() => {}); clock.getDelta(); renderer.domElement.focus(); };
 $('arcx').addEventListener('click', closeArcade);
 $('arcf').addEventListener('load', () => { try { const w = $('arcf').contentWindow, d = w.document; w.addEventListener('keydown', e => { if (e.key === 'Escape') closeArcade(); });
@@ -2272,7 +2272,7 @@ const galMusic = { buf: null, src: null, g: null, loading: false };
 const galMusicStart = () => { if (!ac) return; const go = () => { if (!gal.on || galMusic.src) return; const src = ac.createBufferSource(); src.buffer = galMusic.buf; src.loop = true; const g = ac.createGain(); g.gain.setValueAtTime(0, ac.currentTime); g.gain.linearRampToValueAtTime(.75, ac.currentTime + 3.5); src.connect(g).connect(ac.destination); src.start(); galMusic.src = src; galMusic.g = g; };
   if (galMusic.buf) go(); else if (!galMusic.loading) { galMusic.loading = true; getAudio('audio/game_music.mp3').then(a => ac.decodeAudioData(a)).then(b => { galMusic.buf = b; go(); }).catch(e => console.error('game music', e)); } };
 const galMusicStop = () => { const { src, g } = galMusic; if (!src) return; galMusic.src = null; try { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setValueAtTime(g.gain.value, ac.currentTime); g.gain.linearRampToValueAtTime(0, ac.currentTime + 1.2); src.stop(ac.currentTime + 1.3); } catch (e) {} };
-function openGallery() { SCB.opened = true; try { music.pause(); danceMusic.pause(); shopMusic.pause(); } catch (e) {} galMusicStart();
+function openGallery() { SCB.opened = true; try { music.pause(); danceMusic.pause(); shopMusic.pause(); roofMusic.pause(); } catch (e) {} galMusicStart();
   if (gal.on) return; if ($('gal').parentElement !== document.body) document.body.appendChild($('gal')); SING.left = true; singStop(false); gal.on = true; endMove(); state.mode = 'loco'; state.speed = 0; keys.clear();
   if (rainGain && ac) rainGain.gain.setTargetAtTime(0, ac.currentTime, .2); if (fountGain && ac) fountGain.gain.setTargetAtTime(0, ac.currentTime, .2);
   document.body.classList.add('gal-on'); $('gal').classList.add('on'); if (!gal.built) galMsg('<span class="galspin"></span>', 'Loading…');
@@ -3314,28 +3314,31 @@ const saveMusic = () => { try { localStorage.setItem('sickride-music', JSON.stri
 const applyMusic = (play) => {
   music.volume = Math.min(1, musicVol * musicVol); // squared, so the slider feels even
   $('mtog').setAttribute('aria-checked', musicOn); $('music').classList.toggle('off', !musicOn); $('mvol').value = Math.round(musicVol * 100); setKey('n', musicOn);
-  if (musicOn && play) music.play().catch(() => {}); if (!musicOn) { music.pause(); danceMusic.pause(); shopMusic.pause(); }
+  if (musicOn && play) music.play().catch(() => {}); if (!musicOn) { music.pause(); danceMusic.pause(); shopMusic.pause(); roofMusic.pause(); }
 };
 let musicLive = false;
 // the dance section: crossfades in while Karen dances, back to the main track when she stops
 const danceMusic = new Audio('audio/music_gravity_assist_dance.mp3'); danceMusic.loop = true; danceMusic.preload = 'auto';
-let danceMix = 0, shopMusicMix = 0;
+let danceMix = 0, shopMusicMix = 0, roofMusicMix = 0;
 // Found Sound plays its own record: crossfades in when Karen walks in, out when she leaves
+const roofMusic = new Audio('audio/music_rooftop.mp3'); roofMusic.loop = true; roofMusic.preload = 'none'; /* Dusky Tokyo Night: the rooftop bar's own track, a 60 s loop */
 const shopMusic = new Audio('audio/music_faces.mp3'); shopMusic.loop = true; shopMusic.preload = 'auto'; shopMusic.addEventListener('loadedmetadata', () => { if (!shopMusic._started && !shopMusic.paused) { shopMusic.currentTime = shopMusic.duration / 3; shopMusic._started = true; } }); const SHOP_GAIN = .85; // that master is about 11 dB hotter
 function updateMusicMix(dt) {
   const dancing = state.mode === 'move' && !!state.move && !!state.move.dance;
   danceMix = THREE.MathUtils.clamp(danceMix + (dancing ? 1 : -1) * dt / .7, 0, 1);
   const base = Math.min(1, musicVol * musicVol) * (cineOn ? .15 : 1) * karDuck * (1 - .85 * SING.mix) * (1 - .85 * LIFTM.mix); /* the priestess's song takes over */
   shopMusicMix = THREE.MathUtils.clamp(shopMusicMix + (inShop(player.position) ? 1 : -1) * dt / 2.2, 0, 1);
-  const sm = shopMusicMix * shopMusicMix * (3 - 2 * shopMusicMix), outW = 1 - danceMix;
-  music.volume = base * outW * (1 - sm); shopMusic.volume = Math.min(1, base * SHOP_GAIN) * outW * sm; danceMusic.volume = Math.min(1, base * 1.35) * danceMix; // the dance section sits a little louder
-  const tl = document.querySelector('#music .title b'), want = sm > .5 ? 'Faces · Found Sound' : 'The Charm of a Gravity Assist'; if (tl && tl.textContent !== want) tl.textContent = want;
-  if (!musicOn || !musicLive) { if (!danceMusic.paused) danceMusic.pause(); if (!shopMusic.paused) shopMusic.pause(); return; }
+  roofMusicMix = THREE.MathUtils.clamp(roofMusicMix + (player.position.y > 5 ? 1 : -1) * dt / 2.4, 0, 1); /* up on the roof the bar's own track takes over */
+  const sm0 = shopMusicMix * shopMusicMix * (3 - 2 * shopMusicMix), rm = roofMusicMix * roofMusicMix * (3 - 2 * roofMusicMix), sm = sm0 * (1 - rm), outW = 1 - danceMix;
+  music.volume = base * outW * (1 - sm) * (1 - rm); shopMusic.volume = Math.min(1, base * SHOP_GAIN) * outW * sm; roofMusic.volume = Math.min(1, base * 1.15) * outW * rm; danceMusic.volume = Math.min(1, base * 1.35) * danceMix; // the dance section sits a little louder
+  const tl = document.querySelector('#music .title b'), want = rm > .5 ? 'Dusky Tokyo Night · Rooftop' : sm > .5 ? 'Faces · Found Sound' : 'The Charm of a Gravity Assist'; if (tl && tl.textContent !== want) tl.textContent = want;
+  if (!musicOn || !musicLive) { if (!danceMusic.paused) danceMusic.pause(); if (!shopMusic.paused) shopMusic.pause(); if (!roofMusic.paused) roofMusic.pause(); return; }
+  if (outW * rm > 0 && roofMusic.paused) roofMusic.play().catch(() => {}); if (outW * rm === 0 && !roofMusic.paused) roofMusic.pause();
   if (outW * sm > 0 && shopMusic.paused) { if (!shopMusic._started && isFinite(shopMusic.duration)) { shopMusic.currentTime = shopMusic.duration / 3; shopMusic._started = true; } shopMusic.play().catch(() => {}); }
   if (outW * sm === 0 && !shopMusic.paused) shopMusic.pause();
   if (danceMix > 0 && danceMusic.paused) danceMusic.play().catch(() => {});
   if (danceMix === 0 && !danceMusic.paused) { danceMusic.pause(); danceMusic.currentTime = 0; }
-  const mainW = outW * (1 - sm);
+  const mainW = outW * (1 - sm) * (1 - rm);
   if (mainW === 0 && !music.paused) music.pause();
   if (mainW > 0 && music.paused) music.play().catch(() => {});
 }
@@ -4120,7 +4123,7 @@ function update(dt) {
     cp.lerp(eye, e); focus.lerp(look, e); camera.fov += ((50 + 26 * e) - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); if (e > .5) { camera.position.lerp(cp, 1 - Math.exp(-dt * 20)); } else camera.position.lerp(cp, 1 - Math.exp(-dt * 8)); }
   else { if (Math.abs(camera.fov - 50) > .01 && tripT === 0) { camera.fov += (50 - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); }
   camera.position.lerp(cp, 1 - Math.exp(-dt * 8)); }
-  { const inside = inShop(camera.position); rain.visible = rainOn && !inside; if (rainGain && ac) rainGain.gain.setTargetAtTime(rainOn ? (inside ? .06 : .275) : 0, ac.currentTime, .3); if (fountGain && ac) fountGain.gain.setTargetAtTime(inside ? 0 : .5, ac.currentTime, .3);
+  { const inside = inShop(camera.position), high = camera.position.y > 12; /* no rain on the roof: it's a dry night up there */ rain.visible = rainOn && !inside && !high; if (rainGain && ac) rainGain.gain.setTargetAtTime(rainOn && !high ? (inside ? .06 : .275) : 0, ac.currentTime, .3); if (fountGain && ac) fountGain.gain.setTargetAtTime(inside ? 0 : .5, ac.currentTime, .3);
     shopMix += ((inside ? 1 : 0) - shopMix) * Math.min(1, dt * 3); const L = golden ? LOOK.gold : LOOK.night;
     roofMix += ((camera.position.y > 12 ? 1 : 0) - roofMix) * Math.min(1, dt * 2); /* up on the roof: night time, the sky and city light pulled right down so the pool, the neon and the statue up-lights carry it */
     hemi.intensity = L.hemi[2] * (1 - .78 * shopMix) * (1 - .82 * roofMix); sun.intensity = L.sun[1] * (1 - .88 * shopMix) * (1 - .9 * roofMix); rimLight.intensity = .55 * (1 - .9 * shopMix) * (1 - .85 * roofMix);
@@ -4230,7 +4233,7 @@ const hot = window.claude?.hot;
 hot?.snapshot(() => ({ x: player.position.x, z: player.position.z, yaw: state.yaw, cam }));
 const restore = d => { if (d && typeof d.x === 'number') { player.position.set(d.x, 0, d.z); state.yaw = d.yaw || 0; if (d.cam) Object.assign(cam, d.cam); } };
 hot ? hot.ready(restore) : restore(hot?.data);
-window.__k = { cheatPass, LIFTM, liftMusicStart, liftMusicStop, PYRO, loadPyro, CRAIG, craigSay, kickCraig, updateCraig, galHero, PERF, PHONE, setPhone, phonePress, BNC, bncRig, bncPlay, bncBlocks, updateBouncer, kickBouncer, bncRefuse, nearThing, getUp, KSTAND, catWire, CATW, unlockDance, MOVES, ROOF, LIFTS, liftRide, afterCinematic, kickSCBarrel, PUZ, startPuzzle, STORM, boardStorm, gal, SING, PRIEST, singStart, catMsgPlace, cam, REW, WIRE, WEV, wireArm, startRewind, CATMSG, setWire, wr, pov, kickCat, FLIP, flipOpen, flipClose, flipGo, flipTo, flipTakeSlip, flipSlipReady, invView, invClose, ALBUMS, SHOP_INNER, shopNearF: () => shopNear, renderer, scene, catStamp, CATSUB, cat, dog, dogSwap, INVV, invView, BIZ, bizShout, solids, waterAt, VEND, setVend, vkpPress, TOY, toyEnd, head, chimp, WALL, wallHit, wallSeen, PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
+window.__k = { cheatPass, rain, roofMusic, getRoofMix: () => roofMusicMix, LIFTM, liftMusicStart, liftMusicStop, PYRO, loadPyro, CRAIG, craigSay, kickCraig, updateCraig, galHero, PERF, PHONE, setPhone, phonePress, BNC, bncRig, bncPlay, bncBlocks, updateBouncer, kickBouncer, bncRefuse, nearThing, getUp, KSTAND, catWire, CATW, unlockDance, MOVES, ROOF, LIFTS, liftRide, afterCinematic, kickSCBarrel, PUZ, startPuzzle, STORM, boardStorm, gal, SING, PRIEST, singStart, catMsgPlace, cam, REW, WIRE, WEV, wireArm, startRewind, CATMSG, setWire, wr, pov, kickCat, FLIP, flipOpen, flipClose, flipGo, flipTo, flipTakeSlip, flipSlipReady, invView, invClose, ALBUMS, SHOP_INNER, shopNearF: () => shopNear, renderer, scene, catStamp, CATSUB, cat, dog, dogSwap, INVV, invView, BIZ, bizShout, solids, waterAt, VEND, setVend, vkpPress, TOY, toyEnd, head, chimp, WALL, wallHit, wallSeen, PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
 }
 </script>
 </body></html>
