@@ -519,7 +519,7 @@ const LIFTS = { on: false, ph: '', t: 0, dir: 1, y: 0, from: new THREE.Vector3()
 const aloft = () => player.position.y > 5;
 const liftDoorPt = up => up ? new THREE.Vector3(LIFTP.x + LIFTP.r + .7, ROOF_Y, LIFTP.z) : new THREE.Vector3(LIFTP.x, 0, LIFTP.z + LIFTP.r + .7);
 const liftRide = dir => { if (LIFTS.on) return; roofClear(); LIFTS.on = true; LIFTS.dir = dir; LIFTS.ph = 'open'; LIFTS.t = 0; endMove(); state.mode = 'loco'; state.speed = 0; keys.clear(); (dir > 0 ? ROOF.doors.ground : ROOF.doors.roof).target = 1; playSfx('ui_unlock', player.position, 1.1, .7); };
-let roofCleared = false; const roofClear = () => { roofCleared = true; const bb = new THREE.Box3(), inRoof = o => { for (let q = o; q; q = q.parent) if (q === ROOF.g) return true; return false; };
+let roofCleared = false; const roofClear = () => { if (roofCleared) return; roofCleared = true; const bb = new THREE.Box3(), inRoof = o => { for (let q = o; q; q = q.parent) if (q === ROOF.g || q === player) return true; return false; }; /* once only: it used to run on every ride and hide Karen herself when she left the roof */
   scene.traverse(o => { if (!o.isMesh || inRoof(o)) return; bb.setFromObject(o); if (bb.min.y >= ROOF_Y - 1 && bb.max.y > ROOF_Y + .5 && bb.max.x > RDECK.x0 && bb.min.x < RDECK.x1 && bb.max.z > RDECK.z0 && bb.min.z < RDECK.z1 + 4) o.visible = false; }); }; /* the setback block that stood on this roof makes way for the bar */
 const liftTick = dt => { if (!roofCleared) roofClear(); if (!LIFTS.on) return; LIFTS.t += dt; const up = LIFTS.dir > 0, here = up ? ROOF.doors.ground : ROOF.doors.roof, there = up ? ROOF.doors.roof : ROOF.doors.ground, P = player.position, base = up ? 0 : ROOF_Y;
   const walk = (to, d) => { const k = Math.min(1, LIFTS.t / d); if (LIFTS.t <= dt) LIFTS.from.copy(P); const e = k * k * (3 - 2 * k); P.x = LIFTS.from.x + (to.x - LIFTS.from.x) * e; P.z = LIFTS.from.z + (to.z - LIFTS.from.z) * e; const dx = to.x - LIFTS.from.x, dz = to.z - LIFTS.from.z; if (Math.hypot(dx, dz) > .05) state.yaw = Math.atan2(dx, dz); state.speed = k < 1 ? 1.5 : 0; player.rotation.y = state.yaw; return k >= 1; };
@@ -583,7 +583,7 @@ const towerTrim = (x, z, w, d, h, hue) => {
 };
 const facadeEmissive = t => { const e = t.clone(); e.needsUpdate = true; return e; };
 const buildings = [
-  ['#7fe6ff', -22, -6, 6, 16, 58], ['#ff5fd2', -22, 14, 6, 14, 44], ['#7fe6ff', 6, -24, 22, 6, 25.8], /* halved: the rooftop bar's deck sits on it (a touch below, so the two surfaces don't fight) */ ['#ffcf8a', -14, -24, 12, 6, 74],
+  ['#7fe6ff', -22, -6, 6, 16, 58], ['#ff5fd2', -22, 14, 6, 14, 44], ['#7fe6ff', 6, -27.25, 22, 12.5, 25.8], /* deepened to carry the rooftop deck's punter area; halved: the rooftop bar's deck sits on it (a touch below, so the two surfaces don't fight) */ ['#ffcf8a', -14, -24, 12, 6, 74],
   ['#ff5fd2', 24, -2, 6, 26, 48], ['#7fe6ff', 18.5, 24, 15, 6, 46], ['#ff5fd2', -10.5, 24, 17, 6, 64], ['#7fe6ff', 24, -20, 6, 10, 86],
 ];
 const towerMat = marbleMat(1);
@@ -1309,7 +1309,7 @@ refl.updateMatrixWorld(true); const reflInv = refl.matrixWorld.clone().invert(),
 const waters = [];
 { const obr = refl.onBeforeRender; let reflFrame = -1; refl.onBeforeRender = function (r, sc, c) { if (r.info.render.frame === reflFrame) return; reflFrame = r.info.render.frame; /* once per frame, never again inside the transmission pre-pass */ for (const w of waters) w.mesh.visible = false; parts.visible = false; ground.visible = avenueGround.visible = false; for (const m of SHOP_INNER) m.visible = false; obr.call(this, r, sc, c); for (const m of SHOP_INNER) m.visible = shopNear; /* the shop's insides never show in the wet plaza, so they skip the reflection pass */ for (const w of waters) w.mesh.visible = true; parts.visible = true; ground.visible = avenueGround.visible = true; texW.copy(refl.material.uniforms.textureMatrix.value).multiply(reflInv); }; }
 groundU.gRefl.value = refl.getRenderTarget().texture; groundU.gTexW.value = texW;
-addEventListener('resize', () => refl.getRenderTarget().setSize(Math.round(innerWidth * dprW), Math.round(innerHeight * dprW)));
+addEventListener('resize', () => { const k = (window.__perfPr || dprW * 2) * .5; refl.getRenderTarget().setSize(Math.round(innerWidth * k), Math.round(innerHeight * k)); });
 // ripples: a damped wave on a grid, turned into a normal map each frame
 class Ripples {
   constructor(nx, ny, round) {
@@ -1533,7 +1533,7 @@ chips.forEach(c => c.kind = 'chip');
 // the Stranger's bag: dropped when he is knocked out; picking it up starts the trip
 const bag = (() => { const g = new THREE.Group(); g.visible = false; scene.add(g);
   const body = new THREE.Group(); body.position.y = .05; g.add(body);
-  const film = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .15, transmission: .9, thickness: .02, transparent: true, opacity: .45, clearcoat: 1 }));
+  const film = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 12), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .15, transparent: true, opacity: .4, clearcoat: 1 }));
   film.scale.set(.09, .04, .065); body.add(film);
   const inner = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({ color: 0xff4fd8, toneMapped: false })); inner.scale.set(.045, .02, .035); inner.position.y = -.008; body.add(inner);
   const knot = new THREE.Mesh(new THREE.ConeGeometry(.018, .045, 8), film.material); knot.position.set(.085, .005, 0); knot.rotation.z = -Math.PI / 2; body.add(knot);
@@ -3525,6 +3525,12 @@ class MoshPass extends Pass {
   }
 }
 const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+/* PERFORMANCE: the frame rate sets the resolution. When frames run long the render scale steps down (to about half the screen's pixel ratio at worst)
+   and creeps back up when there's headroom, so a big retina screen doesn't drag the whole game down. Tune PERF. */
+const PERF = { max: Math.min(devicePixelRatio, 2), pr: Math.min(devicePixelRatio, 2), ema: 1 / 60, t: 0, slow: 1 / 45, fast: 1 / 57 }; PERF.min = Math.max(.6, PERF.max * .5);
+const perfTick = raw => { if (raw > .25) return; PERF.ema += (raw - PERF.ema) * .06; PERF.t += raw; if (PERF.t < 1.2) return; PERF.t = 0;
+  let pr = PERF.pr; if (PERF.ema > PERF.slow) pr = Math.max(PERF.min, pr - .15); else if (PERF.ema < PERF.fast) pr = Math.min(PERF.max, pr + .1); if (Math.abs(pr - PERF.pr) < .01) return;
+  PERF.pr = pr; window.__perfPr = pr; renderer.setPixelRatio(pr); composer.setPixelRatio(pr); refl.getRenderTarget().setSize(Math.round(innerWidth * pr * .5), Math.round(innerHeight * pr * .5)); };
 const mosh = new MoshPass(innerWidth * renderer.getPixelRatio(), innerHeight * renderer.getPixelRatio()); composer.addPass(mosh); mosh.enabled = false;
 // ---------- the trip: thirty seconds after Karen picks up the Stranger's bag ----------
 const trip = new ShaderPass({ uniforms: { tDiffuse: { value: null }, amt: { value: 0 }, time: { value: 0 } },
@@ -4075,8 +4081,9 @@ const rewTick = dt => { REW.t += dt; const hold = .35; rewPass.uniforms.time.val
   rewApply(Math.max(0, REW.pos)); updateCity(0, envNow());
   const left = Math.max(0, REW.pos * REW.dtS), s = Math.floor(left), fr = Math.floor((left - s) * 25); $('rewtc').textContent = '00:00:' + String(s).padStart(2, '0') + ':' + String(fr).padStart(2, '0');
   if (REW.pos <= 0) rewEnd(); };
-renderer.setAnimationLoop(() => { const dt = Math.min(clock.getDelta(), 1 / 20); if (ARC.on) return; if (INVV.on) { invvTick(dt); karQTick(); phoneCallTick(); return; } if (FLIP.on) { flipTick(dt); return; } if (STORM.mod && STORM.mod.on) { STORM.mod.tick(dt); return; } if (PUZ.mod && PUZ.mod.on) { PUZ.mod.tick(dt); return; } /* the world holds still behind the glass while an item is inspected */ if (gal.on) { if (gal.built) { updateGallery(dt); gal.composer.render(dt); } else { trip.enabled = true; trip.uniforms.amt.value = 1.4; trip.uniforms.time.value = performance.now() / 1000 * 3; composer.render(dt); } return; } /* loading: the barrel's trip loops until the simulation is ready */ if (REW.on) rewTick(dt); else { update(dt); karenUpdate(dt); }
-  mosh.enabled = false; composer.render(dt); if (TOY.on) renderer.render(TOY.scene, TOY.cam); }); // the glitch now lives on the Head alone
+renderer.setAnimationLoop(() => { const rawDt = clock.getDelta(), dt = Math.min(rawDt, 1 / 20); if (ARC.on) return; if (INVV.on) { invvTick(dt); karQTick(); phoneCallTick(); return; } if (FLIP.on) { flipTick(dt); return; } if (STORM.mod && STORM.mod.on) { STORM.mod.tick(dt); return; } if (PUZ.mod && PUZ.mod.on) { PUZ.mod.tick(dt); return; } /* the world holds still behind the glass while an item is inspected */ if (gal.on) { if (gal.built) { updateGallery(dt); gal.composer.render(dt); } else { trip.enabled = true; trip.uniforms.amt.value = 1.4; trip.uniforms.time.value = performance.now() / 1000 * 3; composer.render(dt); } return; } /* loading: the barrel's trip loops until the simulation is ready */ if (REW.on) rewTick(dt); else { update(dt); karenUpdate(dt); }
+  refl.visible = !aloft(); /* from the roof the plaza's mirror pass isn't worth a whole second render of the scene */
+  mosh.enabled = false; composer.render(dt); if (TOY.on) renderer.render(TOY.scene, TOY.cam); perfTick(rawDt); }); // the glitch now lives on the Head alone
 camera.position.set(0, 3, -6); camera.lookAt(0, 1, 0);
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 
@@ -4085,7 +4092,7 @@ const hot = window.claude?.hot;
 hot?.snapshot(() => ({ x: player.position.x, z: player.position.z, yaw: state.yaw, cam }));
 const restore = d => { if (d && typeof d.x === 'number') { player.position.set(d.x, 0, d.z); state.yaw = d.yaw || 0; if (d.cam) Object.assign(cam, d.cam); } };
 hot ? hot.ready(restore) : restore(hot?.data);
-window.__k = { PHONE, setPhone, phonePress, BNC, bncRig, bncPlay, bncBlocks, updateBouncer, kickBouncer, bncRefuse, nearThing, getUp, KSTAND, catWire, CATW, unlockDance, MOVES, ROOF, LIFTS, liftRide, afterCinematic, kickSCBarrel, PUZ, startPuzzle, STORM, boardStorm, gal, SING, PRIEST, singStart, catMsgPlace, cam, REW, WIRE, WEV, wireArm, startRewind, CATMSG, setWire, wr, pov, kickCat, FLIP, flipOpen, flipClose, flipGo, flipTo, flipTakeSlip, flipSlipReady, invView, invClose, ALBUMS, SHOP_INNER, shopNearF: () => shopNear, renderer, scene, catStamp, CATSUB, cat, dog, dogSwap, INVV, invView, BIZ, bizShout, solids, waterAt, VEND, setVend, vkpPress, TOY, toyEnd, head, chimp, WALL, wallHit, wallSeen, PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
+window.__k = { PERF, PHONE, setPhone, phonePress, BNC, bncRig, bncPlay, bncBlocks, updateBouncer, kickBouncer, bncRefuse, nearThing, getUp, KSTAND, catWire, CATW, unlockDance, MOVES, ROOF, LIFTS, liftRide, afterCinematic, kickSCBarrel, PUZ, startPuzzle, STORM, boardStorm, gal, SING, PRIEST, singStart, catMsgPlace, cam, REW, WIRE, WEV, wireArm, startRewind, CATMSG, setWire, wr, pov, kickCat, FLIP, flipOpen, flipClose, flipGo, flipTo, flipTakeSlip, flipSlipReady, invView, invClose, ALBUMS, SHOP_INNER, shopNearF: () => shopNear, renderer, scene, catStamp, CATSUB, cat, dog, dogSwap, INVV, invView, BIZ, bizShout, solids, waterAt, VEND, setVend, vkpPress, TOY, toyEnd, head, chimp, WALL, wallHit, wallSeen, PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
 }
 </script>
 </body></html>

@@ -142,6 +142,9 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
 - **Head:** stays dead and plays the new cinematic when beaten.
 - **Wraith:** switched off (`WRAITH_ON = false`). The rewind effect only ever came from him.
 - **Rooftop bar:**
+  - **Deeper punter area:** the deck now runs 4 m further back (`DECK.z0` -33.5). The back row of sofas, armchairs and tables, the vents, palms, wall lights, billboard and the tower facades behind all moved back with it, the canopy reaches over it, and the building below (`buildings`, the 25.8 m block) was deepened to carry it.
+  - **Pool:** it now starts at the line of black canopy legs (`POOL.z0` -21), not inside it; ladders moved clear of the legs. The whole plaza end is clear glass: the carbon shell is now a thin floor under the basin, with a water body (light under the surface, deep teal at the floor, light rippling through) behind the glass.
+  - **Karen vanishing when she left:** `roofClear`, which hides the old setback block on the roof, ran on every lift ride and hid anything standing up there, Karen included. It now runs once and never touches her.
   - The elevator.
   - The bar column with its bottles and menu screens, and the glass canopy.
   - The infinity pool with loungers and ladders.
@@ -182,7 +185,7 @@ The loop is `renderer.setAnimationLoop` near the end of `index.html`. It checks 
   - Patrons and bartenders could be added (concept art: robot bartenders).
   - Music could change when she's up there.
 6. **Artifact file limit:** done for audio (packs). If it fills up again, the textures (33 files) can be packed the same way, loaded as blob URLs.
-7. **Performance check on a real machine.** The SwiftShader test rig can't measure it. If it's still slow, look at the start-up loads (about 40 base64 models at 1 to 6 MB each, all decoded on load). Possible fixes:
+7. **Performance:** frame rate now sets the render scale (`PERF`, `perfTick`): it steps down towards half the screen's pixel ratio when frames run long and back up with headroom. The plaza's mirror pass is skipped while Karen is on the roof, and the Stranger's bag no longer uses transmission (that forces a whole extra scene render). Still worth a real-machine check. The SwiftShader test rig can't measure it. If it's still slow, look at the start-up loads (about 40 base64 models at 1 to 6 MB each, all decoded on load). Possible fixes:
   - lazy-load anything that isn't on screen at the start
   - convert the models to binary `.glb` files served directly instead of base64
   - Meshopt-compress the large ones
