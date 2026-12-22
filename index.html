@@ -3307,7 +3307,11 @@ DAYS.g.visible = false; scene.add(DAYS.g);
 const daysLoad = () => { if (DAYS.loading) return; DAYS.loading = true;
   loadB64('punk-model.txt').then(b => loader.parse(b, '', g => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), k = DAYS_H / (bb.max.y - bb.min.y);
     m.scale.setScalar(k); m.position.y = -bb.min.y * k; m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); DAYS.m = m; DAYS.g.add(m);
-    DAYS.mixer = new THREE.AnimationMixer(m); for (const c of g.animations) { c.tracks = c.tracks.filter(t => !/Hips\.position$/.test(t.name)); DAYS.acts[c.name] = DAYS.mixer.clipAction(c); }
+    DAYS.mixer = new THREE.AnimationMixer(m); for (const c of g.animations) { c.tracks = c.tracks.filter(t => !/Hips\.position$/.test(t.name));
+      if (c.name === 'Walking') { /* the Meshy walk was made on a Y-up rig, his Hips rest lies on its back (Z-up): turn the walk's hips into his frame, or he walks lying down (Paul: "he has no walk") */
+        const tr = c.tracks.find(t => /Hips\.quaternion$/.test(t.name)), hip = tr && m.getObjectByName(tr.name.replace(/\.quaternion$/, ''));
+        if (tr && hip) { const C = hip.quaternion.clone(), q = new THREE.Quaternion(), v = tr.values; for (let i = 0; i < v.length; i += 4) { q.fromArray(v, i).premultiply(C).toArray(v, i); } } }
+      DAYS.acts[c.name] = DAYS.mixer.clipAction(c); }
     daysPlay('Idle_02', 0); warmUp(DAYS.g); DAYS.ready = true; })).catch(e => console.warn('punk', e));
   for (const [d] of DAYS_WORDS) getAudio(`audio/day_${d}.mp3`).then(a => { DAYS.raw[d] = a; daysDecode(); }).catch(() => {});
   for (let i = 1; i <= DAYS_MUTTER; i++) getAudio(`audio/day_mutter_${i}.mp3`).then(a => { DAYS.raw['m' + i] = a; daysDecode(); }).catch(() => {}); /* Paul is sending the muttering; until then he mutters in silence */ };
@@ -3340,8 +3344,9 @@ const daysTick = dt => {
   const want = Math.atan2(dx, dz); let dy = want - G.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); if (d < 12 && DAYS.phase !== 'leave') G.rotation.y += dy * Math.min(1, dt * 3);
   if (DAYS.phase === 'leave') {} else if (DAYS.phase === 'wait') {
     DAYS.waitT += dt;
-    if (d < DAYS_HEAR && DAYS.mut.length) { DAYS.mutT -= dt; if (DAYS.mutT <= 0) { const b = DAYS.mut[(Math.random() * DAYS.mut.length) | 0]; DAYS.mutT = daysVoice(b, .8) + rnd(1.2, 3); } }
-    if (d < DAYS_NEAR && !TALK.on && !CUT.on) { /* the shout: one day, nothing more */
+    const karBusy = !!karSrc || karQ.length > 0 || talkEl.classList.contains('on'); /* he never talks over Karen, voice or subtitle (Paul, 22 Dec) */
+    if (d < DAYS_HEAR && DAYS.mut.length && !karBusy) { DAYS.mutT -= dt; if (DAYS.mutT <= 0) { const b = DAYS.mut[(Math.random() * DAYS.mut.length) | 0]; DAYS.mutT = daysVoice(b, .8) + rnd(1.2, 3); } }
+    if (d < DAYS_NEAR && !TALK.on && !CUT.on && !karBusy) { /* the shout: one day, nothing more; it waits for her to finish */
       let i; do i = (Math.random() * 7) | 0; while (i === DAYS.last); DAYS.last = i; const [k, en, jp] = DAYS_WORDS[i], b = DAYS.buf[k];
       daysPlay('Stand_Talking_Angry', .15); const dur = daysVoice(b, 1.25) || .9;
       subBark({ hl: 'STRANGER // 通行人', hr: 'SMALL PUNK · 小さなパンク', fl: 'ONE WORD · 一言', fr: '曜日' }, jp, en, Math.max(1.8, dur + 1), b && ac && !muted ? b : null);
