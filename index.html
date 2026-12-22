@@ -2990,7 +2990,7 @@ const keepShow = () => { KEEP.g.visible = true; KEEP.pop = .001; KEEP.camT = 5.2
 const keepStart = () => { if (KEEP.on) return; KEEP.on = true; if (KEEP.ready) keepShow(); else loadKeep(); };
 const updateKeep = dt => { if (!KEEP.ready || !KEEP.on) return; const up = aloft() || LIFTS.on;
   if (KEEP.pop > 0 && KEEP.pop < 1) { KEEP.pop = Math.min(1, KEEP.pop + dt * 2.2); const e = 1 - Math.pow(1 - KEEP.pop, 3); KEEP.g.scale.setScalar(.2 + .8 * e); }
-  if (up && ROOF.lit) KEEP.mixer.update(dt); if (KEEP.gain) KEEP.gain.gain.value = muted ? 0 : (up ? .9 : 0); if (KEEP.el && KEEP.el.paused && up && !muted) KEEP.el.play().catch(() => {});
+  if (up && ROOF.lit) KEEP.mixer.update(dt); if (KEEP.gain) KEEP.gain.gain.value = muted || !musicOn ? 0 : (up ? .9 * Math.min(1, musicVol * 1.4) : 0); /* follows the music switch and volume */ if (KEEP.el && KEEP.el.paused && up && !muted) KEEP.el.play().catch(() => {});
   if (KEEP.camT > 0) { KEEP.camT -= dt; keys.clear(); state.speed = 0; } };
 /* the shot: from the pool side, low, on the chimp at the keys with the storm sky behind */
 const keepCamera = () => { if (!(KEEP.camT > 0) || !KEEP.ready) return; const P = KEEP.g.position, t = 5.2 - KEEP.camT; camera.position.set(P.x - 2.4 + t * .12, ROOF_Y + 1.35, P.z + 2.2 - t * .05); camera.up.set(0, 1, 0); camera.lookAt(P.x, ROOF_Y + .9, P.z - .4); };
@@ -3841,8 +3841,8 @@ function updateMusicMix(dt) {
   roofMusicMix = THREE.MathUtils.clamp(roofMusicMix + (player.position.y > 5 ? 1 : -1) * dt / 2.4, 0, 1); /* up on the roof the bar's own track takes over */
   const sm0 = shopMusicMix * shopMusicMix * (3 - 2 * shopMusicMix), rm = roofMusicMix * roofMusicMix * (3 - 2 * roofMusicMix), sm = sm0 * (1 - rm), outW = 1 - danceMix;
   const filmDuck = CUT.on ? .15 : 1; /* a film carries its own sound: the street and shop music sit under it */
-  music.volume = filmDuck * base * outW * (1 - sm) * (1 - rm); shopMusic.volume = filmDuck * Math.min(1, base * SHOP_GAIN) * outW * sm; roofMusic.volume = ((CUT.on || MATCHV.on) ? .12 : KEEP.on ? .08 : 1) * Math.min(1, base * 1.15) * outW * rm; danceMusic.volume = Math.min(1, base * 1.35) * danceMix; // the dance section sits a little louder
-  const tl = document.querySelector('#music .title b'), want = rm > .5 ? 'Dusky Tokyo Night · Rooftop' : sm > .5 ? 'Faces · Found Sound' : 'The Charm of a Gravity Assist'; if (tl && tl.textContent !== want) tl.textContent = want;
+  music.volume = filmDuck * base * outW * (1 - sm) * (1 - rm); shopMusic.volume = filmDuck * Math.min(1, base * SHOP_GAIN) * outW * sm; roofMusic.volume = (KEEP.on ? 0 /* Keekeeoke's piano replaces the bar's track; lift and plaza music carry on as before */ : (CUT.on || MATCHV.on) ? .12 : 1) * Math.min(1, base * 1.15) * outW * rm; danceMusic.volume = Math.min(1, base * 1.35) * danceMix; // the dance section sits a little louder
+  const tl = document.querySelector('#music .title b'), want = rm > .5 ? (KEEP.on ? 'Contained Fury · Keekeeoke' : 'Dusky Tokyo Night · Rooftop') : sm > .5 ? 'Faces · Found Sound' : 'The Charm of a Gravity Assist'; if (tl && tl.textContent !== want) tl.textContent = want;
   if (!musicOn || !musicLive) { if (!danceMusic.paused) danceMusic.pause(); if (!shopMusic.paused) shopMusic.pause(); if (!roofMusic.paused) roofMusic.pause(); return; }
   if (outW * rm > 0 && roofMusic.paused) roofMusic.play().catch(() => {}); if (outW * rm === 0 && !roofMusic.paused) roofMusic.pause();
   if (outW * sm > 0 && shopMusic.paused) { if (!shopMusic._started && isFinite(shopMusic.duration)) { shopMusic.currentTime = shopMusic.duration / 3; shopMusic._started = true; } shopMusic.play().catch(() => {}); }
