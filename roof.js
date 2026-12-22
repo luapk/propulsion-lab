@@ -195,16 +195,20 @@ export function buildRoof(scene, opt = {}) {
   R.loadPlant = (name, gltf) => { const p = R.plants[name]; if (!p || p.m) return; const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = p.h / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3());
     m.scale.setScalar(k); m.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k); m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.material) { o.material.side = THREE.DoubleSide; o.material.alphaTest = .4; } } });
     const g = add(new THREE.Group()); g.add(m); g.position.set(p.x, FY, p.z); g.rotation.y = p.ry; p.m = g; };
-  /* Paul's white grand piano (Meshy), against the east balustrade beside Pyromonk, keyboard facing north towards him, with a white bench: Keekeeoke will play it */
-  R.piano = { x: 15.45, z: -30.55, ry: 0, len: 1.85 }; solid(R.piano.x, R.piano.z, 1.4, 1.95);
+  /* Paul's white grand piano (Meshy), keyboard facing north, with a white bench: Keekeeoke plays it. Pulled in off the east rail (Paul, 22 Dec: it sat in the wall); its solid and the bench
+     are set from the model's real footprint once it loads */
+  R.piano = { x: 14.0, z: -30.9, ry: 0, len: 1.85 }; R.piano.sol = { x0: 13.2, x1: 14.8, z0: -31.9, z1: -29.9 }; R.solids.push(R.piano.sol);
   { const bm = new THREE.MeshPhysicalMaterial({ color: 0xf4f2ee, roughness: .25, clearcoat: .9, clearcoatRoughness: .08 }), cush = new THREE.MeshStandardMaterial({ color: 0x1a1a1e, roughness: .8 });
     const bench = add(new THREE.Group()); bench.position.set(R.piano.x, FY, R.piano.z + 1.4); const top = new THREE.Mesh(new RoundedBoxGeometry(.8, .07, .36, 2, .02), bm); top.position.y = .48; bench.add(top);
     const pad = new THREE.Mesh(new RoundedBoxGeometry(.76, .05, .32, 2, .02), cush); pad.position.y = .535; bench.add(pad);
     for (const [lx, lz] of [[-.34, -.14], [.34, -.14], [-.34, .14], [.34, .14]]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(.022, .016, .46, 10), bm); leg.position.set(lx, .23, lz); bench.add(leg); }
-    bench.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); R.pianoBench = bench; solid(R.piano.x, R.piano.z + 1.4, .85, .4); }
+    bench.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); R.pianoBench = bench; R.pianoBench.sol = { x0: R.piano.x - .43, x1: R.piano.x + .43, z0: R.piano.z + 1.2, z1: R.piano.z + 1.6 }; R.solids.push(R.pianoBench.sol); }
   R.loadPiano = gltf => { if (R.piano.m) return; const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), k = R.piano.len / sz.z, ctr = bb.getCenter(new THREE.Vector3());
     m.scale.setScalar(k); m.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k); m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.material) o.material.envMapIntensity = 1.1; } });
-    const g = add(new THREE.Group()); g.add(m); g.position.set(R.piano.x, FY, R.piano.z); g.rotation.y = R.piano.ry; R.piano.m = g; };
+    const g = add(new THREE.Group()); g.add(m); g.position.set(R.piano.x, FY, R.piano.z); g.rotation.y = R.piano.ry; R.piano.m = g;
+    /* the real footprint: solid to it, and the bench drawn up so a seated player's hands reach the keys (the keyboard's front edge is the box's +z face) */
+    g.updateMatrixWorld(true); const wb = new THREE.Box3().setFromObject(g); Object.assign(R.piano.sol, { x0: wb.min.x, x1: wb.max.x, z0: wb.min.z, z1: wb.max.z - .25 }); R.piano.front = wb.max.z;
+    R.pianoBench.position.z = wb.max.z + .3; Object.assign(R.pianoBench.sol, { z0: wb.max.z + .12, z1: wb.max.z + .48 }); };
   R.loadStatue = (name, gltf) => { const st = R.statues[name]; if (!st || st.m) return; const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = 2.9 / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3());
     m.scale.setScalar(k); m.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k);
     m.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const t = o.material && o.material.map; o.material = new THREE.MeshStandardMaterial({ map: t, color: 0xffe2a0, metalness: .95, roughness: .28, envMapIntensity: 1.4 }); }); /* solid polished gold */
