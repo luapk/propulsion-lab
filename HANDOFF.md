@@ -1,5 +1,8 @@
 # PROPULSION LAB · handoff
 
+> **The lead is now Rio Novak** (リオ・ノヴァク), chosen by Paul on 22 Dec 2026. "Karen Dio" was the working title. On screen she is Rio everywhere (start credit, health bar, subtitle tag RIO · リオ, inventory). Code, comments and file names keep `kar`/Karen as internal names; don't rename those. Her home year is 2026.
+
+
 *Written at the end of the 20 December 2026 session. Start a new chat with: "Clone github.com/luapk/propulsion-lab and read HANDOFF.md first."*
 
 PROPULSION LAB is the 3D street playground for **SICK RIDE**, Paul's retro beat-em-up starring his own character, **Karen Dio**. It runs on three.js, has no build step, and every asset is in this repo.
@@ -346,4 +349,5 @@ The crew's shaman (`PYRO`, `pyromonk-model.txt`). He stands at the roof's front 
 ## Voices still to record (ElevenLabs connector can't start recordings since ~16:35, 22 Dec)
 - Recorded by Paul on the ElevenLabs site and sliced in at 19:31: Karen's 12 new lines (Jackie voice), Sammy's cat tip and three send-offs (Nathaniel), the dancer's thanks (ELon th Robot, HDPSMesFDOrNjz2vGZQO).
 - talk_pyr_give recorded by Paul (Taro), 19:34.
+- Still to record: kar_lowhp_2, now "Concentrate, Rio." (the old take said Karen, so it was pulled).
 - Still to fix: the doubled "Encore later" in kar_keepbye_1 (needs a transcript to find the repeat).
