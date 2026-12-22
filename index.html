@@ -3695,7 +3695,7 @@ const capTalk = async () => { if (TALK.on || !CAP.ready || KEEP.scene) return; l
   try {
     if (CAP.gave) { await talkSay('cap_rail'); return; }
     /* the first time: his welcome (the film, or the voiced lines if it can't play). After that he remembers her: still empty-handed, or "someone has been busy" (Paul, 21 Dec) */
-    if (!CAP.greeted) { CAP.greeted = true; if (!CAP.seenCine) { CAP.seenCine = true; talkEl.classList.remove('on'); if (await cutPlay('video/arashi_meeting_v2.mp4')) filmQ = true; else { await talkSay('cap_sit'); await talkSay('kar_know'); } } else { await talkSay('cap_sit'); await talkSay('kar_know'); }
+    if (!CAP.greeted) { CAP.greeted = true; if (!CAP.seenCine) { CAP.seenCine = true; talkEl.classList.remove('on'); { const t0 = performance.now(); while (karSrc && performance.now() - t0 < 8000) await new Promise(r => setTimeout(r, 100)); await new Promise(r => setTimeout(r, 350)); } /* let her finish whatever she was saying about the bar before the film comes in (Paul, 22 Dec) */ if (await cutPlay('video/arashi_meeting_v2.mp4')) filmQ = true; else { await talkSay('cap_sit'); await talkSay('kar_know'); } } else { await talkSay('cap_sit'); await talkSay('kar_know'); }
       if (!INV.has('keyring')) { await talkSay('cap_empty'); return; } }
     else if (!INV.has('keyring')) { await talkSay(CAP.met ? 'cap_wait' : 'cap_still'); return; }
     else if (!CAP.met) await talkSay('cap_busy');
