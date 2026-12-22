@@ -154,22 +154,22 @@ body.keys-off #keystog{bottom:14px}body.keys-off #keystog b{transform:rotate(180
 #gate .tac{display:flex;justify-content:space-between;font:500 10px/1 "Orbitron","DotGothic16",monospace;letter-spacing:.2em;color:#ffffffb0}
 #gate #pnum{font:800 12px/1 "Orbitron",monospace;color:var(--yel);letter-spacing:.12em}
 /* the play button: a tactical launch plate (Paul, 22 Dec): corner brackets, kanji, a barcode, a status line */
-#gate button#go{position:relative;align-self:stretch;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:14px;row-gap:6px;text-align:left;padding:16px 18px 14px;min-height:118px;cursor:pointer;border:0;border-radius:4px;color:#1a1030;
- background:linear-gradient(135deg,var(--yel),#ffd23a);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);box-shadow:none;transition:filter .15s,transform .1s}
-#gate #go .cb{position:absolute;width:12px;height:12px;border:2px solid #1a1030}
+#gate button#go{position:relative;align-self:stretch;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:14px;row-gap:6px;text-align:left;padding:16px 18px 14px;min-height:118px;cursor:pointer;border:0;border-radius:4px;color:#fff;
+ background:transparent;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);box-shadow:none;transition:filter .15s,transform .1s}
+#gate #go .cb{position:absolute;width:12px;height:12px;border:2px solid #fff}
 #gate #go .cb.a{left:6px;top:6px;border-right:0;border-bottom:0}#gate #go .cb.b{right:6px;top:6px;border-left:0;border-bottom:0}#gate #go .cb.c{left:6px;bottom:6px;border-right:0;border-top:0}#gate #go .cb.d{right:6px;bottom:6px;border-left:0;border-top:0}
 #gate #go .gk{grid-row:1 / 3;font:400 42px/1 "DotGothic16",sans-serif;align-self:center}
 #gate #go .gl{font:900 26px/1 "Orbitron",sans-serif;letter-spacing:.08em}
 #gate #go .gs{font:600 9px/1.2 "Orbitron","DotGothic16",monospace;letter-spacing:.2em;opacity:.75}
-#gate #go .bc{grid-column:1 / 3;height:18px;background:repeating-linear-gradient(90deg,#1a1030 0 2px,transparent 2px 4px,#1a1030 4px 5px,transparent 5px 8px,#1a1030 8px 11px,transparent 11px 12px,#1a1030 12px 13px,transparent 13px 17px);opacity:.85}
+#gate #go .bc{grid-column:1 / 3;height:18px;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 4px,#fff 4px 5px,transparent 5px 8px,#fff 8px 11px,transparent 11px 12px,#fff 12px 13px,transparent 13px 17px);opacity:.85}
 #gate #go .gd{grid-column:1 / 3;display:flex;align-items:center;gap:8px;font:700 10px/1 "Orbitron","DotGothic16",monospace;letter-spacing:.16em}
-#gate #go .gd b{width:8px;height:8px;border-radius:50%;background:#1a1030;animation:gblink 1s steps(1) infinite}
+#gate #go .gd b{width:8px;height:8px;border-radius:50%;background:#fff;animation:gblink 1s steps(1) infinite}
 @keyframes gblink{50%{opacity:.15}}
 #gate #go:not([disabled]):hover{filter:brightness(1.08) saturate(1.1);transform:translate(-1px,-1px)}
 #gate #go:not([disabled]):hover .gl{animation:gglitch .3s steps(2) 1}
 @keyframes gglitch{0%{transform:translateX(-3px);text-shadow:2px 0 var(--hot),-2px 0 var(--cy)}50%{transform:translateX(2px)}100%{transform:none;text-shadow:none}}
 #gate #go:focus-visible{outline:3px solid var(--cy);outline-offset:4px}
-#gate #go[disabled]{cursor:wait;filter:saturate(.35) brightness(.75)}
+#gate #go[disabled]{cursor:wait;opacity:.82}
 #gate #go[disabled] .gd b{background:var(--hot)}
 /* dance unlocked: same build as the logotype panel, in the chip's colour */
 #unlock{position:absolute;left:50%;top:22%;transform:translate(-50%,-10px) scale(.96);display:flex;align-items:stretch;gap:14px;padding:14px 16px 14px 14px;opacity:0;transition:opacity .25s,transform .25s;--uc:#ffe14d}
