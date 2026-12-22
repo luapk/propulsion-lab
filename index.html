@@ -3562,6 +3562,12 @@ const talkEnd = () => { TALK.on = false; TALK.pick = null; TALK.skip = null; TAL
 const talkBegin = (who, shot) => { subBarkEnd(); TALK.ff = false; TALK.y0 = cam.yaw; TALK.p0 = cam.pitch; TALK.on = true; TALK.who = who; TALK.shot = shot; keys.clear(); state.speed = 0; if (state.mode === 'move') endMove(); talkLoad(); };
 
 // the Captain, on the bar stool nearest the lift, turned to the counter, between sips
+/* bar readability (Paul, 22 Dec): a view-angle rim on the character's own material plus a small lift from its own texture. No new lights (a light recompiles every shader), no post pass, and kept well under 1.0 so nothing blooms */
+const charRim = (root, col, amt, lift) => root.traverse(o => { if (!o.isMesh || !o.material) return; for (const mt of [].concat(o.material)) {
+  if (lift && mt.map) { mt.emissiveMap ||= mt.map; if (!mt.emissive || mt.emissive.getHex() === 0) mt.emissive = new THREE.Color(1, 1, 1); mt.emissiveIntensity = Math.max(mt.emissiveIntensity || 0, lift); }
+  const c = new THREE.Color(col); mt.onBeforeCompile = sh => { sh.uniforms.rimC = { value: c }; sh.uniforms.rimA = { value: amt };
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 rimC; uniform float rimA;').replace('#include <opaque_fragment>', 'float rimF = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 2.6); outgoingLight += rimC * rimA * rimF;\n#include <opaque_fragment>'); };
+  mt.customProgramCacheKey = () => 'charRim'; mt.needsUpdate = true; } });
 const CAP = { g: new THREE.Group(), ready: false, asked: false, act: {}, cur: null, mixer: null, seat: null, kseat: null, gave: false, met: false, head: null, nextSip: 7, sipping: 0 };
 const loadCap = () => { if (CAP.asked) return; CAP.asked = true; const st = ROOF.stools || []; if (!st.length) return;
   const near = (x, z, not) => st.filter(s => s !== not).reduce((a, b) => Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a);
@@ -3569,6 +3575,7 @@ const loadCap = () => { if (CAP.asked) return; CAP.asked = true; const st = ROOF
   return loadB64('corsair-model.txt').then(b => loader.parse(b, '', gltf => {
     const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), sc = 1.85 / (bb.max.y - bb.min.y); m.scale.setScalar(sc); m.position.y = -bb.min.y * sc;
     m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; } if (o.isBone && !CAP.head && /head$/i.test(o.name)) CAP.head = o; }); /* no shadow pass for him: one more skinned depth shader tipped weaker GPUs over */
+    charRim(m, 0x8fdcff, .45, .16); /* cool rim from the neon rings, a little self-light so his coat reads against the dark counter */
     CAP.g.add(m); CAP.g.position.set(CAP.seat.x, ROOF_Y + CAP_DY, CAP.seat.z); CAP.g.rotation.y = CAP.yaw0 = Math.atan2(2.6 - CAP.seat.x, -26 - CAP.seat.z); scene.add(CAP.g);
     CAP.mixer = new THREE.AnimationMixer(m);
     const still = c => { const k = c.clone(); k.tracks = k.tracks.filter(t => !t.name.endsWith('.position') && !t.name.endsWith('.scale')); return k; }; /* in place: the stool holds him up */
@@ -3588,7 +3595,7 @@ const loadBartender = () => { if (BARK.asked) return; BARK.asked = true; return 
     m.traverse(o => { if (o.isBone && !BARK.head && /head$/i.test(o.name)) BARK.head = o; });
     BARK.g.add(m); BARK.g.position.set(BARK.at.x, ROOF_Y, BARK.at.z); BARK.g.rotation.y = Math.atan2(-.9, 1.6); scene.add(BARK.g);
     /* his eyes glow: two small amber sprites would be heavier than the map's own emissive, so the texture's amber is lifted instead */
-    m.traverse(o => { if (o.isMesh && o.material && o.material.map) { o.material.emissive = new THREE.Color(1, .62, .12); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = .08; } });
+    m.traverse(o => { if (o.isMesh && o.material && o.material.map) { o.material.emissive = new THREE.Color(1, .62, .12); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = .13; } }); charRim(m, 0xffb6e6, .42, 0); /* a pink rim from the bar's neon edge, amber self-light a touch up */
     BARK.mixer = new THREE.AnimationMixer(m); const clip = gltf.animations[0]; if (clip) { clip.tracks = clip.tracks.filter(t => !/Hips\.position$/.test(t.name)); BARK.mixer.clipAction(clip).play(); }
     BARK.ready = true; }, e => console.error('bartender', e))).catch(e => console.error('bartender', e)); };
 const updateBartender = dt => { if (BARK.ready && ROOF.lit) BARK.mixer.update(dt); };
