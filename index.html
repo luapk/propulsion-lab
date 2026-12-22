@@ -697,7 +697,10 @@ const FLIP_KEEP = new Set(['Cybotron', 'Jeff Mills', 'Drexciya', 'The Clash', 'S
 const ALBUMS = ALBUMS_ALL.map((a, i) => (a.n = i + 1, a)).filter(a => FLIP_KEEP.has(a[0]));
 /* NOW PLAYING (Paul, 22 Dec): a small bin beside the pink deck, Faces at the front (its own cover photo), a few of the shop's records behind it */
 const FACES_AL = Object.assign(['Heavy Hangs the Head', 'Faces', 2020, 'Electronica', 'エレクトロニカ', 'Faces. Love this track. Came out in lockdown. Is that William Burroughs on the sample?'], { n: 'faces', img: 'tex/label_faces.jpg' });
-const NOWPLAY = [FACES_AL]; /* one track so far; Paul is sending more */
+FACES_AL.mus = 'audio/music_faces.mp3';
+const MEANING_AL = Object.assign(['QNTM_CTRL', 'Meaning', 'Unreleased', 'Electronic', 'エレクトロニック', "Don't know this one. I don't think it has been released yet. Nice..."], { n: 'meaning', img: 'tex/label_meaning.jpg', mus: 'audio/music_meaning.mp3' }); /* Paul's premix, 22 Dec; cover recoloured pastel pink and blue */
+const NOWPLAY = [FACES_AL, MEANING_AL]; /* the record you stop on in this crate goes on the deck: the shop plays it */
+const NOW = { cur: 0 };
 let FL = ALBUMS; /* the list the flip view has open */
 const NOWBIN = { x: 0, z: 0, at: new THREE.Vector3(), g: null };
 /* the Found Sound longsleeve off the rail (Paul, 22 Dec): E takes one into the inventory, where it turns, print on both sides */
@@ -844,6 +847,7 @@ const flipTick = dt => { escHint(); if (!FLIP.on) return; FLIP.t += dt; FLIP.idl
   if (FLIP.discFor !== cur) { FLIP.discFor = cur; FLIP.sl[cur].g.add(FLIP.disc); FLIP.disc.position.set(0, .5, 0); flDiscDraw(FL[cur], FL[cur].n - 1); }
   const up = FLIP.dwell > .45 ? .36 : 0; FLIP.rise += (up - FLIP.rise) * Math.min(1, dt * 3.2); FLIP.disc.position.y = .5 + FLIP.rise; FLIP.spin.rotation.z -= dt * (FLIP.rise > .2 ? 1.1 : 0);
   if (FLIP.dwell > .55 && !FLIP.said.has(cur)) flipSay();
+  if (FL === NOWPLAY && FLIP.dwell > 1.4 && cur !== NOW.cur) nowPick(cur); /* stop on a record and it goes on the deck */
   // the slip: sits inside The Black Album's sleeve, slides up beside the record, E or a click takes it
   if (FLIP.slip) { const here = flipSlipHere(), sl = FLIP.slip;
     if (here && sl.parent !== FLIP.sl[cur].g) { FLIP.sl[cur].g.add(sl); FLIP.slipRise = 0; sl.scale.setScalar(1); }
@@ -902,7 +906,8 @@ const shopTick = [];
     const wd = new THREE.MeshStandardMaterial({ color: 0x6a4428, roughness: .7 }), bxm = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wd); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; G.add(m); };
     bxm(.42, .03, .46, 0, .3, 0); for (const sx of [-1, 1]) bxm(.02, .26, .46, sx * .2, .43, 0); bxm(.42, .3, .02, 0, .45, -.22); bxm(.42, .14, .02, 0, .37, .22);
     const ft = texL.load('tex/label_faces.jpg'); ft.colorSpace = THREE.SRGBColorSpace; ft.anisotropy = 8; const sleeve = new THREE.BoxGeometry(.315, .315, .006);
-    for (let i = 5; i >= 0; i--) { const m = new THREE.Mesh(sleeve, i ? new THREE.MeshStandardMaterial({ color: [0x1a1a22, 0xd9cdb0, 0x2a3a5a, 0x111111, 0x6a1a2a][i - 1], roughness: .6 }) : [new THREE.MeshStandardMaterial({ color: 0xcdbf9f }), new THREE.MeshStandardMaterial({ color: 0xcdbf9f }), new THREE.MeshStandardMaterial({ color: 0xcdbf9f }), new THREE.MeshStandardMaterial({ color: 0xcdbf9f }), new THREE.MeshPhysicalMaterial({ map: ft, roughness: .45, clearcoat: .4 }), new THREE.MeshStandardMaterial({ color: 0xb9aa88 })]);
+    const mt = texL.load('tex/label_meaning.jpg'); mt.colorSpace = THREE.SRGBColorSpace; mt.anisotropy = 8;
+    for (let i = 5; i >= 0; i--) { const m = new THREE.Mesh(sleeve, i === 1 ? [0, 0, 0, 0, 1, 0].map(f => f ? new THREE.MeshPhysicalMaterial({ map: mt, roughness: .45, clearcoat: .4 }) : new THREE.MeshStandardMaterial({ color: 0xe9c9d4 })) : i ? new THREE.MeshStandardMaterial({ color: [0x1a1a22, 0xd9cdb0, 0x2a3a5a, 0x111111, 0x6a1a2a][i - 1], roughness: .6 }) : [new THREE.MeshStandardMaterial({ color: 0xcdbf9f }), new THREE.MeshStandardMaterial({ color: 0xcdbf9f }), new THREE.MeshStandardMaterial({ color: 0xcdbf9f }), new THREE.MeshStandardMaterial({ color: 0xcdbf9f }), new THREE.MeshPhysicalMaterial({ map: ft, roughness: .45, clearcoat: .4 }), new THREE.MeshStandardMaterial({ color: 0xb9aa88 })]);
       m.position.set(0, .48, .14 - i * .045); m.rotation.x = -.2; m.castShadow = true; G.add(m); }
     const c = document.createElement('canvas'); c.width = 512; c.height = 192; const x = c.getContext('2d'); x.fillStyle = '#07060c'; x.fillRect(0, 0, 512, 192); x.strokeStyle = '#ff4fb8'; x.lineWidth = 6; x.strokeRect(10, 10, 492, 172);
     x.fillStyle = '#ff7ad0'; x.textAlign = 'center'; x.font = '900 64px Orbitron, Impact, sans-serif'; x.shadowColor = '#ff2ea8'; x.shadowBlur = 18; x.fillText('NOW PLAYING', 256, 98); x.font = '500 30px DotGothic16, sans-serif'; x.fillStyle = '#ffd3ef'; x.fillText('再生中 · FACES', 256, 150);
@@ -2204,7 +2209,7 @@ const nearThing = () => { if (KEEP.scene) return null; /* no prompts over the re
   if (ARC.ready && Math.hypot(P.x - ARC.front.x, P.z - ARC.front.z) < 1.0) return { kind: 'arcade', label: 'Play SICK RIDE 遊ぶ', at: tmpA.set(ARC.g.position.x - .3, 1.6, ARC.g.position.z) };
   return null; };
 const tmpA = new THREE.Vector3();
-const setRec = on => { $('recfade').classList.add('on'); setTimeout(() => { REC.on = on; REC.t = 0; REC.st = performance.now(); if (!on) recRestoreFov(); document.body.classList.toggle('rec-on', on); $('reccap').classList.toggle('on', on); if (on) { const al = NOWPLAY[0]; $('recg').textContent = al[3].toUpperCase() + ' · WHITE VINYL · 33⅓'; $('recj').textContent = al[4]; $('rect').textContent = al[1]; $('reca').textContent = al[0].toUpperCase() + ' · ' + al[2]; } $('rectag').classList.toggle('on', on); if (on) karenThink('recfaces', { pri: 2, delay: .7, once: 'session' }); /* her Faces line as voice over the close-up, not on the card */ /* the same record card as the crate at the back (Paul, 22 Dec) */ keys.clear(); state.speed = 0; $('recfade').classList.remove('on'); }, 260); };
+const setRec = on => { $('recfade').classList.add('on'); setTimeout(() => { REC.on = on; REC.t = 0; REC.st = performance.now(); if (!on) recRestoreFov(); document.body.classList.toggle('rec-on', on); $('reccap').classList.toggle('on', on); if (on) { const al = NOWPLAY[NOW.cur]; $('recg').textContent = al[3].toUpperCase() + ' · WHITE VINYL · 33⅓'; $('recj').textContent = al[4]; $('rect').textContent = al[1]; $('reca').textContent = al[0].toUpperCase() + ' · ' + al[2]; } $('rectag').classList.toggle('on', on); if (on) karenThink('recfaces', { pri: 2, delay: .7, once: 'session' }); /* her Faces line as voice over the close-up, not on the card */ /* the same record card as the crate at the back (Paul, 22 Dec) */ keys.clear(); state.speed = 0; $('recfade').classList.remove('on'); }, 260); };
 /* the arcade: the camera walks into the cabinet until its screen nearly fills the view, then the game runs on that screen, the cabinet's bezel and the shop still round it (Paul, 21 Dec: continuity, full screen).
    Karen's kicks are locked until she clears the level: the game reports its state (window.__srState), and after the boss film and the clear screen she's put back in the shop, kicks restored */
 const ARCV = { phase: '', k: 0, from: null, C: new THREE.Vector3(), N: new THREE.Vector3(), U: new THREE.Vector3(0, 1, 0), R: new THREE.Vector3(), T: new THREE.Vector3(), q: new THREE.Quaternion(), H: .31, W: .31 * 640 / 448 };
@@ -4515,6 +4520,7 @@ let danceMix = 0, shopMusicMix = 0, roofMusicMix = 0;
 // Found Sound plays its own record: crossfades in when Karen walks in, out when she leaves
 const roofMusic = new Audio('audio/music_rooftop.mp3'); roofMusic.loop = true; roofMusic.preload = 'none'; /* Dusky Tokyo Night: the rooftop bar's own track, a 60 s loop */
 const shopMusic = new Audio('audio/music_faces.mp3'); shopMusic.loop = true; shopMusic.preload = 'auto'; shopMusic.addEventListener('loadedmetadata', () => { if (!shopMusic._started && !shopMusic.paused) { shopMusic.currentTime = shopMusic.duration / 3; shopMusic._started = true; } }); const SHOP_GAIN = .85; // that master is about 11 dB hotter
+const nowPick = i => { const al = NOWPLAY[i]; if (!al || !al.mus) return; NOW.cur = i; const was = !shopMusic.paused; shopMusic.src = al.mus; shopMusic._started = true; shopMusic.currentTime = 0; playSfx('ui_open', camera.position, .6, .6); if (was) shopMusic.play().catch(() => {}); }; /* Meaning was mastered to Faces' loudness, so one shop gain serves both */
 /* wireframe world (Paul, 22 Dec): the plaza track cuts out and a dark drone takes over, with a hologram crackle on each switch */
 const wireMusic = new Audio('audio/music_wire_drone.mp3'); wireMusic.loop = true; wireMusic.preload = 'none'; let wireMix = 0, wireWas = false, wireSwB = null;
 const wireSwitchSnd = () => { if (!ac || muted) return; const go = b => { const s = ac.createBufferSource(); s.buffer = b; const g = ac.createGain(); g.gain.value = .55; s.connect(g).connect(ac.destination); s.start(); };
