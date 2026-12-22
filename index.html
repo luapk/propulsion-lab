@@ -1823,7 +1823,7 @@ const phoneOsc = (f, v, t0, t1, am) => { if (!ac || muted) return; const o = ac.
   o.connect(bp).connect(g).connect(ac.destination); if (am) { const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = am; lg.gain.value = v * .5; l.connect(lg).connect(g.gain); g.gain.value = v * .5; l.start(t + t0); if (t1) l.stop(t + t1); PHONE.nodes.push(l); }
   o.start(t + t0); if (t1) o.stop(t + t1 + .02); PHONE.nodes.push(o); };
 const phoneDialTone = () => { phoneHush(); phoneOsc(400, .05, 0, 0); };
-const phoneRing = () => { phoneHush(); let n = 0; const loop = () => { if (PHONE.state !== 'ring' || !PHONE.on) return; if (n++ >= 2 && PHONE.lineBuf) { phoneAnswer(); return; } phoneOsc(400, .06, 0, 1, 16); PHONE.tt = setTimeout(loop, 3000); }; loop(); };
+const phoneRing = () => { phoneHush(); let n = 0; const loop = () => { if (PHONE.state !== 'ring' || !PHONE.on) return; if (n++ >= 2 && PHONE.lineBuf) { phoneAnswer(); return; } phoneOsc(400, .16, 0, 1, 16); /* louder ringback */ PHONE.tt = setTimeout(loop, 3000); }; loop(); };
 const phoneSub = txt => { const e = $('ppks'); if (e) { e.textContent = txt; e.style.display = txt ? '' : 'none'; } };
 const phoneAnswer = () => { PHONE.state = 'call'; phoneLcd(); beep(900, .03, 'square', .03); /* the pickup click */ const t0 = ac.currentTime + .25, src = ac.createBufferSource(), g = ac.createGain(); src.buffer = PHONE.lineBuf; g.gain.value = muted ? 0 : 1; /* muted: the subtitles still carry it */ src.connect(g).connect(ac.destination); src.start(t0); PHONE.nodes.push(src); PHONE.callT0 = t0; PHONE.callSrc = src;
   src.onended = () => { if (PHONE.callSrc !== src || !PHONE.on) return; PHONE.callSrc = null; phoneSub(''); PHONE.state = 'done'; phoneLcd(); beep(420, .25, 'square', .03); /* they've hung up */
@@ -1835,7 +1835,7 @@ const phoneBad = () => { phoneHush(); [950, 1400, 1800].forEach((f, i) => phoneO
 const phoneCall = () => { if (PHONE.num === PHONE_NUM && !PHONE.lineBuf && ac && !PHONE.lineLoading) { PHONE.lineLoading = true; getAudio(PHONE_LINE.url).then(a => ac.decodeAudioData(a)).then(b => { PHONE.lineBuf = b; }).catch(() => { PHONE.lineLoading = false; }); }
   PHONE.state = PHONE.num === PHONE_NUM ? 'ring' : 'bad'; phoneLcd(); phoneHush(); PHONE.tt = setTimeout(() => { if (!PHONE.on) return; PHONE.state === 'ring' ? phoneRing() : phoneBad(); }, 900); };
 const phonePress = v => { if (!PHONE.on) return; const k = PHONE.keys.find(q => q.v === v); if (k) k.dn = .16; PHONE.t = 0;
-  if (DTMF[v] && ac && !muted) { const [a, b] = DTMF[v]; const was = PHONE.nodes.slice(); phoneOsc(a, .05, 0, .14); phoneOsc(b, .05, 0, .14); PHONE.nodes = was.concat(PHONE.nodes.slice(was.length)); }
+  if (DTMF[v] && ac && !muted) { const [a, b] = DTMF[v]; const was = PHONE.nodes.slice(); phoneOsc(a, .13, 0, .14); phoneOsc(b, .13, 0, .14); /* louder keys (Paul, 22 Dec) */ PHONE.nodes = was.concat(PHONE.nodes.slice(was.length)); }
   playSfx(Math.random() < .5 ? 'vkey_1' : 'vkey_2', PHONE.pad, 1.25 + Math.random() * .1, .55);
   if (PHONE.state !== 'dial') { if (v === '*') { PHONE.state = 'dial'; PHONE.num = ''; phoneDialTone(); phoneLcd(); } return; } /* after a call, * gets a fresh line */
   if (v === '*') { PHONE.num = ''; phoneDialTone(); }
