@@ -3691,15 +3691,15 @@ const talkCamera = dt => { if (!TALK.on) return; const t = performance.now() / 1
 const talkOrbit = (px, py, pz, tx, ty, tz) => { const dy = cam.yaw - (TALK.y0 ?? cam.yaw), dp = cam.pitch - (TALK.p0 ?? cam.pitch), ox = px - tx, oy = py - ty, oz = pz - tz, r = Math.hypot(ox, oy, oz) || 1;
   const yaw = Math.atan2(ox, oz) + dy, pit = THREE.MathUtils.clamp(Math.asin(oy / r) + dp, -.15, 1.2); camera.position.set(tx + Math.sin(yaw) * Math.cos(pit) * r, ty + Math.sin(pit) * r, tz + Math.cos(yaw) * Math.cos(pit) * r); camera.up.set(0, 1, 0); camera.lookAt(tx, ty, tz); };
 
-const capTalk = async () => { if (TALK.on || !CAP.ready || KEEP.scene) return; talkBegin('cap', 'two'); if (CAP.atPiano) { try { await talkSay('cap_rail'); } finally { talkEnd(); } return; } /* standing by the piano now */ karSit(true); if (CAP.cur === CAP.act.drink) capPlay('sitidle', .4);
+const capTalk = async () => { if (TALK.on || !CAP.ready || KEEP.scene) return; let filmQ = false; /* the meeting film (Paul, 22 Dec) ends on his Keekeeoke question, so he doesn't ask it again straight after */ talkBegin('cap', 'two'); if (CAP.atPiano) { try { await talkSay('cap_rail'); } finally { talkEnd(); } return; } /* standing by the piano now */ karSit(true); if (CAP.cur === CAP.act.drink) capPlay('sitidle', .4);
   try {
     if (CAP.gave) { await talkSay('cap_rail'); return; }
     /* the first time: his welcome (the film, or the voiced lines if it can't play). After that he remembers her: still empty-handed, or "someone has been busy" (Paul, 21 Dec) */
-    if (!CAP.greeted) { CAP.greeted = true; if (!CAP.seenCine) { CAP.seenCine = true; talkEl.classList.remove('on'); if (!(await cutPlay('video/arashi_meeting.mp4'))) { await talkSay('cap_sit'); await talkSay('kar_know'); } } else { await talkSay('cap_sit'); await talkSay('kar_know'); }
+    if (!CAP.greeted) { CAP.greeted = true; if (!CAP.seenCine) { CAP.seenCine = true; talkEl.classList.remove('on'); if (await cutPlay('video/arashi_meeting.mp4')) filmQ = true; else { await talkSay('cap_sit'); await talkSay('kar_know'); } } else { await talkSay('cap_sit'); await talkSay('kar_know'); }
       if (!INV.has('keyring')) { await talkSay('cap_empty'); return; } }
     else if (!INV.has('keyring')) { await talkSay(CAP.met ? 'cap_wait' : 'cap_still'); return; }
     else if (!CAP.met) await talkSay('cap_busy');
-    if (!CAP.met) { CAP.met = true; await talkSay('cap_q'); const yes = await talkPick(['Yes', 'No']); if (yes === 1) await talkSay('cap_no'); await talkSay('cap_ask'); }
+    if (!CAP.met) { CAP.met = true; if (!filmQ) await talkSay('cap_q'); const yes = await talkPick(['Yes', 'No']); if (yes === 1) await talkSay('cap_no'); await talkSay('cap_ask'); }
     else await talkSay('cap_again');
     const give = await talkPick(['Give him the keyring', 'Not yet']);
     if (give === 0) { await talkSay('kar_heavy'); INV.remove('keyring'); CAP.gave = true; loadKeep(); playSfx('ui_unlock', camera.position, .8, .6); await talkSay('cap_bless'); CAP.keepNext = true; }
