@@ -4063,7 +4063,7 @@ const onModel = gltf => {
   for (const n of ['idle', 'walk', 'run']) { actions[n].play(); actions[n].setEffectiveWeight(n === 'idle' ? 1 : 0); }
   mixer.addEventListener('finished', e => { if (state.move && state.mode === 'move' && e.action === actions[state.move.id]) endMove(); });
   $('ptext').textContent = 'Ready'; $('prog').style.width = '100%'; if ($('pnum')) $('pnum').textContent = '100%';
-  const go = $('go'); go.disabled = false; $('golab').textContent = 'PLAY'; $('gstat').textContent = '準備完了 · READY · PRESS TO DEPLOY'; go.focus();
+  const go = $('go'); go.disabled = false; uiSfx('ready'); $('golab').textContent = 'PLAY'; $('gstat').textContent = '準備完了 · READY · PRESS TO DEPLOY'; go.focus();
 };
 const fail = err => { $('ptext').classList.remove('sr'); $('ptext').textContent = 'Something failed to load. Reload the page to try again.'; console.error(err); };
 // models ship as base64 text and the Head's voice as mp3s; read them all with real byte progress
@@ -4459,6 +4459,13 @@ function onHead(gltf) {
 // ---------- voice: decoded mp3s through one gain (M mutes) and an analyser that makes the Head glow as he talks ----------
 let ac = null, voiceGain = null, analyser = null, voiceSrc = null, muted = false, strGain = null, strSrc = null, strPan = null, strLp = null;
 const anaData = new Uint8Array(256);
+/* start-screen UI sounds, synthesised so they need no download (Paul, 22 Dec): a two-blip HUD chime when Play arms, a tactile click when it's pressed */
+let uiAc = null; const uiSfx = kind => { try { uiAc ||= new AudioContext(); if (uiAc.state !== 'running') { if (kind === 'ready') return; uiAc.resume(); } /* a browser that hasn't been touched yet stays silent for the chime */
+  const t0 = uiAc.currentTime + .01, out = uiAc.createGain(); out.gain.value = kind === 'ready' ? .16 : .26; out.connect(uiAc.destination);
+  const blip = (f0, f1, at, dur, type = 'sine', v = 1) => { const o = uiAc.createOscillator(), g = uiAc.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t0 + at); o.frequency.exponentialRampToValueAtTime(f1, t0 + at + dur); g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(v, t0 + at + .004); g.gain.exponentialRampToValueAtTime(.0008, t0 + at + dur); o.connect(g).connect(out); o.start(t0 + at); o.stop(t0 + at + dur + .02); };
+  const tick = (at, dur, fq, v) => { const n = uiAc.createBuffer(1, Math.ceil(uiAc.sampleRate * dur), uiAc.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3; const s = uiAc.createBufferSource(), bp = uiAc.createBiquadFilter(), g = uiAc.createGain(); s.buffer = n; bp.type = 'bandpass'; bp.frequency.value = fq; bp.Q.value = 1.4; g.gain.value = v; s.connect(bp).connect(g).connect(out); s.start(t0 + at); };
+  if (kind === 'ready') { tick(0, .02, 4200, .5); blip(880, 900, 0, .07, 'square', .22); blip(1320, 1340, .085, .07, 'square', .22); blip(1760, 1720, .17, .55, 'sine', .55); blip(2640, 2600, .17, .3, 'sine', .12); }
+  else { tick(0, .012, 3200, 1); blip(150, 55, 0, .09, 'sine', .9); blip(2400, 2300, .004, .035, 'triangle', .3); tick(.06, .02, 1800, .35); } } catch (e) {} };
 const unlockAudio = () => {
   try {
     if (!ac) { ac = new AudioContext(); rewAudioInit(); voiceGain = ac.createGain(); analyser = ac.createAnalyser(); analyser.fftSize = 512; voiceGain.connect(analyser).connect(ac.destination); strGain = ac.createGain(); strPan = ac.createPanner(); Object.assign(strPan, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 1, rolloffFactor: 2, maxDistance: 40 }); // silent beyond about 7 m
@@ -5185,7 +5192,7 @@ $('pads').addEventListener('pointerdown', e => { const id = e.target.dataset.m; 
 // contact sounds come only from the recorded SFX (karen_kick_*, karen_hurt_*, fall_*); the old synth thud is gone
 const thud = () => {};
 
-$('go').addEventListener('click', () => { setTimeout(() => { captureCity(); envReady = true; }, 1200); unlockAudio(); musicLive = true; applyMusic(true); PLAYED = true; openFilm(); $('gate').remove(); renderer.domElement.focus(); }); /* film first: the black film card is up before the gate goes, so the street never shows (Paul, 22 Dec) */
+$('go').addEventListener('click', () => { uiSfx('click'); setTimeout(() => { captureCity(); envReady = true; }, 1200); unlockAudio(); musicLive = true; applyMusic(true); PLAYED = true; openFilm(); $('gate').remove(); renderer.domElement.focus(); }); /* film first: the black film card is up before the gate goes, so the street never shows (Paul, 22 Dec) */
 
 // ---------- hit sparks + shake ----------
 const sparks = [];
