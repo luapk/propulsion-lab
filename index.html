@@ -4371,12 +4371,15 @@ const hatchKey = () => { if (SUN.open || !INV.has('allenkey')) return; INV.remov
   SUN.open = true; SUN.openT = 0; karenThink('hatchopen', { pri: 2, delay: 1.2, wait: 6 }); };
 const sunIgnite = () => { if (SUN.burning || SUN.lit) return; if (SUN.fuse) SUN.fuse.visible = true; SUN.burning = true; SUN.b = 0; SUN.t = 0; SUN.phase = 'fuse'; SUN.cam = true; keys.clear(); state.speed = 0; if (state.mode === 'move') endMove();
   const h = sunHatchWorld(); playSfx('ui_unlock', h, .6, .5); SUN.spark.visible = true; SUN.sparkLight.visible = true; karenThink('fuselight', { pri: 3, wait: 2 }); };
+const sunStart = () => { SUN.phase = 'sun'; SUN.t = 0; sculpt.orbit.add(SUN.light); SUN.light.position.set(0, 0, 0); SUN.light.color.set(0xff8a2a); SUN.light.distance = 26; SUN.light.decay = 1.3; sculpt.core.material = SUN.fireMat; playSfx('barrel_hit', sculpt.orbit.getWorldPosition(new THREE.Vector3()), .5, .9); karenThink('sunlit', { pri: 3, delay: 1.2, wait: 3 }); };
 const updateSun = dt => { sunBuild(); if (!SUN.built) return; SUN.fuseU.t.value += dt; SUN.fireU.t.value += dt; SUN.gateU.t.value += dt;
   if (SUN.open && SUN.hinge.rotation.y > -1.9) SUN.hinge.rotation.y = Math.max(-1.9, SUN.hinge.rotation.y - dt * 5); /* the door swings open on its hinge */
   if (!SUN.burning) return; SUN.t += dt;
   if (SUN.phase === 'fuse') { SUN.b = Math.min(1, SUN.b + dt / 6.5); SUN.fuseU.burn.value = SUN.b; const p = SUN.curve.getPointAt(SUN.b); SUN.spark.position.copy(p); SUN.spark.scale.setScalar(.18 + Math.random() * .12); SUN.sparkLight.intensity = 3 + Math.random() * 3;
     if (Math.random() < dt * 14) { const w = SUN.spark.getWorldPosition(new THREE.Vector3()); spark(w); }
-    if (SUN.b >= 1) { SUN.phase = 'sun'; SUN.t = 0; SUN.spark.visible = false; sculpt.orbit.add(SUN.light); SUN.light.position.set(0, 0, 0); SUN.light.color.set(0xff8a2a); SUN.light.distance = 26; SUN.light.decay = 1.3; sculpt.core.material = SUN.fireMat; playSfx('barrel_hit', sculpt.orbit.getWorldPosition(new THREE.Vector3()), .5, .9); karenThink('sunlit', { pri: 3, delay: 1.2, wait: 3 }); } }
+    if (SUN.b >= 1) { SUN.phase = 'film'; SUN.spark.visible = false; SUN.sparkLight.visible = false; /* the fire reaches the orb: the storm film (Paul, 22 Dec), then back to the plaza with the sun lit and the rain on */
+      cutPlay('video/storm_strike.mp4', { vol: .9 }).then(() => { if (!rainOn) { rainOn = true; applyEnv(false); } sunStart(); }); } }
+  else if (SUN.phase === 'film') { }
   else if (SUN.phase === 'sun') { const u = Math.min(1, SUN.t / 2.2), e = 1 - Math.pow(1 - u, 3); SUN.fireU.k.value = e; sculpt.core.scale.setScalar(1 + .45 * e); SUN.corona.material.opacity = e; SUN.corona.scale.setScalar(.2 + 3.4 * e + Math.sin(SUN.t * 6) * .08); SUN.light.intensity = 90 * e;
     sculpt.rings.forEach((r, i) => r.balls.children.forEach((b, j) => { const on = SUN.t > .6 + (i * 3 + j) * .28; if (on && !b.userData.lit) { b.userData.lit = true; b.material = new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(.02 + .07 * ((i + j) % 3), 1, .55).multiplyScalar(2.2), toneMapped: false }); } }));
     sculpt.ringCore.color.lerp(new THREE.Color(2.4, 1.0, .35), dt * 2); sculpt.ringCore.opacity = .5 + .5 * e;

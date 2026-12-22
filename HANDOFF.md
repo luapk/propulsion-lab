@@ -351,3 +351,8 @@ The crew's shaman (`PYRO`, `pyromonk-model.txt`). He stands at the roof's front 
 - talk_pyr_give recorded by Paul (Taro), 19:34.
 - Still to record: kar_lowhp_2, now "Concentrate, Rio." (the old take said Karen, so it was pulled).
 - Still to fix: the doubled "Encore later" in kar_keepbye_1 (needs a transcript to find the repeat).
+
+## 22 Dec, night: the storm film
+- `video/storm_strike.mp4` (13.4 s, graded with tools/film_grade.txt): Paul's storm film with the Pyromonk close-up cut out (source 8.96 to 10.58 s; that Pyromonk didn't match the character).
+- It plays when the fuse fire reaches the orb: `updateSun` goes from phase `fuse` to `film`, plays the film, then turns the rain on and calls `sunStart()` (the sun lighting up, Rio's `sunlit` line, then the rings swing open into the gate as before).
+- To play it at the moment the match lights instead, move the `cutPlay` call into `sunIgnite`.
