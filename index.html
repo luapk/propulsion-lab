@@ -5071,12 +5071,19 @@ function updateBars() {
 const keys = new Set(); let touchRun = false;
 /* TEST CHEAT: Option/Alt + Shift + P, or ?pass in the address. Gives Karen the fan club slip with the password learned, stands the bouncer down and puts her at the lift's street door */
 addEventListener('keydown', e => { if (e.code === 'KeyK' && e.shiftKey && e.altKey && !e.repeat) { e.preventDefault(); arcadeWon(); } }, true); /* TEST CHEAT: Option/Alt + Shift + K restores the kicks */
+/* Option+Shift+L (Paul, 22 Dec): every item into the inventory, kicks on, all five dances and a complete chip */
+const cheatItems = () => { if (!KICKS.on) { KICKS.on = true; kicksLockUi(); } INV.max = Math.max(INV.max, 12);
+  MOVES.filter(m => m.dance).forEach(unlockDance);
+  const KEYRING = { id: 'keyring', name: 'Keekeeokey keyring', icon: 'key', col: '#ffd27a', desc: 'Keekeeoke, keyring sized. From the toy machine behind the torii. Code 10.' };
+  const SLIP = { id: 'fanclub', name: 'Fan club slip · "Ken sent me"', icon: 'slip', col: '#c9a0ff', pw: true, desc: "From The Black Album. The hotline's password is written on the back: Ken sent me. For the big tin meathead on the door." };
+  for (const it of [CATEYE_ITEM, SHADES_ITEM, TRANS_ITEM, KEYRING, YEN_ITEM, SLIP, MATCH_ITEM, ALLEN_ITEM, MERCH_ITEM]) INV.add(it, true);
+  try { catEyeKey(); } catch (e) {} showKO('', 'ALL ITEMS · 全アイテム', 1.6); };
 const cheatPass = () => { if (!KICKS.on) { KICKS.on = true; kicksLockUi(); } let it = INV.items.find(x => x.id === 'fanclub'); if (!it) { INV.add({ id: 'fanclub', name: 'Fan club slip', icon: 'slip', col: '#c9a0ff', desc: '' }); it = INV.items.find(x => x.id === 'fanclub'); }
   it.pw = true; it.name = 'Fan club slip · "Ken sent me"'; it.desc = "From The Black Album. The hotline's password is written on the back: Ken sent me. For the big tin meathead on the door."; INV.render('fanclub'); PHONE.pwHeard = true;
   BNC.passed = true; if (BNC.ready && !['punch'].includes(BNC.state)) BNC.state = 'return'; if (!aloft() && !LIFTS.on) { const d = liftDoorPt(false); player.position.set(d.x, 0, d.z + 1.2); }
   document.querySelector('#say b').textContent = 'CHEAT'; $('sayt').textContent = 'Bouncer stood down. E at the lift door goes up.'; $('say').classList.add('on'); setTimeout(() => $('say').classList.remove('on'), 3500); };
 if (/[?&]pass\b/.test(location.search)) addEventListener('pointerdown', () => setTimeout(cheatPass, 1500), { once: true });
-addEventListener('keydown', e => { if (e.code === 'KeyP' && e.shiftKey && e.altKey && !e.repeat && !window.__stormOn) { e.preventDefault(); cheatPass(); } }, true);
+addEventListener('keydown', e => { if (e.code === 'KeyP' && e.shiftKey && e.altKey && !e.repeat && !window.__stormOn) { e.preventDefault(); cheatPass(); } if (e.code === 'KeyL' && e.shiftKey && e.altKey && !e.repeat && !window.__stormOn) { e.preventDefault(); cheatItems(); } }, true);
 addEventListener('keydown', e => {
   if (window.__stormOn || window.__pzOn) return;
   const k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
