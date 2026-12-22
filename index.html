@@ -165,17 +165,17 @@ body.keys-off #keystog{bottom:14px}body.keys-off #keystog b{transform:rotate(180
 #gate #go .gd{grid-column:1 / 3;display:flex;align-items:center;gap:8px;font:700 10px/1 "Orbitron","DotGothic16",monospace;letter-spacing:.16em}
 #gate #go .gd b{width:8px;height:8px;border-radius:50%;background:#fff;animation:gblink 1s steps(1) infinite}
 @keyframes gblink{50%{opacity:.15}}
-#gate #go:not([disabled]):hover,#gate #go:not([disabled]):focus-visible{background:#fff;color:#1a1030;transform:translate(-1px,-1px);box-shadow:0 0 0 1px #fff,0 0 28px rgba(255,255,255,.35)}
-#gate #go:not([disabled]):hover .cb{border-color:#1a1030}
-#gate #go:not([disabled]):hover .bc{background:repeating-linear-gradient(90deg,#1a1030 0 2px,transparent 2px 4px,#1a1030 4px 5px,transparent 5px 8px,#1a1030 8px 11px,transparent 11px 12px,#1a1030 12px 13px,transparent 13px 17px)}
+#gate #go:not([disabled]):hover{color:var(--yel);text-shadow:0 0 14px rgba(255,210,58,.55);transform:translate(-1px,-1px)} /* rollover: the letters change colour, no card (Paul, 22 Dec) */
+#gate #go:not([disabled]):hover .cb{border-color:var(--yel)}
+#gate #go:not([disabled]):hover .bc{background:repeating-linear-gradient(90deg,var(--yel) 0 2px,transparent 2px 4px,var(--yel) 4px 5px,transparent 5px 8px,var(--yel) 8px 11px,transparent 11px 12px,var(--yel) 12px 13px,transparent 13px 17px)}
 #gate #go:not([disabled]):hover .gd b{background:var(--hot)}
 #gate #go:not([disabled]){animation:goready 1.6s ease-in-out infinite}
 #gate #go:not([disabled]):hover{animation:none}
 @keyframes goready{0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,.25)}50%{box-shadow:0 0 0 1px rgba(255,255,255,.9),0 0 22px rgba(255,255,255,.28)}}
-#gate #go:not([disabled]):active{transform:translate(0,1px);background:#e8f6ff}
+#gate #go:not([disabled]):active{transform:translate(0,1px);color:var(--hot)}
 #gate #go:not([disabled]):hover .gl{animation:gglitch .3s steps(2) 1}
 @keyframes gglitch{0%{transform:translateX(-3px);text-shadow:2px 0 var(--hot),-2px 0 var(--cy)}50%{transform:translateX(2px)}100%{transform:none;text-shadow:none}}
-#gate #go:focus-visible{outline:3px solid var(--cy);outline-offset:4px}
+#gate #go:focus-visible{outline:none}
 #gate #go[disabled]{cursor:wait;opacity:.82}
 #gate #go[disabled] .gd b{background:var(--hot)}
 /* dance unlocked: same build as the logotype panel, in the chip's colour */
