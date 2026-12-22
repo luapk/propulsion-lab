@@ -3648,7 +3648,8 @@ const updateKeep = dt => { if (!KEEP.ready || !KEEP.on) return; const up = aloft
     if (d < 4.5 && KEEP.wowT > 28 && (KEEP.wowN || 0) < 2) { KEEP.wowT = 0; KEEP.wowN = (KEEP.wowN || 0) + 1; karenThink(KEEP.wowN === 1 ? 'keepwow2' : 'keepwow3', { pri: 2, wait: 6 }); }
     if (d < 5) KEEP.near = true; if (KEEP.near && d > 8 && !KEEP.bye) { KEEP.bye = true; KEEP.byeT = 0; karenThink('keepbye', { pri: 2, wait: 8 }); }
     if (!CAP.blessed && CAP.gave) { const L = liftDoorPt(true), dl = Math.hypot(player.position.x - L.x, player.position.z - L.z); /* as she heads for the lift, the Captain calls the Pyromonk clues after her (Paul, 22 Dec); the lift waits for him to finish */
-      if (dl < 7 && !karSrc && !TALK.on && !CUT.on) { CAP.blessed = true; CAP.blessing = true; talkLoad(); talkSay('cap_bless').then(() => { talkEl.classList.remove('on'); CAP.blessing = false; }); } } } };
+      KEEP.listenT = (KEEP.listenT || 0) + (d < 6 ? dt : 0); /* or, if she stays to listen, he breaks it up after a minute and a half (Paul, 22 Dec): whichever comes first */
+      if ((dl < 7 || KEEP.listenT > 90) && !karSrc && !TALK.on && !CUT.on) { CAP.blessed = true; CAP.blessing = true; talkLoad(); talkSay('cap_bless').then(() => { talkEl.classList.remove('on'); CAP.blessing = false; }); } } } };
 const C2 = () => KEEP.g.position;
 /* the shots, in step with the scene's clock */
 const keepCamera = () => { if (!KEEP.scene || !KEEP.ready || KEEP.ev.film === undefined) return; const C = KEEP.g.position, Y = ROOF_Y, E = KEEP.ev; camera.up.set(0, 1, 0);
