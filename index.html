@@ -2204,7 +2204,7 @@ const nearThing = () => { if (KEEP.scene) return null; /* no prompts over the re
     if (dB < 2.5 && (dC >= 1.9 || dB < dC)) return { kind: 'barman', label: 'Talk to the barman 話す', at: headTop(BARK.g, BARK.head) }; }
   if (aloft() && CAP.ready && Math.hypot(P.x - CAP.g.position.x, P.z - CAP.g.position.z) < 1.9) return { kind: 'captain', label: CAP.atPiano ? 'Talk to the Captain 船長と話す' : 'Sit with the Captain 船長の隣に座る', at: headTop(CAP.g, CAP.head) };
   if (!aloft() && PYRO.ready && Math.hypot(P.x - PYRO.g.position.x, P.z - PYRO.g.position.z) < 2.1) return { kind: 'pyro', label: 'Talk to Pyromonk 話す', at: headTop(PYRO.g, PYRO.head) };
-  if (aloft()) { const d = liftDoorPt(true); return Math.hypot(P.x - d.x, P.z - d.z) < 1.5 ? { kind: 'lift', dir: -1, label: 'Down to the street 地上へ', at: tmpA.set(d.x, ROOF_Y + 2.2, d.z) } : null; }
+  if (aloft()) { if (CAP.blessing) return null; const d = liftDoorPt(true); return Math.hypot(P.x - d.x, P.z - d.z) < 1.5 ? { kind: 'lift', dir: -1, label: 'Down to the street 地上へ', at: tmpA.set(d.x, ROOF_Y + 2.2, d.z) } : null; }
   { const d = liftDoorPt(false); if (Math.hypot(P.x - d.x, P.z - d.z) < 1.6) return bncBlocks() ? { kind: 'bouncer', label: 'Up to Arashi 嵐へ', at: tmpA.set(d.x, 2.4, d.z) } : { kind: 'lift', dir: 1, label: 'Up to Arashi 嵐へ', at: tmpA.set(d.x, 2.4, d.z) }; }
   if (DECK.ready && inShop(P) && Math.hypot(P.x - DECK.C.x, P.z - DECK.C.z) < 1.35 && P.z > DECK.C.z) return { kind: 'deck', label: 'Look at the record 見る', at: DECK.C };
   for (let i = 0; i < PLAQUES.length; i++) { const q = PLAQUES[i]; if (Math.hypot(P.x - q.x, P.z - q.z) < 2.2) return { kind: 'plaque', i, label: 'Read plaque 読む', at: q }; }
@@ -3647,8 +3647,8 @@ const updateKeep = dt => { if (!KEEP.ready || !KEEP.on) return; const up = aloft
   if (KEEP.done && aloft()) { const d = Math.hypot(player.position.x - C2().x, player.position.z - C2().z); KEEP.wowT = (KEEP.wowT || 0) + dt;
     if (d < 4.5 && KEEP.wowT > 28 && (KEEP.wowN || 0) < 2) { KEEP.wowT = 0; KEEP.wowN = (KEEP.wowN || 0) + 1; karenThink(KEEP.wowN === 1 ? 'keepwow2' : 'keepwow3', { pri: 2, wait: 6 }); }
     if (d < 5) KEEP.near = true; if (KEEP.near && d > 8 && !KEEP.bye) { KEEP.bye = true; KEEP.byeT = 0; karenThink('keepbye', { pri: 2, wait: 8 }); }
-    /* as she leaves, once her goodbye is said, the Captain calls the Pyromonk clues after her (moved here from the handover, Paul 22 Dec) */
-    if (KEEP.bye && !CAP.blessed) { KEEP.byeT += dt; if (KEEP.byeT > 1.2 && !karSrc && !karQ.some(q => q.moment === 'keepbye') && !TALK.on && !CUT.on) { CAP.blessed = true; talkLoad(); talkSay('cap_bless').then(() => talkEl.classList.remove('on')); } } } };
+    if (!CAP.blessed && CAP.gave) { const L = liftDoorPt(true), dl = Math.hypot(player.position.x - L.x, player.position.z - L.z); /* as she heads for the lift, the Captain calls the Pyromonk clues after her (Paul, 22 Dec); the lift waits for him to finish */
+      if (dl < 7 && !karSrc && !TALK.on && !CUT.on) { CAP.blessed = true; CAP.blessing = true; talkLoad(); talkSay('cap_bless').then(() => { talkEl.classList.remove('on'); CAP.blessing = false; }); } } } };
 const C2 = () => KEEP.g.position;
 /* the shots, in step with the scene's clock */
 const keepCamera = () => { if (!KEEP.scene || !KEEP.ready || KEEP.ev.film === undefined) return; const C = KEEP.g.position, Y = ROOF_Y, E = KEEP.ev; camera.up.set(0, 1, 0);
