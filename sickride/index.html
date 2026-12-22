@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>SICK RIDE with Karen Dio</title>
+<title>SICK RIDE</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -84,7 +84,7 @@
 </head>
 <body>
 <div id="cab">
-  <div id="marquee">SICK RIDE <span>// with Karen Dio</span></div>
+  <div id="marquee">SICK RIDE</div>
   <div id="screenwrap"><canvas id="c" width="640" height="448"></canvas></div>
   <div id="pad">
     <div class="cluster">
@@ -521,7 +521,7 @@ function drawFinale() {
     MAIN.fillStyle = band;
     MAIN.fillRect(0, SH * 0.60, SW, SH * 0.40);
     MAIN.setTransform(SCALE, 0, 0, SCALE, 0, 0);
-    var w1 = 'KAREN DIO WINS';
+    var w1 = 'PLAYER 1 WINS';
     textOut(w1, Math.round(W / 2 - textW(w1, 3) / 2), 172, '#ffd23f', '#5a2a08', 3);
     MAIN.setTransform(1, 0, 0, 1, 0, 0);
   }
@@ -1681,7 +1681,7 @@ function drawSign(kind, bx, by, bw) {
     ctx.fillStyle = PAL.cream; ctx.fillRect(rx, ry, w, 26);
     ctx.fillStyle = '#b9ac96'; ctx.fillRect(rx, ry + 24, w, 2);
     ctx.fillStyle = '#8f8474'; ctx.fillRect(rx, ry, w, 2);
-    text('KAREN DIO', rx + 7, ry + 6, PAL.neonR, 2);
+    text('PLAYER 1', rx + 7, ry + 6, PAL.neonR, 2);
   } else if (kind === 'kana') {
     var kx = bx + 12, ky = by + 14;
     ctx.fillStyle = '#7a1f1a'; ctx.fillRect(kx, ky, 18, 62);
@@ -1944,6 +1944,7 @@ function drawBackground() {
 // GAME STATE
 // ---------------------------------------------------------------------------
 var state = 'title';       // title | play | clear | over
+window.__srState = function () { return state; }; // the Propulsion Lab reads this to know when the level is cleared
 var now = 0, freeze = 0, flashScreen = 0;
 var score = 0, best = 0, stage = 3, timeLeft = 90;
 var stageW = 1400, bossGate = 1300;
@@ -3009,8 +3010,7 @@ function drawTitle() {
     baseY = 192;
   }
 
-  var t2 = 'WITH KAREN DIO';
-  text(t2, Math.round(SW / 2 - textW(t2, 2) / 2), baseY + 6, '#9a90d8', 2);
+  /* the 'WITH KAREN DIO' line is gone: in PROPULSION LAB the cabinet is just SICK RIDE (Paul, 21 Dec) */
 
   if ((Math.floor(now * 2) & 1) === 0) {
     var ps = 'PRESS START';

@@ -147,7 +147,7 @@ export function buildRoof(scene, opt = {}) {
       for (let i = 0; i < SP.count; i++) SU.setXY(i, SP.getX(i) / .46 + .5, SP.getZ(i) / .46 + .5); const seat = new THREE.Mesh(sg, stoolM); seat.rotation.y = Math.random() * Math.PI * 2; seat.position.y = .74; s.add(seat);
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(.028, .028, .76, 24), chrome); pole.position.y = .39; s.add(pole); const foot = new THREE.Mesh(new THREE.TorusGeometry(.16, .012, 12, 48), chrome); foot.rotation.x = Math.PI / 2; foot.position.y = .3; s.add(foot);
       const base = new THREE.Mesh(new THREE.CylinderGeometry(.2, .22, .03, 48), chrome); base.position.y = .015; s.add(base); return s; };
-    const path = rtShape(BW + 1.05, BD + 1.05, 2.0); const pts = path.getSpacedPoints(16); pts.forEach((p, i) => { if (i === 16) return; if (Math.abs(p.x) < .7 && -p.y < 0) return; const s = stool(); s.position.set(p.x, 0, -p.y); g.add(s); (R.stools = R.stools || []).push({ x: BX + p.x, z: BZ - p.y, s }); });
+    const path = rtShape(BW + 1.05, BD + 1.05, 2.0); const pts = path.getSpacedPoints(16); pts.forEach((p, i) => { if (i === 16) return; if (Math.abs(p.x) < .7 && -p.y < 0) return; const s = stool(); s.position.set(p.x, 0, -p.y); g.add(s); (R.stools = R.stools || []).push({ x: BX + p.x, z: BZ - p.y, s }); R.solids.push({ x0: BX + p.x - .24, x1: BX + p.x + .24, z0: BZ - p.y - .24, z1: BZ - p.y + .24 }); }); /* solid: she walks round them, not through (Paul, 21 Dec) */
     solid(BX, BZ, BW + .5, BD + .5); }
 
   // ---------- canopy: glass on curved steel ribs, neon along the ribs ----------
@@ -168,7 +168,7 @@ export function buildRoof(scene, opt = {}) {
   const place = (kind, x, z, ry, size, sw, sd) => { R.furn.push({ kind, x, z, ry, size }); const c = Math.abs(Math.cos(ry)) > .5; solid(x, z, c ? sw : sd, c ? sd : sw); };
   const candleAt = (x, z, y) => { const candle = add(new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .08, 16), neon(0xffc070, 2))); candle.material = candle.material.clone(); candle.position.set(x, FY + y + .04, z); R.tick.push(t => { candle.material.color.setRGB(2 + Math.sin(t * 9 + x) * .3, 1.4 + Math.sin(t * 23 + z) * .2, .8); }); };
   const table = (x, z) => { place('table', x, z, 0, null, 1.0, 1.0); candleAt(x, z, .4); };
-  place('sofa', 14.8, -33.0, 0, null, 2.2, .95); place('sofa', 16.2, -31.0, -Math.PI / 2, 2.0, 2.0, .9); table(14.6, -31.5);
+  place('sofa', 14.8, -33.0, 0, null, 2.2, .95); table(14.2, -31.7); /* the side sofa made way for the piano */
   place('sofa', -3.4, -33.0, 0, 2.0, 2.0, .9); place('sofa', -1.1, -33.0, 0, 2.0, 2.0, .9); table(-2.3, -31.7);
   place('cabana', 14.0, -23.1, Math.PI * .9, null, 1.3, 1.1); place('cabana', 15.7, -22.5, Math.PI * 1.15, null, 1.3, 1.1); table(14.9, -24.1);
   place('arm', 8.4, -32.3, .25, null, .95, 1.05); place('arm', 10.6, -32.4, -.25, null, .95, 1.05); table(9.5, -31.3);
@@ -190,11 +190,21 @@ export function buildRoof(scene, opt = {}) {
     for (const [ox, I] of [[-.22, 55], [.22, 55]]) { const sp = new THREE.SpotLight(0xffb04a, I, 7, .38, .75, 1.6); const px = fx + Math.cos(st.ry) * ox, pz = fz - Math.sin(st.ry) * ox;
       sp.position.set(px, FY + .62, pz); sp.target.position.set(st.x + Math.cos(st.ry) * ox * .5, FY + 2.6, st.z - Math.sin(st.ry) * ox * .5); R.g.add(sp); R.g.add(sp.target); R.lights.push(sp); } }
   /* three potted plants for the sparser patches (Meshy T2.5 + N1 from Nano 3 stills): a white bird of paradise against the right-hand rail, a monstera in the open marble past the armchairs, a red Japanese maple between the bushes on the left */
-  R.plants = { strelitzia: { x: 16.05, z: -29.6, h: 2.1, ry: -1.9 }, /* moved down the rail to make room for Raijin */ monstera: { x: 12.6, z: -29.4, h: 1.6, ry: .6 }, maple: { x: -4.1, z: -28.7, h: 1.5, ry: 1.2 } };
+  R.plants = { strelitzia: { x: 5.2, z: -32.9, h: 2.1, ry: -1.9 }, /* moved to the velvet wall: Raijin and the piano have the east rail */ monstera: { x: 12.6, z: -29.4, h: 1.6, ry: .6 }, maple: { x: -4.1, z: -28.7, h: 1.5, ry: 1.2 } };
   for (const p of Object.values(R.plants)) solid(p.x, p.z, .75, .75);
   R.loadPlant = (name, gltf) => { const p = R.plants[name]; if (!p || p.m) return; const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = p.h / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3());
     m.scale.setScalar(k); m.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k); m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.material) { o.material.side = THREE.DoubleSide; o.material.alphaTest = .4; } } });
     const g = add(new THREE.Group()); g.add(m); g.position.set(p.x, FY, p.z); g.rotation.y = p.ry; p.m = g; };
+  /* Paul's white grand piano (Meshy), against the east balustrade beside Pyromonk, keyboard facing north towards him, with a white bench: Keekeeoke will play it */
+  R.piano = { x: 15.45, z: -30.55, ry: 0, len: 1.85 }; solid(R.piano.x, R.piano.z, 1.4, 1.95);
+  { const bm = new THREE.MeshPhysicalMaterial({ color: 0xf4f2ee, roughness: .25, clearcoat: .9, clearcoatRoughness: .08 }), cush = new THREE.MeshStandardMaterial({ color: 0x1a1a1e, roughness: .8 });
+    const bench = add(new THREE.Group()); bench.position.set(R.piano.x, FY, R.piano.z + 1.4); const top = new THREE.Mesh(new RoundedBoxGeometry(.8, .07, .36, 2, .02), bm); top.position.y = .48; bench.add(top);
+    const pad = new THREE.Mesh(new RoundedBoxGeometry(.76, .05, .32, 2, .02), cush); pad.position.y = .535; bench.add(pad);
+    for (const [lx, lz] of [[-.34, -.14], [.34, -.14], [-.34, .14], [.34, .14]]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(.022, .016, .46, 10), bm); leg.position.set(lx, .23, lz); bench.add(leg); }
+    bench.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); R.pianoBench = bench; solid(R.piano.x, R.piano.z + 1.4, .85, .4); }
+  R.loadPiano = gltf => { if (R.piano.m) return; const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), k = R.piano.len / sz.z, ctr = bb.getCenter(new THREE.Vector3());
+    m.scale.setScalar(k); m.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k); m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.material) o.material.envMapIntensity = 1.1; } });
+    const g = add(new THREE.Group()); g.add(m); g.position.set(R.piano.x, FY, R.piano.z); g.rotation.y = R.piano.ry; R.piano.m = g; };
   R.loadStatue = (name, gltf) => { const st = R.statues[name]; if (!st || st.m) return; const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = 2.9 / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3());
     m.scale.setScalar(k); m.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k);
     m.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const t = o.material && o.material.map; o.material = new THREE.MeshStandardMaterial({ map: t, color: 0xffe2a0, metalness: .95, roughness: .28, envMapIntensity: 1.4 }); }); /* solid polished gold */
