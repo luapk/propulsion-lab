@@ -278,7 +278,8 @@ The crew's shaman (`PYRO`, `pyromonk-model.txt`). He stands at the roof's front 
 
 ## Paul's notes of 21–22 Dec, late (17 items, plus the barman, three films, the piano and the loader)
 - **Start screen**: pink pulsing radial gradients behind the card, as in the shooter intro; the right-hand text rows are gone. The bar follows real bytes: each file the start screen waits for adds its Content-Length when its download begins (`grab()`), and the bar never goes backwards. The status text is screen-reader only, and shows again on a load failure.
-- **Films** (all `cutPlay`, street and shop music duck to 15% under any film):
+- **Films** (all `cutPlay`, street and shop music duck to 15% under any film). Paul's clips are graded to match the game: richer, deeper colour and sharper, with shadow detail kept. The ffmpeg filter is in `tools/film_grade.txt`; grade any new clip from its original with it.
+  - `video/priest_meet.mp4`: the first time Karen comes within 4 m of the singer, once a session (`priestMeetTick`).
   - `video/str_meet.mp4`: the first time Karen comes within 4.5 m of the Stranger (`strMeetTick`), once a session; her Captain Crack Sparrow line (strfirst) plays over it.
   - `video/bnc_meet.mp4`: the first time she walks up to the robot guard (within 4.2 m, or at the door), once a session (`BNC.met`).
   - `video/biz_shades.mp4`: Paul's They Live reveal. "Look at him through Sammy's shades" plays it, then the salaryman's apology in the bar, then the translator pops up. It only plays if the file is there (HEAD check), else the in-world version runs.
