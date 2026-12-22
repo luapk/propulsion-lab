@@ -2170,6 +2170,7 @@ const loadDeck = () => Promise.all(['deck-model.txt', 'arm-model.txt'].map(f => 
   const dv = T.clone().sub(P), L = dv.length(), mx = 1.42, mz = .26, sA = L / Math.hypot(mx, mz), phi = Math.atan2(mz, mx) - Math.atan2(dv.y, dv.x);
   const piv = new THREE.Group(), a = am.scene; a.position.set(.52, .327, 0); a.traverse(o => { if (o.isMesh) o.castShadow = true; }); piv.add(a);
   piv.scale.setScalar(sA); piv.rotation.y = phi; piv.position.set(P.x, C.y + .009 - .278 * sA, P.y); DECK.g.add(piv);
+  { const d = Cc.clone().sub(P), side = Math.sign(d.x * (T.y - P.y) - d.y * (T.x - P.x)) || 1; DECK.arm = { piv, P, C: Cc, L, base: Math.atan2(mz, mx), side, cur: phi }; } /* the arm tracks in across the record as the track plays (Paul, 22 Dec) */
   DECK.g.updateMatrixWorld(true); rec.getWorldPosition(DECK.C); DECK.box = new THREE.Box3().setFromObject(d); DECK.mid = DECK.box.getCenter(new THREE.Vector3()); DECK.ready = true;
 }).catch(e => console.error('deck', e));
 // the stickered skate bench outside, its back against the shop window
@@ -2218,6 +2219,7 @@ const nearThing = () => { if (KEEP.scene) return null; /* no prompts over the re
   if (ARC.ready && Math.hypot(P.x - ARC.front.x, P.z - ARC.front.z) < 1.0) return { kind: 'arcade', label: 'Play SICK RIDE 遊ぶ', at: tmpA.set(ARC.g.position.x - .3, 1.6, ARC.g.position.z) };
   return null; };
 const tmpA = new THREE.Vector3();
+['reccap', 'rectag'].forEach(id => { const e = document.getElementById(id); if (e) document.body.appendChild(e); }); /* out of #hud, which the close-up fades to nothing: the card and its caption are the close-up's own UI (Paul, 22 Dec: 'we've lost the track UI') */
 const setRec = on => { $('recfade').classList.add('on'); setTimeout(() => { REC.on = on; REC.t = 0; REC.st = performance.now(); if (!on) recRestoreFov(); document.body.classList.toggle('rec-on', on); $('reccap').classList.toggle('on', on); if (on) { NOW.sel = NOW.cur; recCard(); } else nowRest(); $('rectag').classList.toggle('on', on); if (on) karenThink('rec' + NOWPLAY[NOW.cur].n, { pri: 2, delay: .7, once: 'session' }); /* her line for the record as voice over the close-up, not on the card */ /* the same record card as the crate at the back (Paul, 22 Dec) */ keys.clear(); state.speed = 0; $('recfade').classList.remove('on'); }, 260); };
 /* the arcade: the camera walks into the cabinet until its screen nearly fills the view, then the game runs on that screen, the cabinet's bezel and the shop still round it (Paul, 21 Dec: continuity, full screen).
    Karen's kicks are locked until she clears the level: the game reports its state (window.__srState), and after the boss film and the clear screen she's put back in the shop, kicks restored */
@@ -3071,7 +3073,7 @@ const ROBOT_KICK = 2.0, ROBOT_FILM_KICK = 9.284, ROBOT_STOP = 18;
 /* after his dance he stops, the song fades out for good, and he thanks Karen in his French robot voice, handing over the yen (Paul, 22 Dec) */
 const ROBOT_THANKS = ["Hey, thanks a lot, lady! You unfroze the best dancer on the whole plaza. Here. A hundred yen. Go spend it on a haircut or somethin'.",
   'いやあ、ありがとな、姉ちゃん！広場一のダンサーを解凍してくれたぜ。ほら、百円。散髪にでも使いな。'];
-const robotThank = () => { ROBOT.stopped = true; ROBOT.songOff = true; robotPlay('Hip_Hop_Dance', .6); const a = ROBOT.acts.Hip_Hop_Dance; if (a) a.setEffectiveTimeScale(0); /* he settles on the routine's first, upright frame */
+const robotThank = () => { ROBOT.stopped = true; ROBOT.songOff = true; robotPlay(ROBOT.acts.Idle ? 'Idle' : 'Hip_Hop_Dance', .6); if (!ROBOT.acts.Idle) { const a = ROBOT.acts.Hip_Hop_Dance; if (a) a.setEffectiveTimeScale(0); } /* he settles into an idle once he's free (Meshy Idle on his own rig, 22 Dec) */
   const b = ROBOT.thx; let dur = 6.5;
   if (b && ac && !muted) { const pn = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 2, rolloffFactor: 1.1, maxDistance: 40, positionX: ROBOT_AT.x, positionY: 1.6, positionZ: ROBOT_AT.z });
     const g = ac.createGain(); g.gain.value = 1.2; g.connect(pn).connect(ac.destination); const s = ac.createBufferSource(); s.buffer = b; s.connect(g); s.start(ac.currentTime + .7); dur = b.duration; }
@@ -3116,6 +3118,11 @@ const updateRobot = dt => { if (!ROBOT.ready) return; ROBOT.time.value += dt; co
       if (!ROBOT.stopped) { ROBOT.stepT += dt; const st = ROBOT_SEQ[ROBOT.step % ROBOT_SEQ.length]; if (ROBOT.stepT >= st[1]) { ROBOT.stepT -= st[1]; ROBOT.step++; robotPlay(ROBOT_SEQ[ROBOT.step % ROBOT_SEQ.length][0]); } }
       if (!ROBOT.said && t > 8) { ROBOT.said = true; karenThink('bboyfree', { pri: 2, wait: 10 }); }
       if (!ROBOT.stopped && t > ROBOT_STOP) robotThank(); } }
+  if (ROBOT.freed && ROBOT.stopped && ROBOT.acts.Idle) { /* dance near him and he joins in, working through his routine; stop and he goes back to his idle (Paul, 22 Dec) */
+    const jam = state.mode === 'move' && !!state.move && !!state.move.dance && d < 6.5 && !aloft();
+    if (jam) { if (!ROBOT.jam) { ROBOT.jam = true; ROBOT.jamStep = (ROBOT.jamStep || 0) + 1; ROBOT.jamT = 0; robotPlay(ROBOT_SEQ[ROBOT.jamStep % ROBOT_SEQ.length][0], .35); }
+      ROBOT.jamT += dt; const st = ROBOT_SEQ[ROBOT.jamStep % ROBOT_SEQ.length]; if (ROBOT.jamT >= st[1]) { ROBOT.jamT = 0; ROBOT.jamStep++; robotPlay(ROBOT_SEQ[ROBOT.jamStep % ROBOT_SEQ.length][0]); } }
+    else if (ROBOT.jam) { ROBOT.jam = false; robotPlay('Idle', .5); } }
   if (ROBOT.freed) { ROBOT.mixer.update(dt); robotFloor(dt); } if (ROBOT.lt && ROBOT.lt.visible) { ROBOT.lt.intensity = Math.max(0, ROBOT.lt.intensity - dt * 90); if (!ROBOT.lt.intensity) ROBOT.lt.visible = false; }
   for (let i = ROBOT.shards.length - 1; i >= 0; i--) { const s = ROBOT.shards[i], v = s.userData.v; v.y -= 9 * dt; s.position.addScaledVector(v, dt); s.rotation.x += dt * 7; s.rotation.y += dt * 5;
     if (s.position.y < .03) { s.position.y = .03; v.multiplyScalar(.3); v.y = Math.abs(v.y) * .3; } s.material.opacity -= dt * .55; if (s.material.opacity <= 0) { s.removeFromParent(); ROBOT.shards.splice(i, 1); } }
@@ -4557,6 +4564,11 @@ const shopMusic = new Audio('audio/music_faces.mp3'); shopMusic.loop = true; sho
 /* each NOW PLAYING record has its own vinyl and label on the deck: Faces white, Meaning light blue with its pastel cover as the label (Paul, 22 Dec) */
 const deckSkin = i => { if (!DECK.top) return; if (!DECK.skins[i]) { const al = NOWPLAY[i]; DECK.skins[i] = { top: recordTexture({ c0: '#d3e6fa', c1: '#b5d0ef', gr: '70,110,160' }), lab: labelTexture(al.img, al[1], al[0]), body: 0xb5d0ef }; }
   const k = DECK.skins[i]; DECK.top.material.map = k.top; DECK.top.material.needsUpdate = true; DECK.lab.material.map = k.lab; DECK.lab.material.needsUpdate = true; DECK.body.material.color.setHex(k.body); };
+/* the needle's radius follows the track: lead-in near the rim, run-out by the label; a new record puts it back at the start. The arm keeps its length and swings about its pivot to that radius */
+const deckArmTick = dt => { const A = DECK.arm; if (!A) return; const D = shopMusic.duration, p = isFinite(D) && D > 0 ? THREE.MathUtils.clamp(shopMusic.currentTime / D, 0, 1) : 0, r = .54 - p * (.54 - .23);
+  const d = A.C.clone().sub(A.P), dl = d.length(), a = (A.L * A.L - r * r + dl * dl) / (2 * dl), h = Math.sqrt(Math.max(0, A.L * A.L - a * a)); d.divideScalar(dl);
+  const X = A.P.x + a * d.x - A.side * h * d.y, Y = A.P.y + a * d.y + A.side * h * d.x, tgt = A.base - Math.atan2(Y - A.P.y, X - A.P.x);
+  let dv = tgt - A.cur; dv = Math.atan2(Math.sin(dv), Math.cos(dv)); A.cur += dv * Math.min(1, dt * (Math.abs(dv) > .05 ? 3 : 8)); A.piv.rotation.y = A.cur; };
 const nowPick = i => { const al = NOWPLAY[i]; if (!al || !al.mus) return; NOW.cur = i; deckSkin(i); const was = !shopMusic.paused; shopMusic.src = al.mus; shopMusic._started = true; shopMusic.currentTime = 0; playSfx('ui_open', camera.position, .6, .6); if (was) shopMusic.play().catch(() => {}); }; /* Meaning was mastered to Faces' loudness, so one shop gain serves both */
 /* wireframe world (Paul, 22 Dec): the plaza track cuts out and a dark drone takes over, with a hologram crackle on each switch */
 const wireMusic = new Audio('audio/music_wire_drone.mp3'); wireMusic.loop = true; wireMusic.preload = 'none'; let wireMix = 0, wireWas = false, wireSwB = null;
@@ -5429,6 +5441,7 @@ function update(dt) {
   if (shake > 0) { shake -= dt; camera.position.x += rnd(-1, 1) * shake * .4; camera.position.y += rnd(-1, 1) * shake * .4; }
   camera.lookAt(focus); recCamera(); plqUpdate(dt); vendCamera(dt); phoneCamera(dt); vendUpdate(dt); toyUpdate(dt); liftCamera(dt); talkCamera(dt); sunCamera(dt); arcCamera(dt); keepCamera(); openCamera(dt); if (window.__camOverride) { const o = window.__camOverride; camera.position.set(o[0], o[1], o[2]); camera.up.set(0, o[6] ? 0 : 1, o[6] ? -1 : 0); camera.lookAt(o[3], o[4], o[5]); }
   if (DECK.rec) DECK.rec.rotation.y -= dt * 3.49; // 33⅓ rpm
+  deckArmTick(dt);
   sun.position.set(player.position.x + sunOff.x, player.position.y + sunOff.y, player.position.z + sunOff.z); sun.target.position.copy(player.position);
   if (sunDisc.visible) sunDisc.position.copy(camera.position).addScaledVector(sunOff.clone().normalize(), 180);
   updateBars();
