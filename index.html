@@ -4742,13 +4742,14 @@ const kickHead = (m, fwdV) => {
   if (!head.awake) { if (!(WIRE.on && CATEYE.on) || !head.g.visible) return false; /* asleep: only the Cat's Eye shows it, and only then can it be hit */
     tmp.subVectors(head.g.position, player.position); const dy = tmp.y; tmp.y = 0; if (tmp.length() > m.reach + head.r + .3 || dy > 2.6 || tmp.normalize().dot(fwdV) < .2) return false;
     head.awake = true; head.wakeT = 1.6; head.flash = 1; shake = .9; spark(head.g.position.clone()); playSfx(pickOne(['headhit_1', 'headhit_2', 'headhit_3', 'headhit_4']), head.g.position, .6, 1.4); playSfx('scan', head.g.position, .55, 1.2);
-    CATEYE.on = false; povFlash(); head.g.visible = true; headShadow.visible = true; setTimeout(() => karenThink('headreal', { pri: 2, delay: .2 }), 1400); return true; }
+    CATEYE.on = false; povFlash(); head.g.visible = true; headShadow.visible = true; setTimeout(() => karenThink('headreal', { pri: 2, delay: .2 }), 1400);
+    /* the first riddle waits for her "now everyone can see it" line, then the skull asks it by itself (Paul, 22 Dec) */ head.riddleAfter = performance.now() + 6000; setTimeout(() => { if (head.qs === 'idle' && !head.gone && !karSrc) askRiddle(); else setTimeout(() => { if (head.qs === 'idle' && !head.gone) askRiddle(); }, 2500); }, 6000); return true; }
   tmp.subVectors(head.g.position, player.position); const dy = head.g.position.y - head.half; tmp.y = 0;
   const d = tmp.length(); if (d > m.reach + head.r * .9 || dy > 1.95 || tmp.normalize().dot(fwdV) < .3) return false;
   head.vel.addScaledVector(tmp, m.power * .55).add(new THREE.Vector3(0, m.power * .25, 0));
   head.spinV += (Math.random() < .5 ? -1 : 1) * m.power * .9; head.tiltV += m.power * .35; head.flash = 1;
   spark(head.g.position.clone().addScaledVector(tmp, -head.r)); playSfx(pickOne(['headhit_1', 'headhit_2', 'headhit_3', 'headhit_4']), head.g.position, rnd(.72, .9), 1.3);
-  if (head.qs === 'idle') askRiddle(); return true;
+  if (head.qs === 'idle' && performance.now() > (head.riddleAfter || 0)) askRiddle(); return true;
 };
 const HEAD_WIRE = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, .35, 1.1), wireframe: true, toneMapped: false });
 function updateHead(dt, t) {
