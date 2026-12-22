@@ -345,5 +345,5 @@ The crew's shaman (`PYRO`, `pyromonk-model.txt`). He stands at the roof's front 
 
 ## Voices still to record (ElevenLabs connector can't start recordings since ~16:35, 22 Dec)
 - Recorded by Paul on the ElevenLabs site and sliced in at 19:31: Karen's 12 new lines (Jackie voice), Sammy's cat tip and three send-offs (Nathaniel), the dancer's thanks (ELon th Robot, HDPSMesFDOrNjz2vGZQO).
-- Still to record: talk_pyr_give (Taro, Japanese): アッティカスの友は、私の友。これを持っていけ。嵐のマッチだ。風にも、雨にも、消えない。今夜、火を待っている太陽がある。表紙の裏を、読め。
+- talk_pyr_give recorded by Paul (Taro), 19:34.
 - Still to fix: the doubled "Encore later" in kar_keepbye_1 (needs a transcript to find the repeat).
