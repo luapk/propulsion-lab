@@ -7,6 +7,8 @@ export const FY = 26;                       // deck level: the south building is
 export const LIFT = { x: -6.5, z: -22.2, r: 1.45 };   // shaft centre: in the alley between the two south buildings, right behind the Head
 export const DECK = { x0: -4.7, x1: 16.7, z0: -33.5, z1: -21.25 };   // 4 m deeper at the back: room for punters behind the bar
 export const POOL = { x0: 4.0, x1: 12.6, z0: -21.0, z1: -17.3 };   // starts at the line of black canopy legs, not inside it
+/* depths (Paul, 22 Dec: she swims): a waist-deep shallow strip along the back, then a 3 m glass trench along the plaza side, hanging under the deck */
+POOL.zs = -19.4; POOL.shallow = 1.05; POOL.deep = 3.0;
 /* vent steam, shared with the plaza: a tall billboard turned to the camera about its upright axis, the wisps drawn by domain-warped noise (Paul, 21 Dec: the sprite puffs were fake and washed the screen out) */
 export const STEAM_GEO = new THREE.PlaneGeometry(1.6, 3.4, 1, 1).translate(0, 1.7, 0);
 export const STEAM_VS = `varying vec2 vUv; varying vec3 vW; #include <fog_pars_vertex>
@@ -71,33 +73,48 @@ export function buildRoof(scene, opt = {}) {
 
   // ---------- the infinity pool, cantilevered out over the plaza ----------
   const PX0 = POOL.x0, PX1 = POOL.x1, PZ0 = POOL.z0, PZ1 = POOL.z1;
-  { const shell = add(new THREE.Mesh(new THREE.BoxGeometry(PX1 - PX0 + 1.0, .32, PZ1 - DECK.z1 + .15), dark)); shell.position.set((PX0 + PX1) / 2, FY - 1.12, (DECK.z1 + PZ1) / 2 + .02); /* a thin carbon floor under the basin: the whole front above it is glass */
-    const strip = add(new THREE.Mesh(new THREE.BoxGeometry(PX1 - PX0 + 1.0, .04, .04), neon(0xff4fa2, 2))); strip.position.set((PX0 + PX1) / 2, FY - 1.29, PZ1 + .1);
-    /* water: a deep teal sheet with moving caustics and a bright rim */
-    const U = { t: { value: 0 } }; R.waterU = U;
-    const water = add(new THREE.Mesh(new THREE.PlaneGeometry(PX1 - PX0, PZ1 - PZ0, 1, 1), new THREE.ShaderMaterial({ uniforms: U, transparent: true,
-      vertexShader: 'varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
-      fragmentShader: `uniform float t; varying vec2 vUv; varying vec3 vW;
-        float c(vec2 p){ float v = 0.; for (int i = 0; i < 3; i++){ p = vec2(p.x + sin(p.y*1.7 + t*.7)*.6, p.y + cos(p.x*1.3 - t*.6)*.6); v += abs(sin(p.x*2.3) * sin(p.y*2.1)); } return v / 3.; }
-        void main(){ vec2 p = vW.xz * 1.6; float k = pow(c(p), 3.) * 1.4; float edge = smoothstep(.0, .04, vUv.x) * smoothstep(.0, .04, 1.-vUv.x) * smoothstep(.0, .05, vUv.y) * smoothstep(.0, .05, 1.-vUv.y);
-          vec3 deep = vec3(.0, .16, .22), lit = vec3(.25, .95, 1.1); vec3 col = mix(deep, lit, .25 + k*.5) + vec3(.6, 1.2, 1.3) * (1. - edge) * .9;
-          gl_FragColor = vec4(col, .58 + .32 * (1. - edge) + k * .12); } /* clearer in the middle so the gold logo on the pool floor shows through */` })));
-    water.rotation.x = -Math.PI / 2; water.position.set((PX0 + PX1) / 2, FY - .07, (PZ0 + PZ1) / 2);
-    /* the basin under the water */ const basin = add(new THREE.Mesh(new THREE.BoxGeometry(PX1 - PX0, .02, PZ1 - PZ0), new THREE.MeshStandardMaterial({ color: 0x0c3a48, roughness: .4, emissive: 0x05303c }))); basin.position.set((PX0 + PX1) / 2, FY - .95, (PZ0 + PZ1) / 2);
-    for (const [w, d, x, z] of [[PX1 - PX0, .1, (PX0 + PX1) / 2, PZ0 - .05], [.1, PZ1 - PZ0, PX0 - .05, (PZ0 + PZ1) / 2], [.1, PZ1 - PZ0, PX1 + .05, (PZ0 + PZ1) / 2]]) { const wl = add(new THREE.Mesh(new THREE.BoxGeometry(w, .95, d), new THREE.MeshStandardMaterial({ color: 0x1a6a80, roughness: .3, emissive: 0x0a3a48 }))); wl.position.set(x, FY - .5, z); }
-    /* the glass wall at the plaza end and its glowing lip */
-    const gw = add(new THREE.Mesh(new THREE.BoxGeometry(PX1 - PX0 + .3, 1.02, .06), new THREE.MeshPhysicalMaterial({ color: 0xe6fbff, transparent: true, opacity: .1, roughness: .02, metalness: 0, envMapIntensity: 1.3, clearcoat: 1, depthWrite: false })));
-    gw.position.set((PX0 + PX1) / 2, FY - .45, PZ1 + .05); /* clear glass: you see the water and the plaza through it */
-    /* the water body behind the glass: lighter under the surface, deep teal at the floor, light rippling through it */
-    const wv = add(new THREE.Mesh(new THREE.PlaneGeometry(PX1 - PX0, .88), new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-      vertexShader: 'varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
-      fragmentShader: 'uniform float t; varying vec2 vUv; varying vec3 vW; void main(){ float ray = pow(abs(sin(vW.x*1.7 + t*.5 + sin(vW.x*.6 - t*.3)*2.)), 6.) * vUv.y; vec3 col = mix(vec3(.0,.13,.19), vec3(.18,.75,.9), pow(vUv.y, 1.6)) + vec3(.3,.8,.9)*ray*.35; gl_FragColor = vec4(col, .38 + .3*vUv.y); }' })));
-    wv.position.set((PX0 + PX1) / 2, FY - .51, PZ1 - .02);
+  { const ZS = POOL.zs, SH = POOL.shallow, DP = POOL.deep, U = { t: { value: 0 } }; R.waterU = U;
+    /* tiles that catch the light coming through the water: a caustic net drawn in world space, brightest near the surface */
+    const tileMat = (base, emis) => { const m = new THREE.MeshStandardMaterial({ color: base, roughness: .22, metalness: 0, emissive: emis, envMapIntensity: .9 });
+      m.onBeforeCompile = sh => { sh.uniforms.uT = U.t; sh.vertexShader = 'varying vec3 vWp;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+        sh.fragmentShader = 'uniform float uT; varying vec3 vWp;\nfloat cst(vec2 p, float t){ float v = 0.; for (int i = 0; i < 3; i++){ p = vec2(p.x + sin(p.y*1.7 + t*.8)*.55, p.y + cos(p.x*1.4 - t*.7)*.55); v += abs(sin(p.x*2.6) * sin(p.y*2.4)); } return v / 3.; }\n'
+          + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+            { vec2 q = (abs(vWp.y - ${(FY - .5).toFixed(2)}) < 4. ? vWp.xz + vec2(vWp.y * .35) : vWp.xz) * 1.25; float k = pow(cst(q, uT), 4.0) * 1.7; float g = step(.94, fract(vWp.x * 3.3)) + step(.94, fract(vWp.z * 3.3)) + step(.94, fract(vWp.y * 3.3));
+              float depthK = clamp(1.0 - (${FY.toFixed(1)} - vWp.y) / 4.5, .25, 1.0); totalEmissiveRadiance += vec3(.35, .95, 1.0) * k * depthK * .55; diffuseColor.rgb *= 1.0 - min(g, 1.0) * .35; }`); };
+      return m; };
+    const tile = tileMat(0x1d7d92, 0x06323c), riser = tileMat(0x176a7e, 0x052b34);
+    const slab = (w, h, d, x, y, z, m) => { const b = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m)); b.position.set(x, y, z); b.receiveShadow = true; return b; };
+    /* the shallow strip: tiled floor waist-deep, the back wall, both short ends; a carbon underside */
+    slab(PX1 - PX0, .06, ZS - PZ0, (PX0 + PX1) / 2, FY - SH - .03, (PZ0 + ZS) / 2, tile);
+    slab(PX1 - PX0 + 1.0, .2, ZS - DECK.z1 + .1, (PX0 + PX1) / 2, FY - SH - .16, (DECK.z1 + ZS) / 2, dark);
+    slab(PX1 - PX0, SH, .1, (PX0 + PX1) / 2, FY - SH / 2, PZ0 - .05, tile);
+    for (const x of [PX0 - .05, PX1 + .05]) slab(.1, SH, ZS - PZ0, x, FY - SH / 2, (PZ0 + ZS) / 2, tile);
+    /* the step down into the trench: a tiled riser with a glowing nosing so she can see the drop */
+    slab(PX1 - PX0, DP - SH, .12, (PX0 + PX1) / 2, FY - SH - (DP - SH) / 2, ZS - .06, riser);
+    { const n = add(new THREE.Mesh(new THREE.BoxGeometry(PX1 - PX0, .03, .05), neon(0x60f0ff, 1.6))); n.position.set((PX0 + PX1) / 2, FY - SH + .01, ZS - .02); }
+    /* the trench: glass on three sides and underneath, a black steel frame, hanging over the plaza */
+    const glass = new THREE.MeshPhysicalMaterial({ color: 0xe6fbff, transparent: true, opacity: .12, roughness: .02, metalness: 0, envMapIntensity: 1.3, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide });
+    const gw = add(new THREE.Mesh(new THREE.BoxGeometry(PX1 - PX0 + .3, DP + .07, .06), glass)); gw.position.set((PX0 + PX1) / 2, FY - DP / 2 + .03, PZ1 + .05); /* the plaza-side wall */
+    for (const x of [PX0 - .05, PX1 + .05]) { const g = add(new THREE.Mesh(new THREE.BoxGeometry(.06, DP - SH, PZ1 - ZS), glass)); g.position.set(x, FY - SH - (DP - SH) / 2, (ZS + PZ1) / 2); const t = add(new THREE.Mesh(new THREE.BoxGeometry(.1, SH, PZ1 - ZS), tile)); t.position.set(x, FY - SH / 2, (ZS + PZ1) / 2); }
+    const gf = add(new THREE.Mesh(new THREE.BoxGeometry(PX1 - PX0 + .1, .05, PZ1 - ZS + .1), glass)); gf.position.set((PX0 + PX1) / 2, FY - DP - .025, (ZS + PZ1) / 2); /* the glass floor: the plaza fifty-odd metres down */
+    const beam = (w, h, d, x, y, z) => slab(w, h, d, x, y, z, dark);
+    beam(PX1 - PX0 + .4, .14, .14, (PX0 + PX1) / 2, FY - DP - .1, PZ1 + .1); beam(PX1 - PX0 + .4, .14, .14, (PX0 + PX1) / 2, FY - DP - .1, ZS);
+    for (const x of [PX0 - .1, PX1 + .1]) { beam(.14, .14, PZ1 - ZS + .3, x, FY - DP - .1, (ZS + PZ1) / 2); beam(.14, DP + .1, .14, x, FY - DP / 2, PZ1 + .1); }
+    for (let x = PX0 + 2.15; x < PX1 - .5; x += 2.15) beam(.08, .1, PZ1 - ZS + .1, x, FY - DP - .08, (ZS + PZ1) / 2); /* ribs under the glass floor */
+    { const strip = add(new THREE.Mesh(new THREE.BoxGeometry(PX1 - PX0 + .4, .04, .04), neon(0xff4fa2, 2))); strip.position.set((PX0 + PX1) / 2, FY - DP - .2, PZ1 + .18); }
+    /* the water body seen from outside: deep teal, lighter near the surface, light rippling down through it (front faces only, so it never fogs the view from inside) */
+    const volMat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, side: THREE.FrontSide,
+      vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
+      fragmentShader: `uniform float t; varying vec3 vW; void main(){ float d = clamp((${FY.toFixed(1)} - vW.y) / ${DP.toFixed(1)}, 0., 1.); float ray = pow(abs(sin(vW.x*1.7 + vW.z*.6 + t*.5 + sin(vW.x*.6 - t*.3)*2.)), 6.) * (1. - d);
+        vec3 col = mix(vec3(.16,.72,.88), vec3(.0,.12,.18), pow(d, .8)) + vec3(.3,.8,.9) * ray * .4; gl_FragColor = vec4(col, .42 + .28 * d); }` });
+    const vol = add(new THREE.Mesh(new THREE.BoxGeometry(PX1 - PX0 - .04, DP - .12, PZ1 - ZS - .04), volMat)); vol.position.set((PX0 + PX1) / 2, FY - .07 - (DP - .12) / 2, (ZS + PZ1) / 2); vol.renderOrder = 2; R.poolVol = vol;
+    R.poolGlass = [gw, gf];
     const lip = add(new THREE.Mesh(new THREE.BoxGeometry(PX1 - PX0 + .3, .05, .1), neon(0x60f0ff, 2.2))); lip.position.set((PX0 + PX1) / 2, FY + .07, PZ1 + .05);
     for (const x of [PX0 - .15, PX1 + .15]) { const s = add(new THREE.Mesh(new THREE.BoxGeometry(.3, .16, PZ1 - PZ0 + .3), dark)); s.position.set(x, FY - .02, (PZ0 + PZ1) / 2); const l = add(new THREE.Mesh(new THREE.BoxGeometry(.04, .04, PZ1 - PZ0), neon(0x60f0ff, 1.8))); l.position.set(x + (x < PX0 ? .16 : -.16), FY + .07, (PZ0 + PZ1) / 2); }
     /* pool light glow and ladders */
     /* the pool is the up-light: three lamps under the water throwing cyan up onto the canopy, the rail and whoever stands at the edge */
     for (const [lx, I] of [[(PX0 + PX1) / 2, 22], [PX0 + 1.4, 11], [PX1 - 1.4, 11]]) { const pl = new THREE.PointLight(0x40e0ff, I, 8, 1.6); pl.position.set(lx, FY - .35, (PZ0 + PZ1) / 2); R.g.add(pl); R.lights.push(pl); }
+    { const pl = new THREE.PointLight(0x40e0ff, 18, 9, 1.4); pl.position.set((PX0 + PX1) / 2, FY - 2.1, (POOL.zs + PZ1) / 2); R.g.add(pl); R.lights.push(pl); } /* the trench glows from inside */
     for (const lx of [5.0, 5.6, 8.5, 9.1]) { /* clear of the canopy legs at x 6.4 and 10 */ const lz = lx < 7 ? PZ0 : PZ0; const pts = [new THREE.Vector3(lx, FY - .7, lz + .15), new THREE.Vector3(lx, FY + .5, lz + .15), new THREE.Vector3(lx, FY + .65, lz - .1), new THREE.Vector3(lx, FY, lz - .35)];
       const t = add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, .025, 6), chrome)); }
     /* (the two floating loungers are gone: Paul, 21 Dec) */
@@ -208,7 +225,11 @@ export function buildRoof(scene, opt = {}) {
     const g = add(new THREE.Group()); g.add(m); g.position.set(R.piano.x, FY, R.piano.z); g.rotation.y = R.piano.ry; R.piano.m = g;
     /* the real footprint: solid to it, and the bench drawn up so a seated player's hands reach the keys (the keyboard's front edge is the box's +z face) */
     g.updateMatrixWorld(true); const wb = new THREE.Box3().setFromObject(g); Object.assign(R.piano.sol, { x0: wb.min.x, x1: wb.max.x, z0: wb.min.z, z1: wb.max.z - .25 }); R.piano.front = wb.max.z;
-    R.pianoBench.position.z = wb.max.z + .3; Object.assign(R.pianoBench.sol, { z0: wb.max.z + .12, z1: wb.max.z + .48 }); };
+    R.pianoBench.position.z = wb.max.z + .3; Object.assign(R.pianoBench.sol, { z0: wb.max.z + .12, z1: wb.max.z + .48 })
+    /* Paul's Raijin throw (JR, "Ink-stained treasures") as a big rug in front of the keys, cut out of its floorboards with the fringe kept; top edge towards the piano */
+    if (!R.rug) { const t = new THREE.TextureLoader().load('tex/rug_raijin.webp'); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      R.rug = add(new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.3 * 857 / 720), new THREE.MeshStandardMaterial({ map: t, alphaTest: .45, roughness: .96, metalness: 0, envMapIntensity: .25, polygonOffset: true, polygonOffsetFactor: -2 })));
+      R.rug.rotation.x = -Math.PI / 2; R.rug.position.set(R.piano.x, FY + .006, wb.max.z + .95); R.rug.receiveShadow = true; } };
   R.loadStatue = (name, gltf) => { const st = R.statues[name]; if (!st || st.m) return; const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = 2.9 / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3());
     m.scale.setScalar(k); m.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k);
     m.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const t = o.material && o.material.map; o.material = new THREE.MeshStandardMaterial({ map: t, color: 0xffe2a0, metalness: .95, roughness: .28, envMapIntensity: 1.4 }); }); /* solid polished gold */
@@ -299,7 +320,7 @@ export function buildRoof(scene, opt = {}) {
     onDoor(R.doors.ground, .9, 1.55); onDoor(R.doors.roof, .9, 1.55);
     const flat = (D, x, y, z, turn, o) => { const m = add(new THREE.Mesh(new THREE.PlaneGeometry(D, D), gold(o))); m.rotation.x = -Math.PI / 2; m.rotateZ(turn); m.position.set(x, y, z); m.renderOrder = 2; return m; };
     R.logoFloor = flat(1.6, LIFT.x + LIFT.r + 1.7, FY + .004, LIFT.z, -Math.PI / 2, { metalness: 1, roughness: .22, emissiveIntensity: .06 }); /* reads upright as she walks out east */
-    R.logoPool = flat(3.0, (POOL.x0 + POOL.x1) / 2, FY - .93, (POOL.z0 + POOL.z1) / 2, Math.PI, { metalness: .6, roughness: .35, emissiveIntensity: .9 }); R.logoPool.renderOrder = -1; /* drawn before the water so the water tints it instead of hiding it */ }; /* top toward the plaza: reads from the deck */
+    R.logoPool = flat(1.6, (POOL.x0 + POOL.x1) / 2, FY - POOL.deep + .004, (POOL.zs + POOL.z1) / 2, Math.PI, /* gold inlay on the trench's glass floor */ { metalness: .6, roughness: .35, emissiveIntensity: .9 }); R.logoPool.renderOrder = -1; /* drawn before the water so the water tints it instead of hiding it */ }; /* top toward the plaza: reads from the deck */
   R.loadLogos();
   R.lit = true; R.setLit = on => { if (on) R.loadMarble(); if (R.lit === on) return; R.lit = on; R.lights.forEach(l => { l.visible = on; }); };
   R.update = (dt, t) => { R.t = t; R.doorTick(t, dt); if (R.lit) R.tick.forEach(f => f(t, dt)); };
