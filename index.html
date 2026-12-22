@@ -889,17 +889,16 @@ const shopTick = [];
     shopTick.push(t => { pl.rotation.y = lab.rotation.y = t * 3.5; }); return g; };
   turntable(x0 + .45, 1.0, cz + .1, Math.PI / 2); // the front counter's deck is the pink one, loaded with the props
   { /* NOW PLAYING: a small crate on the floor in front of the pink deck, Faces at the front, a neon card on a stand behind (Paul, 22 Dec) */
-    const bx = x0 + 1.22, bz = cz + .1, G = new THREE.Group(); G.position.set(bx, 0, bz); G.rotation.y = Math.PI / 2; scene.add(G); NOWBIN.x = bx; NOWBIN.z = bz; NOWBIN.at.set(bx, 1.05, bz);
+    const bx = x0 + 2.25, bz = z0 + 1.55, G = new THREE.Group(); G.position.set(bx, 1.0 - .3 * .8, bz); G.scale.setScalar(.8); scene.add(G); NOWBIN.x = bx; NOWBIN.z = bz; NOWBIN.at.set(bx, 1.55, bz); /* on the counter, beside the pink deck (Paul, 22 Dec) */
     const wd = new THREE.MeshStandardMaterial({ color: 0x6a4428, roughness: .7 }), bxm = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wd); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; G.add(m); };
     bxm(.42, .03, .46, 0, .3, 0); for (const sx of [-1, 1]) bxm(.02, .26, .46, sx * .2, .43, 0); bxm(.42, .3, .02, 0, .45, -.22); bxm(.42, .14, .02, 0, .37, .22);
-    for (const [lx, lz] of [[-.19, -.21], [.19, -.21], [-.19, .21], [.19, .21]]) bxm(.03, .3, .03, lx, .15, lz);
     const ft = texL.load('tex/label_faces.jpg'); ft.colorSpace = THREE.SRGBColorSpace; ft.anisotropy = 8; const sleeve = new THREE.BoxGeometry(.315, .315, .006);
     for (let i = 5; i >= 0; i--) { const m = new THREE.Mesh(sleeve, i ? new THREE.MeshStandardMaterial({ color: [0x1a1a22, 0xd9cdb0, 0x2a3a5a, 0x111111, 0x6a1a2a][i - 1], roughness: .6 }) : [new THREE.MeshStandardMaterial({ color: 0xcdbf9f }), new THREE.MeshStandardMaterial({ color: 0xcdbf9f }), new THREE.MeshStandardMaterial({ color: 0xcdbf9f }), new THREE.MeshStandardMaterial({ color: 0xcdbf9f }), new THREE.MeshPhysicalMaterial({ map: ft, roughness: .45, clearcoat: .4 }), new THREE.MeshStandardMaterial({ color: 0xb9aa88 })]);
       m.position.set(0, .48, .14 - i * .045); m.rotation.x = -.2; m.castShadow = true; G.add(m); }
     const c = document.createElement('canvas'); c.width = 512; c.height = 192; const x = c.getContext('2d'); x.fillStyle = '#07060c'; x.fillRect(0, 0, 512, 192); x.strokeStyle = '#ff4fb8'; x.lineWidth = 6; x.strokeRect(10, 10, 492, 172);
     x.fillStyle = '#ff7ad0'; x.textAlign = 'center'; x.font = '900 64px Orbitron, Impact, sans-serif'; x.shadowColor = '#ff2ea8'; x.shadowBlur = 18; x.fillText('NOW PLAYING', 256, 98); x.font = '500 30px DotGothic16, sans-serif'; x.fillStyle = '#ffd3ef'; x.fillText('再生中 · FACES', 256, 150);
     const st = new THREE.CanvasTexture(c); st.colorSpace = THREE.SRGBColorSpace; const sign = new THREE.Mesh(new THREE.PlaneGeometry(.4, .15), new THREE.MeshBasicMaterial({ map: st, toneMapped: false })); sign.position.set(0, .86, -.2); G.add(sign);
-    bxm(.015, .25, .015, 0, .73, -.215); solid(bx, bz, .48, .48); }
+    bxm(.015, .25, .015, 0, .73, -.215); }
   { const rr = new THREE.Group(); rr.position.set(x0 + .45, 1.0, cz + 1.25); rr.rotation.y = Math.PI / 2; scene.add(rr);
     const body = new THREE.Mesh(new THREE.BoxGeometry(.5, .55, .2), silver); body.position.y = .3; rr.add(body);
     const side = new THREE.Mesh(new THREE.BoxGeometry(.52, .57, .16), new THREE.MeshStandardMaterial({ color: 0x5a3418, roughness: .5 })); side.position.set(0, .3, -.03); rr.add(side);
@@ -2171,7 +2170,7 @@ const nearThing = () => { if (KEEP.scene) return null; /* no prompts over the re
   if (VEND.ready && !TOY.on && !VEND.done && Math.hypot(P.x - VEND.front.x, P.z - VEND.front.z) < 1.1) return { kind: 'vend', label: 'Use keypad 入力', at: VEND.pad };
   if (PHONE.ready && Math.hypot(P.x - PHONE.front.x, P.z - PHONE.front.z) < 1.05) return { kind: 'phone', label: 'Use payphone 公衆電話', at: PHONE.pad };
   if (inShop(P) && MERCH.x && !INV.has('merch') && Math.hypot(P.x - MERCH.x, P.z - MERCH.z) < 1.25) return { kind: 'merch', label: 'Take a longsleeve 取る', at: tmpA.set(MERCH.x + .6, 2.0, MERCH.z) };
-  if (inShop(P) && NOWBIN.x && Math.hypot(P.x - NOWBIN.x, P.z - NOWBIN.z) < 1.05 && P.x > NOWBIN.x) return { kind: 'nowplay', label: 'Now playing 再生中', at: NOWBIN.at };
+  if (inShop(P) && NOWBIN.x && Math.hypot(P.x - NOWBIN.x, P.z - NOWBIN.z) < 1.5 && P.z > NOWBIN.z + .4) return { kind: 'nowplay', label: 'Now playing 再生中', at: NOWBIN.at };
   if (inShop(P) && Math.abs(P.x - FLIP.bin.x) < .7 && P.z - FLIP.bin.z > .25 && P.z - FLIP.bin.z < 1.35) return { kind: 'flip', label: 'Flip through records 捲る', at: FLIP.at };
   if (PRIEST.ready && !SING.on && Math.hypot(P.x - PRIEST.g.position.x, P.z - PRIEST.g.position.z) < 2.0) return { kind: 'priest', label: 'Ask directions 道を聞く', at: headTop(PRIEST.g) };
   if (SUN.built && !SUN.open && !SUN.lit && INV.has('allenkey')) { const h = sunHatchWorld(); if (h && Math.hypot(P.x - h.x, P.z - h.z) < 1.9) return { kind: 'hatch', label: 'Undo the hatch with the Allen key 六角レンチ', at: tmpA.set(h.x, 1.2, h.z) }; }
