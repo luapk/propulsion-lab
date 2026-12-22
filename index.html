@@ -1764,11 +1764,18 @@ const makeCatEye = () => { const g = new THREE.Group(), R = .085;
   g.userData = { pupil, wire, glass }; return g; };
 /* Meshy props from Higgsfield refs (Paul, 22 Dec): the 100 yen coin and a narrow light blue collar with a big cat's-eye gem */
 const MPROP = { yen: null, collar: null };
-const propFit = (src, size) => { const c = src.clone(true); c.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(c), sz = bb.getSize(new THREE.Vector3()), k = size / Math.max(sz.x, sz.y, sz.z), ctr = bb.getCenter(new THREE.Vector3()); c.scale.multiplyScalar(k); c.position.set(-ctr.x * k, -ctr.y * k, -ctr.z * k); const g = new THREE.Group(); g.add(c); return g; };
+const propFit = (src, size) => { const c = src.clone(true); c.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(c), sz = bb.getSize(new THREE.Vector3()), k = size / Math.max(sz.x, sz.y, sz.z), ctr = bb.getCenter(new THREE.Vector3()); c.scale.multiplyScalar(k); c.position.set(-ctr.x * k, -ctr.y * k, -ctr.z * k); c.traverse(o => { if (o.userData.spin) o.onBeforeRender = spinMe; }); const g = new THREE.Group(); g.add(c); return g; };
+/* the gem is a rough, uncut diamond drawn in wireframe only (Paul, 22 Dec): a jittered crystal, its edges lit cyan, a fainter inner one turning the other way */
+const roughDiamond = () => { const g = new THREE.Group(), rnd = (() => { let a = 7; return () => ((a = (a * 16807) % 2147483647) / 2147483647); })();
+  const mk = (r, op) => { const geo = new THREE.OctahedronGeometry(r, 1), p = geo.attributes.position, seen = new Map();
+    for (let i = 0; i < p.count; i++) { const k = p.getX(i).toFixed(3) + p.getY(i).toFixed(3) + p.getZ(i).toFixed(3); if (!seen.has(k)) seen.set(k, [.78 + rnd() * .42, (rnd() - .5) * .25 * r]); const [m, d] = seen.get(k); p.setXYZ(i, p.getX(i) * m + d, p.getY(i) * m * 1.25, p.getZ(i) * m * .85 - d); }
+    geo.computeVertexNormals(); const l = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 1), new THREE.LineBasicMaterial({ color: 0x8ff0ff, transparent: true, opacity: op, toneMapped: false, depthWrite: false })); return l; };
+  const outer = mk(.085, .95), inner = mk(.05, .4); inner.rotation.set(.6, .9, .3); outer.userData.spin = .5; inner.userData.spin = -.8; g.add(outer, inner); return g; };
+function spinMe() { this.rotation.y = performance.now() * .001 * this.userData.spin; } /* clones keep userData but not onBeforeRender, so propFit re-arms it */
 const collarWorld = () => { if (!MPROP.collar || CATEYE.eye.userData.meshy) return; const e = CATEYE.eye; e.children.forEach(ch => ch.visible = false);
   const m = propFit(MPROP.collar, .2); e.add(m); const w = propFit(MPROP.collar, .2); w.traverse(o => { if (o.isMesh) o.material = new THREE.MeshBasicMaterial({ color: 0x3fc4e6, wireframe: true, toneMapped: false, transparent: true, opacity: .55 }); }); w.scale.setScalar(1.04); e.add(w);
   e.userData = { glass: m, wire: w, meshy: true }; };
-const loadProps = () => { const one = (f, k) => loadB64(f).then(b => loader.parse(b, '', g => { MPROP[k] = g.scene; g.scene.traverse(o => { if (o.isMesh && o.material) { o.material.roughness = k === 'yen' ? .32 : .5; o.material.metalness = k === 'yen' ? .85 : .05; } }); if (k === 'collar') collarWorld(); }, e => console.error(k, e))).catch(e => console.error(k, e));
+const loadProps = () => { const one = (f, k) => loadB64(f).then(b => loader.parse(b, '', g => { MPROP[k] = g.scene; g.scene.traverse(o => { if (o.isMesh && o.material) { o.material.roughness = k === 'yen' ? .32 : .5; o.material.metalness = k === 'yen' ? .85 : .05; } }); if (k === 'collar') { const dm = roughDiamond(); dm.position.set(.012, -.05, .43); g.scene.add(dm); collarWorld(); } }, e => console.error(k, e))).catch(e => console.error(k, e));
   one('yen-model.txt', 'yen'); one('collar-model.txt', 'collar'); };
 const CATEYE = (() => { const g = new THREE.Group(); g.visible = false; scene.add(g); const body = new THREE.Group(); body.position.y = .12; g.add(body); const eye = makeCatEye(); eye.rotation.x = -.35; body.add(eye);
   const halo = new THREE.Mesh(new THREE.RingGeometry(.12, .2, 32), new THREE.MeshBasicMaterial({ color: 0x3fc4e6, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false })); halo.rotation.x = -Math.PI / 2; halo.position.y = .012; g.add(halo);
@@ -4168,7 +4175,7 @@ const openRise = () => { if (OPEN.rising) return; OPEN.rising = true; OPEN.riseT
 const openEnd = () => { OPEN.on = false; state.mode = 'loco'; document.body.classList.remove('openon'); };
 /* Paul's opening film (22 Dec): she wakes face down on the wet stone and gets up; her wake line plays over it, then the game starts with her
    already on her feet. If the film can't play, the in-engine wake-up runs instead. */
-const openFilm = async () => { document.body.classList.add('openon'); setTimeout(() => { try { if (!$('invv')) invvBuild(); } catch (e) {} }, 1500); /* the item card's renderer, built while the film plays: building it on the first pickup stalled the game (the Allen key) */ const p = cutPlay('video/opening.mp4', { vol: .9 });
+const openFilm = async () => { document.body.classList.add('openon'); setTimeout(() => { try { if (!$('invv')) invvBuild(); } catch (e) {} }, 1500); /* the item card's renderer, built while the film plays: building it on the first pickup stalled the game (the Allen key) */ const p = cutPlay('video/opening.mp4', { vol: .9, instant: true });
   setTimeout(() => { if (CUT.on) karenThink(OPEN.line, { pri: 3, film: true, wait: 14 }); }, 2400);
   const ok = await p; document.body.classList.remove('openon'); if (!ok) { openStart(); return; } state.mode = 'loco'; state.speed = 0; cam.yaw = state.yaw + Math.PI; };
 const openSkip = () => { if (!OPEN.rising) { if (karSrc) { try { karSrc.onended = null; karSrc.stop(); } catch (e) {} karSrc = null; } openRise(); } else openEnd(); };
@@ -4230,7 +4237,7 @@ const cutPlay = (src, opt = {}) => new Promise(res => { let d = $('cutv'); if (!
     document.body.appendChild(d); d.addEventListener('pointerdown', e => e.stopPropagation()); }
   const v = d.querySelector('video'); let done = false, okv = false; const fin = () => { if (done) return; done = true; CUT.lastT = v.currentTime || 0; CUT.on = false; CUT.skip = null; d.style.opacity = 0; setTimeout(() => { d.style.display = 'none'; v.pause(); }, 420); res(okv); };
   CUT.on = true; CUT.skip = () => { okv = true; fin(); }; keys.clear(); state.speed = 0; v.src = src; v.currentTime = 0; v.muted = !!muted; v.volume = opt.vol ?? 1; d.querySelector('button').onclick = CUT.skip; v.onended = () => { okv = true; fin(); }; v.onerror = fin; v.onplaying = () => { okv = true; };
-  d.style.display = 'grid'; requestAnimationFrame(() => d.style.opacity = 1);
+  if (opt.instant) { d.style.transition = 'none'; d.style.display = 'grid'; d.style.opacity = 1; void d.offsetWidth; d.style.transition = 'opacity .4s'; } else { d.style.display = 'grid'; requestAnimationFrame(() => d.style.opacity = 1); }
   v.play().catch(() => { v.muted = true; v.play().catch(fin); }); setTimeout(fin, 40000); });
 /* the matchbook in 3D: a back panel, a comb of ten red-headed matches on a striker, and the cover flap hinged at the top fold: front art outside, the clue in biro inside (tex/matchbook_*, flat scans made on Higgsfield to match the film) */
 const makeMatchbook = () => { const g = new THREE.Group(), tl = new THREE.TextureLoader(); const tx = (f, rot) => { const t = tl.load('tex/' + f); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rot) { t.center.set(.5, .5); t.rotation = Math.PI; } return t; };
@@ -4621,7 +4628,8 @@ const strMeetTick = () => { if (strMet || CUT.on || TALK.on || aloft() || LIFTS.
 /* (Paul, 22 Dec: on asking directions, not on approach) the first time, the film plays with her song starting on its first frame, the film's own sound low under it */
 let priestMet = false; const priestMeetTick = () => {};
 const priestAsk = () => { singStart(); if (!priestMet && !CUT.on) { priestMet = true; cutPlay('video/priest_meet.mp4', { vol: .2 }); } };
-const karenThink = (moment, o = {}) => {
+let PLAYED = false; /* set by the Play button: no lines and no Stranger film behind the start screen */
+const karenThink = (moment, o = {}) => { if (!PLAYED) return;
   if ((ARC.on || ARCV.phase) && moment !== 'arcadeback') return; /* nothing queues up while she plays */
   if (STR_MOMENTS.includes(moment)) { if (Math.hypot(player.position.x - npc.g.position.x, player.position.z - npc.g.position.z) > STR_NEAR) return;
     if (!strMet) { if (CUT.on || TALK.on || aloft()) return; /* keep the first meeting (film and line) for when nothing else is playing */ strMet = true; moment = 'strfirst'; o = { ...o, pri: 2, wait: 14, delay: .9, film: true }; cutPlay('video/str_meet.mp4'); } } /* Paul's film (22 Dec): over her shoulder, the Stranger shadow-boxing, then wandering off; her Captain Crack Sparrow line plays over it */
@@ -5162,7 +5170,7 @@ $('pads').addEventListener('pointerdown', e => { const id = e.target.dataset.m; 
 // contact sounds come only from the recorded SFX (karen_kick_*, karen_hurt_*, fall_*); the old synth thud is gone
 const thud = () => {};
 
-$('go').addEventListener('click', () => { setTimeout(() => { captureCity(); envReady = true; }, 1200); unlockAudio(); musicLive = true; applyMusic(true); $('gate').remove(); renderer.domElement.focus(); setTimeout(openFilm, 30); });
+$('go').addEventListener('click', () => { setTimeout(() => { captureCity(); envReady = true; }, 1200); unlockAudio(); musicLive = true; applyMusic(true); PLAYED = true; openFilm(); $('gate').remove(); renderer.domElement.focus(); }); /* film first: the black film card is up before the gate goes, so the street never shows (Paul, 22 Dec) */
 
 // ---------- hit sparks + shake ----------
 const sparks = [];
