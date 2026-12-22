@@ -4947,7 +4947,8 @@ const npcPlay = (name, fade = .2, ts = 1) => {
   if (npc.cur === a && !NPC_ONCE.includes(name)) return;
   a.reset(); a.setEffectiveWeight(1); a.play(); if (npc.cur && npc.cur !== a) npc.cur.crossFadeTo(a, fade, false); npc.cur = a;
 };
-const npcNewTarget = () => { npc.target.set(rnd(-15, 15), 0, rnd(-15, 13)); npc.t = 0; };
+const npcNewTarget = () => { for (let i = 0; i < 20; i++) { npc.target.set(rnd(-15, 15), 0, rnd(-15, 13)); if (Math.hypot(npc.target.x - ROBOT_AT.x, npc.target.z - ROBOT_AT.z) > 7) break; } npc.t = 0; }; /* he keeps clear of the frozen dancer (Paul, 22 Dec) */
+const npcRobotAvoid = () => { const g = npc.g.position, dx = g.x - ROBOT_AT.x, dz = g.z - ROBOT_AT.z, d = Math.hypot(dx, dz); if (d < 4.5 && d > .01) { const k = (4.5 - d) * .15; g.x += dx / d * k; g.z += dz / d * k; if (Math.hypot(npc.target.x - ROBOT_AT.x, npc.target.z - ROBOT_AT.z) < 7) npcNewTarget(); } };
 const npcClip = () => npc.cur ? npc.cur.getClip().name : '';
 function npcFinished(a) {
   const n = a.getClip().name;
@@ -4974,7 +4975,7 @@ const npcRespawn = () => {
   const edge = [[-17, rnd(-14, 14)], [17, rnd(-14, 14)], [rnd(-14, 14), 16]][(Math.random() * 3) | 0];
   npc.g.position.set(edge[0], 0, edge[1]); npc.hp = 3; npc.state = 'wander'; npc.fade = 0; npc.g.visible = true; npcPlay('idle', 0); npcNewTarget();
 };
-function updateNpc(dt) {
+function updateNpc(dt) { npcRobotAvoid();
   if (!npc.ready) return;
   const P = npc.g.position, toK = tmp.subVectors(player.position, P); toK.y = 0; const dK = toK.length();
   let want = null, speed = 0;
