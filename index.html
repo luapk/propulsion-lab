@@ -697,8 +697,8 @@ const FLIP_KEEP = new Set(['Cybotron', 'Jeff Mills', 'Drexciya', 'The Clash', 'S
 const ALBUMS = ALBUMS_ALL.map((a, i) => (a.n = i + 1, a)).filter(a => FLIP_KEEP.has(a[0]));
 /* NOW PLAYING (Paul, 22 Dec): a small bin beside the pink deck, Faces at the front (its own cover photo), a few of the shop's records behind it */
 const FACES_AL = Object.assign(['Heavy Hangs the Head', 'Faces', 2020, 'Electronica', 'エレクトロニカ', 'Faces. Love this track. Came out in lockdown. Is that William Burroughs on the sample?'], { n: 'faces', img: 'tex/label_faces.jpg' });
-FACES_AL.mus = 'audio/music_faces.mp3';
-const MEANING_AL = Object.assign(['QNTM_CTRL', 'Meaning', 'Unreleased', 'Electronic', 'エレクトロニック', "Don't know this one. I don't think it has been released yet. Nice..."], { n: 'meaning', img: 'tex/label_meaning.jpg', mus: 'audio/music_meaning.mp3' }); /* Paul's premix, 22 Dec; cover recoloured pastel pink and blue */
+FACES_AL.mus = 'audio/music_faces.mp3'; FACES_AL.vinyl = 'WHITE VINYL';
+const MEANING_AL = Object.assign(['QNTM_CTRL', 'Meaning', 'Unreleased', 'Electronic', 'エレクトロニック', "Don't know this one. I don't think it has been released yet. Nice..."], { n: 'meaning', img: 'tex/label_meaning.jpg', mus: 'audio/music_meaning.mp3', vinyl: 'LIGHT BLUE VINYL' }); /* Paul's premix, 22 Dec; cover recoloured pastel pink and blue */
 const NOWPLAY = [FACES_AL, MEANING_AL]; /* the record you stop on in this crate goes on the deck: the shop plays it */
 const NOW = { cur: 0 };
 let FL = ALBUMS; /* the list the flip view has open */
@@ -2099,11 +2099,11 @@ function updateChimp(dt) {
 // ---------- Found Sound's front-counter deck: the pink turntable, a chrome arm, and FACES spinning on white vinyl ----------
 const DECK = { g: new THREE.Group(), ready: false, C: new THREE.Vector3(), rec: null, k: .29 };
 DECK.g.position.set(SHOP.x0 + 1.5, 1.0, SHOP.z0 + 1.55); DECK.g.rotation.y = -Math.PI / 2; /* platter on the customer's left, arm at the back right, slider front right (as an SL-1200) */ DECK.g.scale.setScalar(DECK.k); scene.add(DECK.g);
-const recordTexture = () => { // white vinyl, grooves with a lead-in and run-out, and a label: FACES by Heavy Hangs the Head
+const recordTexture = (V = { c0: '#f3f1ec', c1: '#e6e3dc', gr: '150,145,138' }) => { // white vinyl (or Meaning's light blue), grooves with a lead-in and run-out, and a label: FACES by Heavy Hangs the Head
   const N = 1024, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), R = N / 2;
   x.translate(R, R);
-  const g0 = x.createRadialGradient(0, 0, R * .3, 0, 0, R); g0.addColorStop(0, '#f3f1ec'); g0.addColorStop(1, '#e6e3dc'); x.fillStyle = g0; x.beginPath(); x.arc(0, 0, R, 0, 7); x.fill();
-  for (let r = R * .36; r < R * .97; r += 1.6) { const band = (r > R * .62 && r < R * .64) || (r > R * .79 && r < R * .805); x.strokeStyle = band ? 'rgba(255,255,255,.9)' : `rgba(150,145,138,${.06 + Math.random() * .1})`; x.lineWidth = band ? 2.2 : 1; x.beginPath(); x.arc(0, 0, r, 0, 7); x.stroke(); }
+  const g0 = x.createRadialGradient(0, 0, R * .3, 0, 0, R); g0.addColorStop(0, V.c0); g0.addColorStop(1, V.c1); x.fillStyle = g0; x.beginPath(); x.arc(0, 0, R, 0, 7); x.fill();
+  for (let r = R * .36; r < R * .97; r += 1.6) { const band = (r > R * .62 && r < R * .64) || (r > R * .79 && r < R * .805); x.strokeStyle = band ? 'rgba(255,255,255,.9)' : `rgba(${V.gr},${.06 + Math.random() * .1})`; x.lineWidth = band ? 2.2 : 1; x.beginPath(); x.arc(0, 0, r, 0, 7); x.stroke(); }
   x.strokeStyle = 'rgba(120,115,108,.35)'; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, R * .985, 0, 7); x.stroke();
   // the label
   const L = R * .33; const lg = x.createRadialGradient(0, 0, 0, 0, 0, L); lg.addColorStop(0, '#2a0d12'); lg.addColorStop(1, '#14070a'); x.fillStyle = lg; x.beginPath(); x.arc(0, 0, L, 0, 7); x.fill();
@@ -2118,19 +2118,20 @@ const recordTexture = () => { // white vinyl, grooves with a lead-in and run-out
   x.fillStyle = '#111'; x.beginPath(); x.arc(0, 0, 9, 0, 7); x.fill();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 /* the FACES label: the cover photo full bleed, small white type across the top, a dark spindle hole */
-const labelTexture = () => { const N = 1024, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+const labelTexture = (src = 'tex/label_faces.jpg', title = 'Faces', artist = 'Heavy Hangs the Head') => { const N = 1024, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   const draw = img => { x.clearRect(0, 0, N, N); x.save(); x.beginPath(); x.arc(N / 2, N / 2, N / 2, 0, 7); x.clip(); x.fillStyle = '#000'; x.fillRect(0, 0, N, N); if (img) x.drawImage(img, 0, 0, N, N);
     x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 6;
-    x.font = '600 46px "Orbitron", sans-serif'; x.fillText('Faces', N / 2, N * .17); x.font = '500 30px "Orbitron", sans-serif'; x.fillText('Heavy Hangs the Head', N / 2, N * .235);
+    x.font = '600 46px "Orbitron", sans-serif'; x.fillText(title, N / 2, N * .17); x.font = '500 30px "Orbitron", sans-serif'; x.fillText(artist, N / 2, N * .235);
     x.shadowBlur = 0; x.fillStyle = '#0a0a0a'; x.beginPath(); x.arc(N / 2, N / 2, 26, 0, 7); x.fill(); x.restore(); t.needsUpdate = true; };
-  draw(null); const im = new Image(); im.onload = () => draw(im); im.src = 'tex/label_faces.jpg'; return t; };
+  draw(null); const im = new Image(); im.onload = () => draw(im); im.src = src; return t; };
 const loadDeck = () => Promise.all(['deck-model.txt', 'arm-model.txt'].map(f => loadB64(f).then(b => new Promise((res, rej) => loader.parse(b, '', res, rej))))).then(([dk, am]) => {
   const d = dk.scene; d.position.y = .238; d.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); DECK.g.add(d);
   // the record sits on the platter, the spindle poking through
   const C = new THREE.Vector3(.024, .238 + .212, .19), rec = new THREE.Group(), tex = recordTexture(), lt = tex.clone(); lt.repeat.set(.34, .34); lt.offset.set(.33, .33); lt.needsUpdate = true;
   const body = new THREE.Mesh(new THREE.CylinderGeometry(.58, .58, .012, 96), new THREE.MeshStandardMaterial({ color: 0xdedbd4, roughness: .5 })); body.castShadow = body.receiveShadow = true; rec.add(body);
-  const top = new THREE.Mesh(new THREE.CircleGeometry(.58, 96).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tex, color: 0xcfcfcf, roughness: .38, metalness: .02, envMapIntensity: .6 })); top.position.y = .0062; top.receiveShadow = true; rec.add(top);
+  DECK.body = body; const top = new THREE.Mesh(new THREE.CircleGeometry(.58, 96).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tex, color: 0xcfcfcf, roughness: .38, metalness: .02, envMapIntensity: .6 })); top.position.y = .0062; top.receiveShadow = true; rec.add(top);
   const lab = new THREE.Mesh(new THREE.CircleGeometry(.58 * .34, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: labelTexture(), color: 0xc4c4c4, roughness: 1, metalness: 0, envMapIntensity: .15 })); lab.position.y = .0066; rec.add(lab); // a matte paper label
+  DECK.top = top; DECK.lab = lab; DECK.skins = [{ top: tex, lab: lab.material.map, body: 0xdedbd4 }]; if (NOW.cur) deckSkin(NOW.cur);
   { /* the platter's strobe ring, rebuilt in code: a gunmetal bevel with four rows of chrome studs, laid over the model's own lumpy one and spinning with the record */
     const ring = new THREE.Group(), r0 = .598, r1 = .709, yT = -.0098, yB = -.0718, h = yT - yB; /* measured off the deck model, a hair proud of it */
     const bevel = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, 240, 1, true), new THREE.MeshStandardMaterial({ color: 0x17171b, metalness: .9, roughness: .3, side: THREE.DoubleSide })); bevel.position.y = (yT + yB) / 2; bevel.receiveShadow = true; ring.add(bevel);
@@ -2209,7 +2210,7 @@ const nearThing = () => { if (KEEP.scene) return null; /* no prompts over the re
   if (ARC.ready && Math.hypot(P.x - ARC.front.x, P.z - ARC.front.z) < 1.0) return { kind: 'arcade', label: 'Play SICK RIDE 遊ぶ', at: tmpA.set(ARC.g.position.x - .3, 1.6, ARC.g.position.z) };
   return null; };
 const tmpA = new THREE.Vector3();
-const setRec = on => { $('recfade').classList.add('on'); setTimeout(() => { REC.on = on; REC.t = 0; REC.st = performance.now(); if (!on) recRestoreFov(); document.body.classList.toggle('rec-on', on); $('reccap').classList.toggle('on', on); if (on) { const al = NOWPLAY[NOW.cur]; $('recg').textContent = al[3].toUpperCase() + ' · WHITE VINYL · 33⅓'; $('recj').textContent = al[4]; $('rect').textContent = al[1]; $('reca').textContent = al[0].toUpperCase() + ' · ' + al[2]; } $('rectag').classList.toggle('on', on); if (on) karenThink('recfaces', { pri: 2, delay: .7, once: 'session' }); /* her Faces line as voice over the close-up, not on the card */ /* the same record card as the crate at the back (Paul, 22 Dec) */ keys.clear(); state.speed = 0; $('recfade').classList.remove('on'); }, 260); };
+const setRec = on => { $('recfade').classList.add('on'); setTimeout(() => { REC.on = on; REC.t = 0; REC.st = performance.now(); if (!on) recRestoreFov(); document.body.classList.toggle('rec-on', on); $('reccap').classList.toggle('on', on); if (on) { const al = NOWPLAY[NOW.cur]; $('recg').textContent = al[3].toUpperCase() + ' · ' + (al.vinyl || 'VINYL') + ' · 33⅓'; $('recj').textContent = al[4]; $('rect').textContent = al[1]; $('reca').textContent = al[0].toUpperCase() + ' · ' + al[2]; } $('rectag').classList.toggle('on', on); if (on) karenThink('recfaces', { pri: 2, delay: .7, once: 'session' }); /* her Faces line as voice over the close-up, not on the card */ /* the same record card as the crate at the back (Paul, 22 Dec) */ keys.clear(); state.speed = 0; $('recfade').classList.remove('on'); }, 260); };
 /* the arcade: the camera walks into the cabinet until its screen nearly fills the view, then the game runs on that screen, the cabinet's bezel and the shop still round it (Paul, 21 Dec: continuity, full screen).
    Karen's kicks are locked until she clears the level: the game reports its state (window.__srState), and after the boss film and the clear screen she's put back in the shop, kicks restored */
 const ARCV = { phase: '', k: 0, from: null, C: new THREE.Vector3(), N: new THREE.Vector3(), U: new THREE.Vector3(0, 1, 0), R: new THREE.Vector3(), T: new THREE.Vector3(), q: new THREE.Quaternion(), H: .31, W: .31 * 640 / 448 };
@@ -4520,7 +4521,10 @@ let danceMix = 0, shopMusicMix = 0, roofMusicMix = 0;
 // Found Sound plays its own record: crossfades in when Karen walks in, out when she leaves
 const roofMusic = new Audio('audio/music_rooftop.mp3'); roofMusic.loop = true; roofMusic.preload = 'none'; /* Dusky Tokyo Night: the rooftop bar's own track, a 60 s loop */
 const shopMusic = new Audio('audio/music_faces.mp3'); shopMusic.loop = true; shopMusic.preload = 'auto'; shopMusic.addEventListener('loadedmetadata', () => { if (!shopMusic._started && !shopMusic.paused) { shopMusic.currentTime = shopMusic.duration / 3; shopMusic._started = true; } }); const SHOP_GAIN = .85; // that master is about 11 dB hotter
-const nowPick = i => { const al = NOWPLAY[i]; if (!al || !al.mus) return; NOW.cur = i; const was = !shopMusic.paused; shopMusic.src = al.mus; shopMusic._started = true; shopMusic.currentTime = 0; playSfx('ui_open', camera.position, .6, .6); if (was) shopMusic.play().catch(() => {}); }; /* Meaning was mastered to Faces' loudness, so one shop gain serves both */
+/* each NOW PLAYING record has its own vinyl and label on the deck: Faces white, Meaning light blue with its pastel cover as the label (Paul, 22 Dec) */
+const deckSkin = i => { if (!DECK.top) return; if (!DECK.skins[i]) { const al = NOWPLAY[i]; DECK.skins[i] = { top: recordTexture({ c0: '#d3e6fa', c1: '#b5d0ef', gr: '70,110,160' }), lab: labelTexture(al.img, al[1], al[0]), body: 0xb5d0ef }; }
+  const k = DECK.skins[i]; DECK.top.material.map = k.top; DECK.top.material.needsUpdate = true; DECK.lab.material.map = k.lab; DECK.lab.material.needsUpdate = true; DECK.body.material.color.setHex(k.body); };
+const nowPick = i => { const al = NOWPLAY[i]; if (!al || !al.mus) return; NOW.cur = i; deckSkin(i); const was = !shopMusic.paused; shopMusic.src = al.mus; shopMusic._started = true; shopMusic.currentTime = 0; playSfx('ui_open', camera.position, .6, .6); if (was) shopMusic.play().catch(() => {}); }; /* Meaning was mastered to Faces' loudness, so one shop gain serves both */
 /* wireframe world (Paul, 22 Dec): the plaza track cuts out and a dark drone takes over, with a hologram crackle on each switch */
 const wireMusic = new Audio('audio/music_wire_drone.mp3'); wireMusic.loop = true; wireMusic.preload = 'none'; let wireMix = 0, wireWas = false, wireSwB = null;
 const wireSwitchSnd = () => { if (!ac || muted) return; const go = b => { const s = ac.createBufferSource(); s.buffer = b; const g = ac.createGain(); g.gain.value = .55; s.connect(g).connect(ac.destination); s.start(); };
