@@ -3334,7 +3334,7 @@ function updateSammy(dt) {
   if (sam.pendHi != null) { sam.pendT -= dt; if (samFighting() || sam.state === 'ko' || inShop(player.position)) sam.pendHi = null; else if (sam.pendT <= 0 && voBusy('sammy')) sam.pendT = .6; else if (sam.pendT <= 0) { const i = sam.pendHi; sam.pendHi = null; samSay(SAM_HI[i], 4, 'sam_hi_' + (i + 1)); sam.next = Math.max(sam.next, sam.sayT + rnd(2, 3)); } }
   if (pov.t > 0) pov.ever = true;
   /* a posh send-off, sometimes, as she walks away from a chat (Paul, 22 Dec) */
-  if (sam.met && !sam.byed && performance.now() - (sam.byeAt || -1e9) > 25000 && dK > 7.5 && (sam.lastDK ?? 99) <= 7.5 && ['idle', 'joke', 'bow', 'calm'].includes(sam.state) && !voBusy('sammy')) { sam.byed = true; if (Math.random() < .6) { sam.byeAt = performance.now(); const i = 1 + ((Math.random() * SAM_BYE.length) | 0); samSay(SAM_BYE[i - 1], 3, 'sam_bye_' + i); } }
+  if (sam.met && !sam.byed && performance.now() - (sam.byeAt || -1e9) > 25000 && dK > 7.5 && (sam.lastDK ?? 99) <= 7.5 && ['idle', 'joke', 'bow', 'calm'].includes(sam.state) && !voBusy('sammy')) { sam.byed = true; if (samBuf.sam_bye_1 && Math.random() < .6) { sam.byeAt = performance.now(); const i = 1 + ((Math.random() * SAM_BYE.length) | 0); samSay(SAM_BYE[i - 1], 3, 'sam_bye_' + i); } }
   sam.lastDK = dK; if (dK < 5.5) sam.byed = false;
   if (dK > 10) sam.away += dt; if (sam.away > 8) { sam.met = false; sam.away = 0; }
   if (sam.state === 'idle' || sam.state === 'joke' || sam.state === 'bow') {
@@ -3343,7 +3343,7 @@ function updateSammy(dt) {
     if (karenIn && samSrc) { try { samSrc.stop(); } catch (e) {} samSrc = null; sam.pendHi = null; }
     if (sam.state === 'idle' && !karenIn) {
       if (dK < 5.5 && !sam.met && !voBusy('sammy')) { sam.met = true; sam.away = 0; sam.state = 'bow'; sam.t = 0; samPlay('bow', .3); samSay('Good day to you, madam!', 2.4, 'sam_madam'); sam.pendHi = samPick(sam.his, SAM_HI); sam.pendT = Math.max(2.4, sam.sayT - .2); sam.next = rnd(6, 8); }
-      else if (dK < 7 && sam.met) { sam.next -= dt; if (sam.next <= 0 && voBusy('sammy')) sam.next = .8; else if (sam.next <= 0) { sam.state = 'joke'; sam.t = 0; samPlay(Math.random() < .5 ? 'talk1' : 'talk2', .3); { sam.jn = (sam.jn || 0) + 1; if (!pov.ever && (sam.jn === 2 || sam.jn % 4 === 0)) samSay('Pssst... madam. Ever biohacked a cat? It\'s something else.', 5, 'sam_catbio'); /* the barrel is switched off now, so his tip points at the tin cat (Paul, 22 Dec) */ else { const i = samPick(sam.jokes, SAM_JOKES); samSay(SAM_JOKES[i], 4.6, 'sam_joke_' + (i + 1)); } } sam.next = Math.max(rnd(7, 10), sam.sayT + rnd(2, 3.5)); } }
+      else if (dK < 7 && sam.met) { sam.next -= dt; if (sam.next <= 0 && voBusy('sammy')) sam.next = .8; else if (sam.next <= 0) { sam.state = 'joke'; sam.t = 0; samPlay(Math.random() < .5 ? 'talk1' : 'talk2', .3); { sam.jn = (sam.jn || 0) + 1; if (!pov.ever && samBuf.sam_catbio && (sam.jn === 2 || sam.jn % 4 === 0)) samSay('Pssst... madam. Ever biohacked a cat? It\'s something else.', 5, 'sam_catbio'); /* the barrel is switched off now, so his tip points at the tin cat (Paul, 22 Dec) */ else { const i = samPick(sam.jokes, SAM_JOKES); samSay(SAM_JOKES[i], 4.6, 'sam_joke_' + (i + 1)); } } sam.next = Math.max(rnd(7, 10), sam.sayT + rnd(2, 3.5)); } }
     } else if (sam.t > (sam.state === 'bow' ? 4.2 : 4.0)) { sam.state = 'idle'; sam.t = 0; samPlay('idle', .5); }
     // pacing: with nobody around he wanders the pavement outside the shop, pausing at each spot
     if (sam.state === 'idle' && dK > 7) { sam.paceT -= dt;
