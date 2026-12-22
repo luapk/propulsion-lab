@@ -2969,7 +2969,7 @@ const loadBartender = () => { if (BARK.asked) return; BARK.asked = true; return 
     BARK.mixer = new THREE.AnimationMixer(m); const clip = gltf.animations[0]; if (clip) { clip.tracks = clip.tracks.filter(t => !/Hips\.position$/.test(t.name)); BARK.mixer.clipAction(clip).play(); }
     BARK.ready = true; }, e => console.error('bartender', e))).catch(e => console.error('bartender', e)); };
 const updateBartender = dt => { if (BARK.ready && ROOF.lit) BARK.mixer.update(dt); };
-/* Keekeeoke at the white grand: the moment the Captain has his keyring back, the chimp appears on the piano bench and plays (Paul's song, audio/keekee_piano.mp3,
+/* Keekeeoke at the white grand: the moment the Captain has his keyring back, the chimp appears on the piano bench and plays (Paul's song "Contained Fury", audio/music_keekee_piano.mp3,
    from the piano, on a loop while she's up here). A short shot shows him, and Karen says her Nero line. The 'piano' clip is Meshy text-to-motion on his rig. */
 const KEEP = { g: new THREE.Group(), m: null, mixer: null, ready: false, on: false, asked: false, t: 0, camT: 0, pop: 0, el: null, src: null, gain: null };
 const loadKeep = () => { if (KEEP.asked) return; KEEP.asked = true; return loadB64('chimp-model.txt').then(b => loader.parse(b, '', gltf => {
@@ -2980,10 +2980,11 @@ const loadKeep = () => { if (KEEP.asked) return; KEEP.asked = true; return loadB
     const pb = ROOF.piano; KEEP.g.position.set(pb.x, ROOF_Y, pb.z + 1.42); KEEP.g.rotation.y = Math.PI; KEEP.mixer.update(.5); KEEP.g.updateMatrixWorld(true);
     let hb = null; m.traverse(o => { if (!hb && o.isBone && /Hips$/.test(o.name)) hb = o; }); if (hb) { const hy = hb.getWorldPosition(new THREE.Vector3()).y - KEEP.g.position.y; KEEP.g.position.y = ROOF_Y + .62 - hy; }
     KEEP.g.visible = false; scene.add(KEEP.g); KEEP.ready = true; if (KEEP.on) keepShow(); }, e => console.error('keekeeoke piano', e))).catch(e => console.error('keekeeoke piano', e)); };
-const keepSong = () => { if (KEEP.el || !ac) return; const el = KEEP.el = new Audio(); el.loop = true; el.preload = 'auto';
-  getAudio('audio/keekee_piano.mp3').then(a => { el.src = URL.createObjectURL(new Blob([a], { type: 'audio/mpeg' })); const src = ac.createMediaElementSource(el), g = KEEP.gain = ac.createGain(); g.gain.value = 0;
-    const pb = ROOF.piano, pn = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 3, rolloffFactor: .9, maxDistance: 60, positionX: pb.x, positionY: ROOF_Y + 1, positionZ: pb.z });
-    src.connect(g).connect(pn).connect(ac.destination); el.play().catch(() => {}); }).catch(() => { KEEP.el = null; }); }; /* no song file yet: he plays in silence */
+/* his song: Paul's "Contained Fury", streamed like the other music tracks, from the piano, looping */
+const keepSong = () => { if (KEEP.el || !ac) return; const el = KEEP.el = new Audio('audio/music_keekee_piano.mp3'); el.loop = true; el.preload = 'auto';
+  try { const src = ac.createMediaElementSource(el), g = KEEP.gain = ac.createGain(); g.gain.value = 0;
+    const pb = ROOF.piano, pn = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 3.5, rolloffFactor: .8, maxDistance: 60, positionX: pb.x, positionY: ROOF_Y + 1, positionZ: pb.z });
+    src.connect(g).connect(pn).connect(ac.destination); } catch (e) { console.warn('piano song', e); } el.play().catch(() => {}); };
 const keepShow = () => { KEEP.g.visible = true; KEEP.pop = .001; KEEP.camT = 5.2; playSfx('scan', KEEP.g.position, 1.1, .9); keepSong();
   karenThink('nero', { pri: 2, delay: 1.6, wait: 20 }); };
 const keepStart = () => { if (KEEP.on) return; KEEP.on = true; if (KEEP.ready) keepShow(); else loadKeep(); };
