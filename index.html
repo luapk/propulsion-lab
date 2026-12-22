@@ -1922,6 +1922,13 @@ const VEND = { g: new THREE.Group(), ready: false, on: false, done: false, code:
   VEND.g.position.set(P.x, 0, P.y); VEND.g.rotation.y = Math.PI; VEND.n.set(0, 0, -1); scene.add(VEND.g); solid(P.x, P.y, 1.28, .8);
   VEND.front.set(P.x, 0, P.y).addScaledVector(VEND.n, 1.0); }
 solid(LIFTP.x, LIFTP.z - .2, LIFTP.r * 2 + .2, LIFTP.r * 2 - .3); /* the elevator shaft at street level */
+/* the lift entrance at street level: a crimson Japanese maple in a big cobalt-and-gold crane pot on each side (Paul, 22 Dec; Meshy from Nano Banana refs) */
+const LIFTPOTS = [[LIFTP.x - 2.55, -19.95, .4, 1], [LIFTP.x + 2.55, -19.95, -.5, -1]]; LIFTPOTS.forEach(([x, z]) => solid(x, z, 1.4, 1.4));
+const loadLiftTrees = () => Promise.all(['pot-model.txt', 'maple-hero-model.txt'].map(f => loadB64(f).then(b => new Promise((res, rej) => loader.parse(b, '', res, rej))))).then(([pot, tree]) => {
+  const fit = (src, k, by) => { const m = src.scene.clone(true), bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), s = k / (by === 'w' ? Math.max(sz.x, sz.z) : sz.y), c = bb.getCenter(new THREE.Vector3()); m.scale.setScalar(s); m.position.set(-c.x * s, -bb.min.y * s, -c.z * s); const g = new THREE.Group(); g.add(m); g.userData.h = sz.y * s; return g; };
+  LIFTPOTS.forEach(([x, z, ry, mir]) => { const p = fit(pot, 1.5, 'w'), t = fit(tree, 3.7, 'h'); p.position.set(x, 0, z); p.rotation.y = ry; t.position.set(x, p.userData.h * .84, z); t.rotation.y = ry * 2 + (mir < 0 ? 2.4 : 0); if (mir < 0) t.scale.x = -1;
+    [p, t].forEach(o => { o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); scene.add(o); }); t.traverse(m => { if (m.isMesh) { m.material.roughness = .85; m.material.metalness = 0; } }); });
+}).catch(e => console.error('lift trees', e));
 const loadVend = () => loadB64('vending-model.txt').then(b => loader.parse(b, '', g => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), k = 2.035 / (bb.max.y - bb.min.y); /* 10% up on the original 1.85 m */
   m.scale.setScalar(k); m.position.y = -bb.min.y * k; m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); VEND.g.add(m);
   const glow = new THREE.PointLight(0xfff0d0, 1.2, 3.2, 2); glow.position.set(0, 1.25, .9); VEND.g.add(glow); /* the display case throws a little light on the wet ground */
@@ -4110,7 +4117,7 @@ globalThis.plAudio = getAudio; // storm.js and puzzle.js use it too
   try {
     const voiceP = Promise.all([...VOICE.map(n => ['head_' + n, n]), ...STR_VOICE.map(n => ['str_' + n, 's_' + n]), ...SFX.map(n => ['sfx_' + n, 'x_' + n])].map(async ([f, n]) => { try { voiceRaw[n] = await getAudio(`audio/${f}.mp3`); } catch (e) { console.error(e); } }));
     const [kb, ob, sb, tp, tm, cb] = await Promise.all([loadB64('karen-model.txt'), loadB64('oni-model.txt'), loadB64('skull-model.txt'), loadB64('tree_pine-model.txt'), loadB64('tree_maple-model.txt'), loadB64('cat-model.txt')]);
-    loadSCBarrel(); loadDog(); loadDeck(); loadArcade(); loadBench(); loadPriest(); loadRobot(); loadVend(); loadPhone(); loadBiz(); loadCraig(); loadBouncer(); loadPyro(); loadKeyring(); loadProps(); loadBagModel(); loadB64('furniture-model.txt').then(b => loader.parse(b, '', g => ROOF.loadFurniture(g), e => console.error('furniture', e))).catch(e => console.error('furniture', e)); setTimeout(shopTidy, 9000); setTimeout(shopTidy, 24000);
+    loadSCBarrel(); loadDog(); loadDeck(); loadArcade(); loadBench(); loadPriest(); loadRobot(); loadVend(); loadPhone(); loadBiz(); loadCraig(); loadBouncer(); loadPyro(); loadKeyring(); loadProps(); setTimeout(loadLiftTrees, 2500); loadBagModel(); loadB64('furniture-model.txt').then(b => loader.parse(b, '', g => ROOF.loadFurniture(g), e => console.error('furniture', e))).catch(e => console.error('furniture', e)); setTimeout(shopTidy, 9000); setTimeout(shopTidy, 24000);
     Promise.all(['crate', 'drum', 'car', 'hand'].map(n => loadB64('prop_' + n + '-model.txt'))).then(bs => Promise.all(bs.map(b => new Promise((res, rej) => loader.parse(b, '', res, rej))))).then(onProps).catch(e => console.error('props', e));
     loader.parse(cb, '', onCat, e => console.error('cat', e));
     loadB64('sammy-model.txt').then(b => loader.parse(b, '', onSammy, e => console.error('sammy', e)));
