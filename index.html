@@ -3646,7 +3646,9 @@ const updateKeep = dt => { if (!KEEP.ready || !KEEP.on) return; const up = aloft
   /* afterwards: up to two more soft lines while she stays to listen, and a goodbye when she walks off */
   if (KEEP.done && aloft()) { const d = Math.hypot(player.position.x - C2().x, player.position.z - C2().z); KEEP.wowT = (KEEP.wowT || 0) + dt;
     if (d < 4.5 && KEEP.wowT > 28 && (KEEP.wowN || 0) < 2) { KEEP.wowT = 0; KEEP.wowN = (KEEP.wowN || 0) + 1; karenThink(KEEP.wowN === 1 ? 'keepwow2' : 'keepwow3', { pri: 2, wait: 6 }); }
-    if (d < 5) KEEP.near = true; if (KEEP.near && d > 8 && !KEEP.bye) { KEEP.bye = true; karenThink('keepbye', { pri: 2, wait: 8 }); } } };
+    if (d < 5) KEEP.near = true; if (KEEP.near && d > 8 && !KEEP.bye) { KEEP.bye = true; KEEP.byeT = 0; karenThink('keepbye', { pri: 2, wait: 8 }); }
+    /* as she leaves, once her goodbye is said, the Captain calls the Pyromonk clues after her (moved here from the handover, Paul 22 Dec) */
+    if (KEEP.bye && !CAP.blessed) { KEEP.byeT += dt; if (KEEP.byeT > 1.2 && !karSrc && !karQ.some(q => q.moment === 'keepbye') && !TALK.on && !CUT.on) { CAP.blessed = true; talkLoad(); talkSay('cap_bless').then(() => talkEl.classList.remove('on')); } } } };
 const C2 = () => KEEP.g.position;
 /* the shots, in step with the scene's clock */
 const keepCamera = () => { if (!KEEP.scene || !KEEP.ready || KEEP.ev.film === undefined) return; const C = KEEP.g.position, Y = ROOF_Y, E = KEEP.ev; camera.up.set(0, 1, 0);
@@ -3699,10 +3701,13 @@ const capTalk = async () => { if (TALK.on || !CAP.ready || KEEP.scene) return; l
       if (!INV.has('keyring')) { await talkSay('cap_empty'); return; } }
     else if (!INV.has('keyring')) { await talkSay(CAP.met ? 'cap_wait' : 'cap_still'); return; }
     else if (!CAP.met) await talkSay('cap_busy');
-    if (!CAP.met) { CAP.met = true; if (!filmQ) await talkSay('cap_q'); const yes = await talkPick(['Yes', 'No']); if (yes === 1) await talkSay('cap_no'); await talkSay('cap_ask'); }
+    if (!CAP.met) { CAP.met = true; if (!filmQ) await talkSay('cap_q'); const yes = await talkPick(['Yes', 'No']); if (yes === 1) await talkSay('cap_no');
+      /* the handover film (Paul, 22 Dec): his Osaka story to the keyring landing in his glove; she gives it to him there and then. The Pyromonk clues (cap_bless) now come as she walks away from the recital */
+      talkEl.classList.remove('on'); if (await cutPlay('video/arashi_handover.mp4')) { INV.remove('keyring'); CAP.gave = true; loadKeep(); playSfx('ui_unlock', camera.position, .8, .6); CAP.keepNext = true; return; }
+      await talkSay('cap_ask'); }
     else await talkSay('cap_again');
     const give = await talkPick(['Give him the keyring', 'Not yet']);
-    if (give === 0) { await talkSay('kar_heavy'); INV.remove('keyring'); CAP.gave = true; loadKeep(); playSfx('ui_unlock', camera.position, .8, .6); await talkSay('cap_bless'); CAP.keepNext = true; }
+    if (give === 0) { await talkSay('kar_heavy'); INV.remove('keyring'); CAP.gave = true; loadKeep(); playSfx('ui_unlock', camera.position, .8, .6); CAP.keepNext = true; }
     else await talkSay('cap_wait');
   } finally { talkEnd(); if (CAP.keepNext) { CAP.keepNext = false; setTimeout(keepStart, 600); } } };
 
