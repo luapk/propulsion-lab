@@ -3148,11 +3148,15 @@ const swimHelp = on => { let d = $('swimhelp'); if (!d) { d = document.createEle
     d.style.cssText = 'position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:41;padding:12px 18px;border-radius:14px;font:500 12px/1.9 Orbitron,system-ui,sans-serif;letter-spacing:.06em;color:#eaf6ff;opacity:0;transition:opacity .35s;pointer-events:none;text-align:center';
     d.innerHTML = '<div style="font-weight:700;letter-spacing:.18em;color:#7fe8ff;margin-bottom:4px">SWIMMING · 水泳</div><kbd>W A S D</kbd> swim &nbsp; <kbd>SHIFT</kbd> faster &nbsp; <kbd>Q</kbd> dive &nbsp; <kbd>SPACE</kbd> up<br><kbd>E</kbd> grab things · climb out at the edge'; document.body.appendChild(d); }
   clearTimeout(swimHelp.t); d.style.opacity = on ? 1 : 0; if (on) swimHelp.t = setTimeout(() => swimHelp(false), 9000); };
-const swimEnter = () => { if (!swimCanEnter()) return; swimHelp(true); const P = player.position, from = P.clone();
+const swimEnter = async () => { if (!swimCanEnter() || SWIM.entering) return; const P = player.position, from = P.clone(); let film = false;
+  /* the first time, Paul's film: she dives in and swims to the glass edge, and the game picks up there (Paul, 22 Dec) */
+  if (!SWIM.filmed) { SWIM.filmed = true; SWIM.entering = true; film = await cutPlay('video/pool_dive.mp4', { vol: .9 }); SWIM.entering = false; }
+  swimHelp(true);
   swimFade(() => { SWIM.on = true; state.mode = 'swim'; state.speed = 0; model.visible = false; SWIM.g.visible = true; SWIM.mode = 'wade'; SWIM.by = 0; SWIM.vy = 0;
     const cx = THREE.MathUtils.clamp(from.x, RPOOL.x0 + .6, RPOOL.x1 - .6); SWIM.clothes.position.set(cx + (from.x < RPOOL.x0 ? -.3 : from.x > RPOOL.x1 ? .3 : 0), ROOF_Y + .005, from.x < RPOOL.x0 || from.x > RPOOL.x1 ? from.z : RDECK.z1 - .75);
     if (from.x < RPOOL.x0) SWIM.clothes.position.x = RPOOL.x0 - .6; if (from.x > RPOOL.x1) SWIM.clothes.position.x = RPOOL.x1 + .6; SWIM.clothes.rotation.y = Math.random() * 6.28; SWIM.clothes.visible = true;
-    P.set(THREE.MathUtils.clamp(from.x, PW.x0, PW.x1), PW.fs, THREE.MathUtils.clamp(from.z, PW.z0, PW.zs - .3)); swimPlay('Idle', 0); swimSplash(.8); swimRipple(P.x, P.z, 1); },
+    P.set(THREE.MathUtils.clamp(from.x, PW.x0, PW.x1), PW.fs, THREE.MathUtils.clamp(from.z, PW.z0, PW.zs - .3)); swimPlay('Idle', 0); swimSplash(.8); swimRipple(P.x, P.z, 1);
+    if (film) { SWIM.mode = 'surf'; P.set((PW.x0 + PW.x1) / 2, PW.ws - 1.2, PW.z1 - .45); state.yaw = 0; player.rotation.y = 0; cam.yaw = Math.PI; swimPlay('Swim_Idle', 0); } /* where the film leaves her: treading water at the glass edge, looking out */ },
     () => { if (!SWIM.said.warm) { SWIM.said.warm = true; karenThink('poolwarm', { pri: 2, delay: .6, wait: 20 }); } }); };
 const swimExit = () => { if (!swimCanExit()) return; swimHelp(false);
   swimFade(() => { const P = player.position; SWIM.on = false; state.mode = 'loco'; SWIM.g.visible = false; model.visible = true; SWIM.clothes.visible = false; swimAmb(false);
@@ -3189,7 +3193,7 @@ const swimMove = (dt, ix, iz, il, running) => { if (!SWIM.ready) return; const P
   if (!SWIM.said.club && P.z > PW.z1 - .45 && !SWIM.under) { SWIM.said.club = true; karenThink('poolclub', { pri: 2, delay: .3, wait: 20 }); }
   SWIM.mixer.update(dt); };
 /* each frame: lazy load, the object's pulse, shafts, bubbles, and the camera's view from underwater */
-const swimTick = dt => { const up = aloft(); if (SWIM.on) poolBedTick(); if (SWIM.obj && SWIM.obj.parent) SWIM.obj.userData.lt.visible = !!ROOF.lit; if (up && !SWIM.asked && poolDist(player.position) < 14) loadSwim();
+const swimTick = dt => { const up = aloft(); if (POOLS.beds) poolBedTick(); if (SWIM.obj && SWIM.obj.parent) SWIM.obj.userData.lt.visible = !!ROOF.lit; if (up && !SWIM.asked && poolDist(player.position) < 14) loadSwim();
   wsurf.visible = up || (LIFTS.on && LIFTS.y > ROOF_Y * .6); SWIM_SHAFTS.visible = wsurf.visible; SWIM.obj.visible = wsurf.visible && !SWIM.objGot; const t = (WSURF_SH.uniforms.uT.value += dt);
   if (SWIM.obj.visible) { const k = .5 + .5 * Math.sin(t * 2.2); SWIM.obj.userData.lt.intensity = .9 + k * 1.4; } /* a glint that catches her eye */
   SWIM_SHAFTS.children.forEach((q, i) => { q.rotation.y = Math.atan2(camera.position.x - q.position.x, camera.position.z - q.position.z); });
