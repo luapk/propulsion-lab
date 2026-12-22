@@ -259,6 +259,7 @@ body.gal-on #hud,body.gal-on #keys,body.gal-on #keystog,body.gal-on #rpanels,bod
 #povflash.go{animation:povf .7s ease-out}
 @keyframes povf{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
 /* pick-up prompt */
+#pickp.swimhint>kbd{display:none}#pickp.swimhint{padding-left:12px}#pickp .lz{display:inline-block;background:#ff8a2a;color:#1a1030;font-weight:800;border-radius:999px;padding:2px 9px;margin:0 2px;letter-spacing:.06em;box-shadow:0 0 10px rgba(255,138,42,.45)}
 #pickp{position:absolute;left:0;top:0;transform:translate(-50%,-100%) translateY(6px);display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;opacity:0;transition:opacity .15s,transform .15s}
 #pickp.on{opacity:1;transform:translate(-50%,-100%)}
 #pickp kbd{font:900 12px/1 "Orbitron","DotGothic16",sans-serif;letter-spacing:.04em;background:var(--org);color:#1a1030;border-radius:999px;padding:7px 9px}
@@ -3158,7 +3159,6 @@ const swimHelp = on => { let d = $('swimhelp'); if (!d) { d = document.createEle
 const swimEnter = async () => { if (!swimCanEnter() || SWIM.entering) return; const P = player.position, from = P.clone(); let film = false;
   /* the first time, Paul's film: she dives in and swims to the glass edge, and the game picks up there (Paul, 22 Dec) */
   if (!SWIM.filmed) { SWIM.filmed = true; SWIM.entering = true; film = await cutPlay('video/pool_dive.mp4', { vol: .9 }); SWIM.entering = false; }
-  swimHelp(true);
   swimFade(() => { SWIM.on = true; state.mode = 'swim'; state.speed = 0; model.visible = false; SWIM.g.visible = true; SWIM.mode = 'wade'; SWIM.by = 0; SWIM.vy = 0;
     const cx = THREE.MathUtils.clamp(from.x, RPOOL.x0 + .6, RPOOL.x1 - .6); SWIM.clothes.position.set(cx + (from.x < RPOOL.x0 ? -.3 : from.x > RPOOL.x1 ? .3 : 0), ROOF_Y + .005, from.x < RPOOL.x0 || from.x > RPOOL.x1 ? from.z : RDECK.z1 - .75);
     if (from.x < RPOOL.x0) SWIM.clothes.position.x = RPOOL.x0 - .6; if (from.x > RPOOL.x1) SWIM.clothes.position.x = RPOOL.x1 + .6; SWIM.clothes.rotation.y = Math.random() * 6.28; SWIM.clothes.visible = true;
@@ -3205,10 +3205,10 @@ const swimTick = dt => { const up = aloft(); if (POOLS.beds) poolBedTick(); if (
   if (SWIM.obj.visible) { const k = .5 + .5 * Math.sin(t * 2.2); SWIM.obj.userData.lt.intensity = .9 + k * 1.4; } /* a glint that catches her eye */
   SWIM_SHAFTS.children.forEach((q, i) => { q.rotation.y = Math.atan2(camera.position.x - q.position.x, camera.position.z - q.position.z); });
   const pos = SWIM_BUB.geometry.attributes.position; SWIM.bub.forEach((b, i) => { if (b.p.y > -100) { b.t += dt; b.p.y += dt * (.7 + .2 * Math.sin(b.t * 5)); b.p.x += Math.sin(b.t * 7 + i) * dt * .08; if (b.p.y > PW.ws - .03) b.p.y = -999; } pos.setXYZ(i, b.p.x, b.p.y, b.p.z); }); pos.needsUpdate = true;
-  /* the prompt pill */ const pl = swimNearObj() ? ['Take the Allen key 六角レンチ', SWIM.obj.position] : swimCanExit() ? ['Get out 上がる', player.position] : swimCanEnter() ? ['Swim 泳ぐ', player.position] : SWIM.on && SWIM.mode !== 'wade' ? [SWIM.under ? 'SPACE up 浮上 · Q down' : 'Q dive 潜る · SPACE up', player.position] : null;
+  /* the prompt pill */ const pl = swimNearObj() ? ['Take the Allen key 六角レンチ', SWIM.obj.position] : swimCanExit() ? ['Get out 上がる', player.position] : swimCanEnter() ? ['Swim 泳ぐ', player.position] : SWIM.on && SWIM.mode !== 'wade' ? [SWIM.under ? '<b class="lz">SPACE</b> up 浮上 · <b class="lz">Q</b> down' : '<b class="lz">Q</b> dive 潜る · <b class="lz">SPACE</b> up', player.position, true] : null;
   if (SWIM.under) SWIM.said.dived = true; if (swimNearObj() && SWIM.pv.getWorldPosition(swimHip).distanceTo(SWIM.obj.position) < .8) swimTake();
-  if (pl) { const el = $('pickp'); $('pickt').textContent = pl[0]; el.classList.add('on'); const sp = pl[1].clone(); sp.y += pl[1] === player.position ? (SWIM.on ? 1.9 : 2.1) : .35; sp.project(camera); el.style.left = THREE.MathUtils.clamp((sp.x * .5 + .5) * innerWidth, 120, innerWidth - 120) + 'px'; el.style.top = THREE.MathUtils.clamp((-sp.y * .5 + .5) * innerHeight, 60, innerHeight - 20) + 'px'; SWIM.pill = true; }
-  else if (SWIM.pill) { SWIM.pill = false; if (SWIM.on) $('pickp').classList.remove('on'); } };
+  if (pl) { const el = $('pickp'); el.classList.toggle('swimhint', !!pl[2]); if (pl[2]) $('pickt').innerHTML = pl[0]; else $('pickt').textContent = pl[0]; el.classList.add('on'); const sp = pl[1].clone(); sp.y += pl[1] === player.position ? (SWIM.on ? 1.9 : 2.1) : .35; sp.project(camera); el.style.left = THREE.MathUtils.clamp((sp.x * .5 + .5) * innerWidth, 120, innerWidth - 120) + 'px'; el.style.top = THREE.MathUtils.clamp((-sp.y * .5 + .5) * innerHeight, 60, innerHeight - 20) + 'px'; SWIM.pill = true; }
+  else if (SWIM.pill) { SWIM.pill = false; $('pickp').classList.remove('swimhint'); if (SWIM.on) $('pickp').classList.remove('on'); } };
 const swimCam = () => { if (!wsurf.visible) { if (SWIM.camUnder) { SWIM.camUnder = false; swimCamFx(false); } return; } const c = camera.position;
   if (SWIM.on && SWIM.under) { c.x = THREE.MathUtils.clamp(c.x, RPOOL.x0 + .12, RPOOL.x1 - .12); c.z = THREE.MathUtils.clamp(c.z, (c.y < PW.fs ? RPOOL.zs + .12 : RPOOL.z0 + .12), RPOOL.z1 - .1); c.y = THREE.MathUtils.clamp(c.y, PW.fd + .12, PW.ws + .6); }
   const inside = c.y < PW.ws && c.x > RPOOL.x0 && c.x < RPOOL.x1 && c.z > RPOOL.z0 && c.z < RPOOL.z1 && c.y > PW.fd; if (inside !== SWIM.camUnder) { SWIM.camUnder = inside; swimCamFx(inside); }
