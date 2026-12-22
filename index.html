@@ -3041,8 +3041,8 @@ const robotNear = () => ROBOT.ready && !ROBOT.freed && !aloft() && Math.hypot(pl
    so after the film the game carries the track on from wherever the film stopped */
 const ROBOT_KICK = 2.0, ROBOT_FILM_KICK = 9.284, ROBOT_STOP = 18;
 /* after his dance he stops, the song fades out for good, and he thanks Karen in his French robot voice, handing over the yen (Paul, 22 Dec) */
-const ROBOT_THANKS = ["Merci, mademoiselle! You unfroze the best dancer on the plaza. Here. A hundred yen. Go spend it on a haircut or something.",
-  'メルシー、マドモアゼル！広場一のダンサーを解凍してくれたね。ほら、百円。散髪にでも使いなよ。'];
+const ROBOT_THANKS = ["Hey, thanks a lot, lady! You unfroze the best dancer on the whole plaza. Here. A hundred yen. Go spend it on a haircut or somethin'.",
+  'いやあ、ありがとな、姉ちゃん！広場一のダンサーを解凍してくれたぜ。ほら、百円。散髪にでも使いな。'];
 const robotThank = () => { ROBOT.stopped = true; ROBOT.songOff = true; robotPlay('Hip_Hop_Dance', .6); const a = ROBOT.acts.Hip_Hop_Dance; if (a) a.setEffectiveTimeScale(0); /* he settles on the routine's first, upright frame */
   const b = ROBOT.thx; let dur = 6.5;
   if (b && ac && !muted) { const pn = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 2, rolloffFactor: 1.1, maxDistance: 40, positionX: ROBOT_AT.x, positionY: 1.6, positionZ: ROBOT_AT.z });

@@ -344,5 +344,5 @@ The crew's shaman (`PYRO`, `pyromonk-model.txt`). He stands at the roof's front 
 - **Voices still to fetch from ElevenLabs** (queued, the service stalled on 22 Dec): sam_catbio, sam_bye_1..3, bboy_thanks, talk_pyr_give (old take parked in scratch), kar_arcadedone_1, kar_merch_1, kar_rec_faces; transcript of kar_keepbye_1 for the doubled "Encore later".
 
 ## Voices still to record (ElevenLabs down since ~16:35, 22 Dec)
-- Robot dancer `bboy_thanks`: use Paul's robot voice **HDPSMesFDOrNjz2vGZQO** (replaces Frenchie kc675oPvZFxkGzVmnT5f; no robot filter needed). Text: "[strong French accent, cheerful, a little cheeky] Merci, mademoiselle! You unfroze the best dancer on the plaza. Here. A hundred yen. [teasing] Go spend it on a haircut or something."
+- Robot dancer `bboy_thanks`: use Paul's robot voice **HDPSMesFDOrNjz2vGZQO** (a Chicago voice; replaces Frenchie kc675oPvZFxkGzVmnT5f; no robot filter needed). Text: "[thick Chicago accent, cheerful, a little cheeky] Hey, thanks a lot, lady! You unfroze the best dancer on the whole plaza. Here. A hundred yen. [teasing] Go spend it on a haircut or somethin'."
 - Also subtitle-only for now: sam_catbio, sam_bye_1..3, talk_pyr_give, kar_arcadedone_1, kar_merch_1, kar_rec_faces, kar_bboysee_1, kar_arcadeback_1, kar_wireon_1.
