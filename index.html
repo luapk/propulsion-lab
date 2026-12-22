@@ -169,6 +169,9 @@ body.keys-off #keystog{bottom:14px}body.keys-off #keystog b{transform:rotate(180
 #gate #go:not([disabled]):hover .cb{border-color:#1a1030}
 #gate #go:not([disabled]):hover .bc{background:repeating-linear-gradient(90deg,#1a1030 0 2px,transparent 2px 4px,#1a1030 4px 5px,transparent 5px 8px,#1a1030 8px 11px,transparent 11px 12px,#1a1030 12px 13px,transparent 13px 17px)}
 #gate #go:not([disabled]):hover .gd b{background:var(--hot)}
+#gate #go:not([disabled]){animation:goready 1.6s ease-in-out infinite}
+#gate #go:not([disabled]):hover{animation:none}
+@keyframes goready{0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,.25)}50%{box-shadow:0 0 0 1px rgba(255,255,255,.9),0 0 22px rgba(255,255,255,.28)}}
 #gate #go:not([disabled]):active{transform:translate(0,1px);background:#e8f6ff}
 #gate #go:not([disabled]):hover .gl{animation:gglitch .3s steps(2) 1}
 @keyframes gglitch{0%{transform:translateX(-3px);text-shadow:2px 0 var(--hot),-2px 0 var(--cy)}50%{transform:translateX(2px)}100%{transform:none;text-shadow:none}}
