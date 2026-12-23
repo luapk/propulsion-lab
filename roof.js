@@ -332,7 +332,7 @@ export function buildRoof(scene, opt = {}) {
     R.logoFloor = flat(1.6, LIFT.x + LIFT.r + 1.7, FY + .004, LIFT.z, -Math.PI / 2, { metalness: 1, roughness: .22, emissiveIntensity: .06 }); /* reads upright as she walks out east */
     R.logoPool = flat(1.6, (POOL.x0 + POOL.x1) / 2, FY - POOL.deep + .004, (POOL.zs + POOL.z1) / 2, Math.PI, /* gold inlay on the trench's glass floor */ { metalness: .6, roughness: .35, emissiveIntensity: .9 }); R.logoPool.renderOrder = -1; /* drawn before the water so the water tints it instead of hiding it */ }; /* top toward the plaza: reads from the deck */
   R.loadLogos();
-  R.lit = true; R.setLit = on => { if (on) R.loadMarble(); if (R.lit === on) return; R.lit = on; R.lights.forEach(l => { if (l.userData.I0 === undefined) l.userData.I0 = l.intensity; l.visible = true; l.intensity = on ? l.userData.I0 : 0; }); }; /* dimmed, not hidden (Paul, 23 Dec): hiding lights changes the light count and makes every material rebuild its shader on each lift ride */
+  R.lit = true; R.setLit = on => { if (on) R.loadMarble(); if (R.lit === on) return; R.lit = on; R.lights.forEach(l => { l.visible = on; }); };
   R.update = (dt, t) => { R.t = t; R.doorTick(t, dt); if (R.lit) R.tick.forEach(f => f(t, dt)); };
   return R;
 }

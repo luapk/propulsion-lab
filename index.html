@@ -1445,7 +1445,7 @@ const liftShaftReflect = up => { if (!ROOF.shaftMats) return; const key = up ? '
 const roofLook = () => { const up = LIFTS.on && LIFTS.look !== undefined ? LIFTS.look : aloft(); if (RREF.up === up) return; RREF.up = up; ROOF.setLit(up); /* plaza and roof lighting change together, once: two separate light-count changes per ride meant two shader swaps, one of them mid-swoop */
   refl.visible = !up; if (!RREF.env0) RREF.env0 = scene.environment; scene.environment = up ? roofEnv() : RREF.env0;
   if (!RREF.plazaLights) { RREF.plazaLights = []; scene.traverse(o => { if ((o.isPointLight || o.isSpotLight) && o.visible) { for (let q = o; q; q = q.parent) if (q === ROOF.g || q === player) return; RREF.plazaLights.push(o); } }); }
-  RREF.plazaLights.forEach(l => { if (l.userData.I0 === undefined) l.userData.I0 = l.intensity; l.visible = true; l.intensity = up ? 0 : l.userData.I0; }); cars.forEach(c => { c.g.visible = !up; }); liftShaftReflect(up); }; /* plaza lights dimmed rather than hidden, and the sun's shadow left on: the light and shadow counts no longer change, so no shader is rebuilt on a ride (Paul, 23 Dec: the lift was glitching and slowing again) */
+  RREF.plazaLights.forEach(l => { l.visible = !up; }); cars.forEach(c => { c.g.visible = !up; }); liftShaftReflect(up); }; /* lights hidden, not dimmed: dimming kept every light in every shader and slowed the plaza (Paul, 23 Dec); the sun's shadow stays on in both states so that variant never changes */
 /* the lift used to freeze the game (Paul, 22 Dec): the first ride switched the roof's lights on and the plaza's off, so every material on screen
    compiled again, twice, and the marble textures loaded mid-ride. Once Karen nears the lift, both lighting states are compiled ahead of time
    (compileAsync, which lets the browser compile in parallel) and the marble is fetched, all while she is still walking. */
@@ -1466,8 +1466,8 @@ const roofPrewarm = () => { if (ROOFWARM.done) return; ROOFWARM.done = true; ROO
   setTimeout(() => { try { const lit0 = ROOF.lit;
     if (!RREF.plazaLights) { RREF.plazaLights = []; scene.traverse(o => { if ((o.isPointLight || o.isSpotLight) && o.visible) { for (let q = o; q; q = q.parent) if (q === ROOF.g || q === player) return; RREF.plazaLights.push(o); } }); }
     ROOF.lights.forEach(l => { l.visible = true; }); /* the roof state: its lights on, the plaza's off, no sun shadow, the night environment */
-    const env0 = scene.environment; RREF.plazaLights.forEach(l => { l.visible = false; }); sun.castShadow = false; scene.environment = roofEnv(); renderer.compileAsync(scene, camera).then(roofFirstUse).catch(() => {}); /* on the roof */
-    RREF.plazaLights.forEach(l => { l.visible = true; }); sun.castShadow = true; scene.environment = env0; ROOF.lights.forEach(l => { l.visible = lit0; });
+    const env0 = scene.environment; RREF.plazaLights.forEach(l => { l.visible = false; }); scene.environment = roofEnv(); renderer.compileAsync(scene, camera).then(roofFirstUse).catch(() => {}); /* on the roof */
+    RREF.plazaLights.forEach(l => { l.visible = true; }); scene.environment = env0; ROOF.lights.forEach(l => { l.visible = lit0; });
     scene.traverse(o => { if (o.isMesh) for (const mt of [].concat(o.material)) for (const k of ['map', 'normalMap', 'roughnessMap']) if (mt && mt[k] && mt[k].image) renderer.initTexture(mt[k]); });
   } catch (e) { console.warn('roof prewarm', e); } }, 2500); };
 addEventListener('resize', () => { const k = (window.__perfPr || dprW * 2) * .5; refl.getRenderTarget().setSize(Math.round(innerWidth * k), Math.round(innerHeight * k)); });
