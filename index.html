@@ -3453,6 +3453,8 @@ const TALK_LINES = {
   kar_heavy: ['kar', 'Fine. He was getting heavy anyway.'],
   cap_bless: ['cap', 'Now the ship can hear me again, and the storm can hear the ship. Seek out my friend. He smells of bonfires and bad decisions, and he does love a little sleight of hand. Look behind the biggest hand in the square. He will set you on your road. There is weather coming, and you are in it.'],
   cap_thanks: ['cap', "Thank you for keeping him safe, stranger. We'll be back to StormCunt very soon. With your help."],
+  cap_welcome: ['cap', 'Welcome back, old friend! How was the... Oh. Yes. I forgot. He likes to do that.'],
+  cap_jazz: ['cap', 'He used to be the feared leader of the Jazzkuza.'],
   cap_rail: ['cap', 'My friend! Behind the hand! Sleight of hand, my dear. Go! The storm will not wait for either of us!'],
   /* Pyromonk speaks only Japanese (voice: Taro, eleven_v4). Karen reads his English only once she has the salaryman's translator. Before the Captain has his chimp he brushes her off; nothing in it points at the Captain, the player works that out */
   pyr_b1: ['pyr', "Don't ask the smoke for answers. Only fire answers.", '煙に答えを訊くな。答えるのは、火だけだ。'],
@@ -3632,6 +3634,8 @@ const keepShow = () => { KEEP.g.visible = true; KEEP.pop = 1; KEEP.g.scale.setSc
   document.body.classList.add('keepon'); karQ.length = 0; const P = KEEP_K(), C = KEEP.g.position; player.position.set(P.k.x, ROOF_Y, P.k.z); state.yaw = Math.atan2(C.x - P.k.x, C.z - P.k.z); player.rotation.y = state.yaw; state.speed = 0;
   if (CAP.ready) { CAP.atPiano = true; CAP.g.visible = true; CAP.g.position.set(P.c.x, ROOF_Y, P.c.z); CAP.g.rotation.y = Math.atan2(C.x - P.c.x, C.z - P.c.z); capPlay('listen', .1); if (ROOF.solids) ROOF.solids.push({ x0: P.c.x - .3, x1: P.c.x + .3, z0: P.c.z - .3, z1: P.c.z + .3 }); }
   cutPlay('video/keep_recital_v2.mp4', { vol: 0 }).then(() => { KEEP.ev.film = KEEP.t; }); }; /* v2 (Paul, 23 Dec): the bridge clip (his face close-up, he sits at the piano) runs straight into the recital */
+/* a Captain line over a film: voice only, as Rio's film lines are (no panel, which would sit behind the film) */
+const capVoice = id => { talkLoad(); let n = 0; const go = () => { const b = TALK.buf[id]; if (!b) { if (++n < 50) setTimeout(go, 100); return; } if (!ac || muted) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = .9; s.connect(g).connect(ac.destination); s.start(); }; go(); };
 const keepStart = () => { if (KEEP.on) return; KEEP.on = true; if (KEEP.ready) keepShow(); else loadKeep(); };
 const keepNear = () => KEEP.on && KEEP.ready && aloft() && Math.hypot(player.position.x - KEEP.g.position.x, player.position.z - KEEP.g.position.z) < 6;
 const updateKeep = dt => { if (!KEEP.ready || !KEEP.on) return; const up = aloft() || LIFTS.on;
@@ -3639,7 +3643,10 @@ const updateKeep = dt => { if (!KEEP.ready || !KEEP.on) return; const up = aloft
   if (up && ROOF.lit) KEEP.mixer.update(dt); if (KEEP.gain) KEEP.gain.gain.value = muted || !musicOn ? 0 : (up ? .9 * Math.min(1, musicVol * 1.4) : 0); /* follows the music switch and volume */
   if (KEEP.el && KEEP.el.paused && up && !muted) KEEP.el.play().catch(() => {});
   if (KEEP.scene) { KEEP.t += dt; KEEP.camT = 1; keys.clear(); state.speed = 0; const t = KEEP.t, E = KEEP.ev;
-    if (t > 7.7 && !E.wow) { E.wow = true; karenThink('keepwow', { pri: 2, film: true, wait: 8 }); } /* over the film, once he is playing (the bridge clip runs the first 7 s, Paul 23 Dec) */
+    /* over the bridge clip (Paul, 23 Dec): the Captain greets him, he ignores them both and sits to play; then a whispered aside to Rio, then her line */
+    if (t > .8 && !E.welc) { E.welc = true; capVoice('cap_welcome'); }
+    if (t > 8.6 && !E.jazz) { E.jazz = true; capVoice('cap_jazz'); }
+    if (t > 12.6 && !E.wow) { E.wow = true; karenThink('keepwow', { pri: 2, film: true, wait: 8 }); }
     if (E.film !== undefined && !E.thanks && t > E.film + .7 && !karSrc) { E.thanks = true; E.talking = true; talkLoad(); talkSay('cap_thanks').then(() => { talkEl.classList.remove('on'); E.talking = false; E.thanked = KEEP.t; karenThink('nero', { pri: 2, film: true, delay: .5, wait: 12 }); }); }
     const done = E.thanked !== undefined && KEEP.t > E.thanked + 1 && !karSrc && !karQ.some(q => q.moment === 'nero');
     if (done || t > 45) { KEEP.scene = false; KEEP.camT = 0; KEEP.done = true; document.body.classList.remove('keepon'); } }
