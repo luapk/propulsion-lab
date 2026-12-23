@@ -285,7 +285,12 @@ export function buildRoof(scene, opt = {}) {
   // ---------- the glass elevator: shaft, cab, doors at street level (facing the plaza) and on the roof (facing the deck) ----------
   const E = new THREE.Group(); E.position.set(LIFT.x, 0, LIFT.z); R.g.add(E); R.E = E;
   { const H = FY + 4.2;
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(LIFT.r, LIFT.r, H, 48, 1, true), glassM); shaft.position.y = H / 2; E.add(shaft);
+    /* clear, reflective glass (Paul, 23 Dec: it read as a white tube): a faint smoky tint you see straight through head-on, turning into mirror-like reflection towards the edges (Fresnel), two-pass so the far wall reads as glass too */
+    const shaftGlass = side => { const m = new THREE.MeshPhysicalMaterial({ color: 0x0e161c, metalness: 0, roughness: .015, transparent: true, opacity: 1, envMapIntensity: 2.2, clearcoat: 1, clearcoatRoughness: .02, side, depthWrite: false, specularIntensity: 1 });
+      m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n float fr = pow(1. - clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0., 1.), 2.6); gl_FragColor.a = clamp(.015 + .6 * fr + .45 * max(max(gl_FragColor.r, gl_FragColor.g), gl_FragColor.b) - .015, 0., .78);'); };
+      m.customProgramCacheKey = () => 'shaftglass' + side; return m; };
+    const shaftB = new THREE.Mesh(new THREE.CylinderGeometry(LIFT.r, LIFT.r, H, 48, 1, true), shaftGlass(THREE.BackSide)); shaftB.position.y = H / 2; shaftB.renderOrder = 1; E.add(shaftB);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(LIFT.r, LIFT.r, H, 48, 1, true), shaftGlass(THREE.FrontSide)); shaft.position.y = H / 2; shaft.renderOrder = 2; E.add(shaft);
     for (let y = 0; y <= H; y += 4.4) { const band = new THREE.Mesh(new THREE.TorusGeometry(LIFT.r + .02, y === 0 ? .12 : .06, 8, 64), y === 0 ? steel : chrome); band.rotation.x = Math.PI / 2; band.position.y = y + (y === 0 ? .06 : 0); E.add(band); }
     for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; if (Math.abs(Math.sin(a)) > .93) continue; const m = new THREE.Mesh(new THREE.BoxGeometry(.05, H, .05), steel); m.position.set(Math.cos(a) * (LIFT.r + .02), H / 2, Math.sin(a) * (LIFT.r + .02)); E.add(m); }
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(LIFT.r + .15, LIFT.r + .15, .35, 48), dark); cap.position.y = H + .17; E.add(cap); const capL = new THREE.Mesh(new THREE.TorusGeometry(LIFT.r + .16, .03, 6, 64), neon(0x40f4ff, 2.2)); capL.rotation.x = Math.PI / 2; capL.position.y = H; E.add(capL);
