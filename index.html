@@ -4960,7 +4960,7 @@ function karenUpdate(dt) {
   const P = player.position, now = karNow(), inside = inShop(P);
   if (!KW.started) { KW.started = true; karenThink('start', { pri: 2, once: 'session', delay: 2.5 }); KW.rain = rainOn; KW.gold = golden; }
   // idle, standing about, running
-  if (state.mode === 'loco' && state.speed < .2 && pov.t <= 0) { KW.idleT += dt; if (KW.idleT > 9 && KW.idleT - dt <= 9) karenThink('idle', { pri: 0 }); if (KW.idleT > 35 && KW.idleT - dt <= 35) karenThink('silence', { pri: 0 }); if (KW.idleT > 62 && KW.idleT - dt <= 62 && !TALK.on && aloft()) karenThink('jazzy', { pri: 1 }); /* only in the bar (Paul, 21 Dec) */ } else KW.idleT = 0;
+  if (state.mode === 'loco' && state.speed < .2 && pov.t <= 0) { const heard = voBusy('karen') || TALK.on || CUT.on || !!karSrc; /* the idle clock stands still while anyone is talking (Paul, 23 Dec) */ if (!heard) KW.idleT += dt; const it = KW.idleT, it0 = heard ? it : it - dt; if (it > 9 && it0 <= 9) karenThink('idle', { pri: 0 }); if (it > 21 && it0 <= 21) karenThink('silence', { pri: 0, wait: 1.5 }); /* 'become architecture' only after 20 s of real stillness */ if (it > 62 && it0 <= 62 && !TALK.on && aloft()) karenThink('jazzy', { pri: 1 }); /* only in the bar (Paul, 21 Dec) */ } else KW.idleT = 0;
   if (state.speed > 3.6 && pov.t <= 0) { KW.runT += dt; if (KW.runT > 3.5 && KW.runT - dt <= 3.5) karenThink('run', { pri: 0 }); } else KW.runT = 0;
   if (KW.rain !== rainOn) { KW.rain = rainOn; karenThink(rainOn ? 'rainon' : 'rainoff', { pri: 0 }); }
   if (KW.gold !== golden) { KW.gold = golden; if (golden) karenThink('golden', { pri: 0 }); }
