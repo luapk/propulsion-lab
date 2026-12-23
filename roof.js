@@ -137,7 +137,7 @@ export function buildRoof(scene, opt = {}) {
     const top = new THREE.Mesh(new THREE.ExtrudeGeometry(ring2(BW + .16, BD + .16, 1.58, .72), { depth: .04, bevelEnabled: true, bevelSize: .015, bevelThickness: .015, bevelSegments: 4, curveSegments: 72 }), R.barTopMat); top.rotation.x = -Math.PI / 2; top.position.y = 1.0; g.add(top);
     /* cyan light under the counter lip, and the orange floor ring round it */
     const lipPts = rtShape(BW + .2, BD + .2, 1.6).getPoints(80).map(p => new THREE.Vector3(p.x, .98, -p.y)); const lipC = new THREE.CatmullRomCurve3(lipPts, true);
-    g.add(new THREE.Mesh(new THREE.TubeGeometry(lipC, 240, .006, 5, true), neon(0x40f4ff, .85))); /* a fine, quiet line round the rim: subtle, not a tube of neon */
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(lipC, 240, .007, 5, true), neon(0xff4fd8, 1.25))); /* a fine line round the rim, magenta as in the films (Paul, 23 Dec): still subtle, not a tube of neon */
     /* the column and its tiers of lit bottles */
     const col = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, 4.2, 32), new THREE.MeshStandardMaterial({ color: 0x23252c, metalness: .9, roughness: .3 })); col.position.y = 2.1; g.add(col);
     const bottleGeo = new THREE.CylinderGeometry(.035, .04, .26, 8); bottleGeo.translate(0, .13, 0);
@@ -156,7 +156,7 @@ export function buildRoof(scene, opt = {}) {
       scr('嵐 · BAR', '#40f4ff', (x, W, H, h) => { for (let i = 0; i < 9; i++) { x.strokeStyle = `hsla(${190 + i * 14},90%,60%,.85)`; x.lineWidth = 3; x.beginPath(); x.arc(W / 2, H / 2 + 24, 26 + i * 12, i * .5, i * .5 + 4); x.stroke(); } }),
       scr('ROOFTOP 屋上', '#ffb060', (x, W, H, h) => { x.fillStyle = '#ffb060'; for (let i = 0; i < 24; i++) { const v = .3 + .7 * Math.abs(Math.sin(i * 1.7)); x.fillRect(30 + i * 19, H - 30 - v * 170, 12, v * 170); } })];
     screens.forEach((t, i) => { const a = -Math.PI / 2 + (i - 1) * 1.15; const m = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.32, .82, 24, 1, true, a - .42, .84), new THREE.MeshBasicMaterial({ map: t, toneMapped: false, transparent: true, opacity: .92, side: THREE.DoubleSide, color: new THREE.Color(1.5, 1.5, 1.5) })); m.position.y = 2.42; g.add(m); });
-    const bl = new THREE.PointLight(0x40e0ff, 5, 6, 2); bl.position.set(0, 1.4, 0); g.add(bl); R.lights.push(bl);
+    const bl = new THREE.PointLight(0xffa860, 4.5, 6, 2); bl.position.set(0, 1.4, 0); g.add(bl); R.lights.push(bl); /* warm off the bottles, as in the films (was cyan) */
     /* stools round the outside */
     /* zebra-hide seats (tex/zebra.jpg), mapped flat from above so the stripes run across the cushion; each stool turned differently so no two match */
     const stoolM = new THREE.MeshPhysicalMaterial({ color: 0xece9e4, roughness: .6, sheen: .8, sheenColor: new THREE.Color(0xfff6ea), sheenRoughness: .5, clearcoat: .08 }); R.stoolMat = stoolM;
@@ -275,6 +275,11 @@ export function buildRoof(scene, opt = {}) {
       m.position.set(vx, FY + .28, vz + .1); m.scale.set(1.1, 1.5, 1); m.renderOrder = 5; puffs.push(m); }
     R.steam = puffs; R.tick.push(t => puffs.forEach(m => { m.material.uniforms.uT.value = t; })); } /* index.html turns them to the camera and fades them near it, as on the plaza */
   for (const x of [-3.6, 0.2, 6.0, 9.8]) { const s = add(new THREE.Mesh(new THREE.BoxGeometry(.12, .5, .08), neon(0xffc080, 1.6))); s.position.set(x, FY + 2.2, DECK.z0 - .3); }
+  /* Paul, 23 Dec: light the bar like the films: each sconce throws a soft amber pool up and down the red velvet. Painted glow cards, added on top, so there are no extra lights to slow the deck down */
+  { const pool = tex(256, 512, (x, W, H) => { const g = x.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2); g.addColorStop(0, 'rgba(255,190,110,.95)'); g.addColorStop(.25, 'rgba(255,140,60,.5)'); g.addColorStop(.6, 'rgba(200,60,30,.14)'); g.addColorStop(1, 'rgba(120,20,10,0)'); x.save(); x.scale(1, 2); x.fillStyle = g; x.fillRect(0, 0, W, H / 2); x.restore(); });
+    const pm = new THREE.MeshBasicMaterial({ map: pool, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, color: new THREE.Color(.75, .75, .75) });
+    for (const x of [-3.6, 0.2]) { const m = add(new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.6), pm)); m.position.set(x, FY + 2.15, DECK.z0 - .3 + .012); m.renderOrder = 3; }
+    for (const x of [6.0, 9.8]) { const m = add(new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.9), pm)); m.position.set(x, FY + 2.15, DECK.z0 - .3 + .012); m.renderOrder = 3; } }
   { const amb = new THREE.PointLight(0xff4fd8, 5, 14, 1.8); /* night: low colour washes, the pool and the statues carry the light */ amb.position.set(10, FY + 3.5, -27); R.g.add(amb); R.lights.push(amb); const amb2 = new THREE.PointLight(0x40c8ff, 4, 14, 1.8); amb2.position.set(-2, FY + 3.5, -27); R.g.add(amb2); R.lights.push(amb2); }
 
   // ---------- the glass elevator: shaft, cab, doors at street level (facing the plaza) and on the roof (facing the deck) ----------

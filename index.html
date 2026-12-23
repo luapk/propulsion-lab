@@ -4135,7 +4135,7 @@ function updateShards(dt, movers) {
   shardMesh.instanceMatrix.needsUpdate = true;
 }
 // plaza edge: invisible walls
-const LIM = 19; let roofMix = 0, shopMix = 0;
+const LIM = 19; let roofMix = 0, shopMix = 0, barMix = 0;
 
 // ---------- kickable crates and barrels ----------
 const crateTex = cv(256, 256, (g, w, h) => { g.fillStyle = '#9b6a3c'; g.fillRect(0, 0, w, h);
@@ -5440,11 +5440,12 @@ function update(dt) {
   if (il > .1 && state.move && (state.move.dance || state.move.emote)) endMove();
   if (SWIM.on) swimMove(dt, ix, iz, il, running); else {
   const locked = state.mode === 'move' || state.mode === 'down' || !!(pov.leap && pov.leap.t > 0) || LIFTS.on;
-  const target = locked || il < .1 ? 0 : (pov.t > 0 ? (running ? 3.2 : 1.1) : (running ? 4.2 : 1.6)) * il;
-  state.speed = THREE.MathUtils.damp(state.speed, target, 9, dt);
+  const hi = aloft() && !SWIM.on; /* up in the bar she walks a touch quicker and answers the keys faster (Paul, 23 Dec) */
+  const target = locked || il < .1 ? 0 : (pov.t > 0 ? (running ? 3.2 : 1.1) : (running ? 4.2 : hi ? 1.95 : 1.6)) * il;
+  state.speed = THREE.MathUtils.damp(state.speed, target, hi ? 15 : 9, dt);
   if (il > .1 && !locked) {
     const ang = Math.atan2(ix, iz) + cam.yaw; // W heads away from the camera, D to screen right
-    let d = ang - state.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); state.yaw += d * Math.min(1, dt * 12);
+    let d = ang - state.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); state.yaw += d * Math.min(1, dt * (hi ? 18 : 12));
   }
   player.rotation.y = state.yaw;
   fwd.set(Math.sin(state.yaw), 0, Math.cos(state.yaw));
@@ -5571,7 +5572,8 @@ function update(dt) {
     shopMix += ((inside ? 1 : 0) - shopMix) * Math.min(1, dt * 3); const L = golden ? LOOK.gold : LOOK.night;
     roofMix += ((camera.position.y > 12 ? 1 : 0) - roofMix) * Math.min(1, dt * 2); /* up on the roof: night time, the sky and city light pulled right down so the pool, the neon and the statue up-lights carry it */
     hemi.intensity = L.hemi[2] * (1 - .78 * shopMix) * (1 - .62 * roofMix); sun.intensity = L.sun[1] * (1 - .88 * shopMix) * (1 - .9 * roofMix); rimLight.intensity = .55 * (1 - .9 * shopMix) * (1 - .85 * roofMix);
-    scene.environmentIntensity = L.env * (1 + .25 * roofMix); renderer.toneMappingExposure = L.exp * (1 - .1 * roofMix); }
+    { const p = player.position, near = roofMix > .5 && Math.hypot(p.x - 2.6, p.z + 26) < 7.5 ? 1 : 0; barMix += (near - barMix) * Math.min(1, dt * 1.5); } /* round the bar counter (roof.js BX/BZ) it goes low-key like the films: less sky light, a touch darker */
+    hemi.intensity *= 1 - .5 * barMix; scene.environmentIntensity = L.env * (1 + .25 * roofMix) * (1 - .4 * barMix); renderer.toneMappingExposure = L.exp * (1 - .1 * roofMix) * (1 - .1 * barMix); }
   shopTick.forEach(f => f(performance.now() / 1000));
   if (shake > 0) { shake -= dt; camera.position.x += rnd(-1, 1) * shake * .4; camera.position.y += rnd(-1, 1) * shake * .4; }
   camera.lookAt(focus); recCamera(); plqUpdate(dt); vendCamera(dt); phoneCamera(dt); vendUpdate(dt); toyUpdate(dt); liftCamera(dt); talkCamera(dt); sunCamera(dt); arcCamera(dt); keepCamera(); openCamera(dt); if (window.__camOverride) { const o = window.__camOverride; camera.position.set(o[0], o[1], o[2]); camera.up.set(0, o[6] ? 0 : 1, o[6] ? -1 : 0); camera.lookAt(o[3], o[4], o[5]); }
