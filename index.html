@@ -1843,7 +1843,7 @@ const loadProps = () => { const one = (f, k) => loadB64(f).then(b => loader.pars
 const CATEYE = (() => { const g = new THREE.Group(); g.visible = false; scene.add(g); const body = new THREE.Group(); body.position.y = .12; g.add(body); const eye = makeCatEye(); eye.rotation.x = -.35; body.add(eye);
   const halo = new THREE.Mesh(new THREE.RingGeometry(.12, .2, 32), new THREE.MeshBasicMaterial({ color: 0x3fc4e6, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false })); halo.rotation.x = -Math.PI / 2; halo.position.y = .012; g.add(halo);
   return { g, body, eye, beam: halo, home: new THREE.Vector3(), live: false, held: false, t: 0, kind: 'catseye', dropped: false, seen: false, on: false, key: false }; })();
-const dropCatEye = pos => { const c = CATEYE; if (c.dropped || INV.has('catseye')) return; c.dropped = true; c.home.set(pos.x, 0, pos.z); c.g.position.copy(c.home); c.body.removeFromParent(); c.g.add(c.body); c.body.position.set(0, .12, 0); c.body.scale.setScalar(1); c.g.visible = true; c.beam.visible = true; c.live = true; c.held = false; playSfx(pickOne(['energy_1', 'energy_2', 'energy_3', 'energy_4']), c.home, 1.2, .7); };
+const dropCatEye = pos => { const c = CATEYE; if (c.dropped || INV.has('catseye')) return; c.dropped = true; c.home.set(pos.x, 0, pos.z); c.g.position.copy(c.home); c.body.removeFromParent(); c.g.add(c.body); c.body.position.set(0, .12, 0); c.body.scale.setScalar(1); c.g.visible = true; c.beam.visible = true; c.live = true; c.held = false; playSfx(pickOne(['energy_3', 'energy_4']), c.home, 1, .6); };
 /* through the Cat's Eye, beyond the widest stretch of open edge (north, x 0 to 10), the FREE YOUR MIND barrier stands up as a wall, and behind it StormCunt hangs in
    amber wireframe: a tease of her ride home (Paul, 22 Dec). Built when she first picks up the lens. */
 const TEASE = { g: null, ship: null, wall: null, said: false, asked: false };
@@ -1873,7 +1873,7 @@ const ctlNew = keys => { const el = $('keys'); if (!el) return; const off = docu
   keys.forEach((k, i) => { const it = el.querySelector(`.k[data-k="${k}"]`); if (!it) return; it.classList.remove('newpulse'); setTimeout(() => { void it.offsetWidth; it.classList.add('newpulse'); setTimeout(() => it.classList.remove('newpulse'), 2500); }, 250 + i * 120); });
   clearTimeout(CTLNEW.t); CTLNEW.t = setTimeout(() => { if (CTLNEW.wasOff) { CTLNEW.wasOff = false; setKeysOpen(false); } }, 4800); };
 const catEyeKey = () => { if (CATEYE.key) return; CATEYE.key = true; const k = document.createElement('div'); k.className = 'k'; k.dataset.k = 'v'; k.innerHTML = "<kbd>V</kbd>Cat's Eye"; $('keys').appendChild(k); ctlNew(['v']); };
-const catEyeToggle = () => { teaseBuild(); if (!INV.has('catseye') || pov.t > 0 || gal.on || CUT.on) return; CATEYE.on = !CATEYE.on; playSfx(pickOne(['energy_1', 'energy_2', 'energy_3', 'energy_4']), camera.position, CATEYE.on ? 1.15 : .9, .9); povFlash();
+const catEyeToggle = () => { teaseBuild(); if (!INV.has('catseye') || pov.t > 0 || gal.on || CUT.on) return; CATEYE.on = !CATEYE.on; wireSnd(.9, CATEYE.on ? 1.08 : .94); povFlash();
   if (CATEYE.on) { CATEYE.uses = (CATEYE.uses || 0) + 1; if (CATEYE.uses === 1) { CATEYE.firstAt = performance.now(); karenThink('wireon', { pri: 2, delay: .6 }); } else if (CATEYE.uses === 3) karenThink('wireon2', { pri: 1, delay: .8 }); } };
 const items = [...chips, bag, SHADES_PICK, CATEYE];
 const PICK_INSPECT = { id: 'pickinspect', key: 'e', label: 'Pick up', picking: true, grabT: 1.45, goneT: 3.5, dist: .5, ts: 1.8 };
@@ -2864,7 +2864,7 @@ const CATW = { mat: new THREE.MeshBasicMaterial({ color: 0x3fc4e6, wireframe: tr
 const catWire = on => { if (CATW.on === on) return; CATW.on = on; cat.g.traverse(o => { if (!o.isMesh) return; if (on) { o.userData._cm = o.material; o.material = CATW.mat; } else if (o.userData._cm) { o.material = o.userData._cm; delete o.userData._cm; } }); };
 function updateCat(dt) {
   if (!cat.ready) return; cat.mixer.update(dt); cat.t += dt; cat.cd -= dt;
-  if (pov.t <= 0 && !WIRE.on) { CATW.t -= dt; if (CATW.t <= 0) { CATW.t = rnd(16, 24); CATW.fl = .42; playSfx(pickOne(['energy_1', 'energy_2', 'energy_3', 'energy_4']), cat.g.position, rnd(1.1, 1.3), .45); }
+  if (pov.t <= 0 && !WIRE.on) { CATW.t -= dt; if (CATW.t <= 0) { CATW.t = rnd(16, 24); CATW.fl = .42; playSfx(pickOne(['energy_3', 'energy_4']), cat.g.position, rnd(1.05, 1.15), .4); }
     if (CATW.fl > 0) { CATW.fl -= dt; const e = .42 - CATW.fl; catWire(CATW.fl > 0 && (e < .07 || (e > .13 && e < .19) || e > .25)); } else catWire(false); } else catWire(false);
   if (cat.sayT > 0) { cat.sayT -= dt; if (cat.sayT <= 0) $('say').classList.remove('on'); }
   const P = cat.g.position, dK = Math.hypot(player.position.x - P.x, player.position.z - P.z);
@@ -4490,6 +4490,8 @@ const CUT = { on: false };
 /* cinematics play without subtitles by default (Paul, 21 Dec) */
 const CUT_SUBS = false;
 /* Paul's deep dry whooshes (23 Dec) punctuate the big transitions: into and out of films, real to wireframe and back */
+/* in and out of wireframe: only the energy-field swells from the Captain's shooting game, at their natural pitch; the two squealing chirps read as a goblin (Paul, 23 Dec) */
+const wireSnd = (vol = .8, rate = 1) => playSfx(pickOne(['energy_3', 'energy_4']), camera.position, rate * rnd(.98, 1.02), vol);
 let whooshLast = 0; const whoosh = (vol = .75) => { const n = performance.now(); if (n - whooshLast < 350) return; whooshLast = n; playSfx(Math.random() < .5 ? 'whoosh1' : 'whoosh2', null, rnd(.96, 1.04), vol); };
 const cutPlay = (src, opt = {}) => new Promise(res => { whoosh(); let d = $('cutv'); if (!d) { d = document.createElement('div'); d.id = 'cutv';
     d.style.cssText = 'position:fixed;inset:0;z-index:53;background:#000;display:none;place-items:center;opacity:0;transition:opacity .4s';
@@ -5708,11 +5710,11 @@ const catLeapTick = dt => { const L = pov.leap; if (!L || pov.t <= 0) { pov.jy =
     karenThink('catten', { pri: 2, delay: 1.4, once: 'session' }); } };
 const wireTick = dt => { WEV.clock += dt; let ev = false;
   if (WEV.q.length && WEV.clock >= WEV.q[0].at) { const e = WEV.q[0], el = WEV.clock - e.at;
-    if (!e.started) { e.started = true; playSfx(pickOne(['energy_1', 'energy_2', 'energy_3', 'energy_4']), camera.position, rnd(.95, 1.05), 1); }
+    if (!e.started) { e.started = true; wireSnd(1); }
     ev = el < .07 || (el > .13 && el < .2) || (el > .3 && el < e.dur);
-    if (el > e.dur) { WEV.q.shift(); playSfx(pickOne(['energy_1', 'energy_2', 'energy_3', 'energy_4']), camera.position, rnd(.9, 1), .8); karenThink(e.say, { pri: 2, delay: .5 }); } }
+    if (el > e.dur) { WEV.q.shift(); wireSnd(.8, .95); karenThink(e.say, { pri: 2, delay: .5 }); } }
   const pw = pov.t > .15; /* inside the cat's head the whole world is wireframe, steady, until she's back */
-  if (pw !== !!pov.wasW) { pov.wasW = pw; playSfx(pickOne(['energy_1', 'energy_2', 'energy_3', 'energy_4']), camera.position, rnd(.95, 1.05), .8); }
+  if (pw !== !!pov.wasW) { pov.wasW = pw; wireSnd(.8); }
   setWire(ev || pw || (CATEYE.on && !aloft()));
   if (CATMSG.m) { const vis = pov.t > 0; CATMSG.m.visible = vis; if (vis && CATMSG.ring) CATMSG.ring.rotation.z = Math.sin(performance.now() * .002) * .04; } catLeapTick(dt); };
 // REWIND: touch the wraith and the last few seconds run backwards, sound and all
