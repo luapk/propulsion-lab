@@ -2844,6 +2844,8 @@ addEventListener('resize', () => { if (!gal.built) return; gal.cam.aspect = inne
 const POV_QUIPS = ["Nice kick. You've biohacked us both. Happy now?", "Welcome to ankle height. Everything smells of feet and regret.", "Congratulations. You kicked a cat into a firmware update.",
   "You've got my eyes now. I've got your terrible taste in trainers."]; /* the table line is out (Paul, 22 Dec) */
 const POV_LEN = 20; const pov = { t: 0, bag: [], next: 0, mix: 0 };
+/* the first time she is the cat (the chihuahua chase) only the cat speaks: Rio, the Stranger, the skull and the door robot all hold their tongues until she is back in her own body (Paul, 23 Dec). The later Cat's Eye wireframe (V) is Rio's own view, so everyone talks there as usual */
+const povQuiet = () => pov.t > 0;
 const povSay = () => { if (voBusy('cat')) return false; if (!pov.bag.length) pov.bag = shuffle([...POV_QUIPS.keys()]); const i = pov.bag.pop(); catStamp(CATPOV_JP[i], POV_QUIPS[i], Math.max(3.6, (voiceBuf['x_catpov_' + (i + 1)]?.duration || 3.2) + 1), true);
   if (voiceBuf['x_catpov_' + (i + 1)]) { playSfx('catpov_' + (i + 1), camera.position, 1, .48); catVoUntil = vNow() + voiceBuf['x_catpov_' + (i + 1)].duration; voGap = catVoUntil + .45; karHold(voiceBuf['x_catpov_' + (i + 1)].duration + .4); } };
 const kickCat = (m, fwdV) => { if (!cat.ready || pov.t > 0) return false; tmp.subVectors(cat.g.position, player.position); tmp.y = 0; const d = tmp.length();
@@ -2864,7 +2866,7 @@ const chaseBallBuild = () => { if (CHASE.ball) return; const g = new THREE.Group
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.shadowColor = '#7ff4ff'; x.shadowBlur = 24; x.fillStyle = '#e8ffff'; x.font = '900 150px Orbitron, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('10', 128, 136);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false, toneMapped: false, fog: false })); sp.scale.set(.42, .42, 1); sp.renderOrder = 9; g.add(sp);
   g.traverse(o => { o.userData.noWire = true; }); g.position.copy(CHASE.at); g.position.y = .2; g.visible = false; scene.add(g); CHASE.ball = g; CHASE.mesh = m; };
-const chaseStart = () => { try { samSrc?.stop(); } catch (e) {} try { craigSrc?.stop(); } catch (e) {} try { if (bizSrc && bizSrc.stop) { bizSrc.onended = null; bizSrc.stop(); bizSrc = null; } } catch (e) {} for (let i = karQ.length - 1; i >= 0; i--) if (/^(biz|sam|str)/.test(karQ[i].moment)) karQ.splice(i, 1); /* the salaryman stops mid-shout and any pending lines about him, Sammy or the Stranger are dropped (Paul, 23 Dec) */ chaseBallBuild(); Object.assign(CHASE, { on: true, got: false, flash: false, t: 0, hinted: false }); pov.t = 9999; pov.next = 9;
+const chaseStart = () => { try { samSrc?.stop(); } catch (e) {} try { craigSrc?.stop(); } catch (e) {} try { peteSrc?.stop(); } catch (e) {} try { karSrc?.stop?.(); } catch (e) {} try { strSrc?.stop(); } catch (e) {} try { voiceSrc?.stop(); } catch (e) {} try { if (bizSrc && bizSrc.stop) { bizSrc.onended = null; bizSrc.stop(); bizSrc = null; } } catch (e) {} for (let i = karQ.length - 1; i >= 0; i--) if (/^(biz|sam|str)/.test(karQ[i].moment)) karQ.splice(i, 1); /* the salaryman stops mid-shout and any pending lines about him, Sammy or the Stranger are dropped (Paul, 23 Dec) */ chaseBallBuild(); Object.assign(CHASE, { on: true, got: false, flash: false, t: 0, hinted: false }); pov.t = 9999; pov.next = 9;
   if (dog.mode !== 'outside') { dog.mode = 'outside'; dog.g.position.set(rnd(DOG_OUT.x0, DOG_OUT.x1), 0, DOG_OUT.z); dog.state = 'walk'; dog.goal = DOG_OUT.x0; dogPlay('walk', .2); } dog.modeT = 1e9; /* he stays out front for the chase */
   setTimeout(() => { if (!CHASE.on) return; const n = Math.random() < .5 ? 1 : 2, b = voiceBuf['x_catdog_in' + n]; playSfx('catdog_in' + n, camera.position, 1, .6); if (b) { catVoUntil = vNow() + b.duration; voGap = catVoUntil + .45; karHold(b.duration + .4); }
     catStamp('', n === 1 ? "Great. You've kicked us both into the wiring. Find the chihuahua. He's the only one here with a way out, and he's not sharing." : "Welcome to my firmware. Door's locked. The chihuahua's sitting on the key. Go and take it off him before he remembers he's an emperor.", (b ? b.duration : 4) + 1, true); }, 1500); };
@@ -4123,7 +4125,7 @@ const bncPlain = (a, b, out, t) => { const s = a.createBufferSource(); s.buffer 
 const bncVoice = key => { if (!ac || muted || aloft()) return 0; const b = BNC.buf[key]; if (!b) return 0; bncStopVo();
   const pn = new PannerNode(ac, { panningModel: 'equalpower', distanceModel: 'inverse', refDistance: 4.5, rolloffFactor: .7, maxDistance: 40 }); const P = BNC.g.position; pn.positionX.value = P.x; pn.positionY.value = 2.0; pn.positionZ.value = P.z; const lift = ac.createGain(); lift.gain.value = 1.35; pn.connect(lift).connect(ac.destination); /* clearer: no HRTF filtering over Paul's already-treated voice, and less fall-off with distance (23 Dec) */
   if (!BNC_RAW) { const w = ac.createGain(); w.gain.value = .5; pn.connect(w).connect(verbBus()); } /* Paul's file carries its own treatment: no extra reverb on top (23 Dec) */ const r = BNC_RAW ? bncPlain(ac, b, pn, ac.currentTime + .02) : bncRig(ac, b, pn, ac.currentTime + .02); r.last.onended = () => { if (BNC.src === r.last) { BNC.src = null; BNC.vo = null; voEnded(); } }; BNC.vo = r.srcs; BNC.src = r.last; BNC.pan = pn; return r.end - ac.currentTime; };
-const bncSay = k => { const L = BNC_LINES[k], bag = BNC.bags[k] ||= []; if (!bag.length) bag.push(...shuffle([...L.keys()])); const i = bag.pop(), d = bncVoice(`bnc_${k}_${i + 1}`);
+const bncSay = k => { if (povQuiet()) return 0; const L = BNC_LINES[k], bag = BNC.bags[k] ||= []; if (!bag.length) bag.push(...shuffle([...L.keys()])); const i = bag.pop(), d = bncVoice(`bnc_${k}_${i + 1}`);
   BNC.sayT = Math.max(2.4, d + .4); subBark({ hl: 'SECURITY // 警備', hr: 'BOUNCER · 用心棒', fl: 'ARASHI LIFT · 昇降機', fr: d > 0 ? '字幕' : '立入禁止' }, BNC_JP[k]?.[i] || '', L[i], d > 0 ? d + .5 : Math.max(2.4, 1.6 + L[i].length * .05)); return d > 0 ? d : 0; }; /* his subtitle panel shows whether or not his voice plays (Paul, 23 Dec) */
 const bncBlocks = () => BNC_GATE && BNC.ready && !BNC.passed;
 /* the password: click the slip in the inventory while he's close and Karen says it. He sighs it through and steps back to his post; the lift is hers from then on */
@@ -4836,7 +4838,7 @@ const unlockAudio = () => {
 };
 const playVoice = name => new Promise(async res => {
   const b = voiceBuf[name];
-  if (!ac || !b || muted) { setTimeout(res, muted && b ? 400 : 50); return; }
+  if (!ac || !b || muted || povQuiet()) { setTimeout(res, muted && b ? 400 : 50); return; }
   for (let w = 0; voBusy('head') && w < 60; w++) await new Promise(r => setTimeout(r, 100)); /* waits for whoever is speaking, up to 6 s */
   try { voiceSrc?.stop(); } catch (e) {}
   const src = ac.createBufferSource(); src.buffer = b; const lift = ac.createGain(); lift.gain.value = /^riddle_/.test(name) ? 1.3 : 1.2; /* the riddles, its clues, 30% louder; everything else it says 20% (Paul, 23 Dec); same pitch */ src.connect(lift).connect(voiceGain); src.onended = () => { if (voiceSrc === src) { voiceSrc = null; voEnded(); } res(); };
@@ -4985,7 +4987,7 @@ const startFountain = () => {
 };
 const pickOne = a => a[(Math.random() * a.length) | 0];
 const playStranger = name => {
-  const b = voiceBuf['s_' + name]; if (!ac || !b || muted) return; if (voBusy('stranger')) return false;
+  const b = voiceBuf['s_' + name]; if (!ac || !b || muted || povQuiet()) return; if (voBusy('stranger')) return false;
   try { strSrc?.stop(); } catch (e) {}
   const src = ac.createBufferSource(); src.buffer = b; src.connect(strGain); src.onended = () => { if (strSrc === src) { strSrc = null; voEnded(); } };
   strSrc = src; src.start(); if (name.startsWith('mutter') && Math.random() < .5) karenThink('mutter', { pri: 0, wait: 9 });
@@ -5110,7 +5112,7 @@ function karQTick(now = karNow()) {
     /* narrative first: nothing while a conversation is on or a film plays (a line written for that film excepted), and ordinary thoughts wait 7 s after either ends */
     const recital = KEEP.scene, narr = TALK.on || CUT.on || recital || (typeof MATCHV !== 'undefined' && MATCHV.on); if (narr) karNarrAt = now;
     if (recital || keepNear()) for (let i = karQ.length - 1; i >= 0; i--) if (!karQ[i].film && karQ[i].pri < 2) karQ.splice(i, 1); /* no idle chatter or decor talk over the recital */
-    const ready = karQ.filter(q => now >= q.at && (q.film ? CUT.on || recital || !narr : !narr) && (q.pri >= 2 || (now - karLast > (q.pri ? 8 : 12) && now - karNarrAt > 7 && (state.mode !== 'move' || state.move?.dance)))).sort((a, b) => b.pri - a.pri || a.at - b.at)[0];
+    const ready = povQuiet() ? null : karQ.filter(q => now >= q.at && (q.film ? CUT.on || recital || !narr : !narr) && (q.pri >= 2 || (now - karLast > (q.pri ? 8 : 12) && now - karNarrAt > 7 && (state.mode !== 'move' || state.move?.dance)))).sort((a, b) => b.pri - a.pri || a.at - b.at)[0];
     if (ready) { karQ.splice(karQ.indexOf(ready), 1); karPlay(ready); } }
 }
 // ---------- the riddle quiz ----------
