@@ -3193,6 +3193,9 @@ const robotFreeze = () => { const a = ROBOT.acts.Breakdance_1990; if (!a) return
   ROBOT.px = ROBOT.pv.position.x; };
 const loadRobot = () => loadB64('bboy-model.txt').then(b => loader.parse(b, '', g => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), k = 1.8 / (bb.max.y - bb.min.y); m.scale.setScalar(k); m.position.y = -bb.min.y * k;
   m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; o.material = robotFrost(o.material); } }); ROBOT.m = m; ROBOT.pv = new THREE.Group(); ROBOT.pv.add(m); ROBOT.g.add(ROBOT.pv);
+  { const ic = g.animations.find(c => c.name === 'Idle'), tq = ic && ic.tracks.find(t => /Hips\.quaternion$/.test(t.name)), hip = tq && m.getObjectByName(tq.name.replace(/\.quaternion$/, ''));
+    if (hip) { const C = hip.quaternion.clone(), Ai = hip.parent.quaternion.clone().invert(), q = new THREE.Quaternion(), v = new THREE.Vector3(); for (let i = 0; i < tq.values.length; i += 4) q.fromArray(tq.values, i).premultiply(C).toArray(tq.values, i);
+      const tp = ic.tracks.find(t => /Hips\.position$/.test(t.name)); if (tp) for (let i = 0; i < tp.values.length; i += 3) v.fromArray(tp.values, i).applyQuaternion(Ai).toArray(tp.values, i); } } /* Meshy's Idle comes in Y-up while his dances are in the armature's Z-up space: he lay flat on the floor (Paul, 23 Dec) */
   ROBOT.mixer = new THREE.AnimationMixer(m); for (const c of g.animations) ROBOT.acts[c.name] = ROBOT.mixer.clipAction(c); robotFreeze();
   const ice = ROBOT.ice = new THREE.Mesh(new THREE.CircleGeometry(1.35, 48), new THREE.MeshBasicMaterial({ map: robotIceTex(), transparent: true, depthWrite: false, opacity: .9, polygonOffset: true, polygonOffsetFactor: -2 }));
   ice.visible = false; ice.rotation.x = -Math.PI / 2; ice.position.set(ROBOT.hand ? ROBOT.hand.x : 0, .018, ROBOT.hand ? ROBOT.hand.z : 0); ice.userData.noWire = true; ROBOT.g.add(ice);
