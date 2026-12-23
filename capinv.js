@@ -48,13 +48,13 @@ export const capInvKeekee = ctx => new Promise(resolve => {
   const boxMat = wire(0x6fd6f0, .9), keyMat = wire(0x3fc4e6, 0);
   let box = null, key = null, ready = 0;
   const take = (file, mat, fit) => loadB64(file).then(b => new Promise(ok => loader.parse(b, '', g => { const m = g.scene; m.traverse(o => { if (o.isMesh) o.material = mat; }); fit(m); hold.add(m); ok(m); }, () => ok(null)))).catch(() => null);
-  Promise.all([take('box-wire-model.txt', boxMat, m => { m.scale.setScalar(1); }), take('keychain-wire-model.txt', keyMat, m => { m.scale.setScalar(.95); m.position.y = -.15; })]).then(([a, b]) => { box = a; key = b; ready = 1; });
+  Promise.all([take('box-wire-model.txt', boxMat, m => { m.scale.setScalar(1); m.position.y = -.05; }), take('keychain-wire-model.txt', keyMat, m => { m.scale.setScalar(.95); m.position.y = -.20; })]).then(([a, b]) => { box = a; key = b; ready = 1; });
   /* the music the bar is playing drives the shiver; a soft synthetic pulse if it can't be heard */
   let an = null, buf = null; try { if (ctx.ac && ctx.music) { if (!ctx.music.__capSrc) { ctx.music.__capSrc = ctx.ac.createMediaElementSource(ctx.music); ctx.music.__capSrc.connect(ctx.ac.destination); } an = ctx.ac.createAnalyser(); an.fftSize = 512; ctx.music.__capSrc.connect(an); buf = new Uint8Array(an.frequencyBinCount); } } catch (e) { an = null; }
   const level = t => { if (an) { an.getByteFrequencyData(buf); let s = 0; for (let i = 1; i < 24; i++) s += buf[i]; const v = s / (23 * 255); if (v > .02) return Math.min(1, v * 1.6); } return .35 + .35 * Math.max(0, Math.sin(t * Math.PI * 2 * 1.75)) ** 6; };
   ctx.playSfx && ctx.playSfx('ui_open', null, 1, .8);
   requestAnimationFrame(() => d.classList.add('on'));
-  let t = 0, last = performance.now(), phase = 0, done = false, handed = false, lv = 0, spinY = 0, fitS = 1;
+  let t = 0, last = performance.now(), phase = 0, done = false, handed = false, lv = 0, spinY = 0, fitS = 1, wr0 = null;
   const finish = () => { if (done) return; done = true; d.style.transition = 'opacity .6s'; d.style.opacity = 0; setTimeout(() => { d.remove(); r.dispose(); try { an && ctx.music.__capSrc.disconnect(an); } catch (e) {} resolve(); }, 650); document.removeEventListener('keydown', onKey, true); };
   const handoff = () => { if (handed) return; handed = true; ctx.onHandoff && ctx.onHandoff(); const t0 = performance.now(); const wait = () => { if (done) return; if ((ctx.filmPlaying && ctx.filmPlaying()) || performance.now() - t0 > 6000) finish(); else requestAnimationFrame(wait); }; wait(); };
   const onKey = e => { if (e.code === 'Space' || e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); t = Math.max(t, 9.6); } };
@@ -63,7 +63,9 @@ export const capInvKeekee = ctx => new Promise(resolve => {
   const frame = now => { if (done) return; const dt = Math.min(.05, (now - last) / 1000); last = now; if (ready) t += dt;
     const W = innerWidth, H = innerHeight; if (cvs.width !== Math.round(W * r.getPixelRatio())) { r.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }
     /* centre the model in the card's window, then let it drift to the middle of the screen as the card falls */
-    const wr = win.getBoundingClientRect(), fall = E(4.6, 5.8, t), endX = E(7.0, 9.6, t), cx = (wr.left + wr.width / 2) * (1 - fall) + W * (.5 - .06 * endX) * fall, cy = (wr.top + wr.height / 2) * (1 - fall) + H / 2 * fall;
+    /* one fluid move from the card falling to the end: the anchor (his head, the pivot everything scales around) glides from the window's centre to just left of screen centre while he grows and settles */
+    if (phase < 2 || !wr0) wr0 = win.getBoundingClientRect(); /* frozen once the card starts to fall, so the model doesn't ride down with it */
+    const wr = wr0, m = E(4.6, 9.6, t), cx = (wr.left + wr.width / 2) * (1 - m) + W * .44 * m, cy = (wr.top + wr.height / 2) * (1 - m) + H / 2 * m;
     /* fit the boxed toy to the card's window (it is 1.9 units tall), frozen once the card starts to fall */
     if (phase < 2) { const ppu = H / (2 * cam.position.z * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2))); fitS = Math.min(1.2, .86 * wr.height / (1.9 * ppu)); }
     cam.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
@@ -73,10 +75,8 @@ export const capInvKeekee = ctx => new Promise(resolve => {
     if (t > 4.6 && phase < 2) { phase = 2; d.classList.add('fall'); }
     if (t > 5.4 && phase < 3) { phase = 3; d.classList.add('deep'); }
     /* growth: slow while in the card, then a long swell until the head fills the screen */
-    const g0 = fitS * (1 + E(3.6, 4.6, t) * .25), sw = E(5.0, 9.6, t) ** 1.6, grow = g0 + (8.6 - g0) * sw;
+    const g0 = fitS * (1 + E(3.6, 4.6, t) * .25), grow = g0 + (8.6 - g0) * m ** 1.6;
     hold.scale.setScalar(grow);
-    /* the head (centre about y = +0.05 on the keychain, 0.31 tall) rises to the middle of the screen and fills it */
-    hold.position.y = -E(5.0, 9.6, t) * .05 * grow;
     /* turning: steady spin in the card, slowing to settle three-quarters on, face turned to screen right, to meet the film's close-up */
     const settle = E(6.0, 9.0, t); spinY += dt * .7 * (1 - settle); hold.rotation.y = THREE.MathUtils.lerp(spinY, Math.round(spinY / (Math.PI * 2)) * Math.PI * 2 + .55, settle);
     const target = lv = lv * .8 + level(t) * .2; U.uAmp.value = (E(5.2, 6.2, t) * .02 + E(6.2, 9.6, t) * .03) * target / grow * 3; U.uTime.value = t;
