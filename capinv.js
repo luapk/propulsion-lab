@@ -35,7 +35,7 @@ export const capInvKeekee = ctx => new Promise(resolve => {
   d.innerHTML = `<div class="card"><div class="bg"><div class="win"></div></div><div class="fg"><div class="tag"><i><span>CAPTAIN'S HOLD // 船長の荷物</span><em>ATTICUS · 船長</em></i><b>キキオケ</b><strong>KEEKEEOKE</strong><span id="capvd">${DESC1}</span></div></div></div><canvas></canvas><button class="skip">SKIP · Space</button>`;
   document.body.appendChild(d); d.addEventListener('pointerdown', e => e.stopPropagation());
   const cvs = d.querySelector('canvas'), card = d.querySelector('.card'), win = d.querySelector('.win');
-  const r = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setClearColor(0x000000, 0);
+  const r = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true }); r.setPixelRatio(Math.min(devicePixelRatio, 1.25)); /* lighter: it ran chuggy at 2x (Paul, 23 Dec) */ r.setClearColor(0x000000, 0);
   const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .01, 100); cam.position.set(0, 0, 6.2);
   const hold = new THREE.Group(); sc.add(hold);
   /* the shiver: every vertex jitters a little, by an amount the music sets */
@@ -52,15 +52,17 @@ export const capInvKeekee = ctx => new Promise(resolve => {
   const boxMat = wire(0x6fd6f0, .9), keyMat = wire(0x3fc4e6, 0);
   let box = null, key = null, ready = 0;
   const take = (file, mat, fit) => loadB64(file).then(b => new Promise(ok => loader.parse(b, '', g => { const m = g.scene; m.traverse(o => { if (o.isMesh) o.material = mat; }); fit(m); hold.add(m); ok(m); }, () => ok(null)))).catch(() => null);
-  Promise.all([take('box-wire-model.txt', boxMat, m => { m.scale.setScalar(1); m.position.y = -.05; yrOf(m, boxMat); }), take('keychain-wire-model.txt', keyMat, m => { m.scale.setScalar(.95); m.position.y = -.20; yrOf(m, keyMat); })]).then(([a, b]) => { box = a; key = b; ready = 1; });
+  Promise.all([take('box-wire-model.txt', boxMat, m => { m.scale.setScalar(1); m.position.y = -.05; yrOf(m, boxMat); }), take('keychain-wire-model.txt', keyMat, m => { m.scale.setScalar(.95); m.position.y = -.20; yrOf(m, keyMat); })]).then(([a, b]) => { box = a; key = b; ready = 1; stingGo(); });
   /* the music the bar is playing drives the shiver; a soft synthetic pulse if it can't be heard */
   let an = null, buf = null; try { if (ctx.ac && ctx.music) { if (!ctx.music.__capSrc) { ctx.music.__capSrc = ctx.ac.createMediaElementSource(ctx.music); ctx.music.__capSrc.connect(ctx.ac.destination); } an = ctx.ac.createAnalyser(); an.fftSize = 512; ctx.music.__capSrc.connect(an); buf = new Uint8Array(an.frequencyBinCount); } } catch (e) { an = null; }
   /* the Braaam plays from the moment the panel opens; its analyser takes over from the bar music's */
   let sAn = null, sBuf = null, sGain = null, sSrc = null; const BANDS = [];
   for (let i = 0; i <= 16; i++) BANDS.push(40 * Math.pow(12000 / 40, i / 16));
-  if (ctx.sting && ctx.ac) Promise.resolve(ctx.sting).then(b => { if (!b || done) return; const a = ctx.ac; try { a.state === 'suspended' && a.resume(); } catch (e) {}
+  const SPD = 9.6 / 6.6; /* the whole sequence runs to the Braaam's body, about 6.6 s, not 9.6 (Paul, 23 Dec) */
+  let stingB = null; const stingGo = () => { const b = stingB; if (!b || done || sSrc) return; const a = ctx.ac; try { a.state === 'suspended' && a.resume(); } catch (e) {}
     sSrc = a.createBufferSource(); sSrc.buffer = b; sGain = a.createGain(); sGain.gain.value = ctx.muted && ctx.muted() ? 0 : .95; sAn = a.createAnalyser(); sAn.fftSize = 2048; sAn.smoothingTimeConstant = .55; sBuf = new Uint8Array(sAn.frequencyBinCount);
-    sSrc.connect(sGain).connect(a.destination); sSrc.connect(sAn); sSrc.start(); }).catch(() => {});
+    sSrc.connect(sGain).connect(a.destination); sSrc.connect(sAn); sSrc.start(); };
+  if (ctx.sting && ctx.ac) Promise.resolve(ctx.sting).then(b => { stingB = b; if (ready) stingGo(); }).catch(() => {}); /* sound and picture start together, once the models are in */
   const spec = () => { if (!sAn) return false; sAn.getByteFrequencyData(sBuf); const hz = ctx.ac.sampleRate / sAn.fftSize;
     for (let i = 0; i < 16; i++) { const a0 = Math.max(1, Math.floor(BANDS[i] / hz)), a1 = Math.max(a0 + 1, Math.ceil(BANDS[i + 1] / hz)); let mx = 0, sum = 0; for (let j = a0; j < a1 && j < sBuf.length; j++) { mx = Math.max(mx, sBuf[j]); sum += sBuf[j]; }
       const v = Math.pow(Math.max(0, (mx * .6 + sum / (a1 - a0) * .4) / 255 - .18) / .82, 1.6); U.uSpec.value[i] += (v - U.uSpec.value[i]) * (v > U.uSpec.value[i] ? .6 : .18); } return true; };
@@ -74,7 +76,7 @@ export const capInvKeekee = ctx => new Promise(resolve => {
   const onKey = e => { if (e.code === 'Space' || e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); t = Math.max(t, 9.6); } };
   document.addEventListener('keydown', onKey, true); d.querySelector('.skip').onclick = () => { t = Math.max(t, 9.6); };
   const E = (a, b, x) => THREE.MathUtils.smoothstep(x, a, b);
-  const frame = now => { if (done) return; const dt = Math.min(.05, (now - last) / 1000); last = now; if (ready) t += dt;
+  const frame = now => { if (done) return; const dt = Math.min(.05, (now - last) / 1000); last = now; if (ready) t += dt * SPD;
     const W = innerWidth, H = innerHeight; if (cvs.width !== Math.round(W * r.getPixelRatio())) { r.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }
     /* centre the model in the card's window, then let it drift to the middle of the screen as the card falls */
     /* one fluid move from the card falling to the end: the anchor (his head, the pivot everything scales around) glides from the window's centre to just left of screen centre while he grows and settles */
@@ -96,7 +98,7 @@ export const capInvKeekee = ctx => new Promise(resolve => {
     const hasSpec = spec(); U.uBand.value = hasSpec ? (.012 + E(4.6, 9.6, t) * .02) / grow * 3 : 0;
     const target = lv = lv * .8 + level(t) * .2; U.uAmp.value = (E(5.2, 6.2, t) * .02 + E(6.2, 9.6, t) * .03) * target / grow * 3; U.uTime.value = t;
     keyMat.color.setRGB(.25 + target * .35, .77 + target * .2, .9 + target * .1);
-    if (t >= 9.6) handoff();
+    if (t >= 8.4) handoff(); /* start the film a beat early so it's playing by the end */
     r.render(sc, cam); requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
 });
