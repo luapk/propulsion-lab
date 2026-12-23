@@ -2812,7 +2812,7 @@ const chaseBallBuild = () => { if (CHASE.ball) return; const g = new THREE.Group
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.shadowColor = '#7ff4ff'; x.shadowBlur = 24; x.fillStyle = '#e8ffff'; x.font = '900 150px Orbitron, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('10', 128, 136);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false, toneMapped: false, fog: false })); sp.scale.set(.42, .42, 1); sp.renderOrder = 9; g.add(sp);
   g.traverse(o => { o.userData.noWire = true; }); g.position.copy(CHASE.at); g.position.y = .2; g.visible = false; scene.add(g); CHASE.ball = g; CHASE.mesh = m; };
-const chaseStart = () => { chaseBallBuild(); Object.assign(CHASE, { on: true, got: false, flash: false, t: 0, hinted: false }); pov.t = 9999; pov.next = 9;
+const chaseStart = () => { try { samSrc?.stop(); } catch (e) {} chaseBallBuild(); Object.assign(CHASE, { on: true, got: false, flash: false, t: 0, hinted: false }); pov.t = 9999; pov.next = 9;
   if (dog.mode !== 'outside') { dog.mode = 'outside'; dog.g.position.set(rnd(DOG_OUT.x0, DOG_OUT.x1), 0, DOG_OUT.z); dog.state = 'walk'; dog.goal = DOG_OUT.x0; dogPlay('walk', .2); } dog.modeT = 1e9; /* he stays out front for the chase */
   setTimeout(() => { if (!CHASE.on) return; const n = Math.random() < .5 ? 1 : 2, b = voiceBuf['x_catdog_in' + n]; playSfx('catdog_in' + n, camera.position, 1, 1); if (b) { catVoUntil = vNow() + b.duration; voGap = catVoUntil + .45; karHold(b.duration + .4); }
     catStamp('', n === 1 ? 'Oh, not this again. Fine. Go and find that stupid chihuahua.' : 'Not this again. Right. Somewhere out there is a very small dog with a very large ego.', (b ? b.duration : 4) + 1, true); }, 1500); };
@@ -3112,7 +3112,7 @@ const samVoice = key => {
   src.connect(g).connect(pn).connect(ac.destination); src.onended = () => { if (samSrc === src) { samSrc = null; voEnded(); } }; samSrc = src; src.start(); sam.pan = pn; return b.duration;
 };
 // Sammy's subtitles are off by default: shown only when his voice can't play (voices muted with M, or a clip not loaded yet)
-const samSay = (txt, dur = 3.6, key = null) => { if (voBusy('sammy')) return false; const d = samVoice(key); sam.sayT = Math.max(dur, d + .5); if (d > 0 && !muted) return; subBark({ hl: 'TRANSMISSION // 通信', hr: 'SAMMY · サミー', fl: 'PLAZA · 広場', fr: '字幕' }, '', txt, Math.max(dur, 2 + txt.length * .05)); };
+const samSay = (txt, dur = 3.6, key = null) => { if (voBusy('sammy') || pov.t > 0) return false; /* silent while she's the cat in the wireframe world (Paul, 23 Dec) */ const d = samVoice(key); sam.sayT = Math.max(dur, d + .5); if (d > 0 && !muted) return; subBark({ hl: 'TRANSMISSION // 通信', hr: 'SAMMY · サミー', fl: 'PLAZA · 広場', fr: '字幕' }, '', txt, Math.max(dur, 2 + txt.length * .05)); };
 const samPick = (bag, arr) => { if (!bag.length) bag.push(...shuffle([...arr.keys()].filter(k => arr[k]))); return bag.pop(); };
 const samFighting = () => ['hostile', 'attack', 'hit'].includes(sam.state);
 const kickSammy = (m, fwdV) => {
