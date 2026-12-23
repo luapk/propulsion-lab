@@ -1678,6 +1678,17 @@ const invJp = it => it.id === 'shades' ? '赤いサングラス' : it.id === 'tr
 const makeAllenKey = (s = 1) => { const g = new THREE.Group(), chrome = new THREE.MeshStandardMaterial({ color: 0xe8eef2, metalness: 1, roughness: .16, envMapIntensity: 1.6, emissive: 0x223038 });
   const long = new THREE.Mesh(new THREE.CylinderGeometry(.016 * s, .016 * s, .34 * s, 6), chrome), short = new THREE.Mesh(new THREE.CylinderGeometry(.016 * s, .016 * s, .12 * s, 6), chrome), elbow = new THREE.Mesh(new THREE.SphereGeometry(.0175 * s, 8, 6), chrome);
   long.rotation.z = Math.PI / 2; long.position.x = .17 * s; short.position.y = .06 * s; g.add(long, short, elbow); g.userData.mat = chrome; return g; };
+/* the Stranger's bag in the inventory: a smooth rainbow gradient flowing over its white faces, both sides; the print and the dark parts stay as they are */
+const bagRainbow = root => { const uT = { value: 0 };
+  root.traverse(o => { if (!o.isMesh) return; o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox, uMin = { value: bb.min.clone() }, uSz = { value: bb.getSize(new THREE.Vector3()).max(new THREE.Vector3(1e-4, 1e-4, 1e-4)) };
+    const m = o.material = o.material.clone(); m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uRbT: uT, uRbMin: uMin, uRbSz: uSz });
+      sh.vertexShader = 'varying vec3 vRbP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvRbP = position;');
+      sh.fragmentShader = 'uniform float uRbT; uniform vec3 uRbMin, uRbSz; varying vec3 vRbP;\nvec3 rbHue(float h){ return clamp(abs(mod(h * 6. + vec3(0., 4., 2.), 6.) - 3.) - 1., 0., 1.); }\n' +
+        sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  { vec3 q = (vRbP - uRbMin) / uRbSz; float hu = fract(q.x * 1.1 + q.y * 1.5 + sin(q.x * 3.1 + q.y * 2.3 + uRbT * .6) * .08 - uRbT * .14);
+    vec3 c = diffuseColor.rgb; float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)); float w = smoothstep(.55, .85, mn) * (1. - smoothstep(.08, .22, mx - mn));
+    vec3 rb = mix(vec3(1.), rbHue(hu), .85); diffuseColor.rgb = mix(c, c * rb, w); }`); };
+    m.customProgramCacheKey = () => 'bagRainbow'; o.onBeforeRender = () => { uT.value = performance.now() / 1000; }; }); };
 const invModel = it => { const g = new THREE.Group();
   if (it.id === 'merch') { const tl = new THREE.TextureLoader(), mk = (f, ry, dz) => { const t = tl.load(`tex/${f}.png`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
       const gg = new THREE.PlaneGeometry(1.45, 1.38, 10, 10), gp = gg.attributes.position; for (let i = 0; i < gp.count; i++) gp.setZ(i, -Math.cos(gp.getX(i) / 1.45 * Math.PI) * .05 * Math.sign(dz)); gg.computeVertexNormals();
@@ -1728,7 +1739,7 @@ const invModel = it => { const g = new THREE.Group();
   else if (it.id.startsWith('chip_')) { const col = new THREE.Color(it.col); const b = new THREE.Mesh(new THREE.BoxGeometry(.8, .25, 1.2), new THREE.MeshStandardMaterial({ color: 0x1a1d26, metalness: .9, roughness: .25, emissive: col, emissiveIntensity: .35 }));
     const strip = new THREE.Mesh(new THREE.BoxGeometry(.85, .06, .3), new THREE.MeshBasicMaterial({ color: col, toneMapped: false })); strip.position.set(0, .1, .25); b.add(strip);
     const pins = new THREE.Mesh(new THREE.BoxGeometry(.6, .1, .15), new THREE.MeshStandardMaterial({ color: 0xc9a24f, metalness: 1, roughness: .3 })); pins.position.set(0, 0, -.65); b.add(pins); b.rotation.x = .5; g.add(b); }
-  else if (it.id === 'bag' && bag.model) { const c = bag.model.clone(true); c.scale.setScalar(1); c.position.set(0, 0, 0); c.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(c), k = 1.5 / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3()); c.scale.multiplyScalar(k); c.position.set(-ctr.x * k, -ctr.y * k, -ctr.z * k); g.add(c); }
+  else if (it.id === 'bag' && bag.model) { const c = bag.model.clone(true); c.scale.setScalar(1); c.position.set(0, 0, 0); c.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(c), k = 1.5 / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3()); c.scale.multiplyScalar(k); c.position.set(-ctr.x * k, -ctr.y * k, -ctr.z * k); bagRainbow(c); g.add(c); } /* a rainbow flows across the white plastic (Paul, 23 Dec) */
   else if (it.id === 'bag') { const film = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .12, transmission: .9, thickness: .05, transparent: true, opacity: .5, clearcoat: 1 })); film.scale.set(.75, .34, .55); g.add(film);
     const inner = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: 0xff4fd8, toneMapped: false })); inner.scale.set(.38, .16, .3); g.add(inner);
     const knot = new THREE.Mesh(new THREE.TorusGeometry(.08, .03, 8, 16), film.material); knot.position.set(.72, .05, 0); g.add(knot); }
