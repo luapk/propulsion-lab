@@ -374,3 +374,33 @@ Write new Atticus lines in the spirit of Dickens's **Wellerisms** and similar ma
 - The Wellerism (Sam Weller, *The Pickwick Papers*, about 35 of them): a cheerful saying pinned on someone in a grisly situation. "There; now we look compact and comfortable, as the father said ven he cut his little boy's head off, to cure him o' squintin'." "It's over, and can't be helped, and that's one consolation, as they always says in Turkey, ven they cuts the wrong man's head off." "Business first, pleasure arterwards, as King Richard the Third said ven he stabbed the t'other king in the Tower, afore he smothered the babbies."
 - Also in the vein: Jingle's breathless disasters in *Pickwick* ("mother's head off, sandwich in her hand, no mouth to put it in"); Scrooge to Marley's ghost ("more of gravy than of grave about you"); Saki ("The cook was a good cook, as cooks go; and as cooks go she went"); Wilde ("to lose both looks like carelessness"); Bierce's *Devil's Dictionary* definitions; Gilbert's *Mikado* (Ko-Ko's "little list"); Belloc's *Cautionary Tales*.
 - Tone: an old-world gentleman saying terrible things kindly and cheerfully, short enough for barks. Example reworks: "There. Now he looks compact and comfortable, as the vending machine said when it folded a chimpanzee into a keyring." / "It's over, and can't be helped, as they say in this plaza. Every single day."
+
+## Rio's Wellerisms, one per character (Paul, 23 Dec: on hold, not recorded or wired)
+Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call on which go in and when they fire.
+- The Stranger: "I'm a lover, not a fighter," as the Stranger said, trying very hard to fight me.
+- The Head: "Two heads are better than one," as the skull said, shortly before there were four hundred of him.
+- The tin cat: "Make yourself at home," as the cat said, after I'd kicked my way into its head.
+- Sammy: "Always leave them wanting more," as Sammy said, and they left, wanting more distance.
+- Craig: "Never trust anyone over thirty," as Craig said, who's been in that bin since punk was a fortnight old.
+- The salaryman: "Work hard, play hard," as the salaryman said, who's done neither since 1997 and is still on his lunch break.
+- The priestess: "Ask and you shall receive," as the priestess said, so I asked for directions and received a power ballad.
+- The frozen dancer: "Dance like nobody's watching," as the b-boy said, and for thirty years nobody was, because he was frozen on one hand.
+- The day punk: "Live every day like it's your last," as the day punk said, before shouting Thursday at me and evaporating.
+- The Pyromonk: "Many hands make light work," as the Pyromonk said, setting fire to the volunteers.
+- The bouncer: "Next," as the bouncer said, sweeping up what was left of the last one.
+- The barman: "Shaken, not stirred," as the barman said, and the man in the infinity pool hasn't stirred since.
+- Captain Atticus: "Always keep a spare," as the Captain said, clipping his last friend to his keys.
+- Keekeeoke: "Everyone's a critic," as Keekeeoke said, lowering the drummer into the harbour.
+- Raijin: "Trust your gut," as Raijin said, holding up the boy's belly button.
+- Gravity: "What goes up must come down," as Gravity said, and she always brought the ship down. Usually on something.
+- Psysquatch: "Shoot first, ask questions later," as Psysquatch said, and there was nobody left to ask.
+- Gorlin: "It's good to talk," as Gorlin said, through a gas mask, so nobody's understood a word since 2091.
+- The wraith: "Let's put the past behind us," as the wraith said, backwards, which put it right back in front of us.
+
+## 23 Dec: the pond reflection (live roast, option B)
+- **What it is:** at the plaza basin's rim (within `BASIN.r + 1.3`), **E · Look in 覗く** runs `pondStart` → `pondLook` (`pond.js`). A consent card (LOOK IN / NOT NOW, with the plain disclosure that one still goes to Claude and the voice comes from ElevenLabs) comes first, then the browser's camera prompt. The webcam is shown mirrored in a full-screen water shader (ripples, rain rings, drops, glints, caustics, floating maple leaves, the basin's onyx rim and LED ring in the corners), the scan sweeps it, Rio plays a recorded opener, then the live roast. Camera off when it ends. While it runs it counts as a film (`CUT.on`, no skip): game keys, her other thoughts and the music stand back. Once seen (`POND.done`) the prompt is gone; declining or a denied camera keeps it.
+- **Server:** `api/roast.mjs` (GET: which keys exist, true/false only; GET `?test=1`: a signed test line; POST: one 640 px JPEG plus the opener id and local time → Claude writes the roast and up to 5 scan tags with boxes) and `api/say.mjs` (voices only lines `/api/roast` signed, HMAC with a secret derived from the server keys, 2 minute expiry; ElevenLabs **eleven_v4**, Rio's voice `PhMfR7GeFidQPO3z2YAq`, the voice's own settings). `api/_pond.mjs`: allowed origins (propulsion-lab*.vercel.app, *.claudeusercontent.com, claude.ai, localhost), a rough per-visitor limit, signing. Env vars, set by Paul in Vercel: `ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY`; optional `ROAST_MODEL` (default `claude-sonnet-5-5`), `ROAST_TTS_MODEL` (default `eleven_v4`). Nothing is stored.
+- **The roast prompt** (in `api/roast.mjs`): Rio's character; be specific (designer colour names, garments and fabrics, readable brands, posters, desk, pets, the hour); stuff and choices only, never body, face, looks, age, identity or health; gentle if the person looks young; `{"ok": false}` for nudity, weapons or distress; one v4 delivery tag at the start of the line ([dry], [amused] …), which the caption hides; no dashes.
+- **Openers** (recorded, v4 take 1 of 2, `audio/pond_<id>.mp3`): watched ("…watched by a…", the roast finishes the sentence), myself, notmine ("…That's…", same), walls, mirror, breathing. **Fallbacks** when the server is unreachable, keyless, refuses or is slow (over about 2 to 4 s after the opener): `pond_fb_blur` after an open opener, `pond_fb_late` between midnight and 5 am, else `pond_fb_cloudy`. Takes and audition in scratch `pond/v4`.
+- **Timeline:** water up 0.7 to 2.4 s, still taken at 1.5 s, scan from 1.7 s, tags appear as the answer lands (boxes mapped through the mirror and cover fit, `toScreen`), opener at 4.6 s, roast straight after, fade 1.1 s after it ends. ESC or SKIP ends it at any point.
+- **Test page:** `pondtest.html` shows which keys the server sees, and runs the look with your camera, the sample player (`img/pond_sample.jpg`, generated), fallback only, or a voice test. Headless test: scratch `pond/camtest.py` with a fake webcam (`cam.y4m`) and `mock.mjs` standing in for the two functions.

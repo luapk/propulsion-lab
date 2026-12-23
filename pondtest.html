@@ -6,225 +6,47 @@
 <title>Pond reflection test</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=DotGothic16&display=swap" rel="stylesheet">
 <style>
-  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: Orbitron, sans-serif; color: #e8f4ff; }
-  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-  #ui { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; gap: 10px; z-index: 5; transition: opacity .4s; }
-  #ui.hide { opacity: 0; pointer-events: none; }
-  button { font: 600 11px Orbitron, sans-serif; letter-spacing: .14em; color: #dff; background: rgba(8, 14, 22, .72); border: 1px solid rgba(120, 220, 255, .35); padding: 10px 16px; border-radius: 3px; cursor: pointer; backdrop-filter: blur(6px); }
+  html, body { margin: 0; height: 100%; background: radial-gradient(ellipse at 50% 60%, #0c1a22, #000 70%); color: #e8f4ff; font-family: Orbitron, sans-serif; }
+  main { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 20px; }
+  h1 { font-size: 16px; letter-spacing: .3em; margin: 0; }
+  .jp { font-family: DotGothic16, sans-serif; opacity: .55; letter-spacing: .3em; font-size: 12px; margin-top: -10px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  button { font: 600 11px Orbitron, sans-serif; letter-spacing: .14em; color: #dff; background: rgba(8, 14, 22, .72); border: 1px solid rgba(120, 220, 255, .35); padding: 11px 16px; border-radius: 3px; cursor: pointer; }
   button:hover { border-color: #7ef; }
-  #ask { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 6; background: rgba(0, 0, 0, .55); }
-  #ask .card { width: min(440px, 86vw); padding: 26px 28px; background: linear-gradient(160deg, rgba(20, 22, 30, .92), rgba(6, 7, 10, .95)); border: 1px solid rgba(255, 255, 255, .1); border-radius: 6px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
-  #ask h2 { margin: 0 0 4px; font-size: 15px; letter-spacing: .2em; }
-  #ask .jp { font-family: DotGothic16, sans-serif; font-size: 12px; opacity: .6; letter-spacing: .2em; margin-bottom: 16px; }
-  #ask p { font: 400 13px/1.55 system-ui, sans-serif; opacity: .85; margin: 0 0 18px; }
-  #ask .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  #st { font: 400 12px/1.6 ui-monospace, monospace; opacity: .75; max-width: 560px; }
+  .ok { color: #7fffc4; } .no { color: #ff8fa8; }
+  select { font: 500 11px Orbitron, sans-serif; background: #081018; color: #dff; border: 1px solid rgba(120, 220, 255, .35); padding: 9px; }
 </style>
 </head>
 <body>
-<canvas id="gl"></canvas>
-<canvas id="ov"></canvas>
-<div id="ask"><div class="card">
-  <h2>LOOK IN</h2><div class="jp">覗く · 水面</div>
-  <p>Rio wants to see who's been steering her. Your camera shows you in the water for a few seconds. The picture stays on this device and the camera switches off afterwards.</p>
-  <div class="row"><button id="bCam">USE MY CAMERA</button><button id="bSample">USE THE SAMPLE PLAYER</button></div>
-</div></div>
-<div id="ui" class="hide"><button id="bReplay">REPLAY</button><button id="bRain">RAIN: ON</button><button id="bSwap">SWITCH SOURCE</button></div>
-<script>
-'use strict';
-const Q = new URLSearchParams(location.search);
-const gl = document.getElementById('gl').getContext('webgl2', { preserveDrawingBuffer: true, antialias: false });
-const ovC = document.getElementById('ov'), ov = ovC.getContext('2d');
-let W = 0, H = 0, DPR = 1;
-const resize = () => { DPR = Math.min(devicePixelRatio || 1, 2); W = Q.get('w') ? +Q.get('w') : innerWidth; H = Q.get('h') ? +Q.get('h') : innerHeight;
-  for (const c of [gl.canvas, ovC]) { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); } };
-resize(); addEventListener('resize', resize);
-
-const VS = `#version 300 es
-in vec2 p; out vec2 vUv; void main(){ vUv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }`;
-const FS = `#version 300 es
-precision highp float;
-in vec2 vUv; out vec4 o;
-uniform sampler2D uTex; uniform vec2 uRes, uTexRes; uniform float uT, uFace, uRain, uScan;
-uniform vec4 uDrops[6]; uniform vec4 uLeaves[3];
-float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-vec2 h2(vec2 p){ return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
-float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-  return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
-/* rain: each cell of two grids drops one ring now and then */
-float rain(vec2 p, float t){ float h = 0.;
-  for (int L = 0; L < 2; L++) { float sc = L == 0 ? 7. : 12.; vec2 g = p * sc + float(L) * 17.3; vec2 id = floor(g);
-    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 c = id + vec2(i, j); vec2 r = h2(c);
-      float per = 1.3 + r.x * 1.7, ph = fract(t / per + r.y), age = ph * per; vec2 ctr = c + .15 + .7 * h2(c + 9.1);
-      float d = length(g - ctr), ring = d - age * .9; float env = exp(-ring * ring * 60.) * pow(1. - ph, 2.2);
-      h += sin(ring * 34.) * env * (L == 0 ? 1. : .6); } }
-  return h * .0009 * uRain; }
-float height(vec2 p){ float t = uT; float h = 0.;
-  h += .0042 * sin(dot(p, vec2(1., .35)) * 4.2 + t * .9) + .003 * sin(dot(p, vec2(-.45, 1.)) * 6.3 - t * 1.2) + .0009 * sin(dot(p, vec2(.8, -.6)) * 17. + t * 2.1);
-  h += (noise(p * 5. + vec2(t * .25, -t * .18)) - .5) * .0022;
-  for (int k = 0; k < 6; k++) { vec4 D = uDrops[k]; float age = t - D.z; if (age < 0. || D.w <= 0.) continue;
-    float d = length(p - D.xy), ring = d - age * .28; float env = exp(-ring * ring * 22.) * exp(-age * .55) * smoothstep(0., .06, age);
-    h += D.w * .8 * sin(ring * 40.) * env * (.6 + .4 / (1. + d * 6.)); }
-  /* the leaves push the surface down a little */
-  for (int k = 0; k < 3; k++) { vec4 L = uLeaves[k]; h -= .004 * exp(-pow(length(p - L.xy) / (L.w * 1.4), 2.)); }
-  return h + rain(p, t); }
-vec3 tex(vec2 uv){ return texture(uTex, clamp(uv, .001, .999)).rgb; }
-float leafSD(vec2 q, float s){ q /= s; q.y += .15; float w = .42 * (1. - q.y * q.y) * smoothstep(-1.05, -.7, q.y);
-  return max(abs(q.x) - max(w, 0.), abs(q.y) - 1.) * s; }
-void main(){
-  float ar = uRes.x / uRes.y; vec2 p = (vUv - .5) * vec2(ar, 1.);
-  float e = 1.2 / uRes.y; float hc = height(p);
-  vec2 gr = vec2(height(p + vec2(e, 0)) - hc, height(p + vec2(0, e)) - hc) / e;
-  vec3 n = normalize(vec3(-gr * .9, 1.));
-  /* cover-fit the camera, mirrored, a touch zoomed so the ripples never pull its edge in */
-  float ta = uTexRes.x / uTexRes.y; vec2 tuv = vUv - .5; if (ar > ta) tuv.y *= ta / ar; else tuv.x *= ar / ta; tuv = tuv / 1.07 + .5; tuv.x = 1. - tuv.x;
-  vec2 off = n.xy * .045; float sp = .0022 + length(gr) * .002;
-  vec3 v = tex(tuv + off) * .4 + (tex(tuv + off + vec2(sp, 0)) + tex(tuv + off - vec2(sp, 0)) + tex(tuv + off + vec2(0, sp)) + tex(tuv + off - vec2(0, sp))) * .15;
-  v.r = mix(v.r, tex(tuv + off * 1.25).r, .5); v.b = mix(v.b, tex(tuv + off * .8).b, .5);
-  /* the water: a reflection is darker and cooler than the thing itself, and the shadows sink into the pond */
-  float lum = dot(v, vec3(.299, .587, .114));
-  vec3 refl = pow(v, vec3(1.4)) * vec3(.62, .8, .88) * .95; refl = mix(vec3(pow(lum, 1.4)) * vec3(.55, .78, .9), refl, .62);
-  vec3 deep = mix(vec3(.006, .022, .032), vec3(.03, .012, .05), smoothstep(-.5, .5, p.x + p.y * .4));
-  float cau = pow(abs(sin(noise(p * 9. + uT * .3) * 6.283 + noise(p * 15. - uT * .4) * 3.)), 14.);
-  deep += vec3(.02, .09, .09) * cau * .55;
-  vec3 col = mix(deep, deep * .4 + refl, uFace);
-  /* the night sky and the towers lie on the surface too, strongest where the surface tilts */
-  float sky = .5 + .5 * (n.x * 6. + vUv.y * .6); col += vec3(.035, .04, .085) * sky * (1.2 - lum) + vec3(.02, .05, .07) * smoothstep(.02, .12, length(gr) * .03);
-  /* specks of pollen and dust floating on the top */
-  for (int k = 0; k < 2; k++) { vec2 g = (p + vec2(uT * .006, uT * .004) * float(k + 1)) * (60. + float(k) * 50.); vec2 id = floor(g); vec2 r = h2(id); float d = length(fract(g) - .5 - (r - .5) * .6);
-    col += vec3(.7, .8, .75) * smoothstep(.06, .0, d) * step(.93, r.x) * .25; }
-  /* the plaza's lights caught on the ripples: magenta from the signs, teal from the basin, the warm lanterns */
-  float g1 = pow(max(dot(n, normalize(vec3(.32, .55, 1.))), 0.), 900.), g2 = pow(max(dot(n, normalize(vec3(-.5, -.2, 1.))), 0.), 1400.), g3 = pow(max(dot(n, normalize(vec3(.05, -.6, 1.))), 0.), 1200.);
-  col += vec3(1., .25, .8) * g1 * .9 + vec3(.2, 1., .9) * g2 * .8 + vec3(1., .7, .35) * g3 * .6;
-  col += vec3(.05, .07, .12) * pow(1. - n.z, .5) * .6;
-  /* floating maple leaves */
-  for (int k = 0; k < 3; k++) { vec4 L = uLeaves[k]; vec2 q = p - L.xy; float c = cos(L.z), s = sin(L.z); q = mat2(c, -s, s, c) * q;
-    float d = leafSD(q, L.w); float sh = leafSD(q + vec2(.006, -.01), L.w);
-    col *= 1. - .45 * smoothstep(.012, 0., sh);
-    float vein = smoothstep(.003, 0., abs(q.x)) * .35; vec3 lc = mix(vec3(.42, .05, .03), vec3(.75, .2, .05), smoothstep(-L.w, L.w, q.y)) * (1. - vein);
-    lc += vec3(1., .3, .7) * g1 * .3; col = mix(col, lc * .55, smoothstep(.0015, -.0015, d)); }
-  /* the basin's edge in the corners: black onyx, a wet lip and the white LED ring */
-  float eR = length(p / vec2(ar * .6, .66)); float st = smoothstep(.995, 1.005, eR);
-  vec3 stone = vec3(.018, .018, .022) * (.7 + .6 * noise(p * 40.)) + vec3(.6, .25, .7) * .03 * noise(p * 4. + 3.);
-  col = mix(col, stone, st); col += vec3(.75, .9, 1.) * exp(-pow((eR - 1.012) * 140., 2.)) * .9; col += vec3(.3, .5, .8) * exp(-abs(eR - 1.012) * 40.) * .12;
-  col *= 1. - smoothstep(.97, 1., eR) * (1. - st) * .5;
-  /* the scan: a thin bright band rolling down, a faint lattice behind it */
-  if (uScan > 0. && uScan < 1.) { float y = 1. - uScan * 1.15 + .05; float b = exp(-pow((vUv.y - y) * 90., 2.)); float trail = smoothstep(y, y + .18, vUv.y) * (1. - smoothstep(y + .18, y + .4, vUv.y));
-    float grid = max(smoothstep(.92, 1., fract(vUv.x * 48.)), smoothstep(.92, 1., fract(vUv.y * 27.)));
-    col += vec3(.35, .95, 1.) * (b * .55 + grid * trail * .06) * (1. - st); }
-  col *= 1. - .35 * pow(length(vUv - .5) * 1.25, 2.5);
-  col += (h1(vUv * uRes + fract(uT * 60.) * 91.) - .5) * .018;
-  o = vec4(pow(col, vec3(.95)), 1.); }`;
-const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
-const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
-const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-const U = {}; ['uTex', 'uRes', 'uTexRes', 'uT', 'uFace', 'uRain', 'uScan', 'uDrops', 'uLeaves'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
-gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-const texO = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texO);
-[gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR));
-[gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
-gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
-
-/* ---------- sources ---------- */
-let src = null, srcW = 1, srcH = 1, mode = 'none', stream = null, rainOn = true;
-const sample = new Image(); sample.src = 'img/pond_sample.jpg';
-const video = document.createElement('video'); video.muted = true; video.playsInline = true;
-const useSample = () => new Promise(r => { const go = () => { stopCam(); src = sample; srcW = sample.naturalWidth; srcH = sample.naturalHeight; mode = 'sample'; upload(); r(); };
-  sample.complete && sample.naturalWidth ? go() : sample.onload = go; });
-const useCam = async () => { stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }, audio: false });
-  video.srcObject = stream; await video.play(); src = video; srcW = video.videoWidth; srcH = video.videoHeight; mode = 'cam'; };
-const stopCam = () => { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; };
-const upload = () => { if (!src) return; gl.bindTexture(gl.TEXTURE_2D, texO); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); };
-
-/* ---------- what the scan "finds" ---------- */
-const SAMPLE_TAGS = [ // x, y in 0..1 of the screen (already mirrored), label, value
-  { t: 2.5, x: .49, y: .33, w: .2, h: .48, k: 'SUBJECT // 被写体', v: 'HUMAN · PROBABLY' },
-  { t: 3.0, x: .39, y: .8, w: .42, h: .34, k: 'TOP', v: 'MUSTARD CORDUROY' },
-  { t: 3.4, x: .16, y: .08, w: .1, h: .11, k: 'FELINE', v: 'JUDGING · 0.99' },
-  { t: 3.8, x: .81, y: .7, w: .1, h: .11, k: 'SNACK', v: 'CRISPS · OPEN' },
-  { t: 4.2, x: .88, y: .9, w: .1, h: .13, k: 'OBJECT', v: 'MUG · 0.94' },
-  { t: 4.6, x: .07, y: .6, w: 0, h: 0, k: 'LOCAL TIME', v: '02:47' },
-];
-let camTags = null;
-const probe = document.createElement('canvas'); probe.width = 64; probe.height = 36; const pc = probe.getContext('2d', { willReadFrequently: true });
-const colourName = (r, g, b) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 510, s = mx === mn ? 0 : (mx - mn) / (255 - Math.abs(mx + mn - 255));
-  if (l < .14) return 'BLACK'; if (s < .16) return l > .7 ? 'WHITE' : l > .4 ? 'GREY' : 'CHARCOAL';
-  let h = 0; if (mx === r) h = ((g - b) / (mx - mn) + 6) % 6; else if (mx === g) h = (b - r) / (mx - mn) + 2; else h = (r - g) / (mx - mn) + 4; h *= 60;
-  const n = h < 15 ? 'RED' : h < 40 ? (l < .4 ? 'BROWN' : 'ORANGE') : h < 65 ? (l < .45 ? 'MUSTARD' : 'YELLOW') : h < 160 ? (l < .3 ? 'OLIVE' : 'GREEN') : h < 200 ? 'TEAL' : h < 255 ? (l < .3 ? 'NAVY' : 'BLUE') : h < 290 ? 'PURPLE' : h < 340 ? 'PINK' : 'RED';
-  return n; };
-const readCam = () => { pc.drawImage(video, 0, 0, 64, 36); const d = pc.getImageData(0, 0, 64, 36).data; let L = 0, r = 0, g = 0, b = 0, c = 0;
-  for (let i = 0; i < d.length; i += 4) L += .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2];
-  for (let y = 26; y < 36; y++) for (let x = 22; x < 42; x++) { const i = (y * 64 + x) * 4; r += d[i]; g += d[i + 1]; b += d[i + 2]; c++; }
-  L = L / (64 * 36) / 255; const now = new Date(), hh = String(now.getHours()).padStart(2, '0'), mm = String(now.getMinutes()).padStart(2, '0');
-  camTags = [ { t: 2.5, x: .5, y: .4, w: .2, h: .34, k: 'SUBJECT // 被写体', v: 'HUMAN · PROBABLY' },
-    { t: 3.1, x: .5, y: .86, w: .3, h: .22, k: 'TOP', v: colourName(r / c, g / c, b / c) },
-    { t: 3.7, x: .14, y: .3, w: 0, h: 0, k: 'LIGHT', v: Math.round(L * 100) + '%' + (L < .22 ? ' · SITTING IN THE DARK' : '') },
-    { t: 4.3, x: .08, y: .08, w: 0, h: 0, k: 'LOCAL TIME', v: hh + ':' + mm } ];
-  CAPS[1].text = L < .22 ? 'Sitting in the dark like a vampire with a broadband contract.' : 'Nice ' + colourName(r / c, g / c, b / c).toLowerCase() + ' top. Bold choice for someone who walks me into walls.'; };
-const CAPS = [ { t0: 5.6, t1: 8.2, text: 'Huh. Not looking myself today.' },
-  { t0: 8.5, t1: 12.6, text: 'A mug at quarter to three. And the cat agrees with me: go to bed.' } ];
-
-/* ---------- timeline ---------- */
-const drops = new Float32Array(24), leaves = new Float32Array(12);
-const DROPS = [[0, 0, .9, .016], [.08, .05, 2.2, .006], [-.5, .22, 6.9, .009], [.55, -.28, 9.6, .007], [-.2, -.3, 11.4, .006], [.3, .3, 13.2, .005]];
-let t0 = performance.now() / 1000, frozen = null;
-const E = x => x * x * (3 - 2 * x), cl = (a, b, x) => Math.min(1, Math.max(0, (x - a) / (b - a)));
-const render = t => {
-  if (mode === 'cam' && src) upload();
-  const ar = W / H;
-  DROPS.forEach((d, i) => { drops.set([d[0] * ar * .5, d[1], d[2], d[3]], i * 4); });
-  const lf = [[-.62, .2, .4, .055, .012], [.48, -.33, 2.2, .045, -.01], [.66, .36, 4.1, .04, .008]];
-  lf.forEach((l, i) => { leaves.set([l[0] * ar * .5 + Math.sin(t * .13 + i) * .03 + t * l[4], l[1] + Math.cos(t * .11 + i * 2) * .02, l[2] + Math.sin(t * .2 + i) * .25, l[3]], i * 4); });
-  gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
-  gl.uniform1i(U.uTex, 0); gl.uniform2f(U.uRes, gl.canvas.width, gl.canvas.height); gl.uniform2f(U.uTexRes, srcW, srcH);
-  gl.uniform1f(U.uT, t); gl.uniform1f(U.uFace, E(cl(.7, 2.4, t))); gl.uniform1f(U.uRain, rainOn ? 1 : 0); gl.uniform1f(U.uScan, cl(1.7, 4.9, t));
-  gl.uniform4fv(U.uDrops, drops); gl.uniform4fv(U.uLeaves, leaves);
-  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  drawOverlay(t);
-};
-const drawOverlay = t => {
-  const w = ovC.width, h = ovC.height, s = DPR; ov.clearRect(0, 0, w, h);
-  const scanA = cl(1.5, 1.9, t) * (1 - cl(5.0, 5.6, t));
-  if (scanA > 0) {
-    ov.save(); ov.globalAlpha = scanA; ov.strokeStyle = 'rgba(140,240,255,.85)'; ov.lineWidth = 1.5 * s;
-    const m = 34 * s, L = 26 * s; [[m, m, 1, 1], [w - m, m, -1, 1], [m, h - m, 1, -1], [w - m, h - m, -1, -1]].forEach(([x, y, a, b]) => { ov.beginPath(); ov.moveTo(x, y + L * b); ov.lineTo(x, y); ov.lineTo(x + L * a, y); ov.stroke(); });
-    ov.font = `600 ${11 * s}px Orbitron, sans-serif`; ov.fillStyle = 'rgba(170,245,255,.9)'; ov.textBaseline = 'top';
-    const pct = Math.min(100, Math.round(cl(1.7, 4.9, t) * 100));
-    ov.fillText('REFLECTION // 反射 · ANALYSING ' + String(pct).padStart(3, ' ') + '%', m + 8 * s, h - m - 18 * s);
-    ov.textAlign = 'right'; ov.fillText(mode === 'cam' ? 'LOCAL · NOTHING LEAVES THIS DEVICE' : 'SAMPLE PLAYER', w - m - 8 * s, h - m - 18 * s); ov.textAlign = 'left';
-    const tags = mode === 'cam' ? camTags || [] : SAMPLE_TAGS;
-    tags.forEach(g => { const a = cl(g.t, g.t + .25, t); if (a <= 0) return; ov.globalAlpha = scanA * a;
-      const cx = g.x * w, cy = g.y * h, bw = g.w * w, bh = g.h * h;
-      if (bw > 0) { const k = 12 * s * (2 - a); ov.strokeStyle = 'rgba(140,240,255,.8)'; ov.lineWidth = 1.2 * s; const x0 = cx - bw / 2 - k + 12 * s, y0 = cy - bh / 2 - k + 12 * s, x1 = cx + bw / 2 + k - 12 * s, y1 = cy + bh / 2 + k - 12 * s, c = 10 * s;
-        [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(([x, y, p, q]) => { ov.beginPath(); ov.moveTo(x, y + c * q); ov.lineTo(x, y); ov.lineTo(x + c * p, y); ov.stroke(); }); }
-      const tx = bw > 0 ? cx + bw / 2 + 10 * s : cx, ty = bw > 0 ? cy - bh / 2 : cy;
-      ov.font = `500 ${9 * s}px Orbitron, sans-serif`; const kw = ov.measureText(g.k).width; ov.font = `700 ${12 * s}px Orbitron, sans-serif`; const vw = ov.measureText(g.v).width;
-      const pw = Math.max(kw, vw) + 16 * s, bx = Math.min(tx, w - pw - 40 * s);
-      ov.fillStyle = 'rgba(4,10,16,.62)'; ov.fillRect(bx, ty, pw, 34 * s); ov.fillStyle = 'rgba(140,240,255,.9)'; ov.fillRect(bx, ty, 2 * s, 34 * s);
-      ov.font = `500 ${9 * s}px Orbitron, sans-serif`; ov.fillStyle = 'rgba(150,230,255,.75)'; ov.fillText(g.k, bx + 9 * s, ty + 5 * s);
-      const n = Math.floor(g.v.length * cl(g.t + .1, g.t + .6, t)); ov.font = `700 ${12 * s}px Orbitron, sans-serif`; ov.fillStyle = '#eaffff'; ov.fillText(g.v.slice(0, n), bx + 9 * s, ty + 17 * s); });
-    ov.restore();
-  }
-  CAPS.forEach(c => { const a = cl(c.t0, c.t0 + .25, t) * (1 - cl(c.t1 - .3, c.t1, t)); if (a <= 0) return;
-    ov.save(); ov.globalAlpha = a; ov.textAlign = 'center'; ov.textBaseline = 'alphabetic';
-    const fs = Math.max(15, Math.min(22, W / 50)) * s; ov.font = `500 ${fs}px system-ui, sans-serif`; const tw = ov.measureText(c.text).width;
-    const y = h - 74 * s; ov.fillStyle = 'rgba(0,0,0,.55)'; ov.fillRect(w / 2 - tw / 2 - 22 * s, y - fs - 22 * s, tw + 44 * s, fs + 38 * s);
-    ov.font = `700 ${10 * s}px Orbitron, sans-serif`; ov.fillStyle = '#ff5fd2'; ov.fillText('RIO', w / 2, y - fs - 6 * s);
-    ov.font = `500 ${fs}px system-ui, sans-serif`; ov.fillStyle = '#fff'; ov.fillText(c.text, w / 2, y + 2 * s); ov.restore(); });
-  const fade = 1 - cl(0, .6, t); if (fade > 0) { ov.fillStyle = `rgba(0,0,0,${fade})`; ov.fillRect(0, 0, w, h); }
-};
-const loop = () => { if (frozen === null) { const t = performance.now() / 1000 - t0; if (mode === 'cam' && Math.abs(t - 2.4) < .05 && !camTags) readCam(); render(t); if (t > 14) document.getElementById('ui').classList.remove('hide'); } requestAnimationFrame(loop); };
-const start = () => { t0 = performance.now() / 1000; camTags = null; document.getElementById('ask').style.display = 'none'; };
-document.getElementById('bCam').onclick = async () => { try { await useCam(); start(); } catch (e) { alert('No camera: ' + e.message + '. Showing the sample.'); await useSample(); start(); } };
-document.getElementById('bSample').onclick = async () => { await useSample(); start(); };
-document.getElementById('bReplay').onclick = () => start();
-document.getElementById('bRain').onclick = e => { rainOn = !rainOn; e.target.textContent = 'RAIN: ' + (rainOn ? 'ON' : 'OFF'); };
-document.getElementById('bSwap').onclick = () => { stopCam(); src = null; mode = 'none'; document.getElementById('ask').style.display = 'flex'; };
-/* for recording: ?rec=1 freezes the clock; window.__frame(t) renders one moment and returns a JPEG of both layers */
-window.__ready = useSample;
-window.__frame = t => { frozen = t; render(t); const c = document.createElement('canvas'); c.width = ovC.width; c.height = ovC.height; const x = c.getContext('2d'); x.drawImage(gl.canvas, 0, 0); x.drawImage(ovC, 0, 0); return c.toDataURL('image/jpeg', .9); };
-if (Q.get('rec')) { frozen = 0; document.getElementById('ask').style.display = 'none'; }
-requestAnimationFrame(loop);
+<main>
+  <h1>POND REFLECTION</h1><div class="jp">水面 · テスト</div>
+  <div class="row">
+    <button id="bCam">LOOK IN · MY CAMERA</button>
+    <button id="bSample">LOOK IN · SAMPLE PLAYER</button>
+    <button id="bOff">FALLBACK ONLY</button>
+    <button id="bVoice">TEST VOICE</button>
+  </div>
+  <div class="row"><select id="setup"><option value="">RANDOM OPENER</option></select></div>
+  <div id="st">Checking the server…</div>
+</main>
+<script type="module">
+import { pondLook, pondStatus, POND_SETUPS } from './pond.js';
+const $ = id => document.getElementById(id), st = $('st');
+POND_SETUPS.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s.toUpperCase(); $('setup').appendChild(o); });
+const show = k => { st.innerHTML = k ? `Server keys: Claude <b class="${k.anthropic ? 'ok' : 'no'}">${k.anthropic ? 'IN' : 'MISSING'}</b> · ElevenLabs <b class="${k.elevenlabs ? 'ok' : 'no'}">${k.elevenlabs ? 'IN' : 'MISSING'}</b><br>` +
+  (k.anthropic && k.elevenlabs ? 'Live roasts are on.' : 'Until both keys are in, Rio uses her recorded fallback lines.') : 'Server not reachable from here: Rio will use her recorded fallback lines.'; };
+const api = /vercel\.app$|^localhost$/.test(location.hostname) ? '' : 'https://propulsion-lab-six.vercel.app';
+pondStatus(api).then(show);
+const go = opt => pondLook({ api, setup: $('setup').value || undefined, ...opt }).then(r => { st.innerHTML += `<br>Last look: ${r}`; });
+$('bCam').onclick = () => go({});
+$('bSample').onclick = () => go({ sample: 'img/pond_sample.jpg' });
+$('bOff').onclick = () => go({ sample: 'img/pond_sample.jpg', offline: true });
+$('bVoice').onclick = async () => {
+  try { const j = await (await fetch(api + '/api/roast?test=1')).json(); if (!j.ok) throw new Error(j.error || 'no line');
+    const r = await fetch(api + '/api/say', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: j.line, tok: j.tok, exp: j.exp }) });
+    if (!r.ok) throw new Error('say ' + r.status); const a = new Audio(URL.createObjectURL(await r.blob())); a.play(); st.innerHTML += '<br>Voice test: playing.';
+  } catch (e) { st.innerHTML += `<br>Voice test failed: ${e.message}`; } };
 </script>
 </body>
 </html>

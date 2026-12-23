@@ -453,6 +453,7 @@ import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { capInvKeekee } from './capinv.js';
+import { pondLook } from './pond.js';
 import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK, POOL as RPOOL, STEAM_GEO, STEAM_VS, STEAM_FS } from './roof.js';
 {
 const $ = id => document.getElementById(id);
@@ -2214,12 +2215,19 @@ const nearThing = () => { if (KEEP.scene) return null; /* no prompts over the re
   if (inShop(P) && MERCH.x && !INV.has('merch') && Math.hypot(P.x - MERCH.x, P.z - MERCH.z) < 1.25) return { kind: 'merch', label: 'Take a longsleeve 取る', at: tmpA.set(MERCH.x + .6, 2.0, MERCH.z) };
   if (inShop(P) && NOWBIN.x && Math.hypot(P.x - NOWBIN.x, P.z - NOWBIN.z) < 1.5 && P.z > NOWBIN.z + .4) return { kind: 'nowplay', label: 'Now playing 再生中', at: NOWBIN.at };
   if (inShop(P) && Math.abs(P.x - FLIP.bin.x) < .7 && P.z - FLIP.bin.z > .25 && P.z - FLIP.bin.z < 1.35) return { kind: 'flip', label: 'Flip through records 捲る', at: FLIP.at };
+  if (!aloft() && !POND.done && !POND.on && Math.hypot(P.x - BASIN.x, P.z - BASIN.z) < BASIN.r + 1.3) return { kind: 'pond', label: 'Look in 覗く', at: tmpA.set(BASIN.x, 1.5, BASIN.z) };
   if (PRIEST.ready && !SING.on && Math.hypot(P.x - PRIEST.g.position.x, P.z - PRIEST.g.position.z) < 2.0) return { kind: 'priest', label: 'Ask directions 道を聞く', at: headTop(PRIEST.g) };
   if (SUN.built && !SUN.open && !SUN.lit && INV.has('allenkey')) { const h = sunHatchWorld(); if (h && Math.hypot(P.x - h.x, P.z - h.z) < 1.9) return { kind: 'hatch', label: 'Undo the hatch with the Allen key 六角レンチ', at: tmpA.set(h.x, 1.2, h.z) }; }
   if (SUN.open && !SUN.lit && !SUN.burning && INV.has('matches')) { const h = sunHatchWorld(); if (h && Math.hypot(P.x - h.x, P.z - h.z) < 1.9) return { kind: 'fuse', label: 'Light the fuse 導火線に火をつける', at: tmpA.set(h.x, 1.2, h.z) }; }
   if (ARC.ready && Math.hypot(P.x - ARC.front.x, P.z - ARC.front.z) < 1.0) return { kind: 'arcade', label: 'Play SICK RIDE 遊ぶ', at: tmpA.set(ARC.g.position.x - .3, 1.6, ARC.g.position.z) };
   return null; };
 const tmpA = new THREE.Vector3();
+/* the pond (Paul, 23 Dec): at the basin's rim, E · Look in shows the player's own webcam in the water and Rio roasts what she sees (pond.js, api/roast.mjs, api/say.mjs).
+   It counts as a film while it runs (CUT.on, no skip of its own): the game's keys, her other thoughts and the music all stand back. Once seen, the prompt is gone; declining keeps it. */
+const POND = { on: false, done: false };
+const pondStart = async () => { if (POND.on || CUT.on) return; POND.on = true; CUT.on = true; CUT.skip = null; keys.clear(); state.speed = 0;
+  let r = 'denied'; try { r = await pondLook({ ac, muted: () => !!muted }); } catch (e) { console.error('pond', e); }
+  CUT.on = false; POND.on = false; keys.clear(); if (r === 'done') POND.done = true; renderer.domElement.focus(); };
 ['reccap', 'rectag'].forEach(id => { const e = document.getElementById(id); if (e) document.body.appendChild(e); }); /* out of #hud, which the close-up fades to nothing: the card and its caption are the close-up's own UI (Paul, 22 Dec: 'we've lost the track UI') */
 const setRec = on => { $('recfade').classList.add('on'); setTimeout(() => { REC.on = on; REC.t = 0; REC.st = performance.now(); if (!on) recRestoreFov(); document.body.classList.toggle('rec-on', on); $('reccap').classList.toggle('on', on); if (on) { NOW.sel = NOW.cur; recCard(); } else nowRest(); $('rectag').classList.toggle('on', on); if (on) karenThink('rec' + NOWPLAY[NOW.cur].n, { pri: 2, delay: .7, once: 'session' }); /* her line for the record as voice over the close-up, not on the card */ /* the same record card as the crate at the back (Paul, 22 Dec) */ keys.clear(); state.speed = 0; $('recfade').classList.remove('on'); }, 260); };
 /* the arcade: the camera walks into the cabinet until its screen nearly fills the view, then the game runs on that screen, the cabinet's bezel and the shop still round it (Paul, 21 Dec: continuity, full screen).
@@ -2287,7 +2295,7 @@ const plqUpdate = dt => { if (!PLQ.on) return; PLQ.t += dt; if (PLQ.t > 11 && !k
       if (D.y < -.215) { D.y = rnd(.14, .2); D.x = rnd(-.4, .4); D.v = 0; D.wait = rnd(1, 4); D.y0 = D.y; } }
     D.d.position.set(D.x, D.y, 0); D.m.uniforms.c.value.set(D.x / .9 + .5, D.y / .45 + .5); D.m.uniforms.hl.value = hl;
     const L = D.y0 - D.y; D.tr.visible = L > .006; if (D.tr.visible) { D.tr.scale.y = L; D.tr.position.set(D.x, D.y + L / 2, -.0003); } } };
-const tryThing = () => { if (PLQ.on) { setPlq(false); return true; } if (REC.on) { setRec(false); return true; } const t = nearThing(); if (!t) return false; if (t.kind === 'deck') setRec(true); else if (t.kind === 'hatch') hatchKey(); else if (t.kind === 'plaque') setPlq(true, t.i); else if (t.kind === 'flip') flipOpen(); else if (t.kind === 'nowplay') setRec(true); else if (t.kind === 'merch') { INV.add(MERCH_ITEM, true); playSfx('ui_open', camera.position, 1, .8); invView(MERCH_ITEM); karenThink('merch', { pri: 2, delay: .4 }); } else if (t.kind === 'priest') priestAsk(); else if (t.kind === 'bouncer') bncRefuse(); else if (t.kind === 'lift') liftRide(t.dir); else if (t.kind === 'captain') capTalk(); else if (t.kind === 'pyro') pyroTalk(); else if (t.kind === 'barman') barTalk(); else if (t.kind === 'biz') bizSorry(); else if (t.kind === 'fuse') sunIgnite(); else if (t.kind === 'vend') { if (VEND.done) karenThink('vendwrong', { pri: 2 }); else setVend(true); } else if (t.kind === 'phone') setPhone(true); else openArcade(); return true; };
+const tryThing = () => { if (PLQ.on) { setPlq(false); return true; } if (REC.on) { setRec(false); return true; } const t = nearThing(); if (!t) return false; if (t.kind === 'deck') setRec(true); else if (t.kind === 'hatch') hatchKey(); else if (t.kind === 'plaque') setPlq(true, t.i); else if (t.kind === 'flip') flipOpen(); else if (t.kind === 'nowplay') setRec(true); else if (t.kind === 'merch') { INV.add(MERCH_ITEM, true); playSfx('ui_open', camera.position, 1, .8); invView(MERCH_ITEM); karenThink('merch', { pri: 2, delay: .4 }); } else if (t.kind === 'priest') priestAsk(); else if (t.kind === 'pond') pondStart(); else if (t.kind === 'bouncer') bncRefuse(); else if (t.kind === 'lift') liftRide(t.dir); else if (t.kind === 'captain') capTalk(); else if (t.kind === 'pyro') pyroTalk(); else if (t.kind === 'barman') barTalk(); else if (t.kind === 'biz') bizSorry(); else if (t.kind === 'fuse') sunIgnite(); else if (t.kind === 'vend') { if (VEND.done) karenThink('vendwrong', { pri: 2 }); else setVend(true); } else if (t.kind === 'phone') setPhone(true); else openArcade(); return true; };
 // the isometric close-up of the deck, full screen
 const recMid = new THREE.Vector3(), recBin = new THREE.Vector3();
 const recCamera = () => { nowBinTick(); if (!REC.on || !DECK.ready) return; if (performance.now() - (REC.st || 0) > 25000) { setRec(false); return; } const C = NOWBIN.g ? recMid.copy(DECK.mid).lerp(recBin.set(NOWBIN.x, 1.18, NOWBIN.z), .45) : DECK.mid, fov = 22, el = (performance.now() - (REC.st || 0)) / 1000, t = Math.min(1, el / .9), e = 1 - Math.pow(1 - t, 3);
