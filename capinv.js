@@ -2,7 +2,7 @@
    black obsidian glass where Rio's is frosted. The boxed toy turns in wireframe, the box dissolves and leaves the keychain, the keychain starts to grow,
    the card falls away, the wireframe shivers to the music and swells until the chimp's head fills the screen. Then the film takes over: the bridge clip
    opens on Keekeeoke's real face, he sits at the piano and runs straight into the recital (video/keep_recital_v2.mp4, one file).
-   ctx: { THREE, loader, loadB64, playSfx, ac, music, onHandoff, filmPlaying } */
+   ctx: { THREE, loader, loadB64, playSfx, ac, music, sting (an AudioBuffer or a promise of one), muted, onHandoff, filmPlaying } */
 const css = `
 #capv{position:fixed;inset:0;z-index:54;pointer-events:auto;opacity:0;transition:opacity .45s;background:radial-gradient(70% 60% at 50% 45%,rgba(6,8,12,.78),rgba(0,0,0,.9))}
 #capv.on{opacity:1}
@@ -39,23 +39,37 @@ export const capInvKeekee = ctx => new Promise(resolve => {
   const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .01, 100); cam.position.set(0, 0, 6.2);
   const hold = new THREE.Group(); sc.add(hold);
   /* the shiver: every vertex jitters a little, by an amount the music sets */
-  const U = { uAmp: { value: 0 }, uTime: { value: 0 } };
-  const wire = (col, op) => { const m = new THREE.MeshBasicMaterial({ color: col, wireframe: true, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
-    m.onBeforeCompile = sh => { sh.uniforms.uAmp = U.uAmp; sh.uniforms.uTime = U.uTime;
-      sh.vertexShader = 'uniform float uAmp; uniform float uTime;\nfloat h3(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }\n' + sh.vertexShader.replace('#include <begin_vertex>',
-        '#include <begin_vertex>\n float k = h3(position * 37.0); vec3 jd = vec3(h3(position.yzx * 53.0), h3(position.zxy * 71.0), k) - 0.5; transformed += jd * uAmp * (0.6 + 0.8 * sin(uTime * 38.0 + k * 6.2831));'); };
-    m.customProgramCacheKey = () => 'capwire'; return m; };
+  /* and, with Paul's handover Braaam (23 Dec), a spectrum laid up the model's height: bass ripples the bottom of the keyring, the horn's highs the top,
+     each band shaking its slice of vertices and lighting it up as that frequency rises */
+  const U = { uAmp: { value: 0 }, uTime: { value: 0 }, uSpec: { value: new Array(16).fill(0) }, uBand: { value: 0 } };
+  const wire = (col, op) => { const m = new THREE.MeshBasicMaterial({ color: col, wireframe: true, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }); m.userData.yr = { value: new THREE.Vector2(-1, 1) };
+    m.onBeforeCompile = sh => { sh.uniforms.uAmp = U.uAmp; sh.uniforms.uTime = U.uTime; sh.uniforms.uSpec = U.uSpec; sh.uniforms.uBand = U.uBand; sh.uniforms.uYR = m.userData.yr;
+      sh.vertexShader = 'uniform float uAmp; uniform float uTime; uniform float uSpec[16]; uniform float uBand; uniform vec2 uYR; varying float vE;\nfloat h3(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }\n' + sh.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\n float k = h3(position * 37.0); vec3 jd = vec3(h3(position.yzx * 53.0), h3(position.zxy * 71.0), k) - 0.5;\n float hy = clamp((position.y - uYR.x) / max(1e-4, uYR.y - uYR.x), 0.0, 1.0) * 15.0; int bi = int(floor(hy)); float e = mix(uSpec[bi], uSpec[min(bi + 1, 15)], hy - float(bi)); vE = e;\n transformed += jd * (uAmp * (0.6 + 0.8 * sin(uTime * 38.0 + k * 6.2831)) + e * uBand * (0.35 + 0.65 * sin(uTime * 23.0 + k * 6.2831)));');
+      sh.fragmentShader = 'varying float vE;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= 1.0 + vE * 1.9;'); };
+    m.customProgramCacheKey = () => 'capwire2'; return m; };
+  const yrOf = (m, mat) => { const b = new THREE.Box3(); m.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); b.union(o.geometry.boundingBox); } }); if (!b.isEmpty()) mat.userData.yr.value.set(b.min.y, b.max.y); };
   const boxMat = wire(0x6fd6f0, .9), keyMat = wire(0x3fc4e6, 0);
   let box = null, key = null, ready = 0;
   const take = (file, mat, fit) => loadB64(file).then(b => new Promise(ok => loader.parse(b, '', g => { const m = g.scene; m.traverse(o => { if (o.isMesh) o.material = mat; }); fit(m); hold.add(m); ok(m); }, () => ok(null)))).catch(() => null);
-  Promise.all([take('box-wire-model.txt', boxMat, m => { m.scale.setScalar(1); m.position.y = -.05; }), take('keychain-wire-model.txt', keyMat, m => { m.scale.setScalar(.95); m.position.y = -.20; })]).then(([a, b]) => { box = a; key = b; ready = 1; });
+  Promise.all([take('box-wire-model.txt', boxMat, m => { m.scale.setScalar(1); m.position.y = -.05; yrOf(m, boxMat); }), take('keychain-wire-model.txt', keyMat, m => { m.scale.setScalar(.95); m.position.y = -.20; yrOf(m, keyMat); })]).then(([a, b]) => { box = a; key = b; ready = 1; });
   /* the music the bar is playing drives the shiver; a soft synthetic pulse if it can't be heard */
   let an = null, buf = null; try { if (ctx.ac && ctx.music) { if (!ctx.music.__capSrc) { ctx.music.__capSrc = ctx.ac.createMediaElementSource(ctx.music); ctx.music.__capSrc.connect(ctx.ac.destination); } an = ctx.ac.createAnalyser(); an.fftSize = 512; ctx.music.__capSrc.connect(an); buf = new Uint8Array(an.frequencyBinCount); } } catch (e) { an = null; }
-  const level = t => { if (an) { an.getByteFrequencyData(buf); let s = 0; for (let i = 1; i < 24; i++) s += buf[i]; const v = s / (23 * 255); if (v > .02) return Math.min(1, v * 1.6); } return .35 + .35 * Math.max(0, Math.sin(t * Math.PI * 2 * 1.75)) ** 6; };
+  /* the Braaam plays from the moment the panel opens; its analyser takes over from the bar music's */
+  let sAn = null, sBuf = null, sGain = null, sSrc = null; const BANDS = [];
+  for (let i = 0; i <= 16; i++) BANDS.push(40 * Math.pow(12000 / 40, i / 16));
+  if (ctx.sting && ctx.ac) Promise.resolve(ctx.sting).then(b => { if (!b || done) return; const a = ctx.ac; try { a.state === 'suspended' && a.resume(); } catch (e) {}
+    sSrc = a.createBufferSource(); sSrc.buffer = b; sGain = a.createGain(); sGain.gain.value = ctx.muted && ctx.muted() ? 0 : .95; sAn = a.createAnalyser(); sAn.fftSize = 2048; sAn.smoothingTimeConstant = .55; sBuf = new Uint8Array(sAn.frequencyBinCount);
+    sSrc.connect(sGain).connect(a.destination); sSrc.connect(sAn); sSrc.start(); }).catch(() => {});
+  const spec = () => { if (!sAn) return false; sAn.getByteFrequencyData(sBuf); const hz = ctx.ac.sampleRate / sAn.fftSize;
+    for (let i = 0; i < 16; i++) { const a0 = Math.max(1, Math.floor(BANDS[i] / hz)), a1 = Math.max(a0 + 1, Math.ceil(BANDS[i + 1] / hz)); let mx = 0, sum = 0; for (let j = a0; j < a1 && j < sBuf.length; j++) { mx = Math.max(mx, sBuf[j]); sum += sBuf[j]; }
+      const v = Math.pow(Math.max(0, (mx * .6 + sum / (a1 - a0) * .4) / 255 - .18) / .82, 1.6); U.uSpec.value[i] += (v - U.uSpec.value[i]) * (v > U.uSpec.value[i] ? .6 : .18); } return true; };
+  const level = t => { if (sAn) { let s = 0; for (let i = 0; i < 5; i++) s += U.uSpec.value[i]; return Math.min(1, s / 5 * 1.4); } if (an) { an.getByteFrequencyData(buf); let s = 0; for (let i = 1; i < 24; i++) s += buf[i]; const v = s / (23 * 255); if (v > .02) return Math.min(1, v * 1.6); } return .35 + .35 * Math.max(0, Math.sin(t * Math.PI * 2 * 1.75)) ** 6; };
   ctx.playSfx && ctx.playSfx('ui_open', null, 1, .8);
   requestAnimationFrame(() => d.classList.add('on'));
   let t = 0, last = performance.now(), phase = 0, done = false, handed = false, lv = 0, spinY = 0, fitS = 1, wr0 = null;
-  const finish = () => { if (done) return; done = true; d.style.transition = 'opacity .6s'; d.style.opacity = 0; setTimeout(() => { d.remove(); r.dispose(); try { an && ctx.music.__capSrc.disconnect(an); } catch (e) {} resolve(); }, 650); document.removeEventListener('keydown', onKey, true); };
+  const finish = () => { if (done) return; done = true; d.style.transition = 'opacity .6s'; d.style.opacity = 0; setTimeout(() => { d.remove(); r.dispose(); try { an && ctx.music.__capSrc.disconnect(an); } catch (e) {} resolve(); }, 650); stingOut(2.2); document.removeEventListener('keydown', onKey, true); };
+  const stingOut = sec => { if (!sGain) return; const a = ctx.ac, n = a.currentTime; sGain.gain.cancelScheduledValues(n); sGain.gain.setValueAtTime(sGain.gain.value, n); sGain.gain.linearRampToValueAtTime(0, n + sec); try { sSrc.stop(n + sec + .05); } catch (e) {} };
   const handoff = () => { if (handed) return; handed = true; ctx.onHandoff && ctx.onHandoff(); const t0 = performance.now(); const wait = () => { if (done) return; if ((ctx.filmPlaying && ctx.filmPlaying()) || performance.now() - t0 > 6000) finish(); else requestAnimationFrame(wait); }; wait(); };
   const onKey = e => { if (e.code === 'Space' || e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); t = Math.max(t, 9.6); } };
   document.addEventListener('keydown', onKey, true); d.querySelector('.skip').onclick = () => { t = Math.max(t, 9.6); };
@@ -79,6 +93,7 @@ export const capInvKeekee = ctx => new Promise(resolve => {
     hold.scale.setScalar(grow);
     /* turning: steady spin in the card, slowing to settle three-quarters on, face turned to screen right, to meet the film's close-up */
     const settle = E(6.0, 9.0, t); spinY += dt * .7 * (1 - settle); hold.rotation.y = THREE.MathUtils.lerp(spinY, Math.round(spinY / (Math.PI * 2)) * Math.PI * 2 + .55, settle);
+    const hasSpec = spec(); U.uBand.value = hasSpec ? (.012 + E(4.6, 9.6, t) * .02) / grow * 3 : 0;
     const target = lv = lv * .8 + level(t) * .2; U.uAmp.value = (E(5.2, 6.2, t) * .02 + E(6.2, 9.6, t) * .03) * target / grow * 3; U.uTime.value = t;
     keyMat.color.setRGB(.25 + target * .35, .77 + target * .2, .9 + target * .1);
     if (t >= 9.6) handoff();

@@ -527,7 +527,7 @@ function drawFinale() {
   }
   if (t > dur + FIN_HOLD * 0.4 && (Math.floor(now * 2) & 1) === 0) {
     MAIN.setTransform(SCALE, 0, 0, SCALE, 0, 0);
-    var w2 = 'PRESS START';
+    var w2 = 'PRESS SPACE';
     text(w2, Math.round(W / 2 - textW(w2, 2) / 2), 194, '#7fe36b', 2);
     MAIN.setTransform(1, 0, 0, 1, 0, 0);
   }
@@ -3013,17 +3013,13 @@ function drawTitle() {
   /* the 'WITH KAREN DIO' line is gone: in PROPULSION LAB the cabinet is just SICK RIDE (Paul, 21 Dec) */
 
   if ((Math.floor(now * 2) & 1) === 0) {
-    var ps = 'PRESS START';
+    var ps = 'PRESS SPACE';
     text(ps, Math.round(SW / 2 - textW(ps, 3) / 2), baseY + 48, '#ffd23f', 3);
   }
 
   var c1 = 'ARROWS MOVE   J PUNCH   K KICK';
   text(c1, Math.round(SW / 2 - textW(c1, 2) / 2), 374, '#6f6796', 2);
-  var c2 = 'DUCK THE BLUE TELL';
-  var c3 = 'JUMP THE PINK TELL';
-  var gap = 40, tot = textW(c2, 2) + gap + textW(c3, 2), cx = Math.round(SW / 2 - tot / 2);
-  text(c2, cx, 396, '#5fe3ff', 2);
-  text(c3, cx + textW(c2, 2) + gap, 396, '#ff5fd2', 2);
+  /* the duck and jump tells are gone from the title: they confused people (Paul, 23 Dec) */
 
   var hs = 'BEST ' + pad(best, 6);
   text(hs, SW - 18 - textW(hs, 2), 18, '#4f4a6e', 2);
