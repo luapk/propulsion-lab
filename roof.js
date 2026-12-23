@@ -290,7 +290,7 @@ export function buildRoof(scene, opt = {}) {
       m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n float fr = pow(1. - clamp(abs(dot(normalize(vNormal), normalize(vViewPosition))), 0., 1.), 2.6); gl_FragColor.a = clamp(.015 + .6 * fr + .45 * max(max(gl_FragColor.r, gl_FragColor.g), gl_FragColor.b) - .015, 0., .78);'); };
       m.customProgramCacheKey = () => 'shaftglass' + side; return m; };
     const shaftB = new THREE.Mesh(new THREE.CylinderGeometry(LIFT.r, LIFT.r, H, 48, 1, true), shaftGlass(THREE.BackSide)); shaftB.position.y = H / 2; shaftB.renderOrder = 1; E.add(shaftB);
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(LIFT.r, LIFT.r, H, 48, 1, true), shaftGlass(THREE.FrontSide)); shaft.position.y = H / 2; shaft.renderOrder = 2; E.add(shaft);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(LIFT.r, LIFT.r, H, 48, 1, true), shaftGlass(THREE.FrontSide)); shaft.position.y = H / 2; shaft.renderOrder = 2; E.add(shaft); R.shaftMats = [shaftB.material, shaft.material]; R.shaftMeshes = [shaftB, shaft];
     for (let y = 0; y <= H; y += 4.4) { const band = new THREE.Mesh(new THREE.TorusGeometry(LIFT.r + .02, y === 0 ? .12 : .06, 8, 64), y === 0 ? steel : chrome); band.rotation.x = Math.PI / 2; band.position.y = y + (y === 0 ? .06 : 0); E.add(band); }
     for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; if (Math.abs(Math.sin(a)) > .93) continue; const m = new THREE.Mesh(new THREE.BoxGeometry(.05, H, .05), steel); m.position.set(Math.cos(a) * (LIFT.r + .02), H / 2, Math.sin(a) * (LIFT.r + .02)); E.add(m); }
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(LIFT.r + .15, LIFT.r + .15, .35, 48), dark); cap.position.y = H + .17; E.add(cap); const capL = new THREE.Mesh(new THREE.TorusGeometry(LIFT.r + .16, .03, 6, 64), neon(0x40f4ff, 2.2)); capL.rotation.x = Math.PI / 2; capL.position.y = H; E.add(capL);
@@ -332,7 +332,7 @@ export function buildRoof(scene, opt = {}) {
     R.logoFloor = flat(1.6, LIFT.x + LIFT.r + 1.7, FY + .004, LIFT.z, -Math.PI / 2, { metalness: 1, roughness: .22, emissiveIntensity: .06 }); /* reads upright as she walks out east */
     R.logoPool = flat(1.6, (POOL.x0 + POOL.x1) / 2, FY - POOL.deep + .004, (POOL.zs + POOL.z1) / 2, Math.PI, /* gold inlay on the trench's glass floor */ { metalness: .6, roughness: .35, emissiveIntensity: .9 }); R.logoPool.renderOrder = -1; /* drawn before the water so the water tints it instead of hiding it */ }; /* top toward the plaza: reads from the deck */
   R.loadLogos();
-  R.lit = true; R.setLit = on => { if (on) R.loadMarble(); if (R.lit === on) return; R.lit = on; R.lights.forEach(l => { l.visible = on; }); };
+  R.lit = true; R.setLit = on => { if (on) R.loadMarble(); if (R.lit === on) return; R.lit = on; R.lights.forEach(l => { if (l.userData.I0 === undefined) l.userData.I0 = l.intensity; l.visible = true; l.intensity = on ? l.userData.I0 : 0; }); }; /* dimmed, not hidden (Paul, 23 Dec): hiding lights changes the light count and makes every material rebuild its shader on each lift ride */
   R.update = (dt, t) => { R.t = t; R.doorTick(t, dt); if (R.lit) R.tick.forEach(f => f(t, dt)); };
   return R;
 }

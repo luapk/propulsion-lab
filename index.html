@@ -467,9 +467,10 @@ import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK, P
 {
 const $ = id => document.getElementById(id);
 const MOVES = [
-  { id: 'roundhouse', key: 'j', label: 'Roundhouse', hit: .55, reach: 1.9, power: 11 },
-  { id: 'highkick', key: 'k', label: 'High kick', hit: .42, reach: 1.7, power: 8 },
-  { id: 'sweep', key: 'l', label: 'Sweep', hit: .5, reach: 1.8, power: 6, low: true },
+  /* kicks (Paul, 23 Dec: silkier): played 1.45x, cancellable into the next kick once the foot has landed (cancel), and ended early (end) instead of playing out the whole recovery */
+  { id: 'roundhouse', key: 'j', label: 'Roundhouse', hit: .55, reach: 1.9, power: 11, ts: 1.45, cancel: .66, end: .84 },
+  { id: 'highkick', key: 'k', label: 'High kick', hit: .42, reach: 1.7, power: 8, ts: 1.45, cancel: .55, end: .8 },
+  { id: 'sweep', key: 'l', label: 'Sweep', hit: .5, reach: 1.8, power: 6, low: true, ts: 1.45, cancel: .62, end: .82 },
   { id: 'denimpop', key: '1', label: 'Denim Pop', dance: true, col: 0x4fd8ff, colName: 'cyan' },
   { id: 'rhythmic', key: '2', label: 'Rhythmic', dance: true, col: 0xff2e88, colName: 'magenta' },
   { id: 'allnight', key: '3', label: 'All Night', dance: true, col: 0xffe14d, colName: 'yellow' },
@@ -1434,10 +1435,17 @@ const roofEnv = () => { if (RREF.env) return RREF.env; const sc = new THREE.Scen
   const box = (c, I, w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(I) })); m.position.set(x, y, z); sc.add(m); };
   box(0xff3fc8, 2.2, 14, 1.2, .3, 0, 3, -9); box(0x33d8ff, 2.6, 10, .4, 8, 0, -2.5, 6); box(0xffa84a, 3, .8, 5, .8, -8, 1, -3); box(0xffa84a, 3, .8, 5, .8, 8, 1, -3); box(0xfff0dc, 1.6, 6, .2, 6, 0, 7, 0); box(0x6a4cff, 1.2, .3, 2, 16, -10, 3, 4);
   RREF.env = pmrem.fromScene(sc, .02).texture; return RREF.env; };
+/* the lift shaft reflects what is actually around it: one cube render at street level and one at the roof, taken the first time each is needed (Paul, 23 Dec: 'more real, more reflective') */
+const SHAFTREF = { cams: {}, done: {} };
+const liftShaftReflect = up => { if (!ROOF.shaftMats) return; const key = up ? 'roof' : 'street'; if (!SHAFTREF.done[key]) { SHAFTREF.done[key] = true;
+    const rt = new THREE.WebGLCubeRenderTarget(192, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cc = new THREE.CubeCamera(.3, 120, rt); cc.position.set(LIFTP.x, up ? ROOF_Y + 1.7 : 1.7, LIFTP.z); scene.add(cc);
+    const hid = ROOF.shaftMeshes.map(m => m.visible); ROOF.shaftMeshes.forEach(m => m.visible = false); const kv = model ? model.visible : true; if (model) model.visible = false;
+    try { cc.update(renderer, scene); } catch (e) {} ROOF.shaftMeshes.forEach((m, i) => m.visible = hid[i]); if (model) model.visible = kv; scene.remove(cc); SHAFTREF.cams[key] = rt.texture; }
+  ROOF.shaftMats.forEach(m => { m.envMap = SHAFTREF.cams[key]; m.envMapIntensity = 1.6; m.needsUpdate = true; }); };
 const roofLook = () => { const up = LIFTS.on && LIFTS.look !== undefined ? LIFTS.look : aloft(); if (RREF.up === up) return; RREF.up = up; ROOF.setLit(up); /* plaza and roof lighting change together, once: two separate light-count changes per ride meant two shader swaps, one of them mid-swoop */
   refl.visible = !up; if (!RREF.env0) RREF.env0 = scene.environment; scene.environment = up ? roofEnv() : RREF.env0;
   if (!RREF.plazaLights) { RREF.plazaLights = []; scene.traverse(o => { if ((o.isPointLight || o.isSpotLight) && o.visible) { for (let q = o; q; q = q.parent) if (q === ROOF.g || q === player) return; RREF.plazaLights.push(o); } }); }
-  RREF.plazaLights.forEach(l => { l.visible = !up; }); sun.castShadow = !up; cars.forEach(c => { c.g.visible = !up; }); };
+  RREF.plazaLights.forEach(l => { if (l.userData.I0 === undefined) l.userData.I0 = l.intensity; l.visible = true; l.intensity = up ? 0 : l.userData.I0; }); cars.forEach(c => { c.g.visible = !up; }); liftShaftReflect(up); }; /* plaza lights dimmed rather than hidden, and the sun's shadow left on: the light and shadow counts no longer change, so no shader is rebuilt on a ride (Paul, 23 Dec: the lift was glitching and slowing again) */
 /* the lift used to freeze the game (Paul, 22 Dec): the first ride switched the roof's lights on and the plaza's off, so every material on screen
    compiled again, twice, and the marble textures loaded mid-ride. Once Karen nears the lift, both lighting states are compiled ahead of time
    (compileAsync, which lets the browser compile in parallel) and the marble is fetched, all while she is still walking. */
@@ -3523,7 +3531,7 @@ const daysSpot = () => { const P = player.position;
 const daysPath = () => { if (DAYS.path && DAYS.pathN === solids.length) return DAYS.path; DAYS.pathN = solids.length; /* rebuilt whenever more solids have loaded (benches, props): he was stopping inside them (Paul, 23 Dec) */ const P = [], R = 16.3, step = .6, clear = (x, z) => !solids.some(o => x + .55 > o.x0 && x - .55 < o.x1 && z + .55 > o.z0 && z - .55 < o.z1);
   const corners = [[-R, -R], [R, -R], [R, R], [-R, R]];
   for (let c = 0; c < 4; c++) { const [ax, az] = corners[c], [bx, bz] = corners[(c + 1) % 4], n = Math.round(Math.hypot(bx - ax, bz - az) / step);
-    for (let i = 0; i < n; i++) { let x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n, k = 0; while (!clear(x, z) && k < 14) { x *= .96; z *= .96; k++; } if (clear(x, z)) P.push([x, z]); } }
+    for (let i = 0; i < n; i++) { let x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n, k = 0; const prev = P[P.length - 1], segClear = (x, z) => !prev || [.25, .5, .75].every(t => clear(prev[0] + (x - prev[0]) * t, prev[1] + (z - prev[1]) * t)); while (!(clear(x, z) && segClear(x, z)) && k < 20) { x *= .96; z *= .96; k++; } if (clear(x, z) && segClear(x, z)) P.push([x, z]); } } /* the stretch between two points is checked too: he was cutting corners through benches (Paul, 23 Dec) */
   for (let pass = 0; pass < 3; pass++) for (let i = 0; i < P.length; i++) { const a = P[(i + P.length - 1) % P.length], b = P[(i + 1) % P.length], x = (a[0] + b[0] + P[i][0] * 2) / 4, z = (a[1] + b[1] + P[i][1] * 2) / 4; if (clear(x, z)) P[i] = [x, z]; }
   return DAYS.path = P; };
 const daysSpawn = () => { if (!(DAYS_SKATE && DAYS.board)) { const s = daysSpot(); if (!s) { DAYS.delay = 4; return; } DAYS.g.position.set(s[0], 0, s[1]); DAYS.g.visible = true; DAYS.g.scale.setScalar(1);
@@ -3536,6 +3544,8 @@ const daysSpawn = () => { if (!(DAYS_SKATE && DAYS.board)) { const s = daysSpot(
 const daysRide = dt => { const P = DAYS.path, G = DAYS.g, sp = 2.3; let tgt = P[(DAYS.pi + DAYS.pdir + P.length) % P.length], dx = tgt[0] - G.position.x, dz = tgt[1] - G.position.z, dd = Math.hypot(dx, dz);
   if (dd < .35) { DAYS.pi = (DAYS.pi + DAYS.pdir + P.length) % P.length; tgt = P[(DAYS.pi + DAYS.pdir + P.length) % P.length]; dx = tgt[0] - G.position.x; dz = tgt[1] - G.position.z; dd = Math.hypot(dx, dz) || 1; }
   G.position.x += dx / dd * sp * dt; G.position.z += dz / dd * sp * dt; DAYS.rideLeft -= sp * dt;
+  for (const o of solids) { const px = G.position.x, pz = G.position.z, m = .55; if (px + m > o.x0 && px - m < o.x1 && pz + m > o.z0 && pz - m < o.z1) { const l = px + m - o.x0, r = o.x1 - px + m, f = pz + m - o.z0, b = o.z1 - pz + m, mn = Math.min(l, r, f, b); if (mn === l) G.position.x = o.x0 - m; else if (mn === r) G.position.x = o.x1 + m; else if (mn === f) G.position.z = o.z0 - m; else G.position.z = o.z1 + m; } } /* never through anything solid, whatever the path says */
+  { const K = player.position, dk = Math.hypot(K.x - G.position.x, K.z - G.position.z); if (DAYS.after === 'off' && dk < 6 && state.speed > .3 && DAYS.rideLeft > 2.5) DAYS.rideLeft = 2.5; } /* she's coming for him: he coasts to a stop within a couple of metres so she can catch him (Paul, 23 Dec) */
   let wy = Math.atan2(dx, dz) - G.rotation.y; wy = Math.atan2(Math.sin(wy), Math.cos(wy)); G.rotation.y += wy * Math.min(1, dt * 6); return DAYS.rideLeft <= 0; };
 /* the board: under his feet while he rides, in his right hand once he's hopped off */
 const daysBoard = () => { const B = DAYS.board; if (!B || !B.visible) return; const G = DAYS.g;
@@ -4397,11 +4407,11 @@ const startMove = m => {
   if (!mixer || pov.t > 0) return;
   if (!KICKS.on && kickIds.includes(m.id)) { const now = performance.now(); if (now - KICKS.said > 5000) { KICKS.said = now; karenThink('kickforgot', { pri: 2 }); } return; } /* she can't remember how, yet */
   if (m.dance && !unlocked.has(m.id)) { showKO('', m.trip ? 'Locked. Something the Stranger carries…' : (chipsOpen ? `Locked. Find the ${m.colName} data chip` : 'Locked. Destroy the Head to release the data chips'), 1.6); return; }
-  if (state.move && !state.move.dance && state.mode === 'move') return; // let a kick finish
+  if (state.move && !state.move.dance && state.mode === 'move') { const cur = actions[state.move.id], f = cur.time / cur.getClip().duration; if (!(m.power && state.move.cancel !== undefined && f >= state.move.cancel)) return; } // a kick can be cancelled into the next one once its foot has landed
   const a = actions[m.id]; if (!a) return;
   if (state.move && state.move !== m) actions[state.move.id].fadeOut(.15);
-  a.reset(); a.timeScale = m.ts || 1; a.setEffectiveWeight(1); a.fadeIn(.12); a.play();
-  for (const n of ['idle', 'walk', 'run']) actions[n].fadeOut(.15);
+  a.reset(); a.timeScale = m.ts || 1; a.setEffectiveWeight(1); a.fadeIn(m.power ? .06 : .12); a.play();
+  for (const n of ['idle', 'walk', 'run']) actions[n].fadeOut(m.power ? .08 : .15);
   state.mode = 'move'; state.move = m; state.moveT = 0; state.hitDone = false;
   setKey(m.key, true);
   if (!m.dance && !m.pick && !m.emote && !muted) { // a fight shout, never the same one twice running
@@ -5594,6 +5604,7 @@ function update(dt) {
   // kick contact
   if (state.mode === 'move' && state.move.power) {
     const a = actions[state.move.id], frac = a.time / a.getClip().duration;
+    if (state.move.end !== undefined && frac >= state.move.end && state.hitDone) { endMove(); } else {
     if (!state.hitDone && frac >= state.move.hit && aloft()) state.hitDone = true; /* nothing from the plaza to hit up here */
     if (!state.hitDone && frac >= state.move.hit) {
       state.hitDone = true; let any = false;
@@ -5621,7 +5632,7 @@ function update(dt) {
       if (waterKick(player.position, fwd, state.move.power)) any = true;
       if (any) { thud(state.move.power); shake = .18; $('hits').textContent = state.hits; }
       KW.kicks++; if (KW.kicks === 1) karenThink('firstkick', { pri: 1, delay: .5, once: 'session' }); else if (!any && Math.random() < .13) karenThink('whiff', { pri: 0, delay: .5 });
-    }
+    } }
   }
 
   // bodies
