@@ -3659,7 +3659,7 @@ const TALK_LINES = {
   cap_again: ['cap', 'Back again. Good. Has your heart come round? Will you return the little ape to me?'],
   cap_wait: ['cap', 'Take your time. Ships are patient. Storms, alas, are not.'],
   kar_heavy: ['kar', 'Fine. He was getting heavy anyway.'],
-  cap_bless: ['cap', 'Now the ship can hear me again, and the storm can hear the ship. Seek out my friend. He smells of bonfires and bad decisions, and he does love a little sleight of hand. Look behind the biggest hand in the square. He will set you on your road. There is weather coming, and you are in it.'],
+  cap_bless: ['cap', 'Keekeeoke is home, and I am very nearly whole. But no ship leaves port without weather, and tonight we must make our own. Seek out my friend. He smells of bonfires and bad decisions, and he does love a little sleight of hand. You will find him at the foot of the biggest hand in the square. "Mind the sparks," as the fireman said to the gentleman he was lighting. He will set you on your road.'], /* rewritten for the new order (Paul, 23 Dec): the ship and storm come later now */
   cap_thanks: ['cap', "Thank you for keeping him safe, stranger. We'll be back to StormCunt very soon. With your help."],
   cap_welcome: ['cap', 'Welcome back, old friend! How was the... Oh. Yes. I forgot. He likes to do that.'],
   cap_jazz: ['cap', 'He used to be the feared leader of the Jazzkuza.'],
@@ -3858,15 +3858,14 @@ const updateKeep = dt => { if (!KEEP.ready || !KEEP.on) return; const up = aloft
     if (t > 12.6 && !E.wow) { E.wow = true; karenThink('keepwow', { pri: 2, film: true, wait: 8 }); }
     if (E.film !== undefined && !E.thanks && t > E.film + .7 && !karSrc) { E.thanks = true; E.talking = true; talkLoad(); talkSay('cap_thanks').then(() => { talkEl.classList.remove('on'); E.talking = false; E.thanked = KEEP.t; karenThink('nero', { pri: 2, film: true, delay: .5, wait: 12 }); }); }
     const done = E.thanked !== undefined && KEEP.t > E.thanked + 1 && !karSrc && !karQ.some(q => q.moment === 'nero');
-    if (done || t > 45) { KEEP.scene = false; KEEP.camT = 0; KEEP.done = true; document.body.classList.remove('keepon'); } }
+    if (done || t > 45) { KEEP.scene = false; KEEP.camT = 0; KEEP.done = true; KEEP.doneAt = performance.now(); document.body.classList.remove('keepon'); } }
   else KEEP.camT = 0;
   /* afterwards: up to two more soft lines while she stays to listen, and a goodbye when she walks off */
   if (KEEP.done && aloft()) { const d = Math.hypot(player.position.x - C2().x, player.position.z - C2().z); KEEP.wowT = (KEEP.wowT || 0) + dt;
     if (d < 4.5 && KEEP.wowT > 28 && (KEEP.wowN || 0) < 2) { KEEP.wowT = 0; KEEP.wowN = (KEEP.wowN || 0) + 1; karenThink(KEEP.wowN === 1 ? 'keepwow2' : 'keepwow3', { pri: 2, wait: 6 }); }
-    if (d < 5) KEEP.near = true; if (KEEP.near && d > 8 && !KEEP.bye) { KEEP.bye = true; KEEP.byeT = 0; karenThink('keepbye', { pri: 2, wait: 8 }); }
-    if (!CAP.blessed && CAP.gave) { const L = liftDoorPt(true), dl = Math.hypot(player.position.x - L.x, player.position.z - L.z); /* as she heads for the lift, the Captain calls the Pyromonk clues after her (Paul, 22 Dec); the lift waits for him to finish */
-      KEEP.listenT = (KEEP.listenT || 0) + (d < 6 ? dt : 0); /* or, if she stays to listen, he breaks it up after a minute and a half (Paul, 22 Dec): whichever comes first */
-      if ((dl < 7 || KEEP.listenT > 90) && !karSrc && !TALK.on && !CUT.on) { CAP.blessed = true; CAP.blessing = true; talkLoad(); talkSay('cap_bless').then(() => { talkEl.classList.remove('on'); CAP.blessing = false; }); } } } };
+    if (d < 5) KEEP.near = true; if (KEEP.near && d > 8 && !KEEP.bye && CAP.blessed && !CAP.blessing) { KEEP.bye = true; KEEP.byeT = 0; karenThink('keepbye', { pri: 2, wait: 8 }); }
+    if (!CAP.blessed && CAP.gave) { /* straight after the recital he tells her about his friend at the hand (Paul, 23 Dec: it used to wait till she reached the lift door, so his 'behind the hand' urging came first); the lift waits for him to finish */
+      if (performance.now() - (KEEP.doneAt || 0) > 1800 && !karSrc && !TALK.on && !CUT.on) { CAP.blessed = true; CAP.blessing = true; talkLoad(); talkSay('cap_bless').then(() => { talkEl.classList.remove('on'); CAP.blessing = false; }); } } } };
 const C2 = () => KEEP.g.position;
 /* the shots, in step with the scene's clock */
 const keepCamera = () => { if (!KEEP.scene || !KEEP.ready || KEEP.ev.film === undefined) return; const C = KEEP.g.position, Y = ROOF_Y, E = KEEP.ev; camera.up.set(0, 1, 0);
@@ -3911,9 +3910,9 @@ const talkCamera = dt => { if (!TALK.on) return; const t = performance.now() / 1
 const talkOrbit = (px, py, pz, tx, ty, tz) => { const dy = cam.yaw - (TALK.y0 ?? cam.yaw), dp = cam.pitch - (TALK.p0 ?? cam.pitch), ox = px - tx, oy = py - ty, oz = pz - tz, r = Math.hypot(ox, oy, oz) || 1;
   const yaw = Math.atan2(ox, oz) + dy, pit = THREE.MathUtils.clamp(Math.asin(oy / r) + dp, -.15, 1.2); camera.position.set(tx + Math.sin(yaw) * Math.cos(pit) * r, ty + Math.sin(pit) * r, tz + Math.cos(yaw) * Math.cos(pit) * r); camera.up.set(0, 1, 0); camera.lookAt(tx, ty, tz); };
 
-const capTalk = async () => { if (TALK.on || !CAP.ready || KEEP.scene) return; let filmQ = false; /* the meeting film (Paul, 22 Dec) ends on his Keekeeoke question, so he doesn't ask it again straight after */ talkBegin('cap', 'two'); if (CAP.atPiano) { try { await talkSay('cap_rail'); } finally { talkEnd(); } return; } /* standing by the piano now */ karSit(true); if (CAP.cur === CAP.act.drink) capPlay('sitidle', .4);
+const capTalk = async () => { if (TALK.on || !CAP.ready || KEEP.scene) return; let filmQ = false; /* the meeting film (Paul, 22 Dec) ends on his Keekeeoke question, so he doesn't ask it again straight after */ talkBegin('cap', 'two'); if (CAP.atPiano) { try { if (!CAP.blessed) { CAP.blessed = true; await talkSay('cap_bless'); } else await talkSay('cap_rail'); } finally { talkEnd(); } return; } /* standing by the piano now */ karSit(true); if (CAP.cur === CAP.act.drink) capPlay('sitidle', .4);
   try {
-    if (CAP.gave) { await talkSay('cap_rail'); return; }
+    if (CAP.gave) { if (!CAP.blessed) { CAP.blessed = true; await talkSay('cap_bless'); } else await talkSay('cap_rail'); return; } /* the friend comes first, then the urging (Paul, 23 Dec) */
     /* the first time: his welcome (the film, or the voiced lines if it can't play). After that he remembers her: still empty-handed, or "someone has been busy" (Paul, 21 Dec) */
     if (!CAP.greeted) { CAP.greeted = true; if (!CAP.seenCine) { CAP.seenCine = true; talkEl.classList.remove('on'); { const t0 = performance.now(); while (karSrc && performance.now() - t0 < 8000) await new Promise(r => setTimeout(r, 100)); await new Promise(r => setTimeout(r, 350)); } /* let her finish whatever she was saying about the bar before the film comes in (Paul, 22 Dec) */ if (await cutPlay('video/arashi_meeting_v2.mp4')) filmQ = true; else { await talkSay('cap_sit'); await talkSay('kar_know'); } } else { await talkSay('cap_sit'); await talkSay('kar_know'); }
       if (!INV.has('keyring')) { await talkSay('cap_empty'); return; } }
