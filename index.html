@@ -4341,7 +4341,7 @@ const onModel = gltf => {
   }
   for (const n of ['idle', 'walk', 'run']) { actions[n].play(); actions[n].setEffectiveWeight(n === 'idle' ? 1 : 0); }
   mixer.addEventListener('finished', e => { if (state.move && state.mode === 'move' && e.action === actions[state.move.id]) endMove(); });
-  $('ptext').textContent = 'Ready'; $('prog').style.width = '100%'; if ($('pnum')) $('pnum').textContent = '100%';
+  BOOTP.done = true; $('ptext').textContent = 'Ready'; $('prog').style.width = '100%'; if ($('pnum')) $('pnum').textContent = '100%';
   const go = $('go'); go.disabled = false; uiSfx('ready'); $('golab').textContent = 'PLAY'; $('gstat').textContent = '準備完了 · READY · PRESS TO DEPLOY'; go.focus();
 };
 const fail = err => { $('ptext').classList.remove('sr'); $('ptext').textContent = 'Something failed to load. Reload the page to try again.'; console.error(err); };
@@ -4362,9 +4362,15 @@ const grab = async url => {
   return new Blob(parts).arrayBuffer();
 };
 /* the bar counts exactly the bytes the Play button waits for: Karen and the first five models (sizes in preload.json) and the audio packs her voices and sounds sit in (sizes in the pack index) */
-const gateShow = () => { let pct; if (GATE.need) { let have = 0, all = 0; for (const [u, n] of Object.entries(GATE.need)) { all += n; have += Math.min(n, GOT[u] || 0); } pct = Math.floor(have / Math.max(all, 1) * 100); }
-  else pct = Math.round(gotAll / Math.max(totalAll, 1) * 100); shownPct = Math.max(shownPct, Math.min(99, pct));
-  $('prog').style.width = shownPct + '%'; $('ptext').textContent = `Loading ${shownPct}%`; const pn = $('pnum'); if (pn) pn.textContent = String(shownPct).padStart(3, '0') + '%'; const gl = $('golab'); if (gl && $('go').disabled) gl.textContent = 'LOADING ' + shownPct + '%'; };
+/* the bar in two parts (Paul, 23 Dec: it shot to 99 then sat there): the downloads fill 0 to 68, then the slow part, decoding and parsing the models and voices, fills 68 to 100 step by step. The number shown eases towards the target and creeps a little while a step runs, so it always moves and never jumps */
+const BOOTP = { bytes: 0, steps: 0, STEPS: 12, target: 0, shown: 0, last: 0, done: false };
+const bootStep = () => { BOOTP.steps++; gateShow(); };
+const gateShow = () => { let pct; if (GATE.need) { let have = 0, all = 0; for (const [u, n] of Object.entries(GATE.need)) { all += n; have += Math.min(n, GOT[u] || 0); } pct = have / Math.max(all, 1); }
+  else pct = gotAll / Math.max(totalAll, 1); BOOTP.bytes = Math.max(BOOTP.bytes, Math.min(1, pct)); BOOTP.target = Math.max(BOOTP.target, 68 * BOOTP.bytes + 31 * Math.min(1, BOOTP.steps / BOOTP.STEPS)); };
+const bootDraw = () => { if (BOOTP.done || !$('prog')) return; const now = performance.now(), dt = Math.min(.1, (now - (BOOTP.last || now)) / 1000); BOOTP.last = now;
+  const ceil = Math.min(99, BOOTP.target + 2.5); let v = BOOTP.shown; if (v < BOOTP.target) v = Math.min(BOOTP.target, v + Math.max(6, (BOOTP.target - v) * 3) * dt); else if (v < ceil) v = Math.min(ceil, v + .45 * dt); /* a slow creep towards the next step so the bar is never dead */ BOOTP.shown = v; shownPct = Math.floor(v);
+  $('prog').style.width = v.toFixed(1) + '%'; $('ptext').textContent = `Loading ${shownPct}%`; const pn = $('pnum'); if (pn) pn.textContent = String(shownPct).padStart(3, '0') + '%'; const gl = $('golab'); if (gl && $('go').disabled) gl.textContent = 'LOADING ' + shownPct + '%'; requestAnimationFrame(bootDraw); };
+requestAnimationFrame(bootDraw);
 fetch('preload.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(async j => { if (!j) return; const ix = await apkIndex(); const need = { ...j.files };
   if (ix) { const want = new Set(); for (const [u, e] of Object.entries(ix.clips)) if (/^audio\/(head_|str_|sfx_)/.test(u)) want.add(e[0]); for (const g of want) need['audio/packs/' + ix.packs[g].file] = ix.packs[g].bytes; }
   GATE.need = need; }).catch(() => {});
@@ -4384,18 +4390,18 @@ globalThis.plAudio = getAudio; // storm.js and puzzle.js use it too
 (async () => {
   try {
     const voiceP = Promise.all([...VOICE.map(n => ['head_' + n, n]), ...STR_VOICE.map(n => ['str_' + n, 's_' + n]), ...SFX.map(n => ['sfx_' + n, 'x_' + n])].map(async ([f, n]) => { try { voiceRaw[n] = await getAudio(`audio/${f}.mp3`); } catch (e) { console.error(e); } }));
-    const [kb, ob, sb, tp, tm, cb] = await Promise.all([loadB64('karen-model.txt'), loadB64('oni-model.txt'), loadB64('skull-model.txt'), loadB64('tree_pine-model.txt'), loadB64('tree_maple-model.txt'), loadB64('cat-model.txt')]);
+    const [kb, ob, sb, tp, tm, cb] = await Promise.all(['karen-model.txt', 'oni-model.txt', 'skull-model.txt', 'tree_pine-model.txt', 'tree_maple-model.txt', 'cat-model.txt'].map(u => loadB64(u).then(b => { bootStep(); return b; })));
     loadSCBarrel(); loadDog(); loadDeck(); loadArcade(); loadBench(); loadBoombox(); loadTaru(); loadPriest(); loadRobot(); loadVend(); loadPhone(); loadBiz(); loadCraig(); loadBouncer(); loadPyro(); loadKeyring(); loadProps(); setTimeout(loadLiftTrees, 2500); loadBagModel(); loadB64('furniture-model.txt').then(b => loader.parse(b, '', g => ROOF.loadFurniture(g), e => console.error('furniture', e))).catch(e => console.error('furniture', e)); setTimeout(shopTidy, 9000); setTimeout(shopTidy, 24000);
     Promise.all(['crate', 'drum', 'car', 'hand'].map(n => loadB64('prop_' + n + '-model.txt'))).then(bs => Promise.all(bs.map(b => new Promise((res, rej) => loader.parse(b, '', res, rej))))).then(onProps).catch(e => console.error('props', e));
-    loader.parse(cb, '', onCat, e => console.error('cat', e));
+    loader.parse(cb, '', g => { bootStep(); onCat(g); }, e => console.error('cat', e));
     loadB64('sammy-model.txt').then(b => loader.parse(b, '', onSammy, e => console.error('sammy', e)));
     loadB64('wraith-model.txt').then(b => loader.parse(b, '', onWraith, e => console.error('wraith', e)));
-    loader.parse(tp, '', g => placeTrees('pine', g), e => console.error('pine', e));
-    loader.parse(tm, '', g => placeTrees('maple', g), e => console.error('maple', e));
-    loader.parse(sb, '', onHead, e => console.error('head', e));
-    loader.parse(ob, '', onNpc, e => console.error('npc', e));
-    await voiceP;
-    loader.parse(kb, '', onModel, fail);
+    loader.parse(tp, '', g => { bootStep(); placeTrees('pine', g); }, e => console.error('pine', e));
+    loader.parse(tm, '', g => { bootStep(); placeTrees('maple', g); }, e => console.error('maple', e));
+    loader.parse(sb, '', g => { bootStep(); onHead(g); }, e => console.error('head', e));
+    loader.parse(ob, '', g => { bootStep(); onNpc(g); }, e => console.error('npc', e));
+    await voiceP; bootStep();
+    loader.parse(kb, '', g => { bootStep(); onModel(g); }, fail);
   } catch (e) { fail(e); }
 })();
 
