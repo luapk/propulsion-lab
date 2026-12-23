@@ -1,0 +1,87 @@
+/* The Captain's inventory (Paul, 23 Dec): a new trope. Rio hands Atticus the Keekeeoke keychain in the handover film; his own item card opens,
+   black obsidian glass where Rio's is frosted. The boxed toy turns in wireframe, the box dissolves and leaves the keychain, the keychain starts to grow,
+   the card falls away, the wireframe shivers to the music and swells until the chimp's head fills the screen. Then the film takes over: the bridge clip
+   opens on Keekeeoke's real face, he sits at the piano and runs straight into the recital (video/keep_recital_v2.mp4, one file).
+   ctx: { THREE, loader, loadB64, playSfx, ac, music, onHandoff, filmPlaying } */
+const css = `
+#capv{position:fixed;inset:0;z-index:54;pointer-events:auto;opacity:0;transition:opacity .45s;background:radial-gradient(70% 60% at 50% 45%,rgba(6,8,12,.78),rgba(0,0,0,.9))}
+#capv.on{opacity:1}
+#capv.deep{background:#000}
+#capv canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;filter:drop-shadow(0 0 5px rgba(63,196,230,.55))}
+#capv .card{position:absolute;left:50%;top:50%;width:min(560px,92vw);height:min(760px,90vh);transform:translate(-50%,-50%) scale(.96);border-radius:22px;transition:transform 1.1s cubic-bezier(.55,0,.85,.4),opacity .9s;transform-origin:50% 100%}
+#capv.on .card{transform:translate(-50%,-50%) scale(1)}
+#capv.fall .card{transform:translate(-50%,40%) perspective(900px) rotateX(-58deg) scale(.9);opacity:0}
+#capv .bg{position:absolute;inset:0;z-index:1;border-radius:22px;background:linear-gradient(160deg,rgba(18,20,26,.94),rgba(2,3,5,.97) 55%,rgba(10,10,14,.96));border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 60px rgba(0,0,0,.8),0 30px 80px rgba(0,0,0,.6)}
+#capv .bg::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 55% at 0 0,rgba(255,255,255,.12),transparent 60%),linear-gradient(115deg,transparent 40%,rgba(160,190,255,.06) 48%,transparent 56%)}
+#capv .win{position:absolute;left:18px;right:18px;top:18px;bottom:190px;border-radius:14px;background:radial-gradient(80% 70% at 50% 45%,rgba(63,196,230,.07),transparent 70%);border:1px solid rgba(255,255,255,.06)}
+#capv .fg{position:absolute;inset:0;z-index:3;pointer-events:none}
+#capv .tag{position:absolute;left:18px;right:18px;bottom:16px;padding:14px 18px 12px;color:#eef3ff;font-family:Orbitron,sans-serif;animation:tagflick 3.2s steps(1) infinite}
+#capv .tag::before,#capv .tag::after{content:"";position:absolute;width:18px;height:18px;border-color:#f0c870;border-style:solid}
+#capv .tag::before{left:0;top:0;border-width:2px 0 0 2px}#capv .tag::after{right:0;bottom:0;border-width:0 2px 2px 0}
+#capv .tag i{display:flex;justify-content:space-between;font-style:normal;font-size:9px;font-weight:500;letter-spacing:.2em;opacity:.85;border-bottom:1px solid rgba(240,200,112,.45);padding-bottom:6px;margin-bottom:8px}
+#capv .tag i em{font-style:normal;color:#f0c870}
+#capv .tag b{display:block;font:500 26px/1.2 "DotGothic16",sans-serif;letter-spacing:.06em}
+#capv .tag strong{display:block;font-weight:900;font-size:15px;letter-spacing:.14em;margin-top:2px}
+#capv .tag span{display:block;margin-top:8px;font-size:10px;font-weight:500;letter-spacing:.08em;line-height:1.5;opacity:.82;min-height:30px;transition:opacity .3s}
+#capv .skip{position:absolute;right:18px;bottom:18px;z-index:4;padding:8px 12px;color:#cfe;font:500 12px Orbitron,sans-serif;letter-spacing:.08em;border:0;border-radius:10px;background:rgba(255,255,255,.08);cursor:pointer}`;
+
+const DESC1 = 'Collectible keychain, boxed. Osaka, 300 yen. Contents: one chimpanzee, compressed.';
+const DESC2 = 'Genome on a key ring. Every last twist of him. Waking.';
+
+export const capInvKeekee = ctx => new Promise(resolve => {
+  const { THREE, loader, loadB64 } = ctx;
+  if (!document.getElementById('capvcss')) { const s = document.createElement('style'); s.id = 'capvcss'; s.textContent = css; document.head.appendChild(s); }
+  const d = document.createElement('div'); d.id = 'capv';
+  d.innerHTML = `<div class="card"><div class="bg"><div class="win"></div></div><div class="fg"><div class="tag"><i><span>CAPTAIN'S HOLD // 船長の荷物</span><em>ATTICUS · 船長</em></i><b>キキオケ</b><strong>KEEKEEOKE</strong><span id="capvd">${DESC1}</span></div></div></div><canvas></canvas><button class="skip">SKIP · Space</button>`;
+  document.body.appendChild(d); d.addEventListener('pointerdown', e => e.stopPropagation());
+  const cvs = d.querySelector('canvas'), card = d.querySelector('.card'), win = d.querySelector('.win');
+  const r = new THREE.WebGLRenderer({ canvas: cvs, antialias: true, alpha: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setClearColor(0x000000, 0);
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .01, 100); cam.position.set(0, 0, 6.2);
+  const hold = new THREE.Group(); sc.add(hold);
+  /* the shiver: every vertex jitters a little, by an amount the music sets */
+  const U = { uAmp: { value: 0 }, uTime: { value: 0 } };
+  const wire = (col, op) => { const m = new THREE.MeshBasicMaterial({ color: col, wireframe: true, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    m.onBeforeCompile = sh => { sh.uniforms.uAmp = U.uAmp; sh.uniforms.uTime = U.uTime;
+      sh.vertexShader = 'uniform float uAmp; uniform float uTime;\nfloat h3(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }\n' + sh.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\n float k = h3(position * 37.0); vec3 jd = vec3(h3(position.yzx * 53.0), h3(position.zxy * 71.0), k) - 0.5; transformed += jd * uAmp * (0.6 + 0.8 * sin(uTime * 38.0 + k * 6.2831));'); };
+    m.customProgramCacheKey = () => 'capwire'; return m; };
+  const boxMat = wire(0x6fd6f0, .9), keyMat = wire(0x3fc4e6, 0);
+  let box = null, key = null, ready = 0;
+  const take = (file, mat, fit) => loadB64(file).then(b => new Promise(ok => loader.parse(b, '', g => { const m = g.scene; m.traverse(o => { if (o.isMesh) o.material = mat; }); fit(m); hold.add(m); ok(m); }, () => ok(null)))).catch(() => null);
+  Promise.all([take('box-wire-model.txt', boxMat, m => { m.scale.setScalar(1); }), take('keychain-wire-model.txt', keyMat, m => { m.scale.setScalar(.95); m.position.y = -.15; })]).then(([a, b]) => { box = a; key = b; ready = 1; });
+  /* the music the bar is playing drives the shiver; a soft synthetic pulse if it can't be heard */
+  let an = null, buf = null; try { if (ctx.ac && ctx.music) { if (!ctx.music.__capSrc) { ctx.music.__capSrc = ctx.ac.createMediaElementSource(ctx.music); ctx.music.__capSrc.connect(ctx.ac.destination); } an = ctx.ac.createAnalyser(); an.fftSize = 512; ctx.music.__capSrc.connect(an); buf = new Uint8Array(an.frequencyBinCount); } } catch (e) { an = null; }
+  const level = t => { if (an) { an.getByteFrequencyData(buf); let s = 0; for (let i = 1; i < 24; i++) s += buf[i]; const v = s / (23 * 255); if (v > .02) return Math.min(1, v * 1.6); } return .35 + .35 * Math.max(0, Math.sin(t * Math.PI * 2 * 1.75)) ** 6; };
+  ctx.playSfx && ctx.playSfx('ui_open', null, 1, .8);
+  requestAnimationFrame(() => d.classList.add('on'));
+  let t = 0, last = performance.now(), phase = 0, done = false, handed = false, lv = 0, spinY = 0, fitS = 1;
+  const finish = () => { if (done) return; done = true; d.style.transition = 'opacity .6s'; d.style.opacity = 0; setTimeout(() => { d.remove(); r.dispose(); try { an && ctx.music.__capSrc.disconnect(an); } catch (e) {} resolve(); }, 650); document.removeEventListener('keydown', onKey, true); };
+  const handoff = () => { if (handed) return; handed = true; ctx.onHandoff && ctx.onHandoff(); const t0 = performance.now(); const wait = () => { if (done) return; if ((ctx.filmPlaying && ctx.filmPlaying()) || performance.now() - t0 > 6000) finish(); else requestAnimationFrame(wait); }; wait(); };
+  const onKey = e => { if (e.code === 'Space' || e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); t = Math.max(t, 9.6); } };
+  document.addEventListener('keydown', onKey, true); d.querySelector('.skip').onclick = () => { t = Math.max(t, 9.6); };
+  const E = (a, b, x) => THREE.MathUtils.smoothstep(x, a, b);
+  const frame = now => { if (done) return; const dt = Math.min(.05, (now - last) / 1000); last = now; if (ready) t += dt;
+    const W = innerWidth, H = innerHeight; if (cvs.width !== Math.round(W * r.getPixelRatio())) { r.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }
+    /* centre the model in the card's window, then let it drift to the middle of the screen as the card falls */
+    const wr = win.getBoundingClientRect(), fall = E(4.6, 5.8, t), endX = E(7.0, 9.6, t), cx = (wr.left + wr.width / 2) * (1 - fall) + W * (.5 - .06 * endX) * fall, cy = (wr.top + wr.height / 2) * (1 - fall) + H / 2 * fall;
+    /* fit the boxed toy to the card's window (it is 1.9 units tall), frozen once the card starts to fall */
+    if (phase < 2) { const ppu = H / (2 * cam.position.z * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2))); fitS = Math.min(1.2, .86 * wr.height / (1.9 * ppu)); }
+    cam.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
+    const boxGone = E(2.6, 3.6, t), keyIn = E(2.7, 3.5, t);
+    boxMat.opacity = .9 * (1 - boxGone); keyMat.opacity = keyIn * (.42 + .53 * E(5.0, 8.0, t)); if (box) { box.visible = boxGone < 1; box.scale.setScalar(1 + boxGone * .12); }
+    if (t > 3.0 && phase < 1) { phase = 1; const dd = document.getElementById('capvd'); dd.style.opacity = 0; setTimeout(() => { dd.textContent = DESC2; dd.style.opacity = .82; }, 300); ctx.playSfx && ctx.playSfx('ui_unlock', null, .9, .6); }
+    if (t > 4.6 && phase < 2) { phase = 2; d.classList.add('fall'); }
+    if (t > 5.4 && phase < 3) { phase = 3; d.classList.add('deep'); }
+    /* growth: slow while in the card, then a long swell until the head fills the screen */
+    const g0 = fitS * (1 + E(3.6, 4.6, t) * .25), sw = E(5.0, 9.6, t) ** 1.6, grow = g0 + (8.6 - g0) * sw;
+    hold.scale.setScalar(grow);
+    /* the head (centre about y = +0.05 on the keychain, 0.31 tall) rises to the middle of the screen and fills it */
+    hold.position.y = -E(5.0, 9.6, t) * .05 * grow;
+    /* turning: steady spin in the card, slowing to settle three-quarters on, face turned to screen right, to meet the film's close-up */
+    const settle = E(6.0, 9.0, t); spinY += dt * .7 * (1 - settle); hold.rotation.y = THREE.MathUtils.lerp(spinY, Math.round(spinY / (Math.PI * 2)) * Math.PI * 2 + .55, settle);
+    const target = lv = lv * .8 + level(t) * .2; U.uAmp.value = (E(5.2, 6.2, t) * .02 + E(6.2, 9.6, t) * .03) * target / grow * 3; U.uTime.value = t;
+    keyMat.color.setRGB(.25 + target * .35, .77 + target * .2, .9 + target * .1);
+    if (t >= 9.6) handoff();
+    r.render(sc, cam); requestAnimationFrame(frame); };
+  requestAnimationFrame(frame);
+});

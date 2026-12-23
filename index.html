@@ -452,6 +452,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { capInvKeekee } from './capinv.js';
 import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK, POOL as RPOOL, STEAM_GEO, STEAM_VS, STEAM_FS } from './roof.js';
 {
 const $ = id => document.getElementById(id);
@@ -3627,10 +3628,10 @@ const keepSong = () => { if (KEEP.el || !ac) return; const el = KEEP.el = new Au
 /* the recital (Paul, 22 Dec): his film first (video/keep_recital.mp4: the chimp at the keys, Karen and the Captain standing by the piano), the song playing over it from the game
    and Karen's first soft line; then a cut to the game's close-up on the chimp for the Captain's thanks, and Karen's Nero line on his face. Nothing else of Karen's plays meanwhile. */
 const KEEP_K = () => { const p = ROOF.piano; return { k: { x: p.x - 1.45, z: p.z + 3.35 }, c: { x: p.x - .55, z: p.z + 3.75 } }; };
-const keepShow = () => { KEEP.g.visible = true; KEEP.pop = 1; KEEP.g.scale.setScalar(1); KEEP.scene = true; KEEP.t = 0; KEEP.ev = {}; KEEP.camT = 1; keepSong();
+const keepShow = () => { KEEP.g.visible = true; KEEP.pop = 1; KEEP.g.scale.setScalar(1); KEEP.scene = true; KEEP.t = 0; KEEP.ev = {}; KEEP.camT = 1; setTimeout(keepSong, 6700); /* the song starts as his hands reach the keys in the bridge clip */
   document.body.classList.add('keepon'); karQ.length = 0; const P = KEEP_K(), C = KEEP.g.position; player.position.set(P.k.x, ROOF_Y, P.k.z); state.yaw = Math.atan2(C.x - P.k.x, C.z - P.k.z); player.rotation.y = state.yaw; state.speed = 0;
   if (CAP.ready) { CAP.atPiano = true; CAP.g.visible = true; CAP.g.position.set(P.c.x, ROOF_Y, P.c.z); CAP.g.rotation.y = Math.atan2(C.x - P.c.x, C.z - P.c.z); capPlay('listen', .1); if (ROOF.solids) ROOF.solids.push({ x0: P.c.x - .3, x1: P.c.x + .3, z0: P.c.z - .3, z1: P.c.z + .3 }); }
-  cutPlay('video/keep_recital.mp4', { vol: 0 }).then(() => { KEEP.ev.film = KEEP.t; }); };
+  cutPlay('video/keep_recital_v2.mp4', { vol: 0 }).then(() => { KEEP.ev.film = KEEP.t; }); }; /* v2 (Paul, 23 Dec): the bridge clip (his face close-up, he sits at the piano) runs straight into the recital */
 const keepStart = () => { if (KEEP.on) return; KEEP.on = true; if (KEEP.ready) keepShow(); else loadKeep(); };
 const keepNear = () => KEEP.on && KEEP.ready && aloft() && Math.hypot(player.position.x - KEEP.g.position.x, player.position.z - KEEP.g.position.z) < 6;
 const updateKeep = dt => { if (!KEEP.ready || !KEEP.on) return; const up = aloft() || LIFTS.on;
@@ -3638,7 +3639,7 @@ const updateKeep = dt => { if (!KEEP.ready || !KEEP.on) return; const up = aloft
   if (up && ROOF.lit) KEEP.mixer.update(dt); if (KEEP.gain) KEEP.gain.gain.value = muted || !musicOn ? 0 : (up ? .9 * Math.min(1, musicVol * 1.4) : 0); /* follows the music switch and volume */
   if (KEEP.el && KEEP.el.paused && up && !muted) KEEP.el.play().catch(() => {});
   if (KEEP.scene) { KEEP.t += dt; KEEP.camT = 1; keys.clear(); state.speed = 0; const t = KEEP.t, E = KEEP.ev;
-    if (t > .9 && !E.wow) { E.wow = true; karenThink('keepwow', { pri: 2, film: true, wait: 8 }); } /* over the film */
+    if (t > 7.7 && !E.wow) { E.wow = true; karenThink('keepwow', { pri: 2, film: true, wait: 8 }); } /* over the film, once he is playing (the bridge clip runs the first 7 s, Paul 23 Dec) */
     if (E.film !== undefined && !E.thanks && t > E.film + .7 && !karSrc) { E.thanks = true; E.talking = true; talkLoad(); talkSay('cap_thanks').then(() => { talkEl.classList.remove('on'); E.talking = false; E.thanked = KEEP.t; karenThink('nero', { pri: 2, film: true, delay: .5, wait: 12 }); }); }
     const done = E.thanked !== undefined && KEEP.t > E.thanked + 1 && !karSrc && !karQ.some(q => q.moment === 'nero');
     if (done || t > 45) { KEEP.scene = false; KEEP.camT = 0; KEEP.done = true; document.body.classList.remove('keepon'); } }
@@ -3704,7 +3705,10 @@ const capTalk = async () => { if (TALK.on || !CAP.ready || KEEP.scene) return; l
     else if (!CAP.met) await talkSay('cap_busy');
     if (!CAP.met) { CAP.met = true; if (!filmQ) await talkSay('cap_q'); const yes = await talkPick(['Yes', 'No']); if (yes === 1) await talkSay('cap_no');
       /* the handover film (Paul, 22 Dec): his Osaka story to the keyring landing in his glove; she gives it to him there and then. The Pyromonk clues (cap_bless) now come as she walks away from the recital */
-      talkEl.classList.remove('on'); if (await cutPlay('video/arashi_handover.mp4')) { INV.remove('keyring'); CAP.gave = true; loadKeep(); playSfx('ui_unlock', camera.position, .8, .6); CAP.keepNext = true; return; }
+      talkEl.classList.remove('on'); if (await cutPlay('video/arashi_handover.mp4')) { INV.remove('keyring'); CAP.gave = true; loadKeep();
+        /* the Captain's inventory (Paul, 23 Dec): his obsidian card, the boxed toy in wireframe, the box dissolves, the keychain swells to his head; it hands off to the bridge-and-recital film as it starts */
+        await capInvKeekee({ THREE, loader, loadB64, playSfx: (n, p, v, r) => playSfx(n, camera.position, v, r), ac, music: roofMusic, onHandoff: () => keepStart(), filmPlaying: () => { const v = $('cutv') && $('cutv').querySelector('video'); return CUT.on && v && v.currentTime > .04; } });
+        CAP.keepNext = true; return; }
       await talkSay('cap_ask'); }
     else await talkSay('cap_again');
     const give = await talkPick(['Give him the keyring', 'Not yet']);
