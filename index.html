@@ -1521,9 +1521,12 @@ const ledW = new THREE.MeshBasicMaterial({ color: 0x4fd8ff, toneMapped: false, v
 // fountain basin
 const BASIN = { x: -3.5, z: 10.5, r: 2.4 };
 { const prof = [[BASIN.r, 0], [BASIN.r, .5], [BASIN.r + .12, .56], [BASIN.r + .42, .56], [BASIN.r + .48, .5], [BASIN.r + .48, 0]].map(([a, b]) => new THREE.Vector2(a, b));
-  const wall = new THREE.Mesh(new THREE.LatheGeometry(prof, 72), onyxStone); wall.position.set(BASIN.x, 0, BASIN.z); wall.castShadow = wall.receiveShadow = true; scene.add(wall);
+  /* banded onyx for the basin wall (Paul, 23 Dec: 'a beautiful swirling stone'): a seamless agate swirl, black through deep teal and umber to cream with gold veins, generated once in tools and wrapped seven times round the lathe */
+  const swirlT = (f, srgb) => { const t = T(f, srgb, 1); t.repeat.set(7, 1); return t; };
+  const swirlStone = new THREE.MeshPhysicalMaterial({ map: swirlT('onyx_swirl', true), normalMap: swirlT('onyx_swirl_n', false), normalScale: new THREE.Vector2(.6, .6), roughnessMap: swirlT('onyx_swirl_r', false), roughness: 1, clearcoat: .8, clearcoatRoughness: .12, envMapIntensity: 1.2 }); onyxMats.push(swirlStone);
+  const wall = new THREE.Mesh(new THREE.LatheGeometry(prof, 72), swirlStone); wall.position.set(BASIN.x, 0, BASIN.z); wall.castShadow = wall.receiveShadow = true; scene.add(wall);
   const led = new THREE.Mesh(new THREE.TorusGeometry(BASIN.r + .5, .025, 6, 96), ledW); led.rotation.x = -Math.PI / 2; led.position.set(BASIN.x, .04, BASIN.z); scene.add(led);
-  const ped = new THREE.Mesh(new THREE.CylinderGeometry(.16, .3, .5, 24), onyxStone); ped.position.set(BASIN.x, WATER_Y, BASIN.z); scene.add(ped);
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(.16, .3, .5, 24), swirlStone); ped.position.set(BASIN.x, WATER_Y, BASIN.z); scene.add(ped);
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(.07, .13, .12, 16), brassW); cap.position.set(BASIN.x, WATER_Y + .3, BASIN.z); scene.add(cap);
   for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, nz = new THREE.Mesh(new THREE.CylinderGeometry(.04, .06, .14, 10), brassW); nz.position.set(BASIN.x + Math.cos(a) * (BASIN.r + .05), .6, BASIN.z + Math.sin(a) * (BASIN.r + .05)); scene.add(nz); }
   solid(BASIN.x, BASIN.z, 5.6, 3.8); solid(BASIN.x, BASIN.z, 3.8, 5.6);
