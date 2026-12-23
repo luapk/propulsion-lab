@@ -76,7 +76,8 @@ export const capInvKeekee = ctx => new Promise(resolve => {
   const onKey = e => { if (e.code === 'Space' || e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); t = Math.max(t, 9.6); } };
   document.addEventListener('keydown', onKey, true); d.querySelector('.skip').onclick = () => { t = Math.max(t, 9.6); };
   const E = (a, b, x) => THREE.MathUtils.smoothstep(x, a, b);
-  const frame = now => { if (done) return; const dt = Math.min(.05, (now - last) / 1000); last = now; if (ready) t += dt * SPD;
+  const frame = now => { if (done) return; try { frameBody(now); } catch (e) { console.error('capinv', e); handoff(); setTimeout(finish, 1500); } }; /* whatever goes wrong in here, the game is never left paused behind a dead card (23 Dec) */
+  const frameBody = now => { const dt = Math.min(.05, (now - last) / 1000); last = now; if (ready) t += dt * SPD;
     const W = innerWidth, H = innerHeight; if (cvs.width !== Math.round(W * r.getPixelRatio())) { r.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }
     /* centre the model in the card's window, then let it drift to the middle of the screen as the card falls */
     /* one fluid move from the card falling to the end: the anchor (his head, the pivot everything scales around) glides from the window's centre to just left of screen centre while he grows and settles */
@@ -96,9 +97,9 @@ export const capInvKeekee = ctx => new Promise(resolve => {
     const jt = t > 4.6 ? (t - 4.6) % .9 : 1, kick = t > 4.6 ? .14 * Math.exp(-jt / .16) : 0; hold.scale.setScalar(grow * (1 + kick)); hold.rotation.z = (t > 4.6 ? .05 * Math.sin((t - 4.6) * 4.2) * Math.exp(-jt / .3) : 0);
     /* turning: steady spin in the card, slowing to settle three-quarters on, face turned to screen right, to meet the film's close-up */
     const settle = E(6.0, 9.0, t); spinY += dt * .7 * (1 - settle); hold.rotation.y = THREE.MathUtils.lerp(spinY, Math.round(spinY / (Math.PI * 2)) * Math.PI * 2 + .55, settle);
-    U.uWave.value = E(4.6, 7.0, t) * .035 / grow * 3 * (1 + target); U.uSpike.value = E(5.0, 9.6, t) * (.08 + .14 * target) / grow * 3;
     const hasSpec = spec(); U.uBand.value = hasSpec ? (.012 + E(4.6, 9.6, t) * .02) / grow * 3 : 0;
     const target = lv = lv * .8 + level(t) * .2; U.uAmp.value = (E(5.2, 6.2, t) * .02 + E(6.2, 9.6, t) * .03) * target / grow * 3; U.uTime.value = t;
+    U.uWave.value = E(4.6, 7.0, t) * .035 / grow * 3 * (1 + target); U.uSpike.value = E(5.0, 9.6, t) * (.08 + .14 * target) / grow * 3; /* after target: reading it earlier threw on the first frame and froze the whole hand-off (23 Dec) */
     keyMat.color.setRGB(.25 + target * .35, .77 + target * .2, .9 + target * .1);
     if (t >= 8.9) handoff(); /* start the film a beat early so it's playing by the end */
     r.render(sc, cam); requestAnimationFrame(frame); };
