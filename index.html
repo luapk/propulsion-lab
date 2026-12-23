@@ -3407,6 +3407,7 @@ const act3Tick = dt => { if (!ACT3.on && KEEP.done && !aloft() && !LIFTS.on) act
 /* DAYS: the little punk who shouts a day of the week (Paul, 22 Dec). He turns up at about a third of the story's stages, somewhere on the plaza
    at least 10 m from Karen, mutters to himself when she is near, shouts one day when she is right up to him, and is gone. Karen reads the shout
    as a hint for whatever she should do next. The stage is the first step of the chain that is not done yet. */
+const DAYS_SKATE = true; /* he skates the plaza's outskirts (Paul, 23 Dec); false: the old pop-up and walk-off */
 const DAYS_CHANCE = .3, DAYS_NEAR = 1.6, DAYS_HEAR = 7, DAYS_H = 1.22, DAYS_MUTTER = 0; /* set to the number of audio/day_mutter_N.mp3 files once Paul's muttering is in */
 const DAYS_WORDS = [['mon', 'MONDAY!', '月曜日！'], ['tue', 'TUESDAY!', '火曜日！'], ['wed', 'WEDNESDAY!', '水曜日！'], ['thu', 'THURSDAY!', '木曜日！'], ['fri', 'FRIDAY!', '金曜日！'], ['sat', 'SATURDAY!', '土曜日！'], ['sun', 'SUNDAY!', '日曜日！']];
 const DAYS_STAGES = [
@@ -3428,16 +3429,20 @@ const daysLoad = () => { if (DAYS.loading) return; DAYS.loading = true;
   loadB64('punk-model.txt').then(b => loader.parse(b, '', g => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), k = DAYS_H / (bb.max.y - bb.min.y);
     m.scale.setScalar(k); m.position.y = -bb.min.y * k; m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); DAYS.m = m; DAYS.g.add(m);
     DAYS.mixer = new THREE.AnimationMixer(m); for (const c of g.animations) { c.tracks = c.tracks.filter(t => !/Hips\.position$/.test(t.name));
-      if (c.name === 'Walking') { /* the Meshy walk was made on a Y-up rig, his Hips rest lies on its back (Z-up): turn the walk's hips into his frame, or he walks lying down (Paul: "he has no walk") */
+      if (c.name === 'Walking' || /^Skate_/.test(c.name)) { /* the Meshy walk (and the skate moves, same source) was made on a Y-up rig, his Hips rest lies on its back (Z-up): turn the walk's hips into his frame, or he walks lying down (Paul: "he has no walk") */
         const tr = c.tracks.find(t => /Hips\.quaternion$/.test(t.name)), hip = tr && m.getObjectByName(tr.name.replace(/\.quaternion$/, ''));
         if (tr && hip) { const C = hip.quaternion.clone(), q = new THREE.Quaternion(), v = tr.values; for (let i = 0; i < v.length; i += 4) { q.fromArray(v, i).premultiply(C).toArray(v, i); } } }
       DAYS.acts[c.name] = DAYS.mixer.clipAction(c); }
     daysPlay('Idle_02', 0); warmUp(DAYS.g); DAYS.ready = true; })).catch(e => console.warn('punk', e));
+  /* his skateboard (Paul's Meshy board, 23 Dec), sized for a 1.22 m punk: a 56 cm deck */
+  loadB64('skateboard-model.txt').then(b => loader.parse(b, '', g => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3()), k = .56 / sz.x;
+    m.position.copy(c).multiplyScalar(-1); m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); const piv = new THREE.Group(); piv.add(m); piv.scale.setScalar(k);
+    DAYS.board = new THREE.Group(); DAYS.board.add(piv); DAYS.boardH = sz.y * k / 2; DAYS.board.visible = false; scene.add(DAYS.board); warmUp(DAYS.board); })).catch(e => console.warn('board', e));
   for (const [d] of DAYS_WORDS) getAudio(`audio/day_${d}.mp3`).then(a => { DAYS.raw[d] = a; daysDecode(); }).catch(() => {});
   for (let i = 1; i <= DAYS_MUTTER; i++) getAudio(`audio/day_mutter_${i}.mp3`).then(a => { DAYS.raw['m' + i] = a; daysDecode(); }).catch(() => {}); /* Paul is sending the muttering; until then he mutters in silence */ };
 /* decode whatever has arrived, as soon as there is an audio context (Paul, 22 Dec: the day word was silent) */
 const daysDecode = () => { if (!ac) return; for (const k in DAYS.raw) { const a = DAYS.raw[k]; if (!a) continue; DAYS.raw[k] = null; ac.decodeAudioData(a).then(b => { if (k[0] === 'm') DAYS.mut.push(b); else DAYS.buf[k] = b; }).catch(() => {}); } };
-const daysPlay = (n, fade = .3) => { const a = DAYS.acts[n]; if (!a || DAYS.cur === a) return; a.reset().play(); if (n !== 'Idle_02' && n !== 'Walking') { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
+const daysPlay = (n, fade = .3) => { const a = DAYS.acts[n]; if (!a || DAYS.cur === a) return; a.reset().play(); if (!['Idle_02', 'Walking', 'Skate_Push', 'Skate_Hold'].includes(n)) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; }
   if (DAYS.cur) DAYS.cur.crossFadeTo(a, fade, false); DAYS.cur = a; };
 const daysVoice = (b, vol = 1) => { if (!ac || muted || !b) return 0; try { if (DAYS.src) DAYS.src.stop(); } catch (e) {}
   const pn = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 1.5, rolloffFactor: 1.3, maxDistance: 30 }), P = DAYS.g.position;
@@ -3447,10 +3452,35 @@ const daysVoice = (b, vol = 1) => { if (!ac || muted || !b) return 0; try { if (
 const daysSpot = () => { const P = player.position;
   for (let i = 0; i < 80; i++) { const x = rnd(-16, 17), z = rnd(-17, 17), d = Math.hypot(x - P.x, z - P.z); if (d < 10 || d > 20) continue;
     if (solids.some(o => x + .8 > o.x0 && x - .8 < o.x1 && z + .8 > o.z0 && z - .8 < o.z1)) continue; return [x, z]; } return null; };
-const daysSpawn = () => { const s = daysSpot(); if (!s) { DAYS.delay = 4; return; } DAYS.g.position.set(s[0], 0, s[1]); DAYS.g.visible = true; DAYS.g.scale.setScalar(1);
-  DAYS.on = true; DAYS.phase = 'wait'; DAYS.t = 0; DAYS.waitT = 0; daysPlay('Idle_02', 0); daysDecode(); };
-const daysHide = () => { DAYS.on = false; DAYS.phase = ''; DAYS.g.visible = false; try { if (DAYS.src) DAYS.src.stop(); } catch (e) {} DAYS.src = null; };
+/* the skate loop (Paul, 23 Dec): a ring round the outskirts of the plaza, pulled in wherever something stands on it */
+const daysPath = () => { if (DAYS.path) return DAYS.path; const P = [], R = 16.3, step = .6, clear = (x, z) => !solids.some(o => x + .55 > o.x0 && x - .55 < o.x1 && z + .55 > o.z0 && z - .55 < o.z1);
+  const corners = [[-R, -R], [R, -R], [R, R], [-R, R]];
+  for (let c = 0; c < 4; c++) { const [ax, az] = corners[c], [bx, bz] = corners[(c + 1) % 4], n = Math.round(Math.hypot(bx - ax, bz - az) / step);
+    for (let i = 0; i < n; i++) { let x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n, k = 0; while (!clear(x, z) && k < 14) { x *= .96; z *= .96; k++; } if (clear(x, z)) P.push([x, z]); } }
+  for (let pass = 0; pass < 3; pass++) for (let i = 0; i < P.length; i++) { const a = P[(i + P.length - 1) % P.length], b = P[(i + 1) % P.length], x = (a[0] + b[0] + P[i][0] * 2) / 4, z = (a[1] + b[1] + P[i][1] * 2) / 4; if (clear(x, z)) P[i] = [x, z]; }
+  return DAYS.path = P; };
+const daysSpawn = () => { if (!(DAYS_SKATE && DAYS.board)) { const s = daysSpot(); if (!s) { DAYS.delay = 4; return; } DAYS.g.position.set(s[0], 0, s[1]); DAYS.g.visible = true; DAYS.g.scale.setScalar(1);
+  DAYS.on = true; DAYS.phase = 'wait'; DAYS.t = 0; DAYS.waitT = 0; daysPlay('Idle_02', 0); daysDecode(); return; }
+  /* he rolls in from somewhere on the ring she can't see, skates a stretch, then hops off for half a minute */
+  const P = daysPath(), K = player.position; let best = 0, bs = -1; for (let i = 0; i < P.length; i += 3) { const d = Math.hypot(P[i][0] - K.x, P[i][1] - K.z), v = daysVec.set(P[i][0], .7, P[i][1]).project(camera), seen = Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1 && v.z < 1; const sc = (seen ? 0 : 50) + Math.min(d, 30) + Math.random() * 8; if (sc > bs) { bs = sc; best = i; } }
+  DAYS.pi = best; DAYS.pdir = Math.random() < .5 ? 1 : -1; DAYS.rideLeft = rnd(14, 30); DAYS.g.position.set(P[best][0], 0, P[best][1]); const nx = P[(best + DAYS.pdir + P.length) % P.length]; DAYS.g.rotation.y = Math.atan2(nx[0] - P[best][0], nx[1] - P[best][1]);
+  DAYS.g.visible = true; DAYS.g.scale.setScalar(1); DAYS.on = true; DAYS.phase = 'ride'; DAYS.boardOn = 'feet'; DAYS.board.visible = true; DAYS.t = 0; DAYS.waitT = 0; DAYS.after = 'off'; daysPlay('Skate_Push', 0); daysDecode(); };
+/* ride along the ring; returns true once the stretch is done */
+const daysRide = dt => { const P = DAYS.path, G = DAYS.g, sp = 2.3; let tgt = P[(DAYS.pi + DAYS.pdir + P.length) % P.length], dx = tgt[0] - G.position.x, dz = tgt[1] - G.position.z, dd = Math.hypot(dx, dz);
+  if (dd < .35) { DAYS.pi = (DAYS.pi + DAYS.pdir + P.length) % P.length; tgt = P[(DAYS.pi + DAYS.pdir + P.length) % P.length]; dx = tgt[0] - G.position.x; dz = tgt[1] - G.position.z; dd = Math.hypot(dx, dz) || 1; }
+  G.position.x += dx / dd * sp * dt; G.position.z += dz / dd * sp * dt; DAYS.rideLeft -= sp * dt;
+  let wy = Math.atan2(dx, dz) - G.rotation.y; wy = Math.atan2(Math.sin(wy), Math.cos(wy)); G.rotation.y += wy * Math.min(1, dt * 6); return DAYS.rideLeft <= 0; };
+/* the board: under his feet while he rides, in his right hand once he's hopped off */
+const daysBoard = () => { const B = DAYS.board; if (!B || !B.visible) return; const G = DAYS.g;
+  if (DAYS.boardOn === 'feet') { B.position.set(G.position.x, DAYS.boardH + .005, G.position.z); B.rotation.set(0, G.rotation.y + Math.PI / 2, 0); }
+  else { const h = DAYS.hand || (DAYS.hand = DAYS.m && DAYS.m.getObjectByName('mixamorigRightHand')); if (!h) return; h.getWorldPosition(B.position); const side = new THREE.Vector3(Math.cos(G.rotation.y), 0, -Math.sin(G.rotation.y));
+    B.position.y -= .24; B.position.addScaledVector(side, -.03); B.rotation.set(0, G.rotation.y, 0); B.rotateZ(Math.PI / 2); } };
+const daysHide = () => { DAYS.on = false; DAYS.phase = ''; DAYS.g.visible = false; if (DAYS.board) DAYS.board.visible = false; try { if (DAYS.src) DAYS.src.stop(); } catch (e) {} DAYS.src = null; };
 const daysVec = new THREE.Vector3();
+/* board down, foot on, away round the ring: 'loop' comes back later, 'gone' once he's said his day */
+const daysRideOff = after => { const P = daysPath(), G = DAYS.g, K = player.position; let bi = 0, bd = 1e9; for (let i = 0; i < P.length; i++) { const d = Math.hypot(P[i][0] - G.position.x, P[i][1] - G.position.z); if (d < bd) { bd = d; bi = i; } }
+  const a = P[(bi + 4) % P.length], b = P[(bi - 4 + P.length) % P.length]; DAYS.pi = bi; DAYS.pdir = Math.hypot(a[0] - K.x, a[1] - K.z) > Math.hypot(b[0] - K.x, b[1] - K.z) ? 1 : -1; /* away from her */
+  DAYS.boardOn = 'feet'; DAYS.phase = 'ride'; DAYS.after = after; DAYS.rideLeft = 40; DAYS.t = 0; daysPlay('Skate_Push', .3); };
 const daysTick = dt => {
   if (OPEN.on) return;
   const st = DAYS_STAGES.findIndex(s => !s[1]());
@@ -3461,7 +3491,12 @@ const daysTick = dt => {
   DAYS.mixer.update(dt); DAYS.t += dt;
   const G = DAYS.g, dx = P.x - G.position.x, dz = P.z - G.position.z, d = Math.hypot(dx, dz);
   if (aloft()) { daysHide(); DAYS.delay = rnd(8, 20); return; } /* he is a plaza creature; he is somewhere else by the time she comes down */
-  const want = Math.atan2(dx, dz); let dy = want - G.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); if (d < 12 && DAYS.phase !== 'leave') G.rotation.y += dy * Math.min(1, dt * 3);
+  const want = Math.atan2(dx, dz); let dy = want - G.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); if (d < 12 && ['wait', 'shout'].includes(DAYS.phase)) G.rotation.y += dy * Math.min(1, dt * 3);
+  daysBoard();
+  if (DAYS.phase === 'ride') { if (daysRide(dt)) { if (DAYS.after === 'off') { DAYS.phase = 'off'; DAYS.t = 0; daysPlay('Skate_StepOff', .25); } else { daysHide(); if (DAYS.after === 'gone') DAYS.roll = false; else DAYS.delay = rnd(20, 45); } return; }
+    if (DAYS.after !== 'off') { const v = daysVec.copy(G.position); v.y = .7; v.project(camera); const seen = Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05 && v.z < 1; if (!seen && d > 12 && DAYS.t > 3) { daysHide(); if (DAYS.after === 'gone') DAYS.roll = false; else DAYS.delay = rnd(20, 45); } }
+    return; }
+  if (DAYS.phase === 'off') { if (DAYS.t > 1.75) DAYS.boardOn = 'hand'; if (DAYS.t > 2.9) { DAYS.phase = 'wait'; DAYS.waitT = 0; DAYS.t = 0; daysPlay('Skate_Hold', .3); } return; }
   if (DAYS.phase === 'leave') {} else if (DAYS.phase === 'wait') {
     DAYS.waitT += dt;
     const karBusy = !!karSrc || karQ.length > 0 || talkEl.classList.contains('on'); /* he never talks over Karen, voice or subtitle (Paul, 22 Dec) */
@@ -3471,9 +3506,10 @@ const daysTick = dt => {
       daysPlay('Stand_Talking_Angry', .15); const dur = daysVoice(b, 1.25) || .9;
       subBark({ hl: 'STRANGER // 通行人', hr: 'SMALL PUNK · 小さなパンク', fl: 'ONE WORD · 一言', fr: '曜日' }, jp, en, Math.max(1.8, dur + 1), b && ac && !muted ? b : null);
       karenThink('day' + DAYS_STAGES[DAYS.stage][0], { pri: 2, delay: dur + .9, wait: 14 }); DAYS.phase = 'shout'; DAYS.t = 0; return; }
+    if (DAYS_SKATE && DAYS.board && DAYS.waitT > 30 && d > DAYS_NEAR * 2) { daysRideOff('loop'); return; } /* half a minute, then he drops the board and skates on round the ring */
     if (DAYS.waitT > 80 && d > 14) { daysHide(); DAYS.delay = rnd(3, 8); } /* she hasn't found him: he pops up somewhere else */
     return; }
-  if (DAYS.phase === 'shout' && DAYS.t > 2.2) { DAYS.phase = 'leave'; DAYS.t = 0; DAYS.dir.set(-dx, 0, -dz).normalize(); daysPlay('Walking', .35); }
+  if (DAYS.phase === 'shout' && DAYS.t > 2.2) { if (DAYS_SKATE && DAYS.board) { daysRideOff('gone'); return; } DAYS.phase = 'leave'; DAYS.t = 0; DAYS.dir.set(-dx, 0, -dz).normalize(); daysPlay('Walking', .35); }
   if (DAYS.phase === 'leave') { /* he just walks off (Paul, 22 Dec), away from her, steering round anything in his way */
     const sp = .95, nx = G.position.x + DAYS.dir.x * sp * dt, nz = G.position.z + DAYS.dir.z * sp * dt;
     const hit = solids.some(o => nx + .35 > o.x0 && nx - .35 < o.x1 && nz + .35 > o.z0 && nz - .35 < o.z1) || Math.abs(nx) > 18 || Math.abs(nz) > 18;
