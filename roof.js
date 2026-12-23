@@ -215,7 +215,7 @@ export function buildRoof(scene, opt = {}) {
     const g = add(new THREE.Group(), R.heavy); g.add(m); g.position.set(p.x, FY, p.z); g.rotation.y = p.ry; p.m = g; };
   /* Paul's white grand piano (Meshy), keyboard facing north, with a white bench: Keekeeoke plays it. Pulled in off the east rail (Paul, 22 Dec: it sat in the wall); its solid and the bench
      are set from the model's real footprint once it loads */
-  R.piano = { x: 14.0, z: -30.9, ry: 0, len: 1.85 }; R.piano.sol = { x0: 13.2, x1: 14.8, z0: -31.9, z1: -29.9 }; R.solids.push(R.piano.sol);
+  R.piano = { x: 14.0, z: -30.9, ry: 0, len: 2.35 }; /* a full grand, not a baby (Paul, 23 Dec: too small) */ R.piano.sol = { x0: 13.2, x1: 14.8, z0: -31.9, z1: -29.9 }; R.solids.push(R.piano.sol);
   { const bm = new THREE.MeshPhysicalMaterial({ color: 0xf4f2ee, roughness: .25, clearcoat: .9, clearcoatRoughness: .08 }), cush = new THREE.MeshStandardMaterial({ color: 0x1a1a1e, roughness: .8 });
     const bench = add(new THREE.Group()); bench.position.set(R.piano.x, FY, R.piano.z + 1.21); /* tucked closer to the keys with the chimp (Paul, 23 Dec: his hands stopped short) */ const top = new THREE.Mesh(new RoundedBoxGeometry(.8, .07, .36, 2, .02), bm); top.position.y = .48; bench.add(top);
     const pad = new THREE.Mesh(new RoundedBoxGeometry(.76, .05, .32, 2, .02), cush); pad.position.y = .535; bench.add(pad);
