@@ -4,11 +4,11 @@
    opens on Keekeeoke's real face, he sits at the piano and runs straight into the recital (video/keep_recital_v2.mp4, one file).
    ctx: { THREE, loader, loadB64, playSfx, ac, music, sting (an AudioBuffer or a promise of one), muted, onHandoff, filmPlaying } */
 const css = `
-#capv{position:fixed;inset:0;z-index:54;pointer-events:auto;opacity:0;transition:opacity .45s;background:radial-gradient(70% 60% at 50% 45%,rgba(6,8,12,.78),rgba(0,0,0,.9))}
+#capv{position:fixed;inset:0;z-index:54;pointer-events:auto;opacity:0;transition:opacity .25s;background:radial-gradient(70% 60% at 50% 45%,rgba(6,8,12,.78),rgba(0,0,0,.9))}
 #capv.on{opacity:1}
 #capv.deep{background:#000}
 #capv canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;filter:drop-shadow(0 0 5px rgba(63,196,230,.55))}
-#capv .card{position:absolute;left:50%;top:50%;width:min(560px,92vw);height:min(760px,90vh);transform:translate(-50%,-50%) scale(.96);border-radius:22px;transition:transform 1.1s cubic-bezier(.55,0,.85,.4),opacity .9s;transform-origin:50% 100%}
+#capv .card{position:absolute;left:50%;top:50%;width:min(560px,92vw);height:min(760px,90vh);transform:translate(-50%,-50%) scale(.96);border-radius:22px;transition:transform .55s cubic-bezier(.55,0,.85,.4),opacity .45s;transform-origin:50% 100%}
 #capv.on .card{transform:translate(-50%,-50%) scale(1)}
 #capv.fall .card{transform:translate(-50%,40%) perspective(900px) rotateX(-58deg) scale(.9);opacity:0}
 #capv .bg{position:absolute;inset:0;z-index:1;border-radius:22px;background:linear-gradient(160deg,rgba(18,20,26,.94),rgba(2,3,5,.97) 55%,rgba(10,10,14,.96));border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 60px rgba(0,0,0,.8),0 30px 80px rgba(0,0,0,.6)}
@@ -58,7 +58,7 @@ export const capInvKeekee = ctx => new Promise(resolve => {
   /* the Braaam plays from the moment the panel opens; its analyser takes over from the bar music's */
   let sAn = null, sBuf = null, sGain = null, sSrc = null; const BANDS = [];
   for (let i = 0; i <= 16; i++) BANDS.push(40 * Math.pow(12000 / 40, i / 16));
-  const SPD = 9.6 / 6.6; /* the whole sequence runs to the Braaam's body, about 6.6 s, not 9.6 (Paul, 23 Dec) */
+  const SPD = 9.6 / 4.3; /* 4.3 s from card to cut (Paul, 23 Dec: 'much quicker, more dynamic'); the Braaam's tail carries across the cut into the film */
   let stingB = null; const stingGo = () => { const b = stingB; if (!b || done || sSrc) return; const a = ctx.ac; try { a.state === 'suspended' && a.resume(); } catch (e) {}
     sSrc = a.createBufferSource(); sSrc.buffer = b; sGain = a.createGain(); sGain.gain.value = ctx.muted && ctx.muted() ? 0 : .95; sAn = a.createAnalyser(); sAn.fftSize = 2048; sAn.smoothingTimeConstant = .55; sBuf = new Uint8Array(sAn.frequencyBinCount);
     sSrc.connect(sGain).connect(a.destination); sSrc.connect(sAn); sSrc.start(); };
@@ -68,9 +68,9 @@ export const capInvKeekee = ctx => new Promise(resolve => {
       const v = Math.pow(Math.max(0, (mx * .6 + sum / (a1 - a0) * .4) / 255 - .18) / .82, 1.6); U.uSpec.value[i] += (v - U.uSpec.value[i]) * (v > U.uSpec.value[i] ? .6 : .18); } return true; };
   const level = t => { if (sAn) { let s = 0; for (let i = 0; i < 5; i++) s += U.uSpec.value[i]; return Math.min(1, s / 5 * 1.4); } if (an) { an.getByteFrequencyData(buf); let s = 0; for (let i = 1; i < 24; i++) s += buf[i]; const v = s / (23 * 255); if (v > .02) return Math.min(1, v * 1.6); } return .35 + .35 * Math.max(0, Math.sin(t * Math.PI * 2 * 1.75)) ** 6; };
   ctx.playSfx && ctx.playSfx('ui_open', null, 1, .8);
-  requestAnimationFrame(() => d.classList.add('on'));
+  requestAnimationFrame(() => { d.classList.add('on'); ctx.pause && ctx.pause(true); }); /* the game stops drawing behind the card: its last frame stays on screen */
   let t = 0, last = performance.now(), phase = 0, done = false, handed = false, lv = 0, spinY = 0, fitS = 1, wr0 = null;
-  const finish = () => { if (done) return; done = true; d.style.transition = 'opacity .6s'; d.style.opacity = 0; setTimeout(() => { d.remove(); r.dispose(); try { an && ctx.music.__capSrc.disconnect(an); } catch (e) {} resolve(); }, 650); stingOut(2.2); document.removeEventListener('keydown', onKey, true); };
+  const finish = () => { if (done) return; done = true; ctx.pause && ctx.pause(false); d.style.transition = 'opacity .12s'; d.style.opacity = 0; setTimeout(() => { d.remove(); r.dispose(); try { an && ctx.music.__capSrc.disconnect(an); } catch (e) {} resolve(); }, 160); /* a hard cut onto the film, not a dissolve */ stingOut(2.2); document.removeEventListener('keydown', onKey, true); };
   const stingOut = sec => { if (!sGain) return; const a = ctx.ac, n = a.currentTime; sGain.gain.cancelScheduledValues(n); sGain.gain.setValueAtTime(sGain.gain.value, n); sGain.gain.linearRampToValueAtTime(0, n + sec); try { sSrc.stop(n + sec + .05); } catch (e) {} };
   const handoff = () => { if (handed) return; handed = true; ctx.onHandoff && ctx.onHandoff(); const t0 = performance.now(); const wait = () => { if (done) return; if ((ctx.filmPlaying && ctx.filmPlaying()) || performance.now() - t0 > 6000) finish(); else requestAnimationFrame(wait); }; wait(); };
   const onKey = e => { if (e.code === 'Space' || e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); t = Math.max(t, 9.6); } };
@@ -92,13 +92,14 @@ export const capInvKeekee = ctx => new Promise(resolve => {
     if (t > 5.4 && phase < 3) { phase = 3; d.classList.add('deep'); }
     /* growth: slow while in the card, then a long swell until the head fills the screen */
     const g0 = fitS * (1 + E(3.6, 4.6, t) * .25), grow = g0 + (8.6 - g0) * m ** 1.6;
-    hold.scale.setScalar(grow);
+    /* jolts: once the card has fallen the swell comes in kicks, a 14 percent jump every 0.9 beats that settles in a fifth of a second, with a small roll on each (the smooth zoom read as slow) */
+    const jt = t > 4.6 ? (t - 4.6) % .9 : 1, kick = t > 4.6 ? .14 * Math.exp(-jt / .16) : 0; hold.scale.setScalar(grow * (1 + kick)); hold.rotation.z = (t > 4.6 ? .05 * Math.sin((t - 4.6) * 4.2) * Math.exp(-jt / .3) : 0);
     /* turning: steady spin in the card, slowing to settle three-quarters on, face turned to screen right, to meet the film's close-up */
     const settle = E(6.0, 9.0, t); spinY += dt * .7 * (1 - settle); hold.rotation.y = THREE.MathUtils.lerp(spinY, Math.round(spinY / (Math.PI * 2)) * Math.PI * 2 + .55, settle);
     const hasSpec = spec(); U.uBand.value = hasSpec ? (.012 + E(4.6, 9.6, t) * .02) / grow * 3 : 0;
     const target = lv = lv * .8 + level(t) * .2; U.uAmp.value = (E(5.2, 6.2, t) * .02 + E(6.2, 9.6, t) * .03) * target / grow * 3; U.uTime.value = t;
     keyMat.color.setRGB(.25 + target * .35, .77 + target * .2, .9 + target * .1);
-    if (t >= 8.4) handoff(); /* start the film a beat early so it's playing by the end */
+    if (t >= 8.9) handoff(); /* start the film a beat early so it's playing by the end */
     r.render(sc, cam); requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
 });

@@ -30,6 +30,7 @@ export function buildRoof(scene, opt = {}) {
   const R = { g: new THREE.Group(), solids: [], tick: [], lights: [], cab: null, doors: {}, t: 0 };
   scene.add(R.g);
   const add = (m, p = R.g) => { p.add(m); return m; };
+  R.heavy = new THREE.Group(); R.g.add(R.heavy); /* the loaded models (furniture, plants, piano, statues): drawn only when she is up here or riding the lift (Paul, 23 Dec: the plaza had slowed) */
   const rr = (a, b) => a + Math.random() * (b - a);
   const neon = (c, k = 1) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), toneMapped: false });
   const steel = new THREE.MeshStandardMaterial({ color: 0x3a3d44, metalness: .9, roughness: .28 });
@@ -211,18 +212,18 @@ export function buildRoof(scene, opt = {}) {
   for (const p of Object.values(R.plants)) solid(p.x, p.z, .75, .75);
   R.loadPlant = (name, gltf) => { const p = R.plants[name]; if (!p || p.m) return; const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = p.h / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3());
     m.scale.setScalar(k); m.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k); m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.material) { o.material.side = THREE.DoubleSide; o.material.alphaTest = .4; } } });
-    const g = add(new THREE.Group()); g.add(m); g.position.set(p.x, FY, p.z); g.rotation.y = p.ry; p.m = g; };
+    const g = add(new THREE.Group(), R.heavy); g.add(m); g.position.set(p.x, FY, p.z); g.rotation.y = p.ry; p.m = g; };
   /* Paul's white grand piano (Meshy), keyboard facing north, with a white bench: Keekeeoke plays it. Pulled in off the east rail (Paul, 22 Dec: it sat in the wall); its solid and the bench
      are set from the model's real footprint once it loads */
   R.piano = { x: 14.0, z: -30.9, ry: 0, len: 1.85 }; R.piano.sol = { x0: 13.2, x1: 14.8, z0: -31.9, z1: -29.9 }; R.solids.push(R.piano.sol);
   { const bm = new THREE.MeshPhysicalMaterial({ color: 0xf4f2ee, roughness: .25, clearcoat: .9, clearcoatRoughness: .08 }), cush = new THREE.MeshStandardMaterial({ color: 0x1a1a1e, roughness: .8 });
-    const bench = add(new THREE.Group()); bench.position.set(R.piano.x, FY, R.piano.z + 1.4); const top = new THREE.Mesh(new RoundedBoxGeometry(.8, .07, .36, 2, .02), bm); top.position.y = .48; bench.add(top);
+    const bench = add(new THREE.Group()); bench.position.set(R.piano.x, FY, R.piano.z + 1.21); /* tucked closer to the keys with the chimp (Paul, 23 Dec: his hands stopped short) */ const top = new THREE.Mesh(new RoundedBoxGeometry(.8, .07, .36, 2, .02), bm); top.position.y = .48; bench.add(top);
     const pad = new THREE.Mesh(new RoundedBoxGeometry(.76, .05, .32, 2, .02), cush); pad.position.y = .535; bench.add(pad);
     for (const [lx, lz] of [[-.34, -.14], [.34, -.14], [-.34, .14], [.34, .14]]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(.022, .016, .46, 10), bm); leg.position.set(lx, .23, lz); bench.add(leg); }
-    bench.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); R.pianoBench = bench; R.pianoBench.sol = { x0: R.piano.x - .43, x1: R.piano.x + .43, z0: R.piano.z + 1.2, z1: R.piano.z + 1.6 }; R.solids.push(R.pianoBench.sol); }
+    bench.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); R.pianoBench = bench; R.pianoBench.sol = { x0: R.piano.x - .43, x1: R.piano.x + .43, z0: R.piano.z + 1.0, z1: R.piano.z + 1.41 }; R.solids.push(R.pianoBench.sol); }
   R.loadPiano = gltf => { if (R.piano.m) return; const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), k = R.piano.len / sz.z, ctr = bb.getCenter(new THREE.Vector3());
-    m.scale.setScalar(k); m.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k); m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.material) o.material.envMapIntensity = 1.1; } });
-    const g = add(new THREE.Group()); g.add(m); g.position.set(R.piano.x, FY, R.piano.z); g.rotation.y = R.piano.ry; R.piano.m = g;
+    m.scale.setScalar(k); m.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k); m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; const old = o.material; if (old) { /* white lacquer: a clearcoat over the painted body picks up the bar's lights and the city as reflections (Paul, 23 Dec: 'shiny surface') */ const isKeys = old.map && old.name && /key/i.test(old.name); const pm = new THREE.MeshPhysicalMaterial({ map: old.map || null, color: old.color ? old.color.clone() : new THREE.Color(0xffffff), roughness: isKeys ? .4 : .12, metalness: 0, clearcoat: isKeys ? 0 : 1, clearcoatRoughness: .06, envMapIntensity: 1.6, normalMap: old.normalMap || null, emissive: old.emissive ? old.emissive.clone() : new THREE.Color(0), emissiveMap: old.emissiveMap || null }); pm.name = old.name; o.material = pm; } } });
+    const g = add(new THREE.Group(), R.heavy); g.add(m); g.position.set(R.piano.x, FY, R.piano.z); g.rotation.y = R.piano.ry; R.piano.m = g;
     /* the real footprint: solid to it, and the bench drawn up so a seated player's hands reach the keys (the keyboard's front edge is the box's +z face) */
     g.updateMatrixWorld(true); const wb = new THREE.Box3().setFromObject(g); Object.assign(R.piano.sol, { x0: wb.min.x, x1: wb.max.x, z0: wb.min.z, z1: wb.max.z - .25 }); R.piano.front = wb.max.z;
     R.pianoBench.position.z = wb.max.z + .3; Object.assign(R.pianoBench.sol, { z0: wb.max.z + .12, z1: wb.max.z + .48 })
@@ -233,7 +234,7 @@ export function buildRoof(scene, opt = {}) {
   R.loadStatue = (name, gltf) => { const st = R.statues[name]; if (!st || st.m) return; const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = 2.9 / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3());
     m.scale.setScalar(k); m.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k);
     m.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const t = o.material && o.material.map; o.material = new THREE.MeshStandardMaterial({ map: t, color: 0xffe2a0, metalness: .95, roughness: .28, envMapIntensity: 1.4 }); }); /* solid polished gold */
-    const g = add(new THREE.Group()); g.add(m); g.position.set(st.x, FY + .55, st.z); g.rotation.y = st.ry; st.m = g; };
+    const g = add(new THREE.Group(), R.heavy); g.add(m); g.position.set(st.x, FY + .55, st.z); g.rotation.y = st.ry; st.m = g; };
 
   // ---------- plants: palms and clipped bonsai in steel planters ----------
   const leafT = tex(128, 512, (x, W, H) => { x.clearRect(0, 0, W, H); x.strokeStyle = '#2f6b34'; x.lineWidth = 6; x.beginPath(); x.moveTo(W / 2, H); x.lineTo(W / 2, 0); x.stroke(); for (let i = 0; i < 26; i++) { const y = H - i * 19; x.fillStyle = `hsl(${120 + (i % 3) * 6},45%,${26 + (i % 4) * 4}%)`; x.beginPath(); x.moveTo(W / 2, y); x.quadraticCurveTo(W * .1, y - 20, 0, y - 34 + i); x.lineTo(W / 2, y - 8); x.fill(); x.beginPath(); x.moveTo(W / 2, y); x.quadraticCurveTo(W * .9, y - 20, W, y - 34 + i); x.lineTo(W / 2, y - 8); x.fill(); } });
