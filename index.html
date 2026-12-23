@@ -3285,8 +3285,9 @@ const updateRobot = dt => { if (!ROBOT.ready) return; ROBOT.time.value += dt; co
   if (ROBOT.freed && ROBOT.stopped && ROBOT.acts.Idle && !ROBOT.off) { /* dance near him and he joins in, working through his routine; stop and he goes back to his idle (Paul, 22 Dec); he waits 1.5 s before stopping, so the gap between her moves doesn't flip him (23 Dec) */
     const dancing = state.mode === 'move' && !!state.move && !!state.move.dance && d < 6.5 && !aloft(); ROBOT.jamG = dancing ? 1.5 : Math.max(0, (ROBOT.jamG || 0) - dt); const jam = dancing || ROBOT.jamG > 0;
     if (jam) { if (!ROBOT.jam) { ROBOT.jam = true; ROBOT.jamStep = (ROBOT.jamStep || 0) + 1; ROBOT.jamT = 0; robotPlay(ROBOT_SEQ[ROBOT.jamStep % ROBOT_SEQ.length][0], .35); }
-      ROBOT.jamT += dt; const st = ROBOT_SEQ[ROBOT.jamStep % ROBOT_SEQ.length]; if (ROBOT.jamT >= st[1]) { ROBOT.jamT = 0; ROBOT.jamStep++; robotPlay(ROBOT_SEQ[ROBOT.jamStep % ROBOT_SEQ.length][0]); } }
-    else if (ROBOT.jam) { ROBOT.jam = false; robotPlay('Idle', .5); } }
+      ROBOT.jamT += dt; ROBOT.jamSay = (ROBOT.jamSay || 0) + dt; if (ROBOT.jamSay > 3.5 && performance.now() > (ROBOT.jamLineAt || 0) && !voBusy('bboy') && !CUT.on && !TALK.on) { ROBOT.jamLineAt = performance.now() + 45000; bboySay('bboy_offwin', BBOY_OFF.offwin, 'JAM · セッション'); } /* dancing together, he calls out a line (Paul, 23 Dec), at most every 45 s */
+      const st = ROBOT_SEQ[ROBOT.jamStep % ROBOT_SEQ.length]; if (ROBOT.jamT >= st[1]) { ROBOT.jamT = 0; ROBOT.jamStep++; robotPlay(ROBOT_SEQ[ROBOT.jamStep % ROBOT_SEQ.length][0]); } }
+    else if (ROBOT.jam) { ROBOT.jam = false; ROBOT.jamSay = 0; robotPlay('Idle', .5); } }
   if (ROBOT.freed) { ROBOT.mixer.update(dt); robotFloor(dt); } if (ROBOT.lt && ROBOT.lt.visible) { ROBOT.lt.intensity = Math.max(0, ROBOT.lt.intensity - dt * 90); if (!ROBOT.lt.intensity) ROBOT.lt.visible = false; }
   for (let i = ROBOT.shards.length - 1; i >= 0; i--) { const s = ROBOT.shards[i], v = s.userData.v; v.y -= 9 * dt; s.position.addScaledVector(v, dt); s.rotation.x += dt * 7; s.rotation.y += dt * 5;
     if (s.position.y < .03) { s.position.y = .03; v.multiplyScalar(.3); v.y = Math.abs(v.y) * .3; } s.material.opacity -= dt * .55; if (s.material.opacity <= 0) { s.removeFromParent(); ROBOT.shards.splice(i, 1); } }
