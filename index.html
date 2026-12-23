@@ -1860,8 +1860,10 @@ const teaseBuild = () => { if (TEASE.asked) return; TEASE.asked = true; const g 
 const teaseTick = dt => { if (!TEASE.g) return; const on = WIRE.on && CATEYE.on && !aloft(); TEASE.g.visible = on; if (!on) return; const t = performance.now() / 1000;
   if (TEASE.ship) { TEASE.ship.position.y = 10.5 + Math.sin(t * .5) * .5; TEASE.ship.rotation.z = Math.sin(t * .35) * .05; }
   if (TEASE.edge) { const p = .5 + .5 * Math.sin(t * 1.7); TEASE.edge.opacity = .45 + .5 * p; TEASE.edge.color.setScalar(1 + .9 * p); } /* a slow white pulse */
-  if (!TEASE.said && TEASE.ship) { const P = player.position, dx = 6 - P.x, dz = LIM + 18 - P.z, d = Math.hypot(dx, dz), f = new THREE.Vector3(); camera.getWorldDirection(f);
-    if (d < 40 && (f.x * dx + f.z * dz) / (d * Math.hypot(f.x, f.z) || 1) > .8) { TEASE.said = true; karenThink('ridehome', { pri: 2, delay: .5, wait: 20 }); } } };
+  if (!TEASE.said && TEASE.ship) { const P = player.position, d = Math.hypot(6 - P.x, LIM + 18 - P.z); TEASE.chk = (TEASE.chk || 0) - dt;
+    if (d < 40 && TEASE.chk <= 0) { TEASE.chk = .15; const bx = TEASE.bx ||= new THREE.Box3(), v = new THREE.Vector3(); bx.setFromObject(TEASE.ship); camera.updateMatrixWorld(); let n = 0, inV = 0; /* at least 60% of the ship on screen (Paul, 23 Dec): a 7 x 3 x 3 lattice through its box, projected */
+      for (let i = 0; i < 7; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) { v.set(bx.min.x + (bx.max.x - bx.min.x) * i / 6, bx.min.y + (bx.max.y - bx.min.y) * j / 2, bx.min.z + (bx.max.z - bx.min.z) * k / 2).project(camera); n++; if (v.z > -1 && v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1) inV++; }
+      TEASE.seenT = inV / n >= .6 ? (TEASE.seenT || 0) + .15 : 0; if (TEASE.seenT >= .45) { TEASE.said = true; karenThink('ridehome', { pri: 2, delay: .5, wait: 20 }); } } } };
 const catEyeTick = dt => { teaseTick(dt); const c = CATEYE, t = performance.now() / 1000; if (c.live && !c.held) { c.body.rotation.y += dt * 1.6; c.body.position.y = .14 + Math.sin(t * 2.4) * .03;
     const gl = Math.sin(t * 23) > .82 || Math.sin(t * 7.3) > .97; c.eye.userData.glass.visible = !gl; c.eye.userData.wire.visible = gl || Math.sin(t * 3) > 0; c.beam.material.opacity = .25 + .15 * Math.sin(t * 4);
     if (!c.seen && !aloft() && Math.hypot(player.position.x - c.home.x, player.position.z - c.home.z) < 4.5 && pov.t <= 0) { c.seen = true; karenThink('cateyesee', { pri: 1, delay: 1.2 }); } } };
