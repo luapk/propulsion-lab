@@ -2272,7 +2272,7 @@ const nearThing = () => { if (KEEP.scene) return null; /* no prompts over the re
   { const dB = BARK.ready && aloft() && !TALK.on ? Math.hypot(P.x - BARK.g.position.x, P.z - BARK.g.position.z) : 1e9, dC = CAP.ready ? Math.hypot(P.x - CAP.g.position.x, P.z - CAP.g.position.z) : 1e9;
     if (dB < 2.5 && (dC >= 1.9 || dB < dC)) return { kind: 'barman', label: 'Talk to the barman 話す', at: headTop(BARK.g, BARK.head) }; }
   if (aloft() && CAP.ready && Math.hypot(P.x - CAP.g.position.x, P.z - CAP.g.position.z) < 1.9) return { kind: 'captain', label: CAP.atPiano ? 'Talk to the Captain 船長と話す' : 'Sit with the Captain 船長の隣に座る', at: headTop(CAP.g, CAP.head) };
-  if (!aloft() && PYRO.ready && Math.hypot(P.x - PYRO.g.position.x, P.z - PYRO.g.position.z) < 2.1) return { kind: 'pyro', label: 'Talk to Pyromonk 話す', at: headTop(PYRO.g, PYRO.head) };
+  if (!aloft() && PYRO.ready && PYRO.shown && Math.hypot(P.x - PYRO.g.position.x, P.z - PYRO.g.position.z) < 2.1) return { kind: 'pyro', label: 'Talk to Pyromonk 話す', at: headTop(PYRO.g, PYRO.head) };
   if (aloft()) { if (CAP.blessing) return null; const d = liftDoorPt(true); return Math.hypot(P.x - d.x, P.z - d.z) < 1.5 ? { kind: 'lift', dir: -1, label: 'Down to the street 地上へ', at: tmpA.set(d.x, ROOF_Y + 2.2, d.z) } : null; }
   { const d = liftDoorPt(false); if (Math.hypot(P.x - d.x, P.z - d.z) < 1.6) return bncBlocks() ? { kind: 'bouncer', label: 'Up to Arashi 嵐へ', at: tmpA.set(d.x, 2.4, d.z) } : { kind: 'lift', dir: 1, label: 'Up to Arashi 嵐へ', at: tmpA.set(d.x, 2.4, d.z) }; }
   if (DECK.ready && inShop(P) && Math.hypot(P.x - DECK.C.x, P.z - DECK.C.z) < 1.35 && P.z > DECK.C.z) return { kind: 'deck', label: 'Look at the record 見る', at: DECK.C };
@@ -3108,7 +3108,7 @@ const loadPyro = () => { if (PYRO.asked) return; PYRO.asked = true; loadB64('pyr
       const L = new THREE.PointLight(0xff2010, 0, .16, 2); L.position.set(v[0], v[1], v[2] + .02 / ws.x); head.add(L); PYRO.lights.push(L); }); PYRO.eyeK = .095 / ws.x; }
   if (hand) { const ws = new THREE.Vector3(); hand.getWorldScale(ws); const holder = new THREE.Group(); holder.scale.setScalar(1 / ws.x); holder.position.set(0, .085 / ws.x, .01 / ws.x); holder.rotation.set(-2.7797, .1154, -.2181);
     PYRO.axe = pyroAxe(); PYRO.axe.position.y = -.28; holder.add(PYRO.axe); hand.add(holder); }
-  solid(PYRO.at.x, PYRO.at.z, .9, .7);
+  solid(PYRO.at.x, PYRO.at.z, .9, .7); PYRO.sol = solids[solids.length - 1]; PYRO.solX = [PYRO.sol.x0, PYRO.sol.x1]; pyroShow(!!CAP.gave);
   PYRO.ready = true; talkLoad(); }, e => console.error('pyromonk', e))).catch(e => console.error('pyromonk', e)); };
 /* Karen on the roof: arrival is fired by the lift ('roof'); these fire by where she wanders. One each per session except the gods, who get a first line then a fact per visit */
 const ROOFTALK = { t: 0, gods: false, near: {} };
@@ -3124,7 +3124,9 @@ const updateRoofTalk = dt => { if (!aloft() || LIFTS.on) { ROOFTALK.t = 0; retur
   zone('view', P.z > RDECK.z1 - 1.3 && (P.x < 3.2 || P.x > 13.4) && EDGE.k < .3, 'roofview', {});
   if (EDGE.k > .8 && !EDGE.said) { EDGE.said = true; karenThink('roofedge', { pri: 1 }); }
   if (ROOFTALK.t > 26) karenThink('roofdry', { pri: 0, once: 'session' }); };
-const updatePyro = dt => { if (!PYRO.ready || aloft() || Math.hypot(player.position.x - PYRO.at.x, player.position.z - PYRO.at.z) > 40) return; loadMB3(); if (!PYRO.mb && PYRO.lhand && MB3.done) { const mb = PYRO.mb = MB3.closed ? mb3Fit(MB3.closed, 1) : makeMatchbook(); const ws = PYRO.lhand.getWorldScale(new THREE.Vector3()).x || 1; mb.scale.setScalar(.075 / ws); mb.position.set(0, .09 / ws, .03 / ws); mb.rotation.set(-1.3, 0, 0); PYRO.lhand.add(mb); mb.visible = !CAP.gave || !INV.has('matches'); } PYRO.t += dt; PYRO.mixer.update(dt); if (PYRO.axe) PYRO.axe.userData.tick(dt);
+/* he only turns up at the Orrery Hand once the Captain has his keyring (Paul, 23 Dec); hidden, he has no collider either */
+const pyroShow = on => { PYRO.shown = on; PYRO.g.visible = on; if (PYRO.sol) { PYRO.sol.x0 = on ? PYRO.solX[0] : 1e6; PYRO.sol.x1 = on ? PYRO.solX[1] : 1e6; } };
+const updatePyro = dt => { if (PYRO.sol && PYRO.shown !== !!CAP.gave) pyroShow(!!CAP.gave); if (!PYRO.shown) return; if (!PYRO.ready || aloft() || Math.hypot(player.position.x - PYRO.at.x, player.position.z - PYRO.at.z) > 40) return; loadMB3(); if (!PYRO.mb && PYRO.lhand && MB3.done) { const mb = PYRO.mb = MB3.closed ? mb3Fit(MB3.closed, 1) : makeMatchbook(); const ws = PYRO.lhand.getWorldScale(new THREE.Vector3()).x || 1; mb.scale.setScalar(.075 / ws); mb.position.set(0, .09 / ws, .03 / ws); mb.rotation.set(-1.3, 0, 0); PYRO.lhand.add(mb); mb.visible = !CAP.gave || !INV.has('matches'); } PYRO.t += dt; PYRO.mixer.update(dt); if (PYRO.axe) PYRO.axe.userData.tick(dt);
   const p = .5 + .5 * Math.sin(PYRO.t * 1.6 * Math.PI), f = .55 + .45 * p * p; /* a slow breath of a pulse */
   PYRO.eyes.forEach(sp => { sp.material.opacity = .45 + .55 * f; sp.scale.setScalar(PYRO.eyeK * (.8 + .35 * f)); }); PYRO.lights.forEach(L => L.intensity = .04 + .16 * f); };
 const samRaw = {}, samBuf = {}; let samSrc = null, samVoLoaded = false;
