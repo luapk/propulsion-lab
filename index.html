@@ -1519,17 +1519,17 @@ const onyxStone = new THREE.MeshPhysicalMaterial({ map: T('stone_c', true, 1.5),
 const brassW = new THREE.MeshStandardMaterial({ color: 0xb08a4a, metalness: .9, roughness: .3 });
 const ledW = new THREE.MeshBasicMaterial({ color: 0x4fd8ff, toneMapped: false, visible: false });
 // fountain basin
-const BASIN = { x: -3.5, z: 10.5, r: 2.4 };
-{ const prof = [[BASIN.r, 0], [BASIN.r, .5], [BASIN.r + .12, .56], [BASIN.r + .42, .56], [BASIN.r + .48, .5], [BASIN.r + .48, 0]].map(([a, b]) => new THREE.Vector2(a, b));
+const BASIN = { x: -5.0, z: 10.5, r: 2.4 }; /* 1.5 m west of where it was (Paul, 23 Dec): a clear metre between the wall and the stone bench, room for Rio to walk through */
+{ const prof = [[BASIN.r, 0], [BASIN.r, .5], [BASIN.r + .1, .56], [BASIN.r + .55, .56], [BASIN.r + .63, .5], [BASIN.r + .63, 0]].map(([a, b]) => new THREE.Vector2(a, b)); /* 63 cm thick, 15 cm more than before: a wall to sit on (Paul, 23 Dec) */
   /* banded onyx for the basin wall (Paul, 23 Dec: 'a beautiful swirling stone'): a seamless agate swirl, black through deep teal and umber to cream with gold veins, generated once in tools and wrapped seven times round the lathe */
-  const swirlT = (f, srgb) => { const t = T(f, srgb, 1); t.repeat.set(7, 1); return t; };
-  const swirlStone = new THREE.MeshPhysicalMaterial({ map: swirlT('onyx_swirl', true), normalMap: swirlT('onyx_swirl_n', false), normalScale: new THREE.Vector2(.6, .6), roughnessMap: swirlT('onyx_swirl_r', false), roughness: 1, clearcoat: .8, clearcoatRoughness: .12, envMapIntensity: 1.2 }); onyxMats.push(swirlStone);
+  const swirlT = (f, srgb) => { const t = T(f, srgb, 1); t.repeat.set(14, 3); return t; }; /* 14 round by 3 up the profile keeps the tile's 2:1 shape on the 50 cm wall, so the swirls stay swirls and not streaks */
+  const swirlStone = new THREE.MeshPhysicalMaterial({ map: swirlT('onyx_swirl', true), normalMap: swirlT('onyx_swirl_n', false), normalScale: new THREE.Vector2(.6, .6), roughnessMap: swirlT('onyx_swirl_r', false), roughness: 1, clearcoat: .8, clearcoatRoughness: .12, envMapIntensity: .8 }); onyxMats.push(swirlStone);
   const wall = new THREE.Mesh(new THREE.LatheGeometry(prof, 72), swirlStone); wall.position.set(BASIN.x, 0, BASIN.z); wall.castShadow = wall.receiveShadow = true; scene.add(wall);
-  const led = new THREE.Mesh(new THREE.TorusGeometry(BASIN.r + .5, .025, 6, 96), ledW); led.rotation.x = -Math.PI / 2; led.position.set(BASIN.x, .04, BASIN.z); scene.add(led);
+  const led = new THREE.Mesh(new THREE.TorusGeometry(BASIN.r + .65, .025, 6, 96), ledW); led.rotation.x = -Math.PI / 2; led.position.set(BASIN.x, .04, BASIN.z); scene.add(led);
   const ped = new THREE.Mesh(new THREE.CylinderGeometry(.16, .3, .5, 24), swirlStone); ped.position.set(BASIN.x, WATER_Y, BASIN.z); scene.add(ped);
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(.07, .13, .12, 16), brassW); cap.position.set(BASIN.x, WATER_Y + .3, BASIN.z); scene.add(cap);
   for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, nz = new THREE.Mesh(new THREE.CylinderGeometry(.04, .06, .14, 10), brassW); nz.position.set(BASIN.x + Math.cos(a) * (BASIN.r + .05), .6, BASIN.z + Math.sin(a) * (BASIN.r + .05)); scene.add(nz); }
-  solid(BASIN.x, BASIN.z, 5.6, 3.8); solid(BASIN.x, BASIN.z, 3.8, 5.6);
+  solid(BASIN.x, BASIN.z, 6.0, 4.0); solid(BASIN.x, BASIN.z, 4.0, 6.0);
   const sim = new Ripples(112, 112, true), mesh = new THREE.Mesh(new THREE.CircleGeometry(BASIN.r, 72), waterMat(sim.tex, 0x7a2cff, 0x10d0c0));
   [[0x6a70ff, 0]].forEach(([c, o]) => { const l = new THREE.PointLight(c, 8, 5, 1.6); l.position.set(BASIN.x + o, WATER_Y + .25, BASIN.z + o * .4); scene.add(l); });
   const g = new THREE.Group(); g.position.set(BASIN.x, WATER_Y, BASIN.z); mesh.rotation.x = -Math.PI / 2; g.add(mesh); scene.add(g);
@@ -1726,8 +1726,7 @@ const invModel = it => { const g = new THREE.Group();
   else if (it.id === 'allenkey') { const k = makeAllenKey(5.5); k.position.set(-.9, -.3, 0); k.rotation.set(.3, 0, -.2); g.add(k); }
   else if (it.id === 'keyring' && TOY.kk) { const c = TOY.kk.clone(true); c.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(c), k = 1.5 / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3()); c.scale.multiplyScalar(k); c.position.set(-ctr.x * k, -ctr.y * k, -ctr.z * k); g.add(c); }
   else if (it.id === 'matches' && MB3.open && INVV.still) { const b = mb3Fit(MB3.open, 1.9); b.rotation.x = -.12; g.add(b); } /* opened to read the clue */
-  else if (it.id === 'matches' && MB3.closed && MB3.open) { const a = mb3Fit(MB3.closed, 1.45), b = mb3Fit(MB3.open, 1.55), t0 = performance.now(); b.visible = false; g.add(a, b);
-    const flip = () => { const t = (performance.now() - t0) / 1000, open = t > 1.6 && ((t - 1.6) % 6) < 4.2; if (a.visible === open) { a.visible = !open; b.visible = open; } }; [a, b].forEach(m => m.traverse(o => { if (o.isMesh) o.onBeforeRender = flip; })); } /* the hook sits on the meshes themselves: a group never renders, so the old hook never ran and the box stayed shut (Paul, 23 Dec) */ /* closed first, then it flips open to the clue, and back */
+  else if (it.id === 'matches' && MB3.closed) { g.add(mb3Fit(MB3.closed, 1.45)); } /* closed in the card; OPEN THE BOX shows the booklet with the clue (Paul, 23 Dec: no flipping by itself) */
   else if (it.id === 'matches' && makeMatchbook) { const mb = makeMatchbook(), t0 = performance.now(); mb.scale.setScalar(1.55); mb.position.y = -.55; mb.rotation.x = .25; mb.children[0].onBeforeRender = () => mb.userData.open(THREE.MathUtils.smoothstep((performance.now() - t0) / 1000, 1.0, 2.2)); g.add(mb); }
   else if (it.id === 'matches') { const T = MATCH_TEX, box = new THREE.Group(); const card = new THREE.MeshStandardMaterial({ color: 0x0b0a0d, roughness: .6 });
     const body = new THREE.Mesh(new THREE.BoxGeometry(.9, 1.26, .07), [card, card, card, card, new THREE.MeshStandardMaterial({ map: T.ft, roughness: .55 }), new THREE.MeshStandardMaterial({ map: T.bt, roughness: .9 })]); box.add(body);
@@ -2923,15 +2922,16 @@ function updateCat(dt) {
 }
 
 // ---------- Sammy: a red-haired punk who stands outside Found Sound. Bows to newcomers, tells jokes, and fights back if kicked ----------
-const SAM_JOKES = ["Oh, I'd tell you a vinyl joke, but you'd only skip to the good bit.", "Oh, my band's so underground the council keeps trying to fill us in.", "I've got three chords and a criminal record. Same thing, really.",
-  "Rent's so high round here, the rats have taken in lodgers.", "That floating head asked me a riddle. I asked it for a body. We've not spoken since.", "I don't do gigs. I do incidents.",
-  null /* retired: the urn line */, "Safety pins? Mate, I'm held together by spite and a loyalty card.", "Bought a smart fridge. Now it judges me in four languages.",
-  null /* retired (Paul, 23 Dec): the flying cars line */, "I tried meditation. Turns out my inner voice heckles too.", "The cat round here told me to get a haircut. The cat.",
-  "I sold my soul for a record deal. They paid me in exposure.", "My ex said I'd never change. Changed the locks, didn't I.", "They put an AI in charge of the traffic. Now the cars are unionised.",
-  "The hair's natural, by the way. Naturally on fire.", "Gym? I get my cardio running from bouncers.", "I'm not saying the rain's acidic, but my umbrella's filed a complaint.",
-  "My last gig sold out. Then the venue did. Now it's flats.", "Every record in there's a classic. Every customer's a tragedy. Go on in."];
-const SAM_HI = ["Welcome, welcome. Mind the puddles, they bite.", "Ah, a customer. Or a cop. Either way, nice boots.", "Step right up. Records inside, regrets out here.",
-  "Evening. You look like someone who owns a lot of black T-shirts.", "Bow before Found Sound. Or don't, my back's knackered.", "Fresh face. Give it a week, the rain'll fix that."];
+const SAM_JOKES = [null, null, null, null, null, null, /* 1 to 6 retired (Paul, 23 Dec: he kept five of the first twenty) */
+  "Safety pins? Mate, I'm held together by spite and a loyalty card.", null, null,
+  "The cat round here told me to get a haircut. The cat.", null, "My ex said I'd never change. Changed the locks, didn't I.",
+  null, null, null, null, "My last gig sold out. Then the venue did. Now it's flats.", null, null, null, /* 18 to 20 retired */
+  /* the new set (Paul's picks, 23 Dec) */
+  "I'd spit at you, but the council charges for that now.", "Banned from three pubs and one library. The library hurt.", "My band's got a cult following. One bloke. Very intense.",
+  "Shop's got everything. Except customers, heating and a future.", "People say I'm angry. I'm not angry. I'm loud about being right.", "I've got my mother's eyes and my father's overdraft.",
+  "My tinnitus has better timing than our drummer.", "I'm clean these days. The hair's a separate matter.", "Rock bottom's got a basement. We rehearse in it.", "Nobody's heard of us. That's the brand."];
+const SAM_HI = ["Welcome, welcome. Mind the puddles, they bite.", "Ah, a customer. Or a cop. Either way, nice boots.", null /* retired (Paul, 23 Dec) */,
+  "Evening. You look like someone who owns a lot of black T-shirts.", null /* retired */, "Fresh face. Give it a week, the rain'll fix that."];
 const SAM_FIGHT = ["Right. That's your refund cancelled.", "Oi! I'm in a band!", "You kick like my landlord."], SAM_KO = 'Tell my fans. Both of them.';
 const SAM_HOME = new THREE.Vector3(22.3, 0, 19.7);
 const SAM_SEAT_Z = 21 - .34 - .02, SAM_SIT_Y = 0; /* where his hips land on the bench */
@@ -2945,8 +2945,8 @@ function onSammy(gltf) { samLoadVo();
 }
 const samPlay = (n, f = .3) => { const a = sam.act[n]; if (!a) return; if (sam.cur === a && a.loop !== THREE.LoopOnce) return; a.reset().play(); if (sam.cur && sam.cur !== a) a.crossFadeFrom(sam.cur, f, false); sam.cur = a; };
 // Sammy's voice: ElevenLabs v4 reads, played from where he stands (HRTF), one line at a time
-const SAM_BYE = ['Toodle-pip!', "See you anon, madam. It's been emotional.", 'Ta-ta for now! Do mind the puddles.'];
-const SAM_VO = [...Array(20)].map((_, i) => 'sam_joke_' + (i + 1)).filter(n => n !== 'sam_joke_7').concat([...Array(6)].map((_, i) => 'sam_hi_' + (i + 1)), [1, 2, 3].map(i => 'sam_fight_' + i), ['sam_ko', 'sam_down', 'sam_up', 'sam_madam', 'sam_catbio', 'sam_bye_1', 'sam_bye_2', 'sam_bye_3']);
+const SAM_BYE = ['Toodle-pip!']; /* the other two retired (Paul, 23 Dec) */
+const SAM_VO = [...Array(30)].map((_, i) => 'sam_joke_' + (i + 1)).filter((n, i) => !!SAM_JOKES[i]).concat([1, 2, 4, 6].map(i => 'sam_hi_' + i), [1, 2, 3].map(i => 'sam_fight_' + i), ['sam_ko', 'sam_down', 'sam_up', 'sam_madam', 'sam_catbio', 'sam_bye_1']);
 // ---------- the salaryman on the middle bench: sits, sulks, and bellows a cryptic instruction at anyone who comes near ----------
 const BIZ_LINES = [['計画を捨てて、間違いを信じろ！', 'BIN THE PLAN. TRUST THE MISTAKE!'], ['一番静かな音を、大きくしろ！', 'TURN UP THE QUIETEST SOUND!'], ['半分消して、残りを祝え！', 'DELETE HALF. CELEBRATE THE REST!'],
   ['鏡の中の自分に、予算を聞け！', 'ASK YOUR REFLECTION FOR A BUDGET!'], ['後ろ向きに歩け！そうすれば道が見える！', 'WALK BACKWARDS AND THE ROAD APPEARS!'], ['締め切りは、雨に決めさせろ！', 'LET THE RAIN SET THE DEADLINE!'],

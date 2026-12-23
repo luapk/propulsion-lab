@@ -34,9 +34,9 @@ veins=np.abs(np.sin((q2*1.6+ v*1.5)*np.pi)); veins=np.clip(1-veins*9,0,1)**1.5
 fine=fbm(16,3,9.0)
 t=np.clip(swirl*.5+.5,0,1)**1.3
 band2=np.clip(np.sin((v*2.2 + 2.6*q1 + .8*n)*np.pi*3)*.5+.5,0,1)**4 # a finer echo inside each band
-t=np.clip(t*.8+band2*.25,0,1)**1.7
+t=np.clip(t*.8+band2*.25,0,1)**2.0
 # palette: banded onyx, black through deep teal and warm umber to cream at the crest of each band, thin gold veins
-stops=[(0.0,(0.025,0.025,0.035)),(0.35,(0.06,0.13,0.14)),(0.65,(0.28,0.24,0.20)),(0.88,(0.62,0.56,0.46)),(1.0,(0.80,0.74,0.62))]
+stops=[(0.0,(0.025,0.025,0.035)),(0.35,(0.06,0.13,0.14)),(0.65,(0.28,0.24,0.20)),(0.88,(0.48,0.45,0.40)),(1.0,(0.66,0.62,0.54))]
 col=np.zeros((H,W,3))
 for i in range(len(stops)-1):
     (t0,c0),(t1,c1)=stops[i],stops[i+1]; m=(t>=t0)&(t<=t1); f=((t-t0)/(t1-t0))[...,None]
