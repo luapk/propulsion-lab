@@ -2036,9 +2036,9 @@ const DTMF = { 1: [697, 1209], 2: [697, 1336], 3: [697, 1477], 4: [770, 1209], 5
 const loadPhone = () => loadB64('payphone-model.txt').then(b => loader.parse(b, '', g => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), K = .52 / (bb.max.y - bb.min.y);
   m.scale.setScalar(K); m.position.set(0, 1.0175 - bb.min.y * K, 0); m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; PHONE.mesh = o; } }); PHONE.g.add(m); PHONE.g.updateMatrixWorld(true); PHONE.m = m;
   const rc = new THREE.Raycaster(), surf = (x, y) => { const a = m.localToWorld(new THREE.Vector3(x, y, .7)), b = m.localToWorld(new THREE.Vector3(x, y, 0)); rc.set(a, b.sub(a).normalize()); const h = rc.intersectObject(m, true)[0]; return h ? m.worldToLocal(h.point.clone()).z : .3; };
-  /* keys: positions measured off a front-on render of the model (x .203/.263/.323, y .232/.177/.122/.065) */
+  /* keys: re-measured off a front-on render of the current model, 23 Dec (x .392/.509/.626, y .438/.328/.217/.107; the old numbers were for the first, smaller model) */
   const brass = new THREE.MeshStandardMaterial({ color: 0xb8954e, metalness: .75, roughness: .42 }), kg = new THREE.CylinderGeometry(.0205, .0215, .014, 28); kg.rotateX(Math.PI / 2);
-  PHONE_KEYS.forEach((row, r) => row.forEach((v, c) => { const x = .203 + c * .06, y = .232 - r * .0555, z = surf(x, y), g2 = new THREE.Group(); g2.position.set(x, y, z + .003); m.add(g2);
+  PHONE_KEYS.forEach((row, r) => row.forEach((v, c) => { const x = .392 + c * .117, y = .438 - r * .1105, z = surf(x, y), g2 = new THREE.Group(); g2.position.set(x, y, z + .006); g2.scale.setScalar(2.15); m.add(g2);
     const body = new THREE.Mesh(kg, brass); body.castShadow = true; g2.add(body);
     const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x2 = cv.getContext('2d'), gr = x2.createRadialGradient(52, 48, 6, 64, 64, 64); gr.addColorStop(0, '#f2dc9a'); gr.addColorStop(.7, '#c49a52'); gr.addColorStop(1, '#7d5f2c'); x2.fillStyle = gr; x2.fillRect(0, 0, 128, 128);
     x2.fillStyle = 'rgba(60,40,15,.25)'; for (let i = 0; i < 70; i++) x2.fillRect(Math.random() * 128, Math.random() * 128, 2, 2); /* grime */ x2.fillStyle = '#2a1e10'; x2.font = '900 78px Orbitron, Arial, sans-serif'; x2.textAlign = 'center'; x2.textBaseline = 'middle'; x2.fillText(v, 64, v === '*' ? 74 : 68);
@@ -2046,8 +2046,8 @@ const loadPhone = () => loadB64('payphone-model.txt').then(b => loader.parse(b, 
     PHONE.keys.push({ v, g: g2, z0: g2.position.z, hit: cap, dn: 0 }); }));
   /* the cracked LCD shows what you dial */
   const lc = document.createElement('canvas'); lc.width = 512; lc.height = 170; PHONE.lcdC = lc; PHONE.lcdT = new THREE.CanvasTexture(lc); PHONE.lcdT.colorSpace = THREE.SRGBColorSpace;
-  const lcd = new THREE.Mesh(new THREE.PlaneGeometry(.235, .078), new THREE.MeshBasicMaterial({ map: PHONE.lcdT, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); lcd.position.set(.025, .367, surf(.025, .367) + .002); m.add(lcd); phoneLcd();
-  m.localToWorld(PHONE.pad.set(.11, .2, surf(.11, .2))); m.localToWorld(PHONE.look.set(.11, .27, surf(.11, .27))); PHONE.ready = true; }, e => console.error('payphone', e))).catch(e => console.error('payphone', e));
+  const lcd = new THREE.Mesh(new THREE.PlaneGeometry(.47, .158), new THREE.MeshBasicMaterial({ map: PHONE.lcdT, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); lcd.position.set(.059, .707, surf(.059, .707) + .004); m.add(lcd); phoneLcd();
+  m.localToWorld(PHONE.pad.set(.21, .39, surf(.21, .39))); m.localToWorld(PHONE.look.set(.22, .49, surf(.22, .49))); PHONE.ready = true; }, e => console.error('payphone', e))).catch(e => console.error('payphone', e));
 const phoneLcd = () => { const c = PHONE.lcdC; if (!c) return; const x = c.getContext('2d'), W = c.width, H = c.height; x.clearRect(0, 0, W, H); x.fillStyle = 'rgba(14,26,18,.95)'; x.textBaseline = 'middle';
   const st = PHONE.state, n = PHONE.num, f = n.length > 6 ? '(' + n.slice(0, 3) + ') ' + n.slice(3, 6) + '-' + n.slice(6) : n;
   x.font = '600 26px DotGothic16, monospace'; x.fillText(st === 'idle' ? '' : st === 'dial' ? (n ? 'ダイヤル' : '番号をどうぞ') : st === 'ring' ? '呼出中…' : st === 'call' ? '通話中' : st === 'done' ? '通話終了' : '使用不可', 18, 34);
@@ -2088,7 +2088,7 @@ const setPhone = on => { if (!$('ppk')) { const d = document.createElement('div'
     document.body.classList.toggle('rec-on', on); keys.clear(); state.speed = 0; $('recfade').classList.remove('on'); }, 220); };
 const phoneKeysTick = dt => PHONE.keys.forEach(k => { if (k.dn > 0) k.dn = Math.max(0, k.dn - dt); const d = k.dn > 0 ? Math.min(1, (.16 - k.dn) * 30, k.dn * 12) : 0; k.g.position.z = k.z0 - d * .0065; });
 const phoneCamera = dt => { if (!PHONE.ready) return; phoneKeysTick(dt); if (!PHONE.on) return; phoneCallTick(); PHONE.t += dt; if (PHONE.state === 'call') PHONE.t = 0; if (PHONE.t > 45) { setPhone(false); return; } const n = PHONE.n, side = new THREE.Vector3(n.z, 0, -n.x);
-  camera.position.copy(PHONE.look).addScaledVector(n, .36).addScaledVector(side, -.04 + Math.sin(PHONE.t * .35) * .006); camera.position.y += .03; camera.up.set(0, 1, 0); camera.lookAt(PHONE.look.x, PHONE.look.y - .01, PHONE.look.z); };
+  camera.position.copy(PHONE.look).addScaledVector(n, .36).addScaledVector(side, -.04); /* locked: no drift while she types (Paul, 23 Dec) */ camera.position.y += .03; camera.up.set(0, 1, 0); camera.lookAt(PHONE.look.x, PHONE.look.y - .01, PHONE.look.z); };
 addEventListener('pointerdown', e => { if (!PHONE.on || e.target !== renderer.domElement) return; const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
   const h = rc.intersectObjects(PHONE.keys.flatMap(k => k.g.children), false)[0]; if (!h) return; const k = PHONE.keys.find(q => q.g === h.object.parent); if (k) phonePress(k.v); });
 const vendSoldOut = () => { if (!VEND.face) return; const c = document.createElement('canvas'); c.width = 512; c.height = 200; const x = c.getContext('2d'); x.translate(256, 100); x.rotate(-.12);
@@ -2249,7 +2249,7 @@ const nearThing = () => { if (KEEP.scene) return null; /* no prompts over the re
   if (DECK.ready && inShop(P) && Math.hypot(P.x - DECK.C.x, P.z - DECK.C.z) < 1.35 && P.z > DECK.C.z) return { kind: 'deck', label: 'Look at the record 見る', at: DECK.C };
   for (let i = 0; i < PLAQUES.length; i++) { const q = PLAQUES[i]; if (Math.hypot(P.x - q.x, P.z - q.z) < 2.2) return { kind: 'plaque', i, label: 'Read plaque 読む', at: q }; }
   if (VEND.ready && !TOY.on && !VEND.done && Math.hypot(P.x - VEND.front.x, P.z - VEND.front.z) < 1.1) return { kind: 'vend', label: 'Use keypad 入力', at: VEND.pad };
-  if (PHONE.ready && Math.hypot(P.x - PHONE.front.x, P.z - PHONE.front.z) < 1.05) return { kind: 'phone', label: 'Use payphone 公衆電話', at: PHONE.pad };
+  if (PHONE.ready && Math.hypot(P.x - PHONE.front.x, P.z - PHONE.front.z) < 1.05) return PHONE_COIN && !PHONE.coin && INV.has('yen') ? { kind: 'phonecoin', label: 'Insert coin 硬貨', at: PHONE.pad } : { kind: 'phone', label: 'Use payphone 公衆電話', at: PHONE.pad };
   if (inShop(P) && MERCH.x && !INV.has('merch') && Math.hypot(P.x - MERCH.x, P.z - MERCH.z) < 1.25) return { kind: 'merch', label: 'Take a longsleeve 取る', at: tmpA.set(MERCH.x + .6, 2.0, MERCH.z) };
   if (inShop(P) && NOWBIN.x && Math.hypot(P.x - NOWBIN.x, P.z - NOWBIN.z) < 1.5 && P.z > NOWBIN.z + .4) return { kind: 'nowplay', label: 'Now playing 再生中', at: NOWBIN.at };
   if (inShop(P) && Math.abs(P.x - FLIP.bin.x) < .7 && P.z - FLIP.bin.z > .25 && P.z - FLIP.bin.z < 1.35) return { kind: 'flip', label: 'Flip through records 捲る', at: FLIP.at };
@@ -2345,7 +2345,7 @@ const plqUpdate = dt => { if (!PLQ.on) return; PLQ.t += dt; if (PLQ.t > 11 && !k
       if (D.y < -.215) { D.y = rnd(.14, .2); D.x = rnd(-.4, .4); D.v = 0; D.wait = rnd(1, 4); D.y0 = D.y; } }
     D.d.position.set(D.x, D.y, 0); D.m.uniforms.c.value.set(D.x / .9 + .5, D.y / .45 + .5); D.m.uniforms.hl.value = hl;
     const L = D.y0 - D.y; D.tr.visible = L > .006; if (D.tr.visible) { D.tr.scale.y = L; D.tr.position.set(D.x, D.y + L / 2, -.0003); } } };
-const tryThing = () => { if (PLQ.on) { setPlq(false); return true; } if (REC.on) { setRec(false); return true; } const t = nearThing(); if (!t) return false; if (t.kind === 'deck') setRec(true); else if (t.kind === 'hatch') hatchKey(); else if (t.kind === 'plaque') setPlq(true, t.i); else if (t.kind === 'flip') flipOpen(); else if (t.kind === 'nowplay') setRec(true); else if (t.kind === 'merch') { INV.add(MERCH_ITEM, true); playSfx('ui_open', camera.position, 1, .8); invView(MERCH_ITEM); karenThink('merch', { pri: 2, delay: .4 }); } else if (t.kind === 'priest') priestAsk(); else if (t.kind === 'pond') pondStart(); else if (t.kind === 'bboyoff') bboyOffStart(); else if (t.kind === 'chip') { const ch = INV.items.find(x => x.id === 'chip'); if (ch) robotChip(ch); } else if (t.kind === 'bouncer') bncRefuse(); else if (t.kind === 'lift') liftRide(t.dir); else if (t.kind === 'captain') capTalk(); else if (t.kind === 'pyro') pyroTalk(); else if (t.kind === 'barman') barTalk(); else if (t.kind === 'biz') bizSorry(); else if (t.kind === 'fuse') sunIgnite(); else if (t.kind === 'vend') { if (VEND.done) karenThink('vendwrong', { pri: 2 }); else setVend(true); } else if (t.kind === 'phone') setPhone(true); else openArcade(); return true; };
+const tryThing = () => { if (PLQ.on) { setPlq(false); return true; } if (REC.on) { setRec(false); return true; } const t = nearThing(); if (!t) return false; if (t.kind === 'deck') setRec(true); else if (t.kind === 'hatch') hatchKey(); else if (t.kind === 'plaque') setPlq(true, t.i); else if (t.kind === 'flip') flipOpen(); else if (t.kind === 'nowplay') setRec(true); else if (t.kind === 'merch') { INV.add(MERCH_ITEM, true); playSfx('ui_open', camera.position, 1, .8); invView(MERCH_ITEM); karenThink('merch', { pri: 2, delay: .4 }); } else if (t.kind === 'priest') priestAsk(); else if (t.kind === 'pond') pondStart(); else if (t.kind === 'bboyoff') bboyOffStart(); else if (t.kind === 'chip') { const ch = INV.items.find(x => x.id === 'chip'); if (ch) robotChip(ch); } else if (t.kind === 'bouncer') bncRefuse(); else if (t.kind === 'lift') liftRide(t.dir); else if (t.kind === 'captain') capTalk(); else if (t.kind === 'pyro') pyroTalk(); else if (t.kind === 'barman') barTalk(); else if (t.kind === 'biz') bizSorry(); else if (t.kind === 'fuse') sunIgnite(); else if (t.kind === 'vend') { if (VEND.done) karenThink('vendwrong', { pri: 2 }); else setVend(true); } else if (t.kind === 'phone') setPhone(true); else if (t.kind === 'phonecoin') { setPhone(true); setTimeout(phoneCoinIn, 520); } /* coin in, straight to the number screen */ else openArcade(); return true; };
 // the isometric close-up of the deck, full screen
 const recMid = new THREE.Vector3(), recBin = new THREE.Vector3();
 const recCamera = () => { nowBinTick(); if (!REC.on || !DECK.ready) return; if (performance.now() - (REC.st || 0) > 25000) { setRec(false); return; } const C = NOWBIN.g ? recMid.copy(DECK.mid).lerp(recBin.set(NOWBIN.x, 1.18, NOWBIN.z), .45) : DECK.mid, fov = 22, el = (performance.now() - (REC.st || 0)) / 1000, t = Math.min(1, el / .9), e = 1 - Math.pow(1 - t, 3);
@@ -3166,12 +3166,8 @@ const robotThank = () => { ROBOT.stopped = true; ROBOT.songOff = true; robotPlay
   setTimeout(() => subBark({ hl: 'B-BOY // ダンサー', hr: 'UNFROZEN · 解凍済', fl: 'MERCI · ありがとう', fr: '¥100' }, ROBOT_THANKS[1], ROBOT_THANKS[0], dur + 1, b && ac && !muted ? b : null), 700);
   setTimeout(() => playSfx('vcoin', ROBOT.g.position, 1, 1.2), 700 + dur * 520);
   setTimeout(() => { if (!ROBOT.gave) { ROBOT.gave = true; giveYen(); } }, 700 + dur * 1000 + 300); };
-/* coming back to him once he's free (Paul, 23 Dec): a welcome from a shuffled five, sometimes Rio answers, and from the second visit he may challenge her to a dance-off, just for fun */
-const BBOY_HI = [["Lady! My favourite defroster. You came back. Nobody comes back.", "姉ちゃん！最高の解凍屋だ。戻ってきてくれたのか。誰も戻ってこないのに。"],
-  ["There she is. One of the only people on this whole plaza who actually gets it.", "来たな。この広場で本当にわかってる数少ない一人だ。"],
-  ["Thirty years frozen on one hand, and you're the first one who said thanks for the show. You get it. Everybody else just walks round me.", "片手で30年凍ってて、ショーに礼を言ったのはあんたが初めてだ。わかってるね。他の奴らは避けて通るだけさ。"],
-  ["You again? Good. Everybody else round here thinks dancing's a medical condition.", "またあんたか？いいね。ここの連中はダンスを病気だと思ってる。"],
-  ["Look who it is. The only person in this whole time loop with rhythm. Well. Second, after me.", "誰かと思えば。このタイムループでリズムがあるのはあんただけ。まあ、俺の次にな。"]];
+/* coming back to him once he's free (Paul, 23 Dec): the first time a welcome, sometimes answered by Rio; the next time he challenges her to a dance-off, just for fun */
+const BBOY_HI = [["You again? Good. Everybody else round here thinks dancing's a medical condition.", "またあんたか？いいね。ここの連中はダンスを病気だと思ってる。", 'bboy_hi_4']]; /* Paul kept this one welcome (23 Dec) */
 const BBOY_OFF = { off: ["Hey, chip lady! You wanna dance-off? Just for fun. No yen on it this time.", "よう、チップの姉ちゃん！ダンスバトルやる？遊びでさ。今回は賭けなし。"],
   offwin: ["Ha! Okay, okay, lady. You got moves.", "ハハ！わかったわかった、姉ちゃん。やるじゃん。"], offlose: ["That's it? I've seen statues with more rhythm. I was one.", "それだけ？もっとリズムのある銅像を見たぜ。俺がそうだった。"] };
 const bboyBuf = {}, bboyLoad = n => bboyBuf[n] ||= getAudio(`audio/${n}.mp3`).then(a => ac && ac.decodeAudioData(a)).catch(() => null);
@@ -3180,8 +3176,8 @@ const bboySay = async (n, [en, jp], hr = 'FREED · 解凍済') => { const b = aw
     const g = ac.createGain(); g.gain.value = 1.2; g.connect(pn).connect(ac.destination); const s = ac.createBufferSource(); s.buffer = b; s.connect(g); s.start(); dur = b.duration; karHold(dur + .4); }
   subBark({ hl: 'B-BOY // ダンサー', hr, fl: 'SAYS · 発言', fr: 'ダンス' }, jp, en, dur + 1, b && ac && !muted ? b : null); return dur; };
 const bboyVisit = async () => { ROBOT.visits = (ROBOT.visits || 0) + 1; ROBOT.away = false;
-  if (ROBOT.visits >= 2 && !ROBOT.offerDone && Math.random() < .6) { const d = await bboySay('bboy_off', BBOY_OFF.off, 'CHALLENGE · 挑戦'); ROBOT.offer = performance.now() + 25000; karenThink('bboyoff', { pri: 2, delay: d + .3, once: 'session' }); return; }
-  ROBOT.hiBag = ROBOT.hiBag && ROBOT.hiBag.length ? ROBOT.hiBag : shuffle([0, 1, 2, 3, 4]); const i = ROBOT.hiBag.pop(); const d = await bboySay('bboy_hi_' + (i + 1), BBOY_HI[i]);
+  if (ROBOT.visits >= 2 && !ROBOT.offerDone) { const d = await bboySay('bboy_off', BBOY_OFF.off, 'CHALLENGE · 挑戦'); ROBOT.offer = performance.now() + 25000; karenThink('bboyoff', { pri: 2, delay: d + .3, once: 'session' }); return; }
+  const h = BBOY_HI[0]; const d = await bboySay(h[2], h);
   if (Math.random() < .5) karenThink('bboysweet', { pri: 2, delay: d + .3, once: 'session' }); };
 /* the dance-off: eight seconds of him, eight of her (1 to 6), then his verdict; nothing rides on it */
 const bboyOffStart = () => { ROBOT.offer = 0; ROBOT.offerDone = true; ROBOT.off = { t: 0, ph: 'his', danced: 0 }; ROBOT.songOff = false; robotSong(true, ROBOT_KICK); robotPlay('Breakdance_1990', .3); showKO('', 'DANCE-OFF · HIS TURN · ダンスバトル', 2.2); playSfx('ui_open', null, 1, .8); };
@@ -3569,7 +3565,7 @@ const TALK_LINES = {
   cap_thanks: ['cap', "Thank you for keeping him safe, stranger. We'll be back to StormCunt very soon. With your help."],
   cap_welcome: ['cap', 'Welcome back, old friend! How was the... Oh. Yes. I forgot. He likes to do that.'],
   cap_jazz: ['cap', 'He used to be the feared leader of the Jazzkuza.'],
-  cap_rail: ['cap', 'My friend! Behind the hand! Sleight of hand, my dear. Go! The storm will not wait for either of us!'],
+  cap_rail: ['cap', 'My friend. Behind the hand. Sleight of hand, my dear. Go, my friend. The storm will not wait for either of us.'], /* calm and reassuring now, not shouted (Paul, 23 Dec) */
   /* Pyromonk speaks only Japanese (voice: Taro, eleven_v4). Karen reads his English only once she has the salaryman's translator. Before the Captain has his chimp he brushes her off; nothing in it points at the Captain, the player works that out */
   pyr_b1: ['pyr', "Don't ask the smoke for answers. Only fire answers.", '煙に答えを訊くな。答えるのは、火だけだ。'],
   pyr_b2: ['pyr', 'Those who sell their name burn out. Those with no name keep burning. Now go.', '名を売る者は燃え尽きる。名を持たぬ者は、燃え続ける。さあ、行け。'],
@@ -3941,9 +3937,12 @@ const bncRig = (ctx, b, dest, t) => { const a = ctx.createBufferSource(), d = ct
   const end = t + BNC_FX.dub + b.duration * Math.pow(2, Math.max(0, -BNC_FX.dubDetune) / 1200) + .05; a.start(t); d.start(t + BNC_FX.dub); osc.start(t); osc.stop(end);
   return { srcs: [a, d, osc], last: d, end }; };
 const bncStopVo = () => { for (const n of BNC.vo || []) { try { n.onended = null; n.stop(); } catch (e) {} } BNC.vo = null; BNC.src = null; };
+/* Paul processed the door robot's lines himself (23 Dec), so they play as delivered: the old live robot rig is bypassed */
+const BNC_RAW = true;
+const bncPlain = (a, b, out, t) => { const s = a.createBufferSource(); s.buffer = b; s.connect(out); s.start(t); return { srcs: [s], last: s, end: t + b.duration }; };
 const bncVoice = key => { if (!ac || muted || aloft()) return 0; const b = BNC.buf[key]; if (!b) return 0; bncStopVo();
   const pn = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 2, rolloffFactor: 1.2, maxDistance: 40 }); const P = BNC.g.position; pn.positionX.value = P.x; pn.positionY.value = 2.0; pn.positionZ.value = P.z; pn.connect(ac.destination);
-  { const w = ac.createGain(); w.gain.value = .5; pn.connect(w).connect(verbBus()); } const r = bncRig(ac, b, pn, ac.currentTime + .02); r.last.onended = () => { if (BNC.src === r.last) { BNC.src = null; BNC.vo = null; voEnded(); } }; BNC.vo = r.srcs; BNC.src = r.last; BNC.pan = pn; return r.end - ac.currentTime; };
+  { const w = ac.createGain(); w.gain.value = .5; pn.connect(w).connect(verbBus()); } const r = BNC_RAW ? bncPlain(ac, b, pn, ac.currentTime + .02) : bncRig(ac, b, pn, ac.currentTime + .02); r.last.onended = () => { if (BNC.src === r.last) { BNC.src = null; BNC.vo = null; voEnded(); } }; BNC.vo = r.srcs; BNC.src = r.last; BNC.pan = pn; return r.end - ac.currentTime; };
 const bncSay = k => { const L = BNC_LINES[k], bag = BNC.bags[k] ||= []; if (!bag.length) bag.push(...shuffle([...L.keys()])); const i = bag.pop(), d = bncVoice(`bnc_${k}_${i + 1}`);
   BNC.sayT = Math.max(2.4, d + .4); if (d > 0) return d; subBark({ hl: 'SECURITY // 警備', hr: 'BOUNCER · 用心棒', fl: 'ARASHI LIFT · 昇降機', fr: '立入禁止' }, '', L[i], Math.max(2.4, 1.6 + L[i].length * .05)); return 0; };
 const bncBlocks = () => BNC_GATE && BNC.ready && !BNC.passed;
