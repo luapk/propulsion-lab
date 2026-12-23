@@ -186,10 +186,10 @@ export function buildRoof(scene, opt = {}) {
   const place = (kind, x, z, ry, size, sw, sd) => { R.furn.push({ kind, x, z, ry, size }); const c = Math.abs(Math.cos(ry)) > .5; solid(x, z, c ? sw : sd, c ? sd : sw); };
   const candleAt = (x, z, y) => { const candle = add(new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .08, 16), neon(0xffc070, 2))); candle.material = candle.material.clone(); candle.position.set(x, FY + y + .04, z); R.tick.push(t => { candle.material.color.setRGB(2 + Math.sin(t * 9 + x) * .3, 1.4 + Math.sin(t * 23 + z) * .2, .8); }); };
   const table = (x, z) => { place('table', x, z, 0, null, 1.0, 1.0); candleAt(x, z, .4); };
-  place('sofa', 14.8, -33.0, 0, null, 2.2, .95); table(14.2, -31.7); /* the side sofa made way for the piano */
+  place('sofa', 12.0, -33.05, 0, null, 2.2, .95); /* slid west of the grand, and its table gone: both sat inside the bigger piano (Paul, 23 Dec) */
   place('sofa', -3.4, -33.0, 0, 2.0, 2.0, .9); place('sofa', -1.1, -33.0, 0, 2.0, 2.0, .9); table(-2.3, -31.7);
   place('cabana', 14.0, -23.1, Math.PI * .9, null, 1.3, 1.1); place('cabana', 15.7, -22.5, Math.PI * 1.15, null, 1.3, 1.1); table(14.9, -24.1);
-  place('arm', 8.4, -32.3, .25, null, .95, 1.05); place('arm', 10.6, -32.4, -.25, null, .95, 1.05); table(9.5, -31.3);
+  place('arm', 7.9, -32.3, .25, null, .95, 1.05); place('arm', 10.1, -32.4, -.25, null, .95, 1.05); table(9.0, -31.3);
   R.loadFurniture = gltf => { const src = {}; gltf.scenes.forEach(sc => { src[sc.name] = sc; });
     R.furn.forEach(f => { const S = src[f.kind]; if (!S) return; const m = S.clone(true); m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), ctr = bb.getCenter(new THREE.Vector3());
       const spec = FURN[f.kind], k = (f.size || spec.v) / (spec.by === 'x' ? sz.x : sz.y); m.scale.multiplyScalar(k); m.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k);
@@ -215,9 +215,9 @@ export function buildRoof(scene, opt = {}) {
     const g = add(new THREE.Group(), R.heavy); g.add(m); g.position.set(p.x, FY, p.z); g.rotation.y = p.ry; p.m = g; };
   /* Paul's white grand piano (Meshy), keyboard facing north, with a white bench: Keekeeoke plays it. Pulled in off the east rail (Paul, 22 Dec: it sat in the wall); its solid and the bench
      are set from the model's real footprint once it loads */
-  R.piano = { x: 14.0, z: -30.9, ry: 0, len: 2.35 }; /* a full grand, not a baby (Paul, 23 Dec: too small) */ R.piano.sol = { x0: 13.2, x1: 14.8, z0: -31.9, z1: -29.9 }; R.solids.push(R.piano.sol);
+  R.piano = { x: 14.0, z: -30.9, ry: 0, len: 2.35, k: 2.35 / 1.85 }; /* a full grand, not a baby (Paul, 23 Dec: too small) */ R.piano.sol = { x0: 13.2, x1: 14.8, z0: -31.9, z1: -29.9 }; R.solids.push(R.piano.sol);
   { const bm = new THREE.MeshPhysicalMaterial({ color: 0xf4f2ee, roughness: .25, clearcoat: .9, clearcoatRoughness: .08 }), cush = new THREE.MeshStandardMaterial({ color: 0x1a1a1e, roughness: .8 });
-    const bench = add(new THREE.Group()); bench.position.set(R.piano.x, FY, R.piano.z + 1.21); /* tucked closer to the keys with the chimp (Paul, 23 Dec: his hands stopped short) */ const top = new THREE.Mesh(new RoundedBoxGeometry(.8, .07, .36, 2, .02), bm); top.position.y = .48; bench.add(top);
+    const bench = add(new THREE.Group()); bench.position.set(R.piano.x, FY, R.piano.z + 1.21); bench.scale.setScalar(R.piano.k); /* the bench grows with the piano, so the seat meets the keys (Paul, 23 Dec) */ /* tucked closer to the keys with the chimp (Paul, 23 Dec: his hands stopped short) */ const top = new THREE.Mesh(new RoundedBoxGeometry(.8, .07, .36, 2, .02), bm); top.position.y = .48; bench.add(top);
     const pad = new THREE.Mesh(new RoundedBoxGeometry(.76, .05, .32, 2, .02), cush); pad.position.y = .535; bench.add(pad);
     for (const [lx, lz] of [[-.34, -.14], [.34, -.14], [-.34, .14], [.34, .14]]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(.022, .016, .46, 10), bm); leg.position.set(lx, .23, lz); bench.add(leg); }
     bench.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); R.pianoBench = bench; R.pianoBench.sol = { x0: R.piano.x - .43, x1: R.piano.x + .43, z0: R.piano.z + 1.0, z1: R.piano.z + 1.41 }; R.solids.push(R.pianoBench.sol); }
@@ -226,7 +226,7 @@ export function buildRoof(scene, opt = {}) {
     const g = add(new THREE.Group(), R.heavy); g.add(m); g.position.set(R.piano.x, FY, R.piano.z); g.rotation.y = R.piano.ry; R.piano.m = g;
     /* the real footprint: solid to it, and the bench drawn up so a seated player's hands reach the keys (the keyboard's front edge is the box's +z face) */
     g.updateMatrixWorld(true); const wb = new THREE.Box3().setFromObject(g); Object.assign(R.piano.sol, { x0: wb.min.x, x1: wb.max.x, z0: wb.min.z, z1: wb.max.z - .25 }); R.piano.front = wb.max.z;
-    R.pianoBench.position.z = wb.max.z + .3; Object.assign(R.pianoBench.sol, { z0: wb.max.z + .12, z1: wb.max.z + .48 })
+    R.pianoBench.position.z = wb.max.z + .3 * R.piano.k; Object.assign(R.pianoBench.sol, { x0: R.piano.x - .43 * R.piano.k, x1: R.piano.x + .43 * R.piano.k, z0: wb.max.z + .12 * R.piano.k, z1: wb.max.z + .48 * R.piano.k })
     /* Paul's Raijin throw (JR, "Ink-stained treasures") as a big rug in front of the keys, cut out of its floorboards with the fringe kept; top edge towards the piano */
     if (!R.rug) { const t = new THREE.TextureLoader().load('tex/rug_raijin.webp'); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
       R.rug = add(new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.3 * 857 / 720), new THREE.MeshStandardMaterial({ map: t, alphaTest: .45, roughness: .96, metalness: 0, envMapIntensity: .25, polygonOffset: true, polygonOffsetFactor: -2 })));

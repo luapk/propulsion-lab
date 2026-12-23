@@ -461,9 +461,9 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { capInvKeekee } from './capinv.js';
-import { pondLook } from './pond.js';
-import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK, POOL as RPOOL, STEAM_GEO, STEAM_VS, STEAM_FS } from './roof.js';
+import { capInvKeekee } from './capinv.js?v=23c';
+import { pondLook } from './pond.js?v=23c';
+import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK, POOL as RPOOL, STEAM_GEO, STEAM_VS, STEAM_FS } from './roof.js?v=23c';
 {
 const $ = id => document.getElementById(id);
 /* ---------- where the heavy assets live (Paul, 23 Dec): the artifact has a 256 MiB ceiling, so models, audio and films are served from the game's own Vercel site and fetched from there.
@@ -2737,12 +2737,12 @@ const schClose = () => { if (!SCH.on) return; SCH.on = false; $('schv').classLis
 // STORM RUN: stage two lives in storm.js, loaded the first time the Captain boards
 const STORM = { mod: null, loading: null };
 const boardStorm = async () => { if (window.__stormOn || STORM.loading) return; schClose(); galFeedOff(); galMusicStop(); $('galboard').classList.remove('on');
-  if (!STORM.mod) { STORM.loading = import('./storm.js').then(m => { STORM.mod = m.createStorm({ renderer, loadB64, loader, ac: () => ac, onEnd: won => { clock.getDelta(); if (won) { STORM.won = true; if (gal.on) closeGallery(); /* stage 3 (the Manko Arashi build) is parked for now: back to the street */ } else { $('galboard').classList.add('on'); galMusicStart(); } } }); }); await STORM.loading; STORM.loading = null; }
+  if (!STORM.mod) { STORM.loading = import('./storm.js?v=23c').then(m => { STORM.mod = m.createStorm({ renderer, loadB64, loader, ac: () => ac, onEnd: won => { clock.getDelta(); if (won) { STORM.won = true; if (gal.on) closeGallery(); /* stage 3 (the Manko Arashi build) is parked for now: back to the street */ } else { $('galboard').classList.add('on'); galMusicStart(); } } }); }); await STORM.loading; STORM.loading = null; }
   STORM.mod.start(); };
 // STAGE 3: build the Manko Arashi (puzzle.js), straight after the storm run
 const PUZ = { mod: null, loading: null };
 const startPuzzle = async () => { if (window.__pzOn || PUZ.loading) return;
-  if (!PUZ.mod) { PUZ.loading = import('./puzzle.js').then(m => { PUZ.mod = m.createPuzzle({ renderer, loadB64, loader, ac: () => ac, onEnd: won => { clock.getDelta(); PUZ.won = PUZ.won || won; if (gal.on) closeGallery(); } }); }); await PUZ.loading; PUZ.loading = null; }
+  if (!PUZ.mod) { PUZ.loading = import('./puzzle.js?v=23c').then(m => { PUZ.mod = m.createPuzzle({ renderer, loadB64, loader, ac: () => ac, onEnd: won => { clock.getDelta(); PUZ.won = PUZ.won || won; if (gal.on) closeGallery(); } }); }); await PUZ.loading; PUZ.loading = null; }
   PUZ.mod.start(); };
 function closeGallery() { schClose(); $('galsch').classList.remove('on'); $('galboard').classList.remove('on'); galFeedOff(); try { galFeedSrc && galFeedSrc.stop(); } catch (e) {} galFeedSrc = null; if (SCB.won) wireArm(); if (SCB.won && !head.awake) { head.awake = true; head.wakeT = 0; setTimeout(() => { playSfx('scan', head.base, .7, .9); }, 900); } /* beating the Captain's run wakes the skull */ galHeroReset(); SCB.flashT0 = 0; if (tripT <= 0) { trip.enabled = false; trip.uniforms.amt.value = 0; } galMusicStop(); try { musicLive && musicOn && music.play().catch(() => {}); } catch (e) {} karenThink('galback', { pri: 1, delay: 1.2, once: 'session' }); gal.on = false; gal.state = 'off'; document.body.classList.remove('gal-on'); $('gal').classList.remove('on'); galMsg(''); clock.getDelta(); }
 function updateGallery(dt) {
@@ -3755,7 +3755,8 @@ const TALK_LINES = {
   cap_thanks: ['cap', "Thank you for keeping him safe, stranger. We'll be back to StormCunt very soon. With your help."],
   cap_welcome: ['cap', 'Welcome back, old friend! How was the... Oh. Yes. I forgot. He likes to do that.'],
   cap_jazz: ['cap', 'He used to be the feared leader of the Jazzkuza.'],
-  cap_rail: ['cap', 'My friend. Behind the hand. Sleight of hand, my dear. Go, my friend. The storm will not wait for either of us.'], /* calm and reassuring now, not shouted (Paul, 23 Dec) */
+  cap_rail: ['cap', 'My friend. Behind the hand. Sleight of hand, my dear. Go, my friend. The storm will not wait for either of us.'],
+  cap_go: ['cap', 'Go, my friend.'], /* cut from cap_rail: all he says if she talks to him again after the blessing (Paul, 23 Dec) */ /* calm and reassuring now, not shouted (Paul, 23 Dec) */
   /* Pyromonk speaks only Japanese (voice: Taro, eleven_v4). Karen reads his English only once she has the salaryman's translator. Before the Captain has his chimp he brushes her off; nothing in it points at the Captain, the player works that out */
   pyr_b1: ['pyr', "Don't ask the smoke for answers. Only fire answers.", '煙に答えを訊くな。答えるのは、火だけだ。'],
   pyr_b2: ['pyr', 'Those who sell their name burn out. Those with no name keep burning. Now go.', '名を売る者は燃え尽きる。名を持たぬ者は、燃え続ける。さあ、行け。'],
@@ -3915,12 +3916,12 @@ const updateBartender = dt => { if (BARK.ready && ROOF.lit) BARK.mixer.update(dt
    from the piano, on a loop while she's up here). A short shot shows him, and Karen says her Nero line. The 'piano' clip is Meshy text-to-motion on his rig. */
 const KEEP = { g: new THREE.Group(), m: null, mixer: null, ready: false, on: false, asked: false, t: 0, camT: 0, pop: 0, el: null, src: null, gain: null };
 const loadKeep = () => { if (KEEP.asked) return; KEEP.asked = true; return loadB64('chimp-model.txt').then(b => loader.parse(b, '', gltf => {
-    const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = 1.3 / (bb.max.y - bb.min.y); m.scale.setScalar(k); m.position.y = -bb.min.y * k;
+    const PK = ROOF.piano.k || 1, m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = 1.3 * PK / (bb.max.y - bb.min.y); m.scale.setScalar(k); m.position.y = -bb.min.y * k; /* he grows with the piano (Paul, 23 Dec: hands under the keys, body under the seat) */
     m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); KEEP.m = m; KEEP.g.add(m); KEEP.mixer = new THREE.AnimationMixer(m);
     const c = gltf.animations.find(a => a.name === 'piano'); if (c) { const k2 = c.clone(); k2.tracks = k2.tracks.filter(t => !/Hips\.position$/.test(t.name)); KEEP.mixer.clipAction(k2).play(); }
     /* seat him: his hips on the bench cushion, facing the keys (the keyboard faces +z, so he faces -z) */
-    const pb = ROOF.piano; KEEP.g.position.set(pb.x, ROOF_Y, (pb.front ?? pb.z + 1.0) + .15); /* drawn right up to the keys (Paul, 22 Dec: he sat too far back; 23 Dec: his hands still stopped 18 cm short of the key bed, so closer again) */ KEEP.g.rotation.y = Math.PI; KEEP.mixer.update(.5); KEEP.g.updateMatrixWorld(true);
-    let hb = null; m.traverse(o => { if (!hb && o.isBone && /Hips$/.test(o.name)) hb = o; }); if (hb) { const hy = hb.getWorldPosition(new THREE.Vector3()).y - KEEP.g.position.y; KEEP.g.position.y = ROOF_Y + .62 - hy; }
+    const pb = ROOF.piano; KEEP.g.position.set(pb.x, ROOF_Y, (pb.front ?? pb.z + 1.0) + .15 * PK); /* drawn right up to the keys (Paul, 22 Dec: he sat too far back; 23 Dec: his hands still stopped 18 cm short of the key bed, so closer again) */ KEEP.g.rotation.y = Math.PI; KEEP.mixer.update(.5); KEEP.g.updateMatrixWorld(true);
+    let hb = null; m.traverse(o => { if (!hb && o.isBone && /Hips$/.test(o.name)) hb = o; }); if (hb) { const hy = hb.getWorldPosition(new THREE.Vector3()).y - KEEP.g.position.y; KEEP.g.position.y = ROOF_Y + .62 * PK - hy; }
     KEEP.g.visible = false; scene.add(KEEP.g); KEEP.ready = true; if (KEEP.on) keepShow(); }, e => console.error('keekeeoke piano', e))).catch(e => console.error('keekeeoke piano', e)); };
 /* his song: Paul's "Contained Fury", streamed like the other music tracks, from the piano, looping */
 const keepSong = () => { if (KEEP.el || !ac) return; const el = KEEP.el = mediaEl('audio', 'audio/music_keekee_piano.mp3'); el.loop = true; el.preload = 'auto';
@@ -3962,8 +3963,9 @@ const updateKeep = dt => { if (!KEEP.ready || !KEEP.on) return; const up = aloft
 const C2 = () => KEEP.g.position;
 /* the shots, in step with the scene's clock */
 const keepCamera = () => { if (!KEEP.scene || !KEEP.ready || KEEP.ev.film === undefined) return; const C = KEEP.g.position, Y = ROOF_Y, E = KEEP.ev; camera.up.set(0, 1, 0);
-  if (E.thanked === undefined) { const u = Math.min(1, (KEEP.t - E.film) / 9); camera.position.set(C.x - 1.25 + u * .25, Y + 1.12 - u * .05, C.z - .62 + u * .08); camera.lookAt(C.x - .05, Y + .86, C.z - .3); return; } /* the hands at the keys, pushing in, for the Captain */
-  const u = Math.min(1, (KEEP.t - E.thanked) / 9); camera.position.set(C.x + .95 - u * .2, Y + 1.25, C.z - 1.0 + u * .15); camera.lookAt(C.x, Y + .98, C.z); }; /* his face, for Karen's last word */
+  const K = ROOF.piano.k || 1, F = ROOF.piano.front ?? C.z - .15; /* shots sit at the keyboard end, outside the case: the bigger grand swallowed the old ones (Paul, 23 Dec) */
+  if (E.thanked === undefined) { const u = Math.min(1, (KEEP.t - E.film) / 9); camera.position.set(C.x - 1.15 * K + u * .2, Y + 1.02 * K - u * .04, F + .55 - u * .1); camera.lookAt(C.x + .1, Y + .74 * K, F - .08); return; } /* along the keys from the bass end: his hands, pushing in, for the Captain */
+  const u = Math.min(1, (KEEP.t - E.thanked) / 9); camera.position.set(C.x + 1.05 * K - u * .15, Y + 1.3 * K, F + .35 + u * .1); camera.lookAt(C.x, Y + 1.02 * K, C.z - .05); }; /* three-quarter on his face from the treble end, for Karen's last word */
 
 let CAP_DY = -.12; /* first placement only: loadCap then seats his hips on the cushion */
 const SEAT_TOP = .825; /* a stool cushion's top above the deck (roof.js: seat at .74, .085 thick) */
@@ -4005,7 +4007,7 @@ const talkOrbit = (px, py, pz, tx, ty, tz) => { const dy = cam.yaw - (TALK.y0 ??
 
 const capTalk = async () => { if (TALK.on || !CAP.ready || KEEP.scene) return; let filmQ = false; /* the meeting film (Paul, 22 Dec) ends on his Keekeeoke question, so he doesn't ask it again straight after */ talkBegin('cap', 'two'); if (CAP.atPiano) { try { if (!CAP.blessed) { CAP.blessed = true; await talkSay('cap_bless'); } else await talkSay('cap_rail'); } finally { talkEnd(); } return; } /* standing by the piano now */ karSit(true); if (CAP.cur === CAP.act.drink) capPlay('sitidle', .4);
   try {
-    if (CAP.gave) { if (!CAP.blessed) { CAP.blessed = true; await talkSay('cap_bless'); } else await talkSay('cap_rail'); return; } /* the friend comes first, then the urging (Paul, 23 Dec) */
+    if (CAP.gave) { if (!CAP.blessed) { CAP.blessed = true; await talkSay('cap_bless'); } else await talkSay('cap_go'); return; } /* the friend comes first, then the urging (Paul, 23 Dec) */
     /* the first time: his welcome (the film, or the voiced lines if it can't play). After that he remembers her: still empty-handed, or "someone has been busy" (Paul, 21 Dec) */
     if (!CAP.greeted) { CAP.greeted = true; keepPrefetch(); if (!CAP.seenCine) { CAP.seenCine = true; talkEl.classList.remove('on'); { const t0 = performance.now(); while (karSrc && performance.now() - t0 < 8000) await new Promise(r => setTimeout(r, 100)); await new Promise(r => setTimeout(r, 350)); } /* let her finish whatever she was saying about the bar before the film comes in (Paul, 22 Dec) */ if (await cutPlay('video/arashi_meeting_v2.mp4')) filmQ = true; else { await talkSay('cap_sit'); await talkSay('kar_know'); } } else { await talkSay('cap_sit'); await talkSay('kar_know'); }
       if (!INV.has('keyring')) { await talkSay('cap_empty'); return; } }
