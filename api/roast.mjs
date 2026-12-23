@@ -67,14 +67,14 @@ export default async function handler(req, res) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: process.env.ROAST_MODEL || 'claude-sonnet-5-5', max_tokens: 400, system: SYSTEM,
+      body: JSON.stringify({ model: process.env.ROAST_MODEL || 'claude-sonnet-5-5', max_tokens: 700, system: SYSTEM,
         messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/' + m[1], data: m[2] } }, { type: 'text', text: ask }] }] }),
       signal: AbortSignal.timeout(9000),
     });
     if (!r.ok) { console.error('anthropic', r.status, (await r.text()).slice(0, 300)); return res.status(502).json({ error: 'upstream', status: r.status }); }
     const j = await r.json(), txt = (j.content || []).map(c => c.text || '').join('');
     const s = txt.indexOf('{'), e = txt.lastIndexOf('}');
-    const out = JSON.parse(txt.slice(s, e + 1));
+    let out = null; try { out = JSON.parse(txt.slice(s, e + 1)); } catch (err) { console.error('roast parse', j.stop_reason, txt.slice(0, 200)); /* no JSON came back: use the words themselves if they look like a line */ const words = clean(txt.replace(/[{}]/g, '')); out = words && words.length < 260 ? { ok: true, line: words, tags: [] } : { ok: false }; }
     if (!out.ok || !out.line) return res.json({ ok: false });
     const line = clean(out.line).replace(/^(\[[^\]]{1,30}\])?/, m => m).replace(/(?!^)\[[^\]]*\]/g, '').slice(0, 260);
     const tags = (Array.isArray(out.tags) ? out.tags : []).slice(0, 5).map(t => ({

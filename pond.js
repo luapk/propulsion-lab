@@ -60,17 +60,14 @@ void main(){
   float g1 = pow(max(dot(n, normalize(vec3(.32, .55, 1.))), 0.), 900.), g2 = pow(max(dot(n, normalize(vec3(-.5, -.2, 1.))), 0.), 1400.), g3 = pow(max(dot(n, normalize(vec3(.05, -.6, 1.))), 0.), 1200.);
   col += vec3(1., .25, .8) * g1 * .9 + vec3(.2, 1., .9) * g2 * .8 + vec3(1., .7, .35) * g3 * .6;
   col += vec3(.05, .07, .12) * pow(1. - n.z, .5) * .6;
-  /* floating maple leaves */
+  /* two floating cherry blossom petals (the third is parked off the water) */
   for (int k = 0; k < 3; k++) { vec4 L = uLeaves[k]; vec2 q = p - L.xy; float c = cos(L.z), s = sin(L.z); q = mat2(c, -s, s, c) * q;
     float d = leafSD(q, L.w); float sh = leafSD(q + vec2(.006, -.01), L.w);
     col *= 1. - .45 * smoothstep(.012, 0., sh);
-    float vein = smoothstep(.003, 0., abs(q.x)) * .35; vec3 lc = mix(vec3(.42, .05, .03), vec3(.75, .2, .05), smoothstep(-L.w, L.w, q.y)) * (1. - vein);
-    lc += vec3(1., .3, .7) * g1 * .3; col = mix(col, lc * .55, smoothstep(.0015, -.0015, d)); }
+    float vein = smoothstep(.003, 0., abs(q.x)) * .35; vec3 lc = mix(vec3(.93, .62, .74), vec3(1., .88, .92), smoothstep(-L.w, L.w, q.y)) * (1. - vein * .4); /* cherry blossom petals, pale pink */
+    lc += vec3(1., .5, .8) * g1 * .2; col = mix(col, lc * .62, smoothstep(.0015, -.0015, d)); }
   /* the basin's edge in the corners: black onyx, a wet lip and the white LED ring */
-  float eR = length(p / vec2(ar * .6, .66)); float st = smoothstep(.995, 1.005, eR);
-  vec3 stone = vec3(.018, .018, .022) * (.7 + .6 * noise(p * 40.)) + vec3(.6, .25, .7) * .03 * noise(p * 4. + 3.);
-  col = mix(col, stone, st); col += vec3(.75, .9, 1.) * exp(-pow((eR - 1.012) * 140., 2.)) * .9; col += vec3(.3, .5, .8) * exp(-abs(eR - 1.012) * 40.) * .12;
-  col *= 1. - smoothstep(.97, 1., eR) * (1. - st) * .5;
+  float st = 0.; /* full bleed: no basin edge, no LED ring (Paul, 23 Dec) */
   /* the scan: a thin bright band rolling down, a faint lattice behind it */
   if (uScan > 0. && uScan < 1.) { float y = 1. - uScan * 1.15 + .05; float b = exp(-pow((vUv.y - y) * 90., 2.)); float trail = smoothstep(y, y + .18, vUv.y) * (1. - smoothstep(y + .18, y + .4, vUv.y));
     float grid = max(smoothstep(.92, 1., fract(vUv.x * 48.)), smoothstep(.92, 1., fract(vUv.y * 27.)));
@@ -164,7 +161,7 @@ export const pondLook = (ctx = {}) => new Promise(resolve => {
     if (video && live && stream && video.readyState >= 2) upload();
     const ar = W / H;
     DROPS.forEach((d, i) => drops.set([d[0] * ar * .5, d[1], d[2], d[3]], i * 4));
-    [[-.62, .2, .4, .055, .012], [.48, -.33, 2.2, .045, -.01], [.66, .36, 4.1, .04, .008]].forEach((l, i) => leaves.set([l[0] * ar * .5 + Math.sin(t * .13 + i) * .03 + t * l[4], l[1] + Math.cos(t * .11 + i * 2) * .02, l[2] + Math.sin(t * .2 + i) * .25, l[3]], i * 4));
+    [[-.62, .22, .4, .026, .012], [.5, -.34, 2.2, .022, -.01], [9, 9, 0, 0, 0]].forEach((l, i) => leaves.set([l[0] * ar * .5 + Math.sin(t * .13 + i) * .03 + t * l[4], l[1] + Math.cos(t * .11 + i * 2) * .02, l[2] + Math.sin(t * .2 + i) * .25, l[3]], i * 4));
     gl.viewport(0, 0, glC.width, glC.height);
     gl.uniform1i(U.uTex, 0); gl.uniform2f(U.uRes, glC.width, glC.height); gl.uniform2f(U.uTexRes, srcW, srcH);
     const fadeOut = S.out > 0 ? 1 - cl(S.out, S.out + .8, t) : 1;
@@ -245,7 +242,7 @@ export const pondLook = (ctx = {}) => new Promise(resolve => {
     const sb = await setupBuf; const st = clock();
     capFor(SETUP_TEXT[S.setup], st, sb ? sb.duration + .3 : 2.6); await (sb ? play(sb) : sleep(2600)); if (S.skip) return wrap();
     /* then the roast: wait up to four seconds more for it */
-    const deadline = clock() + (OPEN[S.setup] ? 2.2 : 4);
+    const deadline = clock() + (OPEN[S.setup] ? 4.5 : 6); /* more time for the roast to arrive before the fallback (Paul, 23 Dec: it fell back) */
     while (!voice && !S.fail && clock() < deadline && !S.skip) await sleep(40);
     if (S.skip) return wrap();
     if (!OPEN[S.setup]) await sleep(200);
