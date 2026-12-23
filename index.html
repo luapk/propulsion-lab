@@ -2245,6 +2245,10 @@ const loadBench = () => loadB64('bench-model.txt').then(b => loader.parse(b, '',
   const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = BENCH_H / (bb.max.y - bb.min.y); m.scale.setScalar(k); m.position.y = -bb.min.y * k; m.position.z = -(bb.min.z + bb.max.z) / 2 * k;
   m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); BENCH.add(m);
 }, e => console.error('bench', e))).catch(e => console.error('bench', e));
+/* an 80s ghetto blaster against the marble wall behind the breakdancer (Paul, 23 Dec: Nano 3 reference, Meshy T3 + N1) */
+const BOOM = { g: new THREE.Group(), W: .62 }; BOOM.g.position.set(-18.72, 0, -1.55); BOOM.g.rotation.y = Math.PI / 2 - .22; scene.add(BOOM.g); solid(-18.72, -1.55, .4, .7);
+const loadBoombox = () => loadB64('boombox-model.txt').then(b => loader.parse(b, '', gltf => { const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = BOOM.W / (bb.max.x - bb.min.x); m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k);
+  m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); BOOM.g.add(m); }, e => console.error('boombox', e))).catch(e => console.error('boombox', e));
 // the SICK RIDE cabinet in the back corner, where the listening stations used to be
 const ARC = { g: new THREE.Group(), ready: false, front: new THREE.Vector3(), on: false, hasGame: null };
 ARC.g.position.set(SHOP.x1 - .5, 0, SHOP.z0 + (SHOP.z1 - SHOP.z0) / 2 + 1.4); ARC.g.rotation.y = -Math.PI / 2; scene.add(ARC.g); solid(SHOP.x1 - .5, ARC.g.position.z, .95, .82);
@@ -4362,7 +4366,7 @@ globalThis.plAudio = getAudio; // storm.js and puzzle.js use it too
   try {
     const voiceP = Promise.all([...VOICE.map(n => ['head_' + n, n]), ...STR_VOICE.map(n => ['str_' + n, 's_' + n]), ...SFX.map(n => ['sfx_' + n, 'x_' + n])].map(async ([f, n]) => { try { voiceRaw[n] = await getAudio(`audio/${f}.mp3`); } catch (e) { console.error(e); } }));
     const [kb, ob, sb, tp, tm, cb] = await Promise.all([loadB64('karen-model.txt'), loadB64('oni-model.txt'), loadB64('skull-model.txt'), loadB64('tree_pine-model.txt'), loadB64('tree_maple-model.txt'), loadB64('cat-model.txt')]);
-    loadSCBarrel(); loadDog(); loadDeck(); loadArcade(); loadBench(); loadPriest(); loadRobot(); loadVend(); loadPhone(); loadBiz(); loadCraig(); loadBouncer(); loadPyro(); loadKeyring(); loadProps(); setTimeout(loadLiftTrees, 2500); loadBagModel(); loadB64('furniture-model.txt').then(b => loader.parse(b, '', g => ROOF.loadFurniture(g), e => console.error('furniture', e))).catch(e => console.error('furniture', e)); setTimeout(shopTidy, 9000); setTimeout(shopTidy, 24000);
+    loadSCBarrel(); loadDog(); loadDeck(); loadArcade(); loadBench(); loadBoombox(); loadPriest(); loadRobot(); loadVend(); loadPhone(); loadBiz(); loadCraig(); loadBouncer(); loadPyro(); loadKeyring(); loadProps(); setTimeout(loadLiftTrees, 2500); loadBagModel(); loadB64('furniture-model.txt').then(b => loader.parse(b, '', g => ROOF.loadFurniture(g), e => console.error('furniture', e))).catch(e => console.error('furniture', e)); setTimeout(shopTidy, 9000); setTimeout(shopTidy, 24000);
     Promise.all(['crate', 'drum', 'car', 'hand'].map(n => loadB64('prop_' + n + '-model.txt'))).then(bs => Promise.all(bs.map(b => new Promise((res, rej) => loader.parse(b, '', res, rej))))).then(onProps).catch(e => console.error('props', e));
     loader.parse(cb, '', onCat, e => console.error('cat', e));
     loadB64('sammy-model.txt').then(b => loader.parse(b, '', onSammy, e => console.error('sammy', e)));
