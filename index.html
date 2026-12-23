@@ -3769,7 +3769,7 @@ const talkSay0 = id => new Promise(res => { const L = TALK_LINES[id], who = L[0]
   let done = false, src = null, c0 = 0, iv = 0, tt = 0;
   const now = () => live ? ac.currentTime - c0 : performance.now() / 1000 - c0;
   const fin = () => { if (done) return; done = true; clearInterval(iv); clearTimeout(tt); try { src && src.stop(); } catch (e) {} if (TALK.src === src) TALK.src = null; TALK.skip = null; TALK.skipAll = null; setTimeout(res, 200); };
-  const from = off => { clearTimeout(tt); if (live) { try { src && src.stop(); } catch (e) {} src = ac.createBufferSource(); src.buffer = b; src.connect(talkChain(who)); const me = src; src.onended = () => { if (src === me && !done) { voEnded(); fin(); } }; TALK.src = src; src.start(0, off); c0 = ac.currentTime - off; }
+  const from = off => { clearTimeout(tt); if (live) { try { src && src.stop(); } catch (e) {} src = ac.createBufferSource(); src.buffer = b; src.connect(talkChain(who)); if (who === 'kar') tripVoice(src); const me = src; src.onended = () => { if (src === me && !done) { voEnded(); fin(); } }; TALK.src = src; src.start(0, off); c0 = ac.currentTime - off; }
     else c0 = performance.now() / 1000 - off; tt = setTimeout(fin, (P.dur - off + (live ? 2 : .4)) * 1000); };
   from(0); subSet(P, 0); iv = setInterval(() => { const k = subAt(P, now()); if (k !== SUBQ.i && k > SUBQ.i) subSet(P, k); }, 40);
   TALK.skip = () => { const k = SUBQ.i + 1; if (k >= P.starts.length) return fin(); from(P.starts[k]); subSet(P, k); }; /* SPACE, E, Enter or a tap: on to the next line, the voice with it */
@@ -4947,7 +4947,7 @@ const karPlay = p => {
   const b = karBufFor(k); (window.__karLog ||= []).push(k);
   if (!ac || muted || !b) { const miss = karMiss.has(k); if (!muted && !b && !miss) return; subBark({ hl: 'INNER VOICE // 心の声', hr: 'RIO · リオ', fl: miss ? 'NO TAKE YET' : 'VOICE OFF', fr: '字幕' }, '', KAR_LINES[k], 3.2 + KAR_LINES[k].length * .03); return; } // subtitles only when voices are muted
   const src = ac.createBufferSource(); src.buffer = b; const g = ac.createGain(); g.gain.value = .95;
-  src.connect(g).connect(ac.destination); karSrc = src; src.onended = () => { if (karSrc === src) { karSrc = null; voEnded(); } }; src.start();
+  src.connect(g).connect(ac.destination); tripVoice(src); karSrc = src; src.onended = () => { if (karSrc === src) { karSrc = null; voEnded(); } }; src.start();
 };
 // watches the game for the moments in the handoff doc and queues a thought when one happens
 const KW = { idleT: 0, runT: 0, crates: 0, lowHp: false, mode: '', rain: null, gold: null, inShop: false, npc: '', sam: '', wr: '', wrSeen: false, chips: 0, unl: 0, dance: false, trip: 0, bag: false, bagPrompt: false, pov: 0, kicks: 0, carT: 90, started: false, headSeen: false };
@@ -5218,6 +5218,12 @@ const rewPass = new ShaderPass({ uniforms: { tDiffuse: { value: null }, amt: { v
       c += roll * amt * .35 * h(floor(vUv.x * 240.) + time * 60.); c += (h(vUv.x * 913. + vUv.y * 377. + time * 91.) - .5) * .1 * amt; gl_FragColor = vec4(c, 1.); }` });
 rewPass.enabled = false; composer.addPass(rewPass);
 let tripT = 0, tripLen = 30;
+/* while she's tripping her voice drops a touch, by a different amount each line, and trails an echo; both stop with the trip (Paul, 23 Dec) */
+const TRIPV = { send: null };
+const tripVoice = src => { if (!(tripT > 0) || !ac) return; try { src.detune.value = -rnd(90, 260);
+  if (!TRIPV.send) { const send = ac.createGain(), d = ac.createDelay(1.5), fb = ac.createGain(), lp = ac.createBiquadFilter(), wet = ac.createGain(); d.delayTime.value = .31; fb.gain.value = .42; lp.type = 'lowpass'; lp.frequency.value = 3200; wet.gain.value = .55;
+    send.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(ac.destination); TRIPV.send = send; }
+  src.connect(TRIPV.send); } catch (e) {} };
 const WRAITH_ON = false; /* parked: he comes back later, reversed so his backwards speech can finally be heard */
 function startTrip() { if (WRAITH_ON && !wr.unlocked) { wr.unlocked = true; wr.wait = rnd(8, 14); } tripT = tripLen; trip.enabled = true; playSfx('glitch', player.position, .45, .9); showKO('', 'Something in the bag…', 2.5); }
 function updateTrip(dt) {
