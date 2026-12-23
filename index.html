@@ -4008,6 +4008,7 @@ const BNC_TURNS = ['Alert_Quick_Turn_Right', 'Walk_Turn_Left', 'Walk_Turn_Right'
 const BNC_ONCE = [...BNC_TURNS, 'Finger_Wag_No', 'Shouting_Angrily', 'Punch_Combo_5', 'Boxing_Guard_Right_Straight_Kick'];
 const BNC_LINES = { no: ['Not tonight.', 'Members only.', "Your name's not on the list."], warn: ["I said no. I won't say it a third time.", 'Last warning. Step away from the door.', 'Try that again. See what happens.'],
   ko: ['Told you.', 'Warned you.'], fight: ['Wrong robot.', 'Bad idea.'], next: ['Next.'], pass: ['Ken. Of course it was Ken. Lift\'s open.'] };
+const BNC_JP = { no: ['今夜はダメだ。', '会員限定。', '名簿に名前がない。'], warn: ['ダメだと言った。三度目はない。', '最後の警告だ。扉から離れろ。', 'もう一度やってみろ。どうなるか見せてやる。'], ko: ['言っただろ。', '警告したはずだ。'], fight: ['相手を間違えたな。', '悪い考えだ。'], next: ['次。'], pass: ['ケン。やっぱりケンか。エレベーターは開いてる。'] };
 const BNC_VO = Object.entries(BNC_LINES).flatMap(([k, L]) => L.map((_, i) => `bnc_${k}_${i + 1}`));
 const BNC = { g: new THREE.Group(), m: null, mixer: null, act: {}, cur: null, hips: null, ready: false, state: 'guard', t: 0, yaw: BNC_POST_YAW, patrol: rnd(10, 16), legs: 0,
   met: false, tries: 0, away: 0, hitDone: false, koed: false, sayT: 0, seen: false, step: 0, bags: {}, raw: {}, buf: {}, src: null, pan: null };
@@ -4042,10 +4043,10 @@ const bncStopVo = () => { for (const n of BNC.vo || []) { try { n.onended = null
 const BNC_RAW = true;
 const bncPlain = (a, b, out, t) => { const s = a.createBufferSource(); s.buffer = b; s.connect(out); s.start(t); return { srcs: [s], last: s, end: t + b.duration }; };
 const bncVoice = key => { if (!ac || muted || aloft()) return 0; const b = BNC.buf[key]; if (!b) return 0; bncStopVo();
-  const pn = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 2, rolloffFactor: 1.2, maxDistance: 40 }); const P = BNC.g.position; pn.positionX.value = P.x; pn.positionY.value = 2.0; pn.positionZ.value = P.z; pn.connect(ac.destination);
+  const pn = new PannerNode(ac, { panningModel: 'equalpower', distanceModel: 'inverse', refDistance: 4.5, rolloffFactor: .7, maxDistance: 40 }); const P = BNC.g.position; pn.positionX.value = P.x; pn.positionY.value = 2.0; pn.positionZ.value = P.z; const lift = ac.createGain(); lift.gain.value = 1.35; pn.connect(lift).connect(ac.destination); /* clearer: no HRTF filtering over Paul's already-treated voice, and less fall-off with distance (23 Dec) */
   if (!BNC_RAW) { const w = ac.createGain(); w.gain.value = .5; pn.connect(w).connect(verbBus()); } /* Paul's file carries its own treatment: no extra reverb on top (23 Dec) */ const r = BNC_RAW ? bncPlain(ac, b, pn, ac.currentTime + .02) : bncRig(ac, b, pn, ac.currentTime + .02); r.last.onended = () => { if (BNC.src === r.last) { BNC.src = null; BNC.vo = null; voEnded(); } }; BNC.vo = r.srcs; BNC.src = r.last; BNC.pan = pn; return r.end - ac.currentTime; };
 const bncSay = k => { const L = BNC_LINES[k], bag = BNC.bags[k] ||= []; if (!bag.length) bag.push(...shuffle([...L.keys()])); const i = bag.pop(), d = bncVoice(`bnc_${k}_${i + 1}`);
-  BNC.sayT = Math.max(2.4, d + .4); if (d > 0) return d; subBark({ hl: 'SECURITY // 警備', hr: 'BOUNCER · 用心棒', fl: 'ARASHI LIFT · 昇降機', fr: '立入禁止' }, '', L[i], Math.max(2.4, 1.6 + L[i].length * .05)); return 0; };
+  BNC.sayT = Math.max(2.4, d + .4); subBark({ hl: 'SECURITY // 警備', hr: 'BOUNCER · 用心棒', fl: 'ARASHI LIFT · 昇降機', fr: d > 0 ? '字幕' : '立入禁止' }, BNC_JP[k]?.[i] || '', L[i], d > 0 ? d + .5 : Math.max(2.4, 1.6 + L[i].length * .05)); return d > 0 ? d : 0; }; /* his subtitle panel shows whether or not his voice plays (Paul, 23 Dec) */
 const bncBlocks = () => BNC_GATE && BNC.ready && !BNC.passed;
 /* the password: click the slip in the inventory while he's close and Karen says it. He sighs it through and steps back to his post; the lift is hers from then on */
 const bncCanHear = () => BNC.ready && !BNC.passed && !aloft() && !LIFTS.on && state.mode !== 'down' && Math.hypot(player.position.x - BNC.g.position.x, player.position.z - BNC.g.position.z) < 5;
