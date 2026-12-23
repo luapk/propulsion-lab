@@ -171,7 +171,10 @@ body.keys-off #keystog{bottom:14px}body.keys-off #keystog b{transform:rotate(180
 #gate #go .gd{grid-column:1 / 3;display:flex;align-items:center;gap:8px;font:700 10px/1 "Orbitron","DotGothic16",monospace;letter-spacing:.16em}
 #gate #go .gd b{width:8px;height:8px;border-radius:50%;background:#fff;animation:gblink 1s steps(1) infinite}
 @keyframes gblink{50%{opacity:.15}}
-#gate #go:not([disabled]):hover{color:var(--yel);text-shadow:0 0 14px rgba(255,210,58,.55);transform:translate(-1px,-1px)} /* rollover: the letters change colour, no card (Paul, 22 Dec) */
+#gate #go:not([disabled]):hover{color:var(--yel);filter:drop-shadow(0 0 9px rgba(255,210,58,.4))} /* rollover: the type stays put and a gradient pulse runs through every line of it (Paul, 23 Dec) */
+#gate #go:not([disabled]):hover :is(.gk,.gl,.gs,.gd em){color:transparent;-webkit-text-fill-color:transparent;background:linear-gradient(100deg,var(--yel) 0%,var(--yel) 34%,#fff 44%,var(--hot) 50%,#fff 56%,var(--yel) 66%,var(--yel) 100%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;animation:gopulse 1.5s linear infinite}
+#gate #go:not([disabled]):hover .gl{animation-delay:.1s}#gate #go:not([disabled]):hover .gs{animation-delay:.2s}#gate #go:not([disabled]):hover .gd em{animation-delay:.3s}
+@keyframes gopulse{from{background-position:100% 0}to{background-position:0 0}}
 #gate #go:not([disabled]):hover .cb{border-color:var(--yel)}
 #gate #go:not([disabled]):hover .bc{background:repeating-linear-gradient(90deg,var(--yel) 0 2px,transparent 2px 4px,var(--yel) 4px 5px,transparent 5px 8px,var(--yel) 8px 11px,transparent 11px 12px,var(--yel) 12px 13px,transparent 13px 17px)}
 #gate #go:not([disabled]):hover .gd b{background:var(--hot)}
