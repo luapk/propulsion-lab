@@ -466,6 +466,15 @@ import { pondLook } from './pond.js';
 import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK, POOL as RPOOL, STEAM_GEO, STEAM_VS, STEAM_FS } from './roof.js';
 {
 const $ = id => document.getElementById(id);
+/* ---------- where the heavy assets live (Paul, 23 Dec): the artifact has a 256 MiB ceiling, so models, audio and films are served from the game's own Vercel site and fetched from there.
+   On the Vercel site itself (and in local testing) they are plain relative files. Anything fetched from Vercel that fails falls back to the same path on the page's own origin, so a copy
+   left on the artifact still works. Textures, images, the scripts and the arcade stay on the artifact: small, and no cross-origin rules to think about. */
+const ASSET_BASE = new URLSearchParams(location.search).get('assets') ?? (/vercel\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) ? '' : 'https://propulsion-lab-six.vercel.app/'); /* ?assets=<base> overrides, for testing */
+const ASSET_RE = /^(audio\/|video\/|[\w-]+-model\.txt$|anim-[\w-]+\.txt$)/;
+const asset = u => (ASSET_BASE && typeof u === 'string' && ASSET_RE.test(u)) ? ASSET_BASE + u : u; window.__assetBase = ASSET_BASE || '(same origin)';
+{ const f0 = window.fetch.bind(window); window.fetch = async (u, o) => { const a = asset(u); if (a === u) return f0(u, o); try { const r = await f0(a, o); if (r.ok) return r; } catch (e) {} return f0(u, o); }; }
+globalThis.plAsset = asset; /* storm.js and the others reach it here */
+const mediaEl = (kind, src) => { const el = kind === 'audio' ? new Audio() : document.createElement('video'); el.crossOrigin = 'anonymous'; el.src = asset(src); return el; }; /* crossOrigin set before src, or a MediaElementSource from it plays silence */
 const MOVES = [
   /* kicks (Paul, 23 Dec: silkier): played 1.45x, cancellable into the next kick once the foot has landed (cancel), and ended early (end) instead of playing out the whole recovery */
   { id: 'roundhouse', key: 'j', label: 'Roundhouse', hit: .55, reach: 1.9, power: 11, ts: 1.45, cancel: .66, end: .84 },
@@ -1358,7 +1367,7 @@ const PRIEST = { g: new THREE.Group(), ready: false, mixer: null, acts: [], cur:
 // ask the priestess for directions and she sings instead: her song plays from where she stands
 const ROBOT_LIVE = true; /* the frozen dancer is in (22 Dec) */
 const SING = { thanked: false, on: false, el: null, node: null, pan: null, gain: null, t: 0, mix: 0, quipT: 0, homeYaw: null, left: false };
-const singStart = () => { if (!SING.el) { SING.el = new Audio('audio/priest_song.mp3'); SING.el.preload = 'auto'; SING.el.onended = () => singStop(false); }
+const singStart = () => { if (!SING.el) { SING.el = mediaEl('audio', 'audio/priest_song.mp3'); SING.el.preload = 'auto'; SING.el.onended = () => singStop(false); }
   if (ac && !SING.node) { try { SING.node = ac.createMediaElementSource(SING.el); SING.pan = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 2.2, rolloffFactor: 1.1, maxDistance: 60 }); SING.gain = ac.createGain(); SING.gain.gain.value = 1.1; SING.node.connect(SING.pan).connect(SING.gain).connect(ac.destination); } catch (e) {} }
   if (SING.pan) { const P = PRIEST.g.position; SING.pan.positionX.value = P.x; SING.pan.positionY.value = 1.6; SING.pan.positionZ.value = P.z; }
   SING.el.currentTime = 0; SING.el.volume = 1; SING.el.play().catch(() => {}); SING.on = true; SING.t = 0; SING.good = false; SING.ending = false; talkLoad(); SING.quipT = 26; SING.left = false; if (SING.homeYaw === null) SING.homeYaw = PRIEST.g.rotation.y; karenThink('priesta', { pri: 2, delay: 6.5, film: true }); };
@@ -3321,7 +3330,7 @@ const bboyOffTick = (dt, d) => { const o = ROBOT.off; if (!o) return; o.t += dt;
   else if (o.ph === 'hers') { if (state.mode === 'move' && state.move && state.move.dance) o.danced += dt; if (o.t > 8 || d > 9) { o.ph = 'end'; o.t = 0; const won = o.danced > 2.5; ROBOT.songOff = true; robotPlay(won ? 'Hip_Hop_Dance' : 'Idle', .4); bboySay(won ? 'bboy_offwin' : 'bboy_offlose', BBOY_OFF[won ? 'offwin' : 'offlose'], won ? 'RESPECT · リスペクト' : 'VERDICT · 判定'); } }
   else if (o.ph === 'end' && o.t > 4) { robotPlay('Idle', .6); ROBOT.off = null; ROBOT.hiCd = 40; } };
 const robotThxLoad = () => getAudio('audio/bboy_thanks.mp3').then(a => ac && ac.decodeAudioData(a)).then(b => { if (b) ROBOT.thx = b; }).catch(() => {});
-const robotSong = (play, off = 0) => { if (!ac) return; if (!ROBOT.el) { const el = ROBOT.el = new Audio('audio/music_bboy_hellcat.mp3'); el.preload = 'auto';
+const robotSong = (play, off = 0) => { if (!ac) return; if (!ROBOT.el) { const el = ROBOT.el = mediaEl('audio', 'audio/music_bboy_hellcat.mp3'); el.preload = 'auto';
     try { const src = ac.createMediaElementSource(el), g = ROBOT.gain = ac.createGain(); g.gain.value = 0; const pn = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 4, rolloffFactor: .7, maxDistance: 70, positionX: ROBOT_AT.x, positionY: 1.4, positionZ: ROBOT_AT.z });
       src.connect(g).connect(pn).connect(ac.destination); } catch (e) { console.warn('robot song', e); } el.load(); }
   if (play) { ROBOT.el.currentTime = off; ROBOT.el.play().catch(() => {}); } };
@@ -3911,7 +3920,7 @@ const loadKeep = () => { if (KEEP.asked) return; KEEP.asked = true; return loadB
     let hb = null; m.traverse(o => { if (!hb && o.isBone && /Hips$/.test(o.name)) hb = o; }); if (hb) { const hy = hb.getWorldPosition(new THREE.Vector3()).y - KEEP.g.position.y; KEEP.g.position.y = ROOF_Y + .62 - hy; }
     KEEP.g.visible = false; scene.add(KEEP.g); KEEP.ready = true; if (KEEP.on) keepShow(); }, e => console.error('keekeeoke piano', e))).catch(e => console.error('keekeeoke piano', e)); };
 /* his song: Paul's "Contained Fury", streamed like the other music tracks, from the piano, looping */
-const keepSong = () => { if (KEEP.el || !ac) return; const el = KEEP.el = new Audio('audio/music_keekee_piano.mp3'); el.loop = true; el.preload = 'auto';
+const keepSong = () => { if (KEEP.el || !ac) return; const el = KEEP.el = mediaEl('audio', 'audio/music_keekee_piano.mp3'); el.loop = true; el.preload = 'auto';
   try { const src = ac.createMediaElementSource(el), g = KEEP.gain = ac.createGain(); g.gain.value = 0;
     const pb = ROOF.piano, pn = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 3.5, rolloffFactor: .8, maxDistance: 60, positionX: pb.x, positionY: ROOF_Y + 1, positionZ: pb.z });
     src.connect(g).connect(pn).connect(ac.destination); } catch (e) { console.warn('piano song', e); } el.play().catch(() => {}); };
@@ -4599,7 +4608,7 @@ const cutPlay = (src, opt = {}) => new Promise(res => { whoosh(); let d = $('cut
     d.innerHTML = '<video playsinline preload="auto" style="width:100%;height:100%;object-fit:contain;background:#000"></video><button class="glass" style="position:absolute;right:18px;bottom:18px;padding:8px 12px;color:var(--ink);font:500 12px Orbitron,sans-serif;letter-spacing:.08em;border:0;cursor:pointer">SKIP · Space</button>';
     document.body.appendChild(d); d.addEventListener('pointerdown', e => e.stopPropagation()); }
   const v = d.querySelector('video'); let done = false, okv = false; const fin = () => { if (done) return; done = true; whoosh(.7); CUT.lastT = v.currentTime || 0; CUT.on = false; CUT.skip = null; d.style.opacity = 0; setTimeout(() => { d.style.display = 'none'; v.pause(); }, 420); res(okv); };
-  CUT.on = true; CUT.skip = () => { okv = true; fin(); }; keys.clear(); state.speed = 0; v.src = src; v.currentTime = 0; v.muted = !!muted; v.volume = opt.vol ?? 1; d.querySelector('button').onclick = CUT.skip; v.onended = () => { okv = true; fin(); }; v.onerror = fin; v.onplaying = () => { okv = true; };
+  CUT.on = true; CUT.skip = () => { okv = true; fin(); }; keys.clear(); state.speed = 0; v.src = asset(src); v.currentTime = 0; v.muted = !!muted; v.volume = opt.vol ?? 1; d.querySelector('button').onclick = CUT.skip; v.onended = () => { okv = true; fin(); }; v.onerror = fin; v.onplaying = () => { okv = true; };
   if (opt.flash) { let f = $('cutflash'); if (!f) { f = document.createElement('div'); f.id = 'cutflash'; f.style.cssText = 'position:fixed;inset:0;z-index:54;background:#fff;pointer-events:none;opacity:0;transition:opacity .22s'; document.body.appendChild(f); } f.style.transition = 'none'; f.style.opacity = .95; void f.offsetWidth; f.style.transition = 'opacity .22s'; requestAnimationFrame(() => f.style.opacity = 0); } /* a hard white hit on the cut (Paul, 23 Dec: wireframe to live action) */
   if (opt.instant) { d.style.transition = 'none'; d.style.display = 'grid'; d.style.opacity = 1; void d.offsetWidth; d.style.transition = 'opacity .4s'; } else { d.style.display = 'grid'; requestAnimationFrame(() => d.style.opacity = 1); }
   { let sb = d.querySelector('.cutsub'); if (!sb) { sb = document.createElement('div'); sb.className = 'cutsub'; sb.style.cssText = 'position:absolute;left:50%;bottom:9%;transform:translateX(-50%);max-width:70%;text-align:center;font:500 clamp(14px,1.7vw,22px) Orbitron,sans-serif;color:#fff;text-shadow:0 2px 8px #000,0 0 2px #000;opacity:0;transition:opacity .25s;pointer-events:none'; d.appendChild(sb); } sb.style.opacity = 0;
@@ -4624,7 +4633,7 @@ const MATCHV = { on: false, el: null };
 const matchPlay = () => { if (MATCHV.on) return; if (!MATCHV.el) { const d = document.createElement('div'); d.id = 'matchv';
     d.style.cssText = 'position:fixed;inset:0;z-index:52;background:#000;display:grid;place-items:center;opacity:0;transition:opacity .35s;cursor:pointer';
     d.innerHTML = '<video playsinline preload="auto" style="width:100%;height:100%;object-fit:contain;background:#000"></video><div class="glass" style="position:absolute;left:50%;bottom:28px;transform:translateX(-50%);padding:10px 16px;font:500 14px/1.4 Orbitron,DotGothic16,sans-serif;letter-spacing:.06em;color:#f0c870;opacity:0;transition:opacity .6s" id="matchcap">嵐 STORM MATCHES · "Every system needs a sun. Start at the root."</div>';
-    document.body.appendChild(d); d.addEventListener('pointerdown', e => { e.stopPropagation(); matchClose(); }); MATCHV.el = d; MATCHV.v = d.querySelector('video'); MATCHV.v.src = 'video/matchbook_open.mp4';
+    document.body.appendChild(d); d.addEventListener('pointerdown', e => { e.stopPropagation(); matchClose(); }); MATCHV.el = d; MATCHV.v = d.querySelector('video'); MATCHV.v.src = asset('video/matchbook_open.mp4');
     MATCHV.v.addEventListener('ended', () => setTimeout(matchClose, 2600)); MATCHV.v.addEventListener('timeupdate', () => { if (MATCHV.v.currentTime > 3.2) $('matchcap').style.opacity = 1; }); }
   MATCHV.on = true; keys.clear(); state.speed = 0; const v = MATCHV.v; v.currentTime = 0; v.muted = !!muted; $('matchcap').style.opacity = 0; MATCHV.el.style.display = 'grid'; requestAnimationFrame(() => MATCHV.el.style.opacity = 1);
   v.play().catch(() => {}); MATCHV.to = setTimeout(matchClose, 14000); };
@@ -4875,7 +4884,7 @@ const barrelRollUpdate = (b, dt) => { const r = b.roll, p = b.m.position; r.t +=
   r.g.gain.setTargetAtTime(want, ac.currentTime, want > r.g.gain.value ? .05 : .25);
   if (r.t > .4 && sp < .12) { r.g.gain.setTargetAtTime(0, ac.currentTime, .12); try { r.src.stop(ac.currentTime + .6); } catch (e) {} b.roll = null; } };
 // music: streamed, looped; on/off and volume remembered in this browser
-const music = new Audio('audio/music_gravity_assist.mp3'); music.loop = true; music.preload = 'auto';
+const music = mediaEl('audio', 'audio/music_gravity_assist.mp3'); music.loop = true; music.preload = 'auto';
 let musicOn = true, musicVol = .6;
 try { const m = JSON.parse(localStorage.getItem('sickride-music') || 'null'); if (m) { musicOn = !!m.on; musicVol = +m.vol; } } catch (e) {}
 const saveMusic = () => { try { localStorage.setItem('sickride-music', JSON.stringify({ on: musicOn, vol: musicVol })); } catch (e) {} };
@@ -4886,12 +4895,12 @@ const applyMusic = (play) => {
 };
 let musicLive = false;
 // the dance section: crossfades in while Karen dances, back to the main track when she stops
-const danceMusic = new Audio('audio/music_gravity_assist_dance.mp3'); danceMusic.loop = true; danceMusic.preload = 'auto';
+const danceMusic = mediaEl('audio', 'audio/music_gravity_assist_dance.mp3'); danceMusic.loop = true; danceMusic.preload = 'auto';
 let danceMix = 0, shopMusicMix = 0, roofMusicMix = 0;
 // Found Sound plays its own record: crossfades in when Karen walks in, out when she leaves
 let capDuck = 1, capDuckWant = 1; let capStingP = null; const capSting = () => capStingP ||= (ac ? getAudio('audio/sfx_capinv_braaam.mp3').then(a => ac.decodeAudioData(a)).catch(() => null) : Promise.resolve(null));
-const roofMusic = new Audio('audio/music_rooftop.mp3'); roofMusic.loop = true; roofMusic.preload = 'none'; /* Dusky Tokyo Night: the rooftop bar's own track, a 60 s loop */
-const shopMusic = new Audio('audio/music_faces.mp3'); shopMusic.loop = true; shopMusic.preload = 'auto'; shopMusic.addEventListener('loadedmetadata', () => { if (!shopMusic._started && !shopMusic.paused) { shopMusic.currentTime = shopMusic.duration / 3; shopMusic._started = true; } }); const SHOP_GAIN = .85; // that master is about 11 dB hotter
+const roofMusic = mediaEl('audio', 'audio/music_rooftop.mp3'); roofMusic.loop = true; roofMusic.preload = 'none'; /* Dusky Tokyo Night: the rooftop bar's own track, a 60 s loop */
+const shopMusic = mediaEl('audio', 'audio/music_faces.mp3'); shopMusic.loop = true; shopMusic.preload = 'auto'; shopMusic.addEventListener('loadedmetadata', () => { if (!shopMusic._started && !shopMusic.paused) { shopMusic.currentTime = shopMusic.duration / 3; shopMusic._started = true; } }); const SHOP_GAIN = .85; // that master is about 11 dB hotter
 /* each NOW PLAYING record has its own vinyl and label on the deck: Faces white, Meaning light blue with its pastel cover as the label (Paul, 22 Dec) */
 const deckSkin = i => { if (!DECK.top) return; if (!DECK.skins[i]) { const al = NOWPLAY[i]; DECK.skins[i] = { top: recordTexture({ c0: '#d3e6fa', c1: '#b5d0ef', gr: '70,110,160' }), lab: labelTexture(al.img, al[1], al[0]), body: 0xb5d0ef }; }
   const k = DECK.skins[i]; DECK.top.material.map = k.top; DECK.top.material.needsUpdate = true; DECK.lab.material.map = k.lab; DECK.lab.material.needsUpdate = true; DECK.body.material.color.setHex(k.body); };
@@ -4902,7 +4911,7 @@ const deckArmTick = dt => { const A = DECK.arm; if (!A) return; const D = shopMu
   let dv = tgt - A.cur; dv = Math.atan2(Math.sin(dv), Math.cos(dv)); A.cur += dv * Math.min(1, dt * (Math.abs(dv) > .05 ? 3 : 8)); A.piv.rotation.y = A.cur; };
 const nowPick = i => { const al = NOWPLAY[i]; if (!al || !al.mus) return; NOW.cur = i; deckSkin(i); NOWBIN.sign && NOWBIN.sign(al[1]); const was = !shopMusic.paused; shopMusic.src = al.mus; shopMusic._started = true; shopMusic.currentTime = 0; playSfx('ui_open', camera.position, .6, .6); if (was) shopMusic.play().catch(() => {}); }; /* Meaning was mastered to Faces' loudness, so one shop gain serves both */
 /* wireframe world (Paul, 22 Dec): the plaza track cuts out and a dark drone takes over, with a hologram crackle on each switch */
-const wireMusic = new Audio('audio/music_wire_drone.mp3'); wireMusic.loop = true; wireMusic.preload = 'none'; let wireMix = 0, wireWas = false, wireSwB = null;
+const wireMusic = mediaEl('audio', 'audio/music_wire_drone.mp3'); wireMusic.loop = true; wireMusic.preload = 'none'; let wireMix = 0, wireWas = false, wireSwB = null;
 const wireSwitchSnd = () => { if (!ac || muted) return; const go = b => { const s = ac.createBufferSource(); s.buffer = b; const g = ac.createGain(); g.gain.value = .55; s.connect(g).connect(ac.destination); s.start(); };
   if (wireSwB) go(wireSwB); else getAudio('audio/sfx_wireswitch.mp3').then(a => ac.decodeAudioData(a)).then(b => { wireSwB = b; go(b); }).catch(() => {}); };
 function updateMusicMix(dt) {
@@ -5140,7 +5149,7 @@ const pick = async i => {
   if (right) { state.solved++; head.wins++; } updateSolved(); head.flash = right ? .4 : 1;
   if (head.wins < 3) karenThink(right ? (head.wins === 2 ? 'tworight' : 'right') : 'wrong', { pri: right && head.wins === 2 ? 2 : 1, wait: 9 });
   if (right && head.wins >= 3) { setTimeout(() => quizEl.classList.remove('on'), 700); renderer.domElement.focus(); head.qs = 'dead'; setTimeout(() => playCinematic(afterCinematic), 650); return; }
-  if (right && head.wins === 2) { const v = $('cinev'); if (!v.src) { v.src = 'video/head_cinematic_v2.mp4'; v.preload = 'auto'; v.load(); } }
+  if (right && head.wins === 2) { const v = $('cinev'); if (!v.src) { v.src = asset('video/head_cinematic_v2.mp4'); v.preload = 'auto'; v.load(); } }
   setTimeout(() => { quizEl.classList.remove('on'); renderer.domElement.focus(); }, 750); // just long enough to see right or wrong; the Head keeps talking
   await playVoice(right ? (head.wins === 2 ? 'two' : 'correct_' + (1 + ((Math.random() * 3) | 0))) : 'wrong_' + String(qCur + 1).padStart(2, '0'));
   head.qs = 'idle';
@@ -5208,7 +5217,7 @@ const boomSound = () => { if (!ac) return; const t = ac.currentTime;
 // ---------- the win cinematic: Karen's slow-motion roundhouse, then back to the plaza as the pieces fall ----------
 let cineOn = false;
 const playCinematic = done => {
-  const c = $('cine'), v = $('cinev'); if (!v.src) v.src = 'video/head_cinematic_v2.mp4';
+  const c = $('cine'), v = $('cinev'); if (!v.src) v.src = asset('video/head_cinematic_v2.mp4');
   let finished = false; const end = () => { if (finished) return; finished = true; cineOn = false; v.pause(); c.classList.remove('show'); try { music.volume = Math.min(1, musicVol * musicVol); } catch (e) {} setTimeout(() => c.classList.remove('on'), 350); done(); };
   cineOn = true; c.classList.add('on'); requestAnimationFrame(() => c.classList.add('show')); try { music.volume = Math.min(1, musicVol * musicVol) * .15; } catch (e) {}
   v.currentTime = 0; v.muted = false; v.onended = end; c._end = end;
@@ -5280,7 +5289,7 @@ const PERF = { max: Math.min(devicePixelRatio, 2), pr: Math.min(devicePixelRatio
 /* a readout for Paul (Alt+Shift+F): frame time, draw calls, triangles, programs, lights on, render scale */
 const HUD = { on: false, el: null, acc: 0, n: 0, mx: 0 };
 const perfHud = raw => { if (!HUD.on) return; HUD.acc += raw; HUD.n++; HUD.mx = Math.max(HUD.mx, raw); if (HUD.acc < .5) return; const i = renderer.info, ms = (HUD.acc / HUD.n * 1000).toFixed(1), mx = (HUD.mx * 1000).toFixed(0); let lights = 0; scene.traverse(o => { if (o.isLight && o.visible && !o.isAmbientLight && !o.isHemisphereLight) lights++; });
-  HUD.el.textContent = `${ms} ms (worst ${mx}) · ${i.render.calls} calls · ${(i.render.triangles / 1000).toFixed(0)}k tris · ${i.programs.length} programs · ${lights} lights · scale ${PERF.pr.toFixed(2)} · y ${player.position.y.toFixed(0)}`; HUD.acc = 0; HUD.n = 0; HUD.mx = 0; };
+  HUD.el.textContent = `${ms} ms (worst ${mx}) · ${i.render.calls} calls · ${(i.render.triangles / 1000).toFixed(0)}k tris · ${i.programs.length} programs · ${lights} lights · scale ${PERF.pr.toFixed(2)} · y ${player.position.y.toFixed(0)} · assets ${window.__assetBase}`; HUD.acc = 0; HUD.n = 0; HUD.mx = 0; };
 addEventListener('keydown', e => { if (e.code === 'KeyF' && e.shiftKey && e.altKey && !e.repeat) { e.preventDefault(); HUD.on = !HUD.on; if (!HUD.el) { HUD.el = document.createElement('div'); HUD.el.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:99;font:600 12px/1.4 Orbitron,monospace;color:#9fe8ff;background:#000c;padding:6px 10px;border-radius:6px;pointer-events:none;letter-spacing:.04em'; document.body.appendChild(HUD.el); } HUD.el.style.display = HUD.on ? '' : 'none'; } }, true);
 const perfTick = raw => { if (raw > .25) return; PERF.ema += (raw - PERF.ema) * .06; PERF.t += raw; if (PERF.t < 1.2) return; PERF.t = 0;
   let pr = PERF.pr; if (PERF.ema > PERF.slow) pr = Math.max(PERF.min, pr - .15); else if (PERF.ema < PERF.fast) pr = Math.min(PERF.max, pr + .1); if (Math.abs(pr - PERF.pr) < .01) return;
