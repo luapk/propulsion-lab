@@ -2994,7 +2994,7 @@ const CRAIG_LINES = {
     ["ホークウインドの前はグループX。次にホークウインド・ズー。で、ズーが取れた。", "Before Hawkwind they were Group X. Then Hawkwind Zoo. Then they lost the zoo."], ["レミーはB面用に『モーターヘッド』を書いた。「平行四辺形」が入った唯一のロックだとさ。", "Lemmy wrote 'Motorhead' for a Hawkwind B-side. Says it's the only rock song wi' 'parallelogram' in it."],
     ["カナダ国境でコカインで捕まった。中身はスピード。それでもクビだ。", "They lifted Lemmy at the Canadian border for coke. It was speed. Sacked him anyway."], ["スペース・リチュアル。リバプール・スタジアム、72年12月22日。俺はいなかった。兄貴はいた。", "Space Ritual. Liverpool Stadium, twenty-second December seventy-two. Ah wisnae there. Ma brother was."],
     ["ジャケットはバーニー・バブルス。6面に広がる。2枚持ってる。どっちもやらん。", "Barney Bubbles did that sleeve. Folds out tae six panels. Ah've two. Ye're no' gettin' either."]],
-  kick: [["やらんよ。ホークウインドを40回見た男だ。喧嘩はせん。", "Naw. Ah've seen Hawkwind forty times. Ah'm no' fightin' you."], ["好きなだけ蹴れ。パンクの上着を着たヒッピーだからな。", "Kick away, hen. Ah'm a hippie wi' a punk jacket."], ["それはスペースロックらしくないな。", "That's no' very space rock of ye."], ["もう気は済んだろ。俺はまだ見てる。", "Ye've had yer go. Ah'm still browsin'."]],
+  kick: [["面倒くせえ。顔に座るか、失せろ。", "I can't be arsed. Sit on my face or fuck off."], ["やらんよ。ホークウインドを40回見た男だ。喧嘩はせん。", "Naw. Ah've seen Hawkwind forty times. Ah'm no' fightin' you."], ["好きなだけ蹴れ。パンクの上着を着たヒッピーだからな。", "Kick away, hen. Ah'm a hippie wi' a punk jacket."], ["それはスペースロックらしくないな。", "That's no' very space rock of ye."], ["もう気は済んだろ。俺はまだ見てる。", "Ye've had yer go. Ah'm still browsin'."]],
   mutter: [["ホークウインドをHの棚に？スペースロックだ。宇宙の棚だろ。", "Who files Hawkwind under H? It's space rock. It goes under space."], ["『ウォリアー・オン・ジ・エッジ・オブ・タイム』。ムアコックも参加してる。", "Warrior on the Edge of Time. Moorcock's on that, ye know."]] };
 const CRAIG_HDR = { hello: ['NEW FACE // 初対面', 'CRAIG · クレイグ', 'FOUND SOUND REGULAR', '常連客'], rec: ['RARE PRESSING // 希少盤', 'CRAIG · クレイグ', 'SHOWING OFF', '自慢中'], bump: ['COLLISION // 接触', 'FOUND SOUND REGULAR', 'BROWSING IN PROGRESS', '邪魔しないで'], fact: ['HAWKWIND FACT // 豆知識', 'CRAIG · クレイグ', 'VERIFIED BY CRAIG', '本人談'],
   kick: ['NON-COMBATANT // 非戦闘員', 'CRAIG · クレイグ', 'WILL NOT ENGAGE', '平和主義'], mutter: ['OVERHEARD // 独り言', 'CRAIG · クレイグ', 'TALKING TO THE RECORDS', 'レコードに話しかけ中'] };
@@ -3044,7 +3044,7 @@ const craigNext = kind => { const arr = CRAIG_LINES[kind]; const i = CRAIG.n[kin
 const kickCraig = (m, fwdV) => { if (!CRAIG.ready) return false; tmp.subVectors(CRAIG.g.position, player.position); tmp.y = 0; const d = tmp.length();
   if (d > m.reach + .35 || d < .01 || tmp.normalize().dot(fwdV) < .35) return false;
   CRAIG.flinch = 1; spark(new THREE.Vector3(CRAIG.g.position.x - tmp.x * .2, 1.1, CRAIG.g.position.z - tmp.z * .2)); hitFx(CRAIG.g.position); /* the same thump the Stranger gets */
-  if (CRAIG.kickCd <= 0) { const i = craigNext('kick'); if (craigSay('kick', i, true)) { CRAIG.n.kick++; CRAIG.kickCd = 3.5; } } return true; };
+  if (CRAIG.kickCd <= 0) { const nk = CRAIG_LINES.kick.length, i = CRAIG.n.kick ? 1 + (CRAIG.n.kick - 1) % (nk - 1) : 0; /* the first kick gets the 'can't be arsed' line once, then the others cycle (Paul, 23 Dec) */ if (craigSay('kick', i, true)) { CRAIG.n.kick++; CRAIG.kickCd = 3.5; } } return true; };
 const updateCraig = dt => { if (!CRAIG.ready) return; craigRecTick(dt); const P = CRAIG.g.position, d = Math.hypot(player.position.x - P.x, player.position.z - P.z);
   if (d < 30) CRAIG.mixer.update(dt); if (d < 14) craigLoadVo();
   CRAIG.bumpCd -= dt; CRAIG.factCd -= dt; CRAIG.mutterCd -= dt; CRAIG.kickCd -= dt; CRAIG.talkT = (CRAIG.talkT || 0) - dt;
