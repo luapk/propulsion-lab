@@ -2836,12 +2836,12 @@ const POV_QUIPS = ["Nice kick. You've biohacked us both. Happy now?", "Welcome t
   "You've got my eyes now. I've got your terrible taste in trainers."]; /* the table line is out (Paul, 22 Dec) */
 const POV_LEN = 20; const pov = { t: 0, bag: [], next: 0, mix: 0 };
 const povSay = () => { if (voBusy('cat')) return false; if (!pov.bag.length) pov.bag = shuffle([...POV_QUIPS.keys()]); const i = pov.bag.pop(); catStamp(CATPOV_JP[i], POV_QUIPS[i], Math.max(3.6, (voiceBuf['x_catpov_' + (i + 1)]?.duration || 3.2) + 1), true);
-  if (voiceBuf['x_catpov_' + (i + 1)]) { playSfx('catpov_' + (i + 1), camera.position, 1, .8); catVoUntil = vNow() + voiceBuf['x_catpov_' + (i + 1)].duration; voGap = catVoUntil + .45; karHold(voiceBuf['x_catpov_' + (i + 1)].duration + .4); } };
+  if (voiceBuf['x_catpov_' + (i + 1)]) { playSfx('catpov_' + (i + 1), camera.position, 1, .48); catVoUntil = vNow() + voiceBuf['x_catpov_' + (i + 1)].duration; voGap = catVoUntil + .45; karHold(voiceBuf['x_catpov_' + (i + 1)].duration + .4); } };
 const kickCat = (m, fwdV) => { if (!cat.ready || pov.t > 0) return false; tmp.subVectors(cat.g.position, player.position); tmp.y = 0; const d = tmp.length();
   if (d > m.reach + .3 || d < .01 || tmp.normalize().dot(fwdV) < .3) return false;
   if (!m.low) { if (!pov.ever && !cat.highTried) { cat.highTried = true; karenThink('catlow', { pri: 2, delay: .5, wait: 8 }); } return false; } /* a high or mid kick sails over him: the first time, her low-centre-of-gravity hint (Paul, 23 Dec) */
   setTimeout(() => { if (pov.t > 0) return; pov.t = POV_LEN; pov.next = 1.2; endMove(); state.mode = 'loco'; state.speed = 0; karenStandIn(player.position, state.yaw); player.position.set(cat.g.position.x, 0, cat.g.position.z); if (model) model.visible = false;
-    cat.state = 'possessed'; cat.push.set(0, 0, 0); pov.purr = rnd(5, 8); chaseStart(); /* the chihuahua chase replaces the old 20 s and the 10 jump (Paul, 23 Dec) */ setTimeout(() => playSfx('cat_enter', camera.position, 1, 1.1), 250); /* Paul's grumpy alley cat in place of the sped-up purr (23 Dec) */ playSfx('scan', camera.position, .8, 1); playSfx('glitch', camera.position, 1.3, .6); povFlash(); showKO('', 'Biohacked · find the chihuahua', 2.4); }, 350);
+    cat.state = 'possessed'; cat.push.set(0, 0, 0); pov.purr = rnd(5, 8); chaseStart(); /* the chihuahua chase replaces the old 20 s and the 10 jump (Paul, 23 Dec) */ setTimeout(() => playSfx('cat_enter', camera.position, 1, .66), 250); /* Paul's grumpy alley cat in place of the sped-up purr (23 Dec) */ playSfx('scan', camera.position, .8, 1); playSfx('glitch', camera.position, 1.3, .6); povFlash(); showKO('', 'Biohacked · find the chihuahua', 2.4); }, 350);
   return true; };
 const KSTAND = { g: null, mixer: null };
 const karenStandIn = (pos, yaw) => { if (!model) return; if (!KSTAND.g) { KSTAND.g = skClone(model); KSTAND.mixer = new THREE.AnimationMixer(KSTAND.g); if (actions.idle) KSTAND.mixer.clipAction(actions.idle.getClip()).play(); scene.add(KSTAND.g); }
@@ -2857,10 +2857,10 @@ const chaseBallBuild = () => { if (CHASE.ball) return; const g = new THREE.Group
   g.traverse(o => { o.userData.noWire = true; }); g.position.copy(CHASE.at); g.position.y = .2; g.visible = false; scene.add(g); CHASE.ball = g; CHASE.mesh = m; };
 const chaseStart = () => { try { samSrc?.stop(); } catch (e) {} try { craigSrc?.stop(); } catch (e) {} chaseBallBuild(); Object.assign(CHASE, { on: true, got: false, flash: false, t: 0, hinted: false }); pov.t = 9999; pov.next = 9;
   if (dog.mode !== 'outside') { dog.mode = 'outside'; dog.g.position.set(rnd(DOG_OUT.x0, DOG_OUT.x1), 0, DOG_OUT.z); dog.state = 'walk'; dog.goal = DOG_OUT.x0; dogPlay('walk', .2); } dog.modeT = 1e9; /* he stays out front for the chase */
-  setTimeout(() => { if (!CHASE.on) return; const n = Math.random() < .5 ? 1 : 2, b = voiceBuf['x_catdog_in' + n]; playSfx('catdog_in' + n, camera.position, 1, 1); if (b) { catVoUntil = vNow() + b.duration; voGap = catVoUntil + .45; karHold(b.duration + .4); }
+  setTimeout(() => { if (!CHASE.on) return; const n = Math.random() < .5 ? 1 : 2, b = voiceBuf['x_catdog_in' + n]; playSfx('catdog_in' + n, camera.position, 1, .6); if (b) { catVoUntil = vNow() + b.duration; voGap = catVoUntil + .45; karHold(b.duration + .4); }
     catStamp('', n === 1 ? 'Oh, not this again. Fine. Go and find that stupid chihuahua.' : 'Not this again. Right. Somewhere out there is a very small dog with a very large ego.', (b ? b.duration : 4) + 1, true); }, 1500); };
 const chaseTick = dt => { CHASE.t += dt; const B = CHASE.ball; if (B) { B.visible = !CHASE.got && WIRE.on; B.rotation.y += dt * 1.2; B.position.y = .22 + Math.sin(CHASE.t * 2.4) * .04; }
-  if (!CHASE.got && !CHASE.hinted && CHASE.t > 26 && !voBusy('cat')) { CHASE.hinted = true; const b = voiceBuf.x_catdog_hint; playSfx('catdog_hint', camera.position, 1, 1); if (b) { catVoUntil = vNow() + b.duration; voGap = catVoUntil + .45; karHold(b.duration + .4); }
+  if (!CHASE.got && !CHASE.hinted && CHASE.t > 26 && !voBusy('cat')) { CHASE.hinted = true; const b = voiceBuf.x_catdog_hint; playSfx('catdog_hint', camera.position, 1, .6); if (b) { catVoUntil = vNow() + b.duration; voGap = catVoUntil + .45; karHold(b.duration + .4); }
     catStamp('', "He patrols the record shop like a miniscule Idi Amin. You can't miss him. Well, you can. He's tiny.", (b ? b.duration : 5) + 1, true); } };
 const chaseBall = () => { if (CHASE.got) return; CHASE.got = true; INV.add(BALL_ITEM); playSfx('ui_unlock', camera.position, 1.1, .8); playSfx('scan', camera.position, 1.4, .6); karenThink('ballten', { pri: 3, delay: .4 }); };
 const chaseSwipe = () => { if (CHASE.flash || !CHASE.got) return; CHASE.flash = true; playSfx('cat_hiss', camera.position, 1, 1); karQ.length = 0;
@@ -2876,10 +2876,10 @@ const endPov = (home = false) => { if (KSTAND.g) KSTAND.g.visible = false; if (C
 const POVRUN = { src: null, g: null };
 const povRun = dt => { const v = pov.t > 0 && pov.mix > .5 ? Math.min(1, state.speed / 3) : 0; if (!ac || muted) { if (POVRUN.g) POVRUN.g.gain.value = 0; return; }
   if (!POVRUN.src && v > .05 && voiceBuf.x_cat_run) { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = voiceBuf.x_cat_run; s.loop = true; g.gain.value = 0; s.connect(g).connect(ac.destination); s.start(); POVRUN.src = s; POVRUN.g = g; }
-  if (!POVRUN.src) return; POVRUN.g.gain.value += (v * .9 - POVRUN.g.gain.value) * Math.min(1, dt * 8); POVRUN.src.playbackRate.value = .85 + v * .3;
+  if (!POVRUN.src) return; POVRUN.g.gain.value += (v * .54 - POVRUN.g.gain.value) * Math.min(1, dt * 8); POVRUN.src.playbackRate.value = .85 + v * .3;
   if (v === 0 && POVRUN.g.gain.value < .01) { try { POVRUN.src.stop(); } catch (e) {} POVRUN.src = null; } };
 function updatePov(dt) { if (pov.t <= 0) { pov.mix = Math.max(0, pov.mix - dt * 2.5); povRun(dt); return; }
-  pov.t -= dt; pov.mix = Math.min(1, pov.mix + dt * 2.5); if (KSTAND.mixer && KSTAND.g.visible) KSTAND.mixer.update(dt); if (CHASE.on) { chaseTick(dt); pov.next = 9; } pov.next -= dt; pov.purr -= dt; if (pov.purr <= 0) { playSfx('purr', camera.position, rnd(.97, 1.03), 1.2); pov.purr = rnd(8, 12); } povRun(dt); if (pov.next <= 0) pov.next = povSay() === false ? .8 : rnd(7, 9);
+  pov.t -= dt; pov.mix = Math.min(1, pov.mix + dt * 2.5); if (KSTAND.mixer && KSTAND.g.visible) KSTAND.mixer.update(dt); if (CHASE.on) { chaseTick(dt); pov.next = 9; } pov.next -= dt; pov.purr -= dt; if (pov.purr <= 0) { playSfx('purr', camera.position, rnd(.97, 1.03), .72); pov.purr = rnd(8, 12); } povRun(dt); if (pov.next <= 0) pov.next = povSay() === false ? .8 : rnd(7, 9);
   if (pov.t <= 0) endPov(); }
 const CATW = { mat: new THREE.MeshBasicMaterial({ color: 0x3fc4e6, wireframe: true, toneMapped: false }), t: rnd(14, 22), fl: 0, on: false };
 const catWire = on => { if (CATW.on === on) return; CATW.on = on; cat.g.traverse(o => { if (!o.isMesh) return; if (on) { o.userData._cm = o.material; o.material = CATW.mat; } else if (o.userData._cm) { o.material = o.userData._cm; delete o.userData._cm; } }); };
@@ -4853,7 +4853,7 @@ function updateMusicMix(dt) {
   roofMusicMix = THREE.MathUtils.clamp(roofMusicMix + (player.position.y > 5 ? 1 : -1) * dt / 2.4, 0, 1); /* up on the roof the bar's own track takes over */
   const sm0 = shopMusicMix * shopMusicMix * (3 - 2 * shopMusicMix), rm = roofMusicMix * roofMusicMix * (3 - 2 * roofMusicMix), sm = sm0 * (1 - rm), outW = 1 - danceMix;
   const filmDuck = CUT.on ? .15 : 1; /* a film carries its own sound: the street and shop music sit under it */
-  music.volume = filmDuck * base * outW * (1 - sm) * (1 - rm) * (1 - wm); shopMusic.volume = filmDuck * Math.min(1, base * SHOP_GAIN) * outW * sm * (1 - wm); wireMusic.volume = filmDuck * Math.min(1, base * 1.2) * outW * wm; capDuck += (capDuckWant - capDuck) * Math.min(1, dt * 1.6); roofMusic.volume = capDuck * (KEEP.on ? 0 /* Keekeeoke's piano replaces the bar's track; lift and plaza music carry on as before */ : (CUT.on || MATCHV.on) ? .12 : 1) * Math.min(1, base * 1.15) * outW * rm; danceMusic.volume = Math.min(1, base * 1.35) * danceMix; // the dance section sits a little louder
+  music.volume = filmDuck * base * outW * (1 - sm) * (1 - rm) * (1 - wm); shopMusic.volume = filmDuck * Math.min(1, base * SHOP_GAIN) * outW * sm * (1 - wm); wireMusic.volume = filmDuck * Math.min(1, base * 1.5) * outW * wm; /* 25% up (Paul, 23 Dec) */ capDuck += (capDuckWant - capDuck) * Math.min(1, dt * 1.6); roofMusic.volume = capDuck * (KEEP.on ? 0 /* Keekeeoke's piano replaces the bar's track; lift and plaza music carry on as before */ : (CUT.on || MATCHV.on) ? .12 : 1) * Math.min(1, base * 1.15) * outW * rm; danceMusic.volume = Math.min(1, base * 1.35) * danceMix; // the dance section sits a little louder
   const tl = document.querySelector('#music .title b'), want = wm > .5 ? 'Deep Horror Drone · Wireframe' : rm > .5 ? (KEEP.on ? 'Contained Fury · Keekeeoke' : 'Dusky Tokyo Night · Rooftop') : sm > .5 ? 'Faces · Found Sound' : 'The Charm of a Gravity Assist'; if (tl && tl.textContent !== want) tl.textContent = want;
   if (!musicOn || !musicLive) { if (!wireMusic.paused) wireMusic.pause(); if (!danceMusic.paused) danceMusic.pause(); if (!shopMusic.paused) shopMusic.pause(); if (!roofMusic.paused) roofMusic.pause(); return; }
   if (wm > 0 && wireMusic.paused) wireMusic.play().catch(() => {}); if (wm === 0 && !wireMusic.paused) wireMusic.pause();
@@ -5013,11 +5013,11 @@ function karenUpdate(dt) {
   if (pov.t > 0 && pov.t < 11 && pov.t + dt >= 11) karenThink('catpov', { pri: 1 });
   if (pov.t <= 0 && KW.pov > 0) karenThink('catback', { pri: 2, delay: .7 }); KW.pov = pov.t;
   // Sammy
-  if (KW.sam !== sam.state) { const was = KW.sam; KW.sam = sam.state;
+  if (KW.sam !== sam.state) { const was = KW.sam; KW.sam = sam.state; if (pov.t > 0 || WIRE.on) { /* nothing about Sammy while she's the cat or in wireframe (Paul, 23 Dec): that's about the cat, the dog and the ball */ } else {
     if (sam.state === 'bow') karenThink('sambow', { pri: 1, delay: 1, wait: 12 });
     if (was === 'joke' && Math.random() < .4) karenThink('samjoke', { pri: 0, wait: 6 });
     if (sam.state === 'hostile' && !['attack', 'hit'].includes(was)) karenThink('samfight', { pri: 1, delay: .4 });
-    if (sam.state === 'ko') karenThink('samko', { pri: 1, delay: 2 }); }
+    if (sam.state === 'ko') karenThink('samko', { pri: 1, delay: 2 }); } }
   // Found Sound
   if (inside !== KW.inShop) { KW.inShop = inside; karenThink(inside ? 'shopin' : 'shopout', { pri: 1, delay: inside ? 1.5 : .8 }); }
   if (dog.ready && dog.state !== KW.dog) { if (dog.state === 'snarl' && inside) karenThink('dog', { pri: 1, delay: 1.2 }); KW.dog = dog.state; }
