@@ -1683,7 +1683,8 @@ const invModel = it => { const g = new THREE.Group();
       const gg = new THREE.PlaneGeometry(1.45, 1.38, 10, 10), gp = gg.attributes.position; for (let i = 0; i < gp.count; i++) gp.setZ(i, -Math.cos(gp.getX(i) / 1.45 * Math.PI) * .05 * Math.sign(dz)); gg.computeVertexNormals();
       const m = new THREE.Mesh(gg, new THREE.MeshStandardMaterial({ map: t, alphaTest: .35, roughness: .9, side: THREE.FrontSide })); m.rotation.y = ry; m.position.z = dz; return m; };
     g.add(mk('merch_front', 0, .012), mk('merch_back', Math.PI, -.012)); } /* front print one side, back print the other: the card turns it round */
-  else if (it.id === 'catseye') { const c = makeEyePendant(); c.rotation.set(.1, -.4, 0); g.add(c); } /* the pendant alone, in wireframe, no collar (Paul, 23 Dec) */
+  else if (it.id === 'catseye') { const c = makeEyePendant(); c.rotation.set(.1, -.4, 0); g.add(c); }
+  else if (it.id === 'ball10') { g.add(makeBall10()); } /* the chihuahua's ball as she found it: wireframe, a glowing 10 (Paul, 23 Dec) */ /* the pendant alone, in wireframe, no collar (Paul, 23 Dec) */
   else if (it.id === 'yen' && MPROP.yen) { const c = propFit(MPROP.yen, 1.6); c.rotation.x = -.12; g.add(c); } /* sakura side to camera, reeded edge as it turns */
   else if (it.id === 'allenkey') { const k = makeAllenKey(5.5); k.position.set(-.9, -.3, 0); k.rotation.set(.3, 0, -.2); g.add(k); }
   else if (it.id === 'keyring' && TOY.kk) { const c = TOY.kk.clone(true); c.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(c), k = 1.5 / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3()); c.scale.multiplyScalar(k); c.position.set(-ctr.x * k, -ctr.y * k, -ctr.z * k); g.add(c); }
@@ -1797,6 +1798,12 @@ const makeCatEye = () => { const g = new THREE.Group(), R = .085;
   const wire = new THREE.Mesh(new THREE.OctahedronGeometry(.03, 0), new THREE.MeshBasicMaterial({ color: 0x3fc4e6, wireframe: true, toneMapped: false, transparent: true, opacity: .8 })); wire.scale.set(1, 1.35, .55); set.add(wire);
   g.userData = { pupil, wire, glass }; return g; };
 /* the Cat's Eye as the inventory shows it (Paul, 23 Dec): the pendant only, all wireframe, the slit pupil the one solid light */
+const makeBall10 = () => { const g = new THREE.Group(), W = (geo, c, o) => new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: c, wireframe: true, toneMapped: false, transparent: true, opacity: o }));
+  g.add(W(new THREE.IcosahedronGeometry(1, 2), new THREE.Color(1.6, .5, 1.9), .95), W(new THREE.IcosahedronGeometry(.96, 1), new THREE.Color(.25, .9, 1.1), .35));
+  const tx = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d'); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 210px Orbitron, Arial, sans-serif';
+    x.shadowColor = '#7ff4ff'; x.shadowBlur = 40; x.fillStyle = '#7ff4ff'; x.fillText('10', 256, 140); x.shadowBlur = 12; x.fillStyle = '#f2ffff'; x.fillText('10', 256, 140); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  for (const ry of [0, Math.PI]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .75), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending, side: THREE.FrontSide })); p.rotation.y = ry; p.position.z = ry ? -.02 : .02; g.add(p); }
+  g.scale.setScalar(.85); return g; };
 const makeEyePendant = () => { const g = new THREE.Group(), W = (geo, o = .85) => new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x3fc4e6, wireframe: true, toneMapped: false, transparent: true, opacity: o }));
   const bezel = W(new THREE.TorusGeometry(.5, .07, 6, 28), .55); bezel.scale.y = 1.35; g.add(bezel);
   const gem = W(new THREE.OctahedronGeometry(.44, 1)); gem.scale.set(1, 1.35, .55); g.add(gem);
