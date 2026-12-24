@@ -208,7 +208,7 @@ export function buildRoof(scene, opt = {}) {
     for (const [ox, I] of [[-.22, 55], [.22, 55]]) { const sp = new THREE.SpotLight(0xffb04a, I, 7, .38, .75, 1.6); const px = fx + Math.cos(st.ry) * ox, pz = fz - Math.sin(st.ry) * ox;
       sp.position.set(px, FY + .62, pz); sp.target.position.set(st.x + Math.cos(st.ry) * ox * .5, FY + 2.6, st.z - Math.sin(st.ry) * ox * .5); R.g.add(sp); R.g.add(sp.target); R.lights.push(sp); } }
   /* three potted plants for the sparser patches (Meshy T2.5 + N1 from Nano 3 stills): a white bird of paradise against the right-hand rail, a monstera in the open marble past the armchairs, a red Japanese maple between the bushes on the left */
-  R.plants = { strelitzia: { x: 5.2, z: -32.9, h: 2.1, ry: -1.9 }, /* moved to the velvet wall: Raijin and the piano have the east rail */ monstera: { x: 12.6, z: -29.4, h: 1.6, ry: .6 }, maple: { x: -4.1, z: -28.7, h: 1.5, ry: 1.2 } };
+  R.plants = { strelitzia: { x: 5.2, z: -32.9, h: 2.1, ry: -1.9 }, /* moved to the velvet wall: Raijin and the piano have the east rail */ monstera: { x: 11.5, z: -27.7, h: 1.6, ry: .6 }, /* out of the recital's first shot (24 Dec) */ maple: { x: -4.1, z: -28.7, h: 1.5, ry: 1.2 } };
   for (const p of Object.values(R.plants)) solid(p.x, p.z, .75, .75);
   R.loadPlant = (name, gltf) => { const p = R.plants[name]; if (!p || p.m) return; const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = p.h / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3());
     m.scale.setScalar(k); m.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k); m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.material) { o.material.side = THREE.DoubleSide; o.material.alphaTest = .4; } } });
