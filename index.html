@@ -3119,7 +3119,7 @@ const CRAIG_RECS = [0, 1, 2, 3, 4];
 const craigNextRec = () => { if (!CRAIG.cover) return; let i; do { i = (Math.random() * CRAIG_RECS.length) | 0; } while (i === CRAIG.recI && CRAIG_RECS.length > 1); CRAIG.recI = i;
   const al = CRAIG_ALBUMS[i]; CRAIG.cover.map = CRAIG.covers[i] ||= flCover(al, al.n - 1); CRAIG.cover.needsUpdate = true;
   /* now and then he tells you about it: about two times in five, once a record per visit, only if she's close */
-  if (!CRAIG.recSaid?.has(i) && Math.random() < .42 && CRAIG.ready && Math.hypot(player.position.x - CRAIG.g.position.x, player.position.z - CRAIG.g.position.z) < 4.5) setTimeout(() => { if (craigSay('rec', i)) (CRAIG.recSaid ||= new Set()).add(i); }, 700); };
+  if (CRAIG.met && !CRAIG.recSaid?.has(i) && Math.random() < .42 && CRAIG.ready && Math.hypot(player.position.x - CRAIG.g.position.x, player.position.z - CRAIG.g.position.z) < 4.5) setTimeout(() => { if (craigSay('rec', i)) (CRAIG.recSaid ||= new Set()).add(i); }, 700); };
 /* the sleeve comes up out of the bin in front of him (3.1 to 3.6 s) and goes back down into it (6.7 to 7.2 s), tipped towards him as he reads it, instead of popping in and out of his hands */
 const craigBinPt = () => { const g = CRAIG.g, a = g.rotation.y; return new THREE.Vector3(g.position.x + Math.sin(a) * .42, .92, g.position.z + Math.cos(a) * .42); };
 const craigRecTick = dt => { if (!CRAIG.rec) return; if (CRAIG.rec.isRunning()) { const t = CRAIG.rec.time, on = t > 3.1 && t < 7.2; if (on && !CRAIG.lp.visible) craigNextRec(); CRAIG.lp.visible = on;
@@ -3148,7 +3148,7 @@ const updateCraig = dt => { if (!CRAIG.ready) return; craigRecTick(dt); const P 
   CRAIG.bumpCd -= dt; CRAIG.factCd -= dt; CRAIG.mutterCd -= dt; CRAIG.kickCd -= dt; CRAIG.talkT = (CRAIG.talkT || 0) - dt;
   const free = state.mode === 'loco' && !REC.on && !VEND.on && !PLQ.on && !PHONE.on;
   // first meeting: the first time she comes near him (or walks into him) he says hello and points her at the back bins, where the Prince record and the fan club slip are
-  if (!CRAIG.met && free && d < 3.2 && inShop(player.position)) { if (craigSay('hello', 0)) { CRAIG.met = true; CRAIG.bumpCd = 5; CRAIG.factCd = Math.max(CRAIG.factCd, 12); CRAIG.mutterCd = Math.max(CRAIG.mutterCd, 30); } }
+  if (!CRAIG.met && free && d < 1.7 && inShop(player.position)) { /* only once she's right by him: 3.2 m had him start as she came through the door (Paul, 24 Dec) */ if (craigSay('hello', 0)) { CRAIG.met = true; CRAIG.bumpCd = 5; CRAIG.factCd = Math.max(CRAIG.factCd, 12); CRAIG.mutterCd = Math.max(CRAIG.mutterCd, 30); } }
   // Karen walks into him
   if (CRAIG.met && free && d < .78 && state.speed > .35 && CRAIG.bumpCd <= 0) { CRAIG.flinch = Math.max(CRAIG.flinch, .5); if ((CRAIG.n.bump || 0) >= 3 && Math.random() < .6) { CRAIG.bumpCd = 10; } /* after three bumps he mostly just flinches (Paul, 23 Dec: the elbow line came too often) */ else if (craigSay('bump', craigNext('bump'))) { CRAIG.n.bump++; CRAIG.bumpCd = 20; CRAIG.factCd = Math.max(CRAIG.factCd, 7); } else CRAIG.bumpCd = .5; }
   // she hangs about beside him: he can't help himself
