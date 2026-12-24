@@ -1,10 +1,10 @@
-[0:v]trim=0:4.6,setpts=PTS-STARTPTS,fps=24,scale=1920:1080,setsar=1[a];[1:v]trim=0:2.6,setpts=PTS-STARTPTS,fps=24,setsar=1,scale=1920:1080[b];[2:v]trim=0:4.9,setpts=PTS-STARTPTS,fps=24,scale=1920:1080,setsar=1[c];[3:v]trim=0:5.0,setpts=PTS-STARTPTS,fps=24,scale=1920:1080,setsar=1[d];
-[a][b][c][d]concat=n=4:v=1,eq=contrast=1.04:gamma=1.05:saturation=1.05,vibrance=intensity=0.18,unsharp=5:5:0.35:5:5:0,fade=t=out:st=16.5:d=0.6,format=yuv420p[v];
+[0:v]trim=0:4.6,setpts=PTS-STARTPTS,fps=24,scale=1920:1080,setsar=1[a];[1:v]trim=0:2.6,setpts=PTS-STARTPTS,fps=24,setsar=1,scale=1920:1080[b];[2:v]trim=0:4.9,setpts=PTS-STARTPTS,fps=24,scale=1920:1080,setsar=1[c];[3:v]trim=0:2.5,setpts=PTS-STARTPTS,fps=24,scale=1920:1080,setsar=1[d];
+[a][b][c][d]concat=n=4:v=1,eq=contrast=1.04:gamma=1.05:saturation=1.05,vibrance=intensity=0.18,unsharp=5:5:0.35:5:5:0,format=yuv420p[v];
 [0:a]aresample=48000,atrim=0:4.6,afade=t=out:st=4.3:d=0.3,volume=2.2[a1];
 [2:a]aresample=48000,atrim=0:4.9,afade=t=out:st=4.5:d=0.4,volume=1.9,adelay=7200|7200[a3];
-[3:a]aresample=48000,atrim=0:5.0,afade=t=in:d=0.3,volume=4.5,adelay=12100|12100[a4];
-[4:a]aresample=48000,atrim=0:17.1,volume=0.5,highpass=f=120[r];
+[3:a]aresample=48000,atrim=0:2.5,afade=t=in:d=0.3,volume=4.5,adelay=12100|12100[a4];
+[4:a]aresample=48000,atrim=0:14.6,volume=0.5,highpass=f=120[r];
 [5:a]aresample=48000,atrim=0:0.4,lowpass=f=420,asetrate=36000,aresample=48000,volume=1.5,asplit[t1][t2];[t1]adelay=5400|5400[t1d];[t2]adelay=6180|6180,volume=1.25[t2d];
 [0:a]aresample=48000,atrim=3.62:5.05,asetpts=PTS-STARTPTS,asetrate=37000,aresample=48000,volume=6,afade=t=in:d=0.01,afade=t=out:st=1.3:d=0.5,adelay=6680|6680[th1];
 [6:a]aresample=48000,asetrate=33000,aresample=48000,lowpass=f=900,volume=1.0,adelay=6680|6680[th2];
-[a1][a3][a4][r][t1d][t2d][th1][th2]amix=8:normalize=0:duration=longest,atrim=0:17.1,loudnorm=I=-17:TP=-1.5:LRA=14,aresample=48000,afade=t=out:st=16.2:d=0.9[o]
+[a1][a3][a4][r][t1d][t2d][th1][th2]amix=8:normalize=0:duration=longest,atrim=0:14.6,loudnorm=I=-17:TP=-1.5:LRA=14,aresample=48000,afade=t=out:st=14.0:d=0.6[o]
