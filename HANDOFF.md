@@ -444,3 +444,4 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - **The Black Album**: the slip rides straight up inside the sleeve with `kar_slipout_1`; her review follows it.
 - **Riddles**: `riddleOn()` holds the Stranger's film, line and muttering from the first riddle until the skull is beaten or she is 9 m away.
 - Option numbers are white on black circles. Sammy's greeting is the grand doorman take of "Good DAY to YOU, madam!".
+- **Storm film v2** (`video/storm_strike_v2.mp4`): the opening wide now has the fuse winding up the arm to the orb, with a push-in. Built by `tools/fuse/fuse.py` over Paul's own shot (first 48 frames, upscaled to 4K with Topaz), fizz in `tools/fuse/fizz.wav`. In the game the fuse burns to about 40% (3.7 s, or until Rio's line ends) and the film takes over with a straight cut.
