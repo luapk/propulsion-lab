@@ -477,6 +477,11 @@ const asset = u => (ASSET_BASE && typeof u === 'string' && ASSET_RE.test(u)) ? A
 const ASTAT = { ok: 0, fell: 0, fail: 0, last: '' };
 { const f0 = window.fetch.bind(window); window.fetch = async (u, o) => { const a = asset(u); if (a === u) return f0(u, o); try { const r = await f0(a, o); if (r.ok) { ASTAT.ok++; return r; } ASTAT.last = u + ' ' + r.status; } catch (e) { ASTAT.last = u + ' ' + (e && e.message || e); } ASTAT.fell++; console.warn('asset fell back to the page origin:', ASTAT.last); try { return await f0(u, o); } catch (e) { ASTAT.fail++; throw e; } }; }
 addEventListener('keydown', e => { if (e.code === 'KeyV' && e.shiftKey && e.altKey && !e.repeat) { e.preventDefault(); try { localStorage.setItem('plAssets', ASSET_PREF === 'vercel' ? 'local' : 'vercel'); } catch (x) {} location.reload(); } }, true);
+/* while the Vercel test is on, a plain readout of where the files really came from: the game falls back so quietly that it always looks fine (Paul, 24 Dec) */
+if (ASSET_PREF) { const b = document.createElement('div'); b.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:8px 14px;border-radius:10px;background:#0a0816e6;color:#fff;font:600 13px/1.35 system-ui,sans-serif;text-align:center;pointer-events:none;max-width:92vw'; document.body.append(b);
+  if (ASSET_PREF !== 'vercel') { b.textContent = 'Vercel file test: OFF'; try { localStorage.removeItem('plAssets'); } catch (e) {} setTimeout(() => b.remove(), 6000); }
+  else if (!ASSET_BASE) b.textContent = "Vercel file test: you're on the Vercel site already, so there is nothing to test here. Run it in the Claude artifact.";
+  else { const tick = () => { b.textContent = `Vercel file test: ON · from Vercel ${ASTAT.ok} · blocked, used the artifact's copy ${ASTAT.fell} · missing ${ASTAT.fail}`; b.style.color = ASTAT.fell || ASTAT.fail ? '#ffb27a' : ASTAT.ok ? '#8dffb0' : '#fff'; }; tick(); setInterval(tick, 500); } }
 globalThis.plAsset = asset; /* storm.js and the others reach it here */
 const mediaEl = (kind, src) => { const el = kind === 'audio' ? new Audio() : document.createElement('video'); el.crossOrigin = 'anonymous'; el.src = asset(src); return el; }; /* crossOrigin set before src, or a MediaElementSource from it plays silence */
 const MOVES = [
@@ -3033,6 +3038,7 @@ const updateBiz = dt => { if (!BIZ.ready) return; const P = BIZ.g.position, d = 
 const PETE = { g: new THREE.Group(), ready: false, mixer: null, acts: {}, cur: null, raw: {}, buf: {}, voLoaded: false, met: false, talkT: 0, storyCd: 8, mutterCd: 20, n: { story: 0 }, storyBag: [], mutBag: [] };
 let peteSrc = null;
 const PETE_LINES = {
+  intro: ["I'm Pete, kid. Proprietor here. Means I can't get fired. Believe me, I've... I've tried. Haha!"], /* once, the first time she comes near him (Paul, 24 Dec) */
   cust: ["We don't do refunds. We do regret. Same window, different sign.", "Looking for something? Yeah. Me too. Been looking since seventy-four."],
   story: ["I played with Daltrey. Two nights. He doesn't remember. I don't remember either, but I got the... I got a shirt somewhere.",
     "The Ramones. Forty minutes, four chords, and they still owe me for the van. Don't get me started. Too late, you started me.",
@@ -3044,8 +3050,8 @@ const PETE_LINES = {
     "Lou Reed asked me the time. I told him. He said no. That's the whole... that's it."],
   mutter: ["Everybody wants the seventies back. I was there. It smelled.", "My knees went at the Dead. Which show... all of them. Cumulative.",
     "I've got a system in here. Nobody can see it. That's... that's the system.", "Doctor says cut back. On what, he didn't say. So I'm cutting back on doctors."] };
-const PETE_CLIP = { cust: ['hip', 'shrug'], story: ['talk', 'angry', 'lefthip', 'rub', 'passion', 'chat', 'listen', 'checkout'], mutter: ['headache', 'hip', 'agree', 'stomp'] }; /* one Meshy gesture per line (Paul, 23 Dec): hands open for Daltrey, angry for the Ramones' van, left hand on hip for CBGB, the hand rub for Lemmy's fiver, passionate for Stevie's palm, stand and chat for Live Aid, listening for Dylan, the wrist glance for Lou Reed's time, headache for the seventies, hand on hip for his knees, agree for the system, the stomp for the doctor */
-const PETE_HDR = { cust: ['HOUSE RULES // 店の掟', 'PETE · ピート', 'FOUND SOUND, OWNER', '店主'], story: ['UNVERIFIED // 真偽不明', 'PETE · ピート', 'FOUND SOUND, OWNER', '店主'], mutter: ['OVERHEARD // 独り言', 'PETE · ピート', 'FOUND SOUND, OWNER', '店主'] };
+const PETE_CLIP = { intro: ['shrug'], cust: ['hip', 'shrug'], story: ['talk', 'angry', 'lefthip', 'rub', 'passion', 'chat', 'listen', 'checkout'], mutter: ['headache', 'hip', 'agree', 'stomp'] }; /* one Meshy gesture per line (Paul, 23 Dec): hands open for Daltrey, angry for the Ramones' van, left hand on hip for CBGB, the hand rub for Lemmy's fiver, passionate for Stevie's palm, stand and chat for Live Aid, listening for Dylan, the wrist glance for Lou Reed's time, headache for the seventies, hand on hip for his knees, agree for the system, the stomp for the doctor */
+const PETE_HDR = { intro: ['PROPRIETOR // 店主', 'PETE · ピート', 'FOUND SOUND, OWNER', '店主'], cust: ['HOUSE RULES // 店の掟', 'PETE · ピート', 'FOUND SOUND, OWNER', '店主'], story: ['UNVERIFIED // 真偽不明', 'PETE · ピート', 'FOUND SOUND, OWNER', '店主'], mutter: ['OVERHEARD // 独り言', 'PETE · ピート', 'FOUND SOUND, OWNER', '店主'] };
 const PETE_AT = { x: SHOP.x0 + 1.55, z: SHOP.z1 - .75 };
 PETE.g.position.set(PETE_AT.x, 0, PETE_AT.z); PETE.g.rotation.y = Math.atan2((SHOP.x0 + SHOP.x1) / 2 + 1 - PETE_AT.x, SHOP.z0 + 1 - PETE_AT.z); scene.add(PETE.g); solid(PETE_AT.x, PETE_AT.z, .55, .4);
 const loadPete = () => loadB64('pete-model.txt').then(b => loader.parse(b, '', g => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), k = 1.76 / (bb.max.y - bb.min.y); m.scale.setScalar(k); m.position.y = -bb.min.y * k;
@@ -3071,10 +3077,11 @@ const updatePete = dt => { if (!PETE.ready) return; const P = PETE.g.position, d
   if (PETE.cur !== PETE.acts.Idle_02 && PETE.talkT <= -.3) petePlay('Idle_02', .5); /* the long clips (angry, agree, passion) stop when the line does */
   const free = state.mode === 'loco' && !REC.on && !VEND.on && !PLQ.on && !PHONE.on && inShop(player.position);
   if (!free) return;
-  /* first time she gets near the counter: a house rule */
-  if (!PETE.met && d < 3.4) { if (peteSay('cust', (Math.random() * PETE_LINES.cust.length) | 0)) { PETE.met = true; PETE.storyCd = rnd(6, 9); PETE.mutterCd = rnd(14, 20); } }
+  /* first time she gets near the counter: he introduces himself, and the next thing he says is a house rule */
+  if (!PETE.met && d < 3.4) { if (peteSay('intro', 0)) { PETE.met = true; PETE.storyCd = rnd(6, 9); PETE.mutterCd = rnd(14, 20); } }
   /* she stays near him: a story, every 12 to 18 seconds, never the same one twice until all are told */
-  if (PETE.met && d < 3.0 && PETE.storyCd <= 0) { const bag = peteBag('story'); if (peteSay('story', bag[bag.length - 1])) { bag.pop(); PETE.storyCd = rnd(12, 18); } else PETE.storyCd = 1.5; }
+  if (PETE.met && !PETE.ruled && d < 3.0 && PETE.storyCd <= 0) { if (peteSay('cust', (Math.random() * PETE_LINES.cust.length) | 0)) { PETE.ruled = true; PETE.storyCd = rnd(12, 18); } else PETE.storyCd = 1.5; }
+  else if (PETE.met && d < 3.0 && PETE.storyCd <= 0) { const bag = peteBag('story'); if (peteSay('story', bag[bag.length - 1])) { bag.pop(); PETE.storyCd = rnd(12, 18); } else PETE.storyCd = 1.5; }
   /* she's elsewhere in the shop: he mutters to himself */
   if (PETE.met && d >= 3.0 && PETE.mutterCd <= 0) { const bag = peteBag('mutter'); if (peteSay('mutter', bag[bag.length - 1])) { bag.pop(); PETE.mutterCd = rnd(30, 45); } else PETE.mutterCd = 2; } };
 const CRAIG = { g: new THREE.Group(), ready: false, mixer: null, act: null, raw: {}, buf: {}, sub: null, subT: -1, src: null, yaw: 0, flinch: 0, bumpCd: 0, lingerT: 0, factCd: 6, mutterCd: 12, kickCd: 0,
