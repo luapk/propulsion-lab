@@ -463,7 +463,8 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { capInvKeekee } from './capinv.js?v=23c';
 import { pondLook } from './pond.js?v=23c';
-import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK, POOL as RPOOL, STEAM_GEO, STEAM_VS, STEAM_FS } from './roof.js?v=23c';
+import { handsOn } from './grand.js?v=24a';
+import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK, POOL as RPOOL, STEAM_GEO, STEAM_VS, STEAM_FS } from './roof.js?v=24a';
 {
 const $ = id => document.getElementById(id);
 /* ---------- where the heavy assets live (Paul, 23 Dec): the artifact has a 256 MiB ceiling, so models, audio and films are served from the game's own Vercel site and fetched from there.
@@ -3920,8 +3921,8 @@ const loadKeep = () => { if (KEEP.asked) return; KEEP.asked = true; return loadB
     m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); KEEP.m = m; KEEP.g.add(m); KEEP.mixer = new THREE.AnimationMixer(m);
     const c = gltf.animations.find(a => a.name === 'piano'); if (c) { const k2 = c.clone(); k2.tracks = k2.tracks.filter(t => !/Hips\.position$/.test(t.name)); KEEP.mixer.clipAction(k2).play(); }
     /* seat him: his hips on the bench cushion, facing the keys (the keyboard faces +z, so he faces -z) */
-    const pb = ROOF.piano; KEEP.g.position.set(pb.x, ROOF_Y, (pb.front ?? pb.z + 1.0) + .15 * PK); /* drawn right up to the keys (Paul, 22 Dec: he sat too far back; 23 Dec: his hands still stopped 18 cm short of the key bed, so closer again) */ KEEP.g.rotation.y = Math.PI; KEEP.mixer.update(.5); KEEP.g.updateMatrixWorld(true);
-    let hb = null; m.traverse(o => { if (!hb && o.isBone && /Hips$/.test(o.name)) hb = o; }); if (hb) { const hy = hb.getWorldPosition(new THREE.Vector3()).y - KEEP.g.position.y; KEEP.g.position.y = ROOF_Y + .67 * PK - hy; }
+    const pb = ROOF.piano; KEEP.g.position.set(pb.x, ROOF_Y, (pb.front ?? pb.z + 1.0) + .15 * PK + .06); /* drawn right up to the keys (Paul, 22 Dec: he sat too far back; 23 Dec: his hands still stopped 18 cm short of the key bed, so closer again) */ KEEP.g.rotation.y = Math.PI; KEEP.mixer.update(.5); KEEP.g.updateMatrixWorld(true);
+    let hb = null; m.traverse(o => { if (!hb && o.isBone && /Hips$/.test(o.name)) hb = o; }); if (hb) { const hy = hb.getWorldPosition(new THREE.Vector3()).y - KEEP.g.position.y; KEEP.g.position.y = ROOF_Y + .67 * PK - hy; } KEEP.hands = handsOn(m); /* fingers on the keys (Paul, 24 Dec) */
     KEEP.g.visible = false; scene.add(KEEP.g); KEEP.ready = true; if (KEEP.on) keepShow(); }, e => console.error('keekeeoke piano', e))).catch(e => console.error('keekeeoke piano', e)); };
 /* his song: Paul's "Contained Fury", streamed like the other music tracks, from the piano, looping */
 const keepSong = () => { if (KEEP.el || !ac) return; const el = KEEP.el = mediaEl('audio', 'audio/music_keekee_piano.mp3'); el.loop = true; el.preload = 'auto';
@@ -3943,7 +3944,7 @@ const keepPrefetch = () => { if (KEEP.filmP) return; KEEP.filmP = fetch('video/k
 const keepNear = () => KEEP.on && KEEP.ready && aloft() && Math.hypot(player.position.x - KEEP.g.position.x, player.position.z - KEEP.g.position.z) < 6;
 const updateKeep = dt => { if (!KEEP.ready || !KEEP.on) return; const up = aloft() || LIFTS.on;
   if (KEEP.pop > 0 && KEEP.pop < 1) { KEEP.pop = Math.min(1, KEEP.pop + dt * 2.2); const e = 1 - Math.pow(1 - KEEP.pop, 3); KEEP.g.scale.setScalar(.2 + .8 * e); }
-  if (up && ROOF.lit) KEEP.mixer.update(dt); if (KEEP.gain) KEEP.gain.gain.value = muted || !musicOn ? 0 : (up ? .9 * Math.min(1, musicVol * 1.4) : 0); /* follows the music switch and volume */
+  if (up && ROOF.lit && dt > 0) { const gr = ROOF.piano.gr; KEEP.hands.undo(); KEEP.mixer.update(dt); if (gr && KEEP.pop >= 1) { KEEP.hands.apply(dt, ROOF_Y + .951, [-.055, -.03], gr.press, x => x - ROOF.piano.x); gr.tick(dt); } } if (KEEP.gain) KEEP.gain.gain.value = muted || !musicOn ? 0 : (up ? .9 * Math.min(1, musicVol * 1.4) : 0); /* follows the music switch and volume */
   if (KEEP.el && KEEP.el.paused && up && !muted) KEEP.el.play().catch(() => {});
   if (KEEP.scene) { KEEP.t += dt; KEEP.camT = 1; keys.clear(); state.speed = 0; const t = KEEP.t, E = KEEP.ev;
     /* over the bridge clip (Paul, 23 Dec): the Captain greets him, he ignores them both and sits to play; then a whispered aside to Rio, then her line */
@@ -5767,7 +5768,7 @@ function update(dt) {
   updateChips(dt);
   updateTrip(dt);
   updatePov(dt);
-  updateSCBarrel(dt); if (!ROOFWARM.done && !aloft() && Math.hypot(player.position.x - BNC_POST.x, player.position.z - BNC_POST.z) < 16) roofPrewarm(); liftTick(dt); roofFirstUseTick(); updateRoofTalk(dt); updateCap(dt); updateBartender(dt); updateKeep(dt); catEyeTick(dt); strMeetTick(); priestMeetTick(); kickTick(dt); updateSun(dt); if (TALK.on) karHold(.6);  if (ROOF.lit && !ROOF.statuesAsked) { ROOF.statuesAsked = true; talkLoad(); loadCap(); loadBartender(); ['monstera', 'strelitzia', 'maple'].forEach(n => loadB64(`plant-${n}-model.txt`).then(b => loader.parse(b, '', g => ROOF.loadPlant(n, g), e => console.error('plant', n, e))).catch(e => console.error('plant', n, e))); loadB64('piano-model.txt').then(b => loader.parse(b, '', g => ROOF.loadPiano(g), e => console.error('piano', e))).catch(e => console.error('piano', e)); /* Paul's white grand (Meshy) */ ['raijin', 'fujin'].forEach(n => loadB64(`statue-${n}-model.txt`).then(b => loader.parse(b, '', g => ROOF.loadStatue(n, g), e => console.error('statue', n, e))).catch(e => console.error('statue', n, e))); } /* the gold gods load the first time she heads up */ ROOF.update(dt, performance.now() / 1000);
+  updateSCBarrel(dt); if (!ROOFWARM.done && !aloft() && Math.hypot(player.position.x - BNC_POST.x, player.position.z - BNC_POST.z) < 16) roofPrewarm(); liftTick(dt); roofFirstUseTick(); updateRoofTalk(dt); updateCap(dt); updateBartender(dt); updateKeep(dt); catEyeTick(dt); strMeetTick(); priestMeetTick(); kickTick(dt); updateSun(dt); if (TALK.on) karHold(.6);  if (ROOF.lit && !ROOF.statuesAsked) { ROOF.statuesAsked = true; talkLoad(); loadCap(); loadBartender(); ['monstera', 'strelitzia', 'maple'].forEach(n => loadB64(`plant-${n}-model.txt`).then(b => loader.parse(b, '', g => ROOF.loadPlant(n, g), e => console.error('plant', n, e))).catch(e => console.error('plant', n, e))); loadB64('grand-model.txt').then(b => loader.parse(b, '', g => ROOF.loadPiano(g), e => console.error('piano', e))).catch(e => console.error('piano', e)); /* Paul's white grand (Meshy) */ ['raijin', 'fujin'].forEach(n => loadB64(`statue-${n}-model.txt`).then(b => loader.parse(b, '', g => ROOF.loadStatue(n, g), e => console.error('statue', n, e))).catch(e => console.error('statue', n, e))); } /* the gold gods load the first time she heads up */ ROOF.update(dt, performance.now() / 1000); if (ROOF.piano.gr && !ROOF.piano.shot && aloft() && !LIFTS.on && ROOF.lit) ROOF.piano.shot = ROOF.piano.gr.capture(renderer, scene, [KEEP.g, player]); /* the bar, the neon and the skyline in the grand's lacquer */
   updateDog(dt); updateChimp(dt); updateBiz(dt); updateCraig(dt); updatePete(dt); updatePyro(dt); catStampTick(dt); shopCull(); escHint(); wireTick(dt); rewRecord(dt);
   updateCat(dt); updateWraith(dt); updateSammy(dt); updateBouncer(dt); updatePriest(dt); updateRobot(dt); swimTick(dt); hatchNearTick(); act3Tick(dt); daysTick(dt); singTick(dt);
   updateMusicMix(dt);

@@ -2,6 +2,7 @@
 // on the red wall behind the Head. Everything here lives in the main scene, in world space, so the plaza is really down there.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { buildGrand } from './grand.js?v=24a';
 
 export const FY = 26;                       // deck level: the south building is 26 m tall now, so the plaza reads from up here
 export const LIFT = { x: -6.5, z: -22.2, r: 1.45 };   // shaft centre: in the alley between the two south buildings, right behind the Head
@@ -221,16 +222,14 @@ export function buildRoof(scene, opt = {}) {
     const pad = new THREE.Mesh(new RoundedBoxGeometry(.76, .05, .32, 2, .02), cush); pad.position.y = .535; bench.add(pad);
     for (const [lx, lz] of [[-.34, -.14], [.34, -.14], [-.34, .14], [.34, .14]]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(.022, .016, .46, 10), bm); leg.position.set(lx, .23, lz); bench.add(leg); }
     bench.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); R.pianoBench = bench; R.pianoBench.sol = { x0: R.piano.x - .43, x1: R.piano.x + .43, z0: R.piano.z + 1.0, z1: R.piano.z + 1.41 }; R.solids.push(R.pianoBench.sol); }
-  R.loadPiano = gltf => { if (R.piano.m) return; const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), k = R.piano.len / sz.z, ctr = bb.getCenter(new THREE.Vector3());
-    m.scale.setScalar(k); m.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k); m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; const old = o.material; if (old) { /* white lacquer: a clearcoat over the painted body picks up the bar's lights and the city as reflections (Paul, 23 Dec: 'shiny surface') */ const isKeys = old.map && old.name && /key/i.test(old.name); const pm = new THREE.MeshPhysicalMaterial({ map: old.map || null, color: old.color ? old.color.clone() : new THREE.Color(0xffffff), roughness: isKeys ? .4 : .12, metalness: 0, clearcoat: isKeys ? 0 : 1, clearcoatRoughness: .06, envMapIntensity: 1.6, normalMap: old.normalMap || null, emissive: old.emissive ? old.emissive.clone() : new THREE.Color(0), emissiveMap: old.emissiveMap || null }); pm.name = old.name; o.material = pm; } } });
-    const g = add(new THREE.Group(), R.heavy); g.add(m); g.position.set(R.piano.x, FY, R.piano.z); g.rotation.y = R.piano.ry; R.piano.m = g;
-    /* the real footprint: solid to it, and the bench drawn up so a seated player's hands reach the keys (the keyboard's front edge is the box's +z face) */
-    g.updateMatrixWorld(true); const wb = new THREE.Box3().setFromObject(g); Object.assign(R.piano.sol, { x0: wb.min.x, x1: wb.max.x, z0: wb.min.z, z1: wb.max.z - .25 }); R.piano.front = wb.max.z;
-    R.pianoBench.position.z = wb.max.z + .3 * R.piano.k; Object.assign(R.pianoBench.sol, { x0: R.piano.x - .43 * R.piano.k, x1: R.piano.x + .43 * R.piano.k, z0: wb.max.z + .12 * R.piano.k, z1: wb.max.z + .48 * R.piano.k })
+  R.loadPiano = gltf => { if (R.piano.m) return; const gr = R.piano.gr = buildGrand(gltf), g = add(gr.g, R.heavy); g.position.set(R.piano.x, FY, R.piano.z); g.rotation.y = R.piano.ry; R.piano.m = g;
+    /* the new grand (Paul, 24 Dec) keeps the old one's keyboard to the millimetre, so the bench, the player and the shots are all measured from the same front line as before */
+    g.updateMatrixWorld(true); const wb = new THREE.Box3().setFromObject(gltf.scene), front = R.piano.z + 1.175; Object.assign(R.piano.sol, { x0: wb.min.x, x1: wb.max.x, z0: wb.min.z, z1: front - .25 }); R.piano.front = front;
+    R.pianoBench.position.z = front + .3 * R.piano.k + .06; Object.assign(R.pianoBench.sol, { x0: R.piano.x - .43 * R.piano.k, x1: R.piano.x + .43 * R.piano.k, z0: front + .12 * R.piano.k + .06, z1: front + .48 * R.piano.k + .06 });
     /* Paul's Raijin throw (JR, "Ink-stained treasures") as a big rug in front of the keys, cut out of its floorboards with the fringe kept; top edge towards the piano */
     if (!R.rug) { const t = new THREE.TextureLoader().load('tex/rug_raijin.webp'); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
       R.rug = add(new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.3 * 857 / 720), new THREE.MeshStandardMaterial({ map: t, alphaTest: .45, roughness: .96, metalness: 0, envMapIntensity: .25, polygonOffset: true, polygonOffsetFactor: -2 })));
-      R.rug.rotation.x = -Math.PI / 2; R.rug.position.set(R.piano.x, FY + .006, wb.max.z + .95); R.rug.receiveShadow = true; } };
+      R.rug.rotation.x = -Math.PI / 2; R.rug.position.set(R.piano.x, FY + .006, front + .95); R.rug.receiveShadow = true; } };
   R.loadStatue = (name, gltf) => { const st = R.statues[name]; if (!st || st.m) return; const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = 2.9 / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3());
     m.scale.setScalar(k); m.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k);
     m.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true; const t = o.material && o.material.map; o.material = new THREE.MeshStandardMaterial({ map: t, color: 0xffe2a0, metalness: .95, roughness: .28, envMapIntensity: 1.4 }); }); /* solid polished gold */
