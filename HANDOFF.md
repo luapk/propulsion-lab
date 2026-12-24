@@ -427,3 +427,12 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - Balcony storm shot (Captain and Keekeeoke at the strike): style is the opening film, not the recital. Stills approved for prompt; film not rendered.
 - **Pete paces** (`petePace`, `PACE`): along the back wall behind the bins and home again, every 25 to 45 s, 'walk' clip (Meshy Thoughtful Walk, 0.55 m/s to match his feet); he stops to talk, waits if she's in his way, and his solid moves with him. **Pete and Craig always finish a line**: each is now blocked by his own voice as well as everyone else's; only a kick cuts Craig off, and never his hello.
 - **Keekeeoke's clothes in any film or still**: the one-piece black flight suit, centre zip, studded belt, S.C. patch on his right upper arm (`ref/keek_*.jpg`). Not a biker jacket.
+
+## 24 Dec, afternoon: freezes, towers, subtitles, the Emperor
+- **Vercel assets are dead inside Claude**: the artifact blocks that host outright (0 of 55 files), so the test mode is gone. `ASSET_BASE` only comes from `?assets=`.
+- **The freezes were lights being switched on.** A new light count makes Three rebuild every material. Never add, remove, show or hide a light during play: create it at the start at intensity 0 (`stayLight`, on the roof it joins `ROOF.lights`) and move only its intensity. The plaza's one spare is `boomFlash` through `spareLight` (robot thaw, plaque glint, skull blast). `head` and `npc` lights live in the scene and follow. Lift ride: 48 rebuilds before, 1 after (`scratch/liftdiff.py`).
+- **Roof prewarm**: `warmInto` compiles into the composer's own target (`__warmRT`); without it the prewarm built the wrong variants. `roofFolk` loads the roof's models one at a time while she is still on the plaza.
+- **Far towers** are random each load and used to land in the rooftop bar on about 73% of loads (one sliced the piano). They are now pushed out until they clear the deck by 3 m.
+- **Subtitles**: size B, 540 x 132 (was 780 x 186); the choices panel is 700 x 176. `subPlan` widths match.
+- **The Emperor**: Paul picked test A, `video/emperor_eye.mp4` (`empFilm`), one fall through the eyes. It hands back to Rio at 4.5 s and the gong rings on. `img/emp_*.jpg` are its sources and no longer load in the game.
+- **Pete** asks after his dog (`pete_dog_1`, `pete_dog_2`), only while the dog is on the counter.

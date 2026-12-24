@@ -470,18 +470,12 @@ const $ = id => document.getElementById(id);
 /* ---------- where the heavy assets live (Paul, 23 Dec): the artifact has a 256 MiB ceiling, so models, audio and films are served from the game's own Vercel site and fetched from there.
    On the Vercel site itself (and in local testing) they are plain relative files. Anything fetched from Vercel that fails falls back to the same path on the page's own origin, so a copy
    left on the artifact still works. Textures, images, the scripts and the arcade stay on the artifact: small, and no cross-origin rules to think about. */
-const ASSET_PREF = (() => { try { return localStorage.getItem('plAssets'); } catch (e) { return null; } })(); /* 'vercel' switches the heavy files to the Vercel site; Alt+Shift+V toggles it and reloads (Paul, 23 Dec: the first attempt broke the piano, the keyring and the recital, so it is opt-in until the cause is found) */
-const ASSET_BASE = new URLSearchParams(location.search).get('assets') ?? (ASSET_PREF === 'vercel' && !/vercel\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) ? 'https://propulsion-lab-six.vercel.app/' : '');
+try { localStorage.removeItem('plAssets'); } catch (e) {} /* the Vercel file test is over: Claude blocks every outside address (0 of 55 files got through, Paul, 24 Dec), so anyone who left it on goes back to normal here */
+const ASSET_BASE = new URLSearchParams(location.search).get('assets') ?? ''; /* for local tests only */
 const ASSET_RE = /^(audio\/|video\/|[\w-]+-model\.txt$|anim-[\w-]+\.txt$)/;
 const asset = u => (ASSET_BASE && typeof u === 'string' && ASSET_RE.test(u)) ? ASSET_BASE + u : u; window.__assetBase = ASSET_BASE || '(same origin)';
 const ASTAT = { ok: 0, fell: 0, fail: 0, last: '' };
 { const f0 = window.fetch.bind(window); window.fetch = async (u, o) => { const a = asset(u); if (a === u) return f0(u, o); try { const r = await f0(a, o); if (r.ok) { ASTAT.ok++; return r; } ASTAT.last = u + ' ' + r.status; } catch (e) { ASTAT.last = u + ' ' + (e && e.message || e); } ASTAT.fell++; console.warn('asset fell back to the page origin:', ASTAT.last); try { return await f0(u, o); } catch (e) { ASTAT.fail++; throw e; } }; }
-addEventListener('keydown', e => { if (e.code === 'KeyV' && e.shiftKey && e.altKey && !e.repeat) { e.preventDefault(); try { localStorage.setItem('plAssets', ASSET_PREF === 'vercel' ? 'local' : 'vercel'); } catch (x) {} location.reload(); } }, true);
-/* while the Vercel test is on, a plain readout of where the files really came from: the game falls back so quietly that it always looks fine (Paul, 24 Dec) */
-if (ASSET_PREF) { const b = document.createElement('div'); b.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99999;padding:8px 14px;border-radius:10px;background:#0a0816e6;color:#fff;font:600 13px/1.35 system-ui,sans-serif;text-align:center;pointer-events:none;max-width:92vw'; document.body.append(b);
-  if (ASSET_PREF !== 'vercel') { b.textContent = 'Vercel file test: OFF'; try { localStorage.removeItem('plAssets'); } catch (e) {} setTimeout(() => b.remove(), 6000); }
-  else if (!ASSET_BASE) b.textContent = "Vercel file test: you're on the Vercel site already, so there is nothing to test here. Run it in the Claude artifact.";
-  else { const tick = () => { b.textContent = `Vercel file test: ON · from Vercel ${ASTAT.ok} · blocked, used the artifact's copy ${ASTAT.fell} · missing ${ASTAT.fail}`; b.style.color = ASTAT.fell || ASTAT.fail ? '#ffb27a' : ASTAT.ok ? '#8dffb0' : '#fff'; }; tick(); setInterval(tick, 500); } }
 globalThis.plAsset = asset; /* storm.js and the others reach it here */
 const mediaEl = (kind, src) => { const el = kind === 'audio' ? new Audio() : document.createElement('video'); el.crossOrigin = 'anonymous'; el.src = asset(src); return el; }; /* crossOrigin set before src, or a MediaElementSource from it plays silence */
 const MOVES = [
@@ -504,8 +498,10 @@ $('pads').innerHTML = MOVES.map(m => `<button data-m="${m.id}" class="${m.dance 
 // ---------- renderer, scene ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 /* compile an object's shaders and upload its textures ahead of time, even while it is hidden, so the first time it shows doesn't stall a frame */
+/* the game draws through the composer, into a half-float buffer with no tone mapping. A compile with no target set builds the versions for drawing straight to the screen, which are never used: the lift froze for 15 s compiling the real ones (Paul, 24 Dec) */
+const warmInto = fn => { const t = renderer.getRenderTarget(); try { renderer.setRenderTarget(window.__warmRT || null); return fn(); } finally { renderer.setRenderTarget(t); } };
 const warmUp = obj => { const vis = []; obj.traverse(o => { vis.push([o, o.visible]); o.visible = true; if (o.isMesh) for (const mt of [].concat(o.material)) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (mt && mt[k]) renderer.initTexture(mt[k]); });
-  try { renderer.compileAsync(obj, camera, scene).catch(() => {}); } catch (e) {} for (const [o, v] of vis) o.visible = v; };
+  try { warmInto(() => renderer.compileAsync(obj, camera, scene)).catch(() => {}); } catch (e) {} for (const [o, v] of vis) o.visible = v; };
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -591,6 +587,11 @@ groundMat.onBeforeCompile = s => { Object.assign(s.uniforms, groundU);
     .replace('void main() {', 'float h1g(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nvoid main() {');
 };
 const ROOF = buildRoof(scene, { groundMat }); /* the rooftop bar, 52 m up on the south building, and its glass elevator */
+/* lights that come and go: every one exists from the first frame at zero brightness. Turning a light on or off changes the light COUNT, and Three rebuilds every material in the scene for a new count: that was the freeze when the robot thawed, on the lift, at the plaques and when the skull woke (24 Dec) */
+const stayLight = (c, dist, decay, roof) => { const l = new THREE.PointLight(c, 0, dist, decay); if (roof) { ROOF.g.add(l); l.visible = ROOF.lit; ROOF.lights.push(l); } else scene.add(l); return l; };
+/* one spare for the plaza's short moments (the robot's thaw, a plaque's glint, the skull's blast), one for the key on the roof: every light costs every pixel, so no more than that */
+const spareLight = (c, dist, decay) => { boomFlash.color.set(c); boomFlash.distance = dist; boomFlash.decay = decay; return boomFlash; };
+const LX = { key: stayLight(0xdff6ff, 1.8, 1.6, true) }, LXV = new THREE.Vector3();
 const LIFTS = { on: false, ph: '', t: 0, dir: 1, y: 0, from: new THREE.Vector3(), to: new THREE.Vector3(), fog: null };
 const aloft = () => player.position.y > 5;
 const liftDoorPt = up => up ? new THREE.Vector3(LIFTP.x + LIFTP.r + .7, ROOF_Y, LIFTP.z) : new THREE.Vector3(LIFTP.x, 0, LIFTP.z + LIFTP.r + .7);
@@ -690,7 +691,9 @@ let winTexA = null;
   winTex.wrapS = winTex.wrapT = THREE.RepeatWrapping; winTexA = winTex;
   const farMat = new THREE.MeshPhysicalMaterial({ map: marbleTex.c, color: 0x5a5f68, roughness: .35, clearcoat: .6, emissive: 0xffffff, emissiveMap: winTex, emissiveIntensity: 1.2, envMapIntensity: 1 }); onyxMats.push(farMat);
   for (let i = 0; i < 26; i++) {
-    const a = i / 26 * Math.PI * 2 + rnd(-.08, .08), r = rnd(34, 58), w = rnd(7, 14), d = rnd(7, 14), h = rnd(55, 140);
+    const a = i / 26 * Math.PI * 2 + rnd(-.08, .08), w = rnd(7, 14), d = rnd(7, 14), h = rnd(55, 140); let r = rnd(34, 58);
+    /* never through the rooftop bar (its deck: x -4.7 to 16.7, z -33.5 to -21.25): out until the tower's corners clear it by 3 m (Paul, 24 Dec: one sliced the piano in half) */
+    while (Math.hypot(Math.max(-4.7 - Math.cos(a) * r, 0, Math.cos(a) * r - 16.7), Math.max(-33.5 - Math.sin(a) * r, 0, Math.sin(a) * r + 21.25)) < Math.hypot(w, d) / 2 + 3) r += 1;
     const x = Math.cos(a) * r, z = Math.sin(a) * r; if (z > 16 && x > -20 && x < 30) continue; const m = new THREE.Mesh(boxUV(new THREE.BoxGeometry(w, h, d), 14, 28, 0, h / 2, 0), farMat); m.position.set(x, h / 2, z); m.rotation.y = rnd(0, 1.5); scene.add(m);
     if (i % 2 === 0) { const top = new THREE.Mesh(boxUV(new THREE.BoxGeometry(w * .6, h * .25, d * .6), 14, 28), farMat); top.position.set(x, h + h * .125, z); top.rotation.y = m.rotation.y; scene.add(top); }
     towerTrim(x, z, w * .98, d * .98, h, ['#7fe6ff', '#ff5fd2', '#ffcf8a', '#9d7bff'][i % 4]);
@@ -1483,18 +1486,25 @@ const camOcclude = (focus, cp) => { CAMOCC.hit = false; if (!aloft() || LIFTS.on
       b.setFromObject(o).getSize(sz); if (Math.max(sz.x, sz.z) > 1.6 && sz.y > 1.4 && sz.y < 14) CAMOCC.list.push(o); }); }
   const d = CAMOCC.d.subVectors(cp, focus), L = d.length(); if (L < .5) return; d.divideScalar(L); CAMOCC.ray.set(focus, d); CAMOCC.ray.far = L;
   const h = CAMOCC.ray.intersectObjects(CAMOCC.list, false)[0]; if (h) { cp.copy(focus).addScaledVector(d, Math.max(.45, h.distance - .3)); CAMOCC.hit = true; } };
-const ROOFWARM = { done: false, q: [] };
+const ROOFWARM = { done: false, q: [], tex: [] };
 /* a program's first use (link check, uniform and attribute lookup) cost more than its compile in the profile; do it ahead, two programs a frame */
 const roofFirstUse = () => { for (const p of renderer.info.programs || []) if (!p._warm) ROOFWARM.q.push(p); };
-const roofFirstUseTick = () => { for (let k = 0; k < 2 && ROOFWARM.q.length; k++) { const p = ROOFWARM.q.shift(); if (p._warm) continue; p._warm = true; try { p.getUniforms(); p.getAttributes(); } catch (e) {} } };
-const roofPrewarm = () => { if (ROOFWARM.done) return; ROOFWARM.done = true; ROOF.loadMarble(); try { roofMusic.preload = 'auto'; roofMusic.load(); } catch (e) {} liftMusicPrep(); setTimeout(() => { if (!aloft()) loadSwim(); }, 6000);
-  setTimeout(() => { try { const lit0 = ROOF.lit;
+const roofFirstUseTick = () => { if (ROOFWARM.tex.length) { try { renderer.initTexture(ROOFWARM.tex.shift()); } catch (e) {} } /* one texture a frame */  for (let k = 0; k < 2 && ROOFWARM.q.length; k++) { const p = ROOFWARM.q.shift(); if (p._warm) continue; p._warm = true; try { p.getUniforms(); p.getAttributes(); } catch (e) {} } };
+/* everything's programs in the roof's lighting (its lamps on, the plaza's off, the night environment), compiled while she is still down here */
+const roofCompile = () => { if (RREF.up || LIFTS.on) return Promise.resolve(); let p = Promise.resolve(); try { const lit = ROOF.lights.map(l => l.visible);
     if (!RREF.plazaLights) { RREF.plazaLights = []; scene.traverse(o => { if ((o.isPointLight || o.isSpotLight) && o.visible) { for (let q = o; q; q = q.parent) if (q === ROOF.g || q === player) return; RREF.plazaLights.push(o); } }); }
-    ROOF.lights.forEach(l => { l.visible = true; }); /* the roof state: its lights on, the plaza's off, no sun shadow, the night environment */
-    const env0 = scene.environment; RREF.plazaLights.forEach(l => { l.visible = false; }); scene.environment = roofEnv(); renderer.compileAsync(scene, camera).then(roofFirstUse).catch(() => {}); /* on the roof */
-    RREF.plazaLights.forEach(l => { l.visible = true; }); scene.environment = env0; ROOF.lights.forEach(l => { l.visible = lit0; });
-    scene.traverse(o => { if (o.isMesh) for (const mt of [].concat(o.material)) for (const k of ['map', 'normalMap', 'roughnessMap']) if (mt && mt[k] && mt[k].image) renderer.initTexture(mt[k]); });
-  } catch (e) { console.warn('roof prewarm', e); } }, 2500); };
+    const pv = RREF.plazaLights.map(l => l.visible), env0 = scene.environment, hv = ROOF.heavy ? ROOF.heavy.visible : true;
+    ROOF.lights.forEach(l => { l.visible = true; }); RREF.plazaLights.forEach(l => { l.visible = false; }); scene.environment = roofEnv(); if (ROOF.heavy) ROOF.heavy.visible = true;
+    p = warmInto(() => renderer.compileAsync(scene, camera)).then(roofFirstUse).catch(() => {});
+    ROOF.lights.forEach((l, i) => { l.visible = lit[i]; }); RREF.plazaLights.forEach((l, i) => { l.visible = pv[i]; }); scene.environment = env0; if (ROOF.heavy) ROOF.heavy.visible = hv;
+    ROOF.g.traverse(o => { if (o.isMesh) for (const mt of [].concat(o.material)) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap']) { const t = mt && mt[k]; if (t && t.image && !t._warm) { t._warm = true; ROOFWARM.tex.push(t); } } });
+  } catch (e) { console.warn('roof warm', e); } return p; };
+/* the roof's people and props, one at a time and while she is still on the plaza: they used to arrive all ten together in the middle of the ride (Paul, 24 Dec) */
+const roofFolk = async () => { if (ROOF.statuesAsked) return; ROOF.statuesAsked = true; talkLoad(); const nap = ms => new Promise(r => setTimeout(r, ms)), get = (f, put) => loadB64(f).then(b => new Promise(ok => loader.parse(b, '', g => { put(g); ok(); }, e => { console.error(f, e); ok(); }))).catch(e => console.error(f, e));
+  const jobs = [() => loadCap(), () => loadBartender(), () => get('grand-model.txt', g => ROOF.loadPiano(g)), ...['monstera', 'strelitzia', 'maple'].map(n => () => get(`plant-${n}-model.txt`, g => ROOF.loadPlant(n, g))), ...['raijin', 'fujin'].map(n => () => get(`statue-${n}-model.txt`, g => ROOF.loadStatue(n, g)))];
+  for (const j of jobs) { try { await j(); } catch (e) { console.error('roof', e); } if (!ROOF.lit) await nap(350); } await nap(500); for (const g of [CAP.g, BARK.g]) if (g) g.traverse(o => { if (o.isMesh) for (const mt of [].concat(o.material)) if (mt && mt.map && !mt.map._warm) { mt.map._warm = true; ROOFWARM.tex.push(mt.map); } }); await roofCompile(); ROOFWARM.ready = true; };
+const roofPrewarm = () => { if (ROOFWARM.done) return; ROOFWARM.done = true; ROOF.loadMarble(); try { roofMusic.preload = 'auto'; roofMusic.load(); } catch (e) {} liftMusicPrep(); setTimeout(() => { if (!aloft()) loadSwim(); }, 6000);
+  setTimeout(() => { roofCompile(); roofFolk(); }, 2500); };
 addEventListener('resize', () => { const k = (window.__perfPr || dprW * 2) * .5; refl.getRenderTarget().setSize(Math.round(innerWidth * k), Math.round(innerHeight * k)); });
 // ripples: a damped wave on a grid, turned into a normal map each frame
 class Ripples {
@@ -2405,8 +2415,8 @@ const plqDrops = q => { const g = new THREE.Group(), map = q.mesh.material[4].ma
     const D = { d, m, tr, r, x: rnd(-.4, .4), y: rnd(-.18, .2), v: 0, wait: rnd(.3, 5), y0: 0, slide: 0 }; D.y0 = D.y; g.add(d, tr); list.push(D); }
   g.userData.list = list; g.position.z = .0128; q.mesh.add(g); return g; };
 const setPlq = (on, i = PLQ.i) => { $('recfade').classList.add('on'); setTimeout(() => { PLQ.on = on; PLQ.i = i; PLQ.t = 0; const q = PLAQUES[i]; document.body.classList.toggle('rec-on', on); keys.clear(); state.speed = 0; $('recfade').classList.remove('on');
-    if (on) { if (!q.drops) q.drops = plqDrops(q); q.drops.visible = true; if (!PLQ.light) { PLQ.light = new THREE.PointLight(0xffe8c4, .9, 2.4, 2); scene.add(PLQ.light); } PLQ.light.visible = true; karenThink('mural' + (i + 1), { pri: 2, delay: .8 }); }
-    else { if (q.drops) q.drops.visible = false; if (PLQ.light) PLQ.light.visible = false; } }, 200); };
+    if (on) { if (!q.drops) q.drops = plqDrops(q); q.drops.visible = true; PLQ.light = spareLight(0xffe8c4, 2.4, 2); PLQ.light.intensity = .9; karenThink('mural' + (i + 1), { pri: 2, delay: .8 }); }
+    else { if (q.drops) q.drops.visible = false; if (PLQ.light) PLQ.light.intensity = 0; } }, 200); };
 const plqUpdate = dt => { if (!PLQ.on) return; PLQ.t += dt; if (PLQ.t > 11 && !karSrc) { setPlq(false); return; } /* closes itself once Karen has said her piece */ const q = PLAQUES[PLQ.i], n = q.n, side = new THREE.Vector3(n.z, 0, -n.x);
   const d = .66 - Math.min(.08, PLQ.t * .012), drift = Math.sin(PLQ.t * .35) * .04; camera.position.copy(q).addScaledVector(n, d).addScaledVector(side, drift); camera.position.y += .015 + Math.sin(PLQ.t * .5) * .01; camera.up.set(0, 1, 0); camera.lookAt(q.x, q.y, q.z);
   PLQ.light.position.copy(q).addScaledVector(n, .55).addScaledVector(side, Math.sin(PLQ.t * .7) * .7); PLQ.light.position.y += .3; /* a glint sweeping across the wet gold */
@@ -2891,13 +2901,14 @@ const chaseStart = () => { try { samSrc?.stop(); } catch (e) {} try { craigSrc?.
 const chaseTick = dt => { CHASE.t += dt; const B = CHASE.ball; if (B) { B.visible = !CHASE.got && WIRE.on; B.rotation.y += dt * 1.2; B.position.y = .22 + Math.sin(CHASE.t * 2.4) * .04; }
   if (!CHASE.got && !CHASE.hinted && CHASE.t > 26 && !voBusy('cat')) { CHASE.hinted = true; const b = voiceBuf.x_catdog_hint; playSfx('catdog_hint', camera.position, 1, .6); if (b) { catVoUntil = vNow() + b.duration; voGap = catVoUntil + .45; karHold(b.duration + .4); }
     catStamp('', "He patrols the record shop like a miniscule Idi Amin. You can't miss him. Well, you can. He's tiny.", (b ? b.duration : 5) + 1, true); } };
-const chaseBall = () => { if (CHASE.got) return; CHASE.got = true; INV.add(BALL_ITEM); playSfx('ui_unlock', camera.position, 1.1, .8); playSfx('scan', camera.position, 1.4, .6); karenThink('ballten', { pri: 3, delay: .4 }); };
+const chaseBall = () => { if (CHASE.got) return; CHASE.got = true; empFilm(); INV.add(BALL_ITEM); playSfx('ui_unlock', camera.position, 1.1, .8); playSfx('scan', camera.position, 1.4, .6); karenThink('ballten', { pri: 3, delay: .4 }); };
+/* THE EMPEROR (Paul's pick, 24 Dec): one unbroken fall, each emperor waiting in the eye of the last; made from img/emp_*.jpg, sound baked in */
+let empV = null; const empFilm = () => { if (!empV) { empV = document.createElement('video'); empV.playsInline = true; empV.preload = 'auto'; empV.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover'; empV.src = asset('video/emperor_eye.mp4'); empV.load(); } return empV; };
 const chaseSwipe = () => { if (CHASE.flash || !CHASE.got) return; CHASE.flash = true; playSfx('cat_hiss', camera.position, 1, 1); karQ.length = 0;
-  let d = $('empflash'); if (!d) { d = document.createElement('div'); d.id = 'empflash'; d.innerHTML = '<img><i></i>'; document.body.appendChild(d); }
-  if (!CHASE.imgs) CHASE.imgs = [...Array(10).keys()].map(i => { const im = new Image(); im.src = `img/emp_${i}.jpg`; return im; });
-  const img = d.querySelector('img'), wf = d.querySelector('i'), D = [.22, .14, .18, .12, .2, .13, .16, .12, .17, .34]; let k = 0;
-  setTimeout(() => { playSfx('dogemp', null, 1, 1); d.classList.add('on'); const step = () => { if (k >= D.length) { d.classList.remove('on'); chaseEnd(); return; } img.src = CHASE.imgs[k].src; img.style.transform = `scale(${(1.05 + Math.random() * .17).toFixed(3)}) translate(${(Math.random() * 4 - 2).toFixed(1)}%,${(Math.random() * 4 - 2).toFixed(1)}%)`;
-    wf.style.opacity = k ? 1 : 0; setTimeout(() => { wf.style.opacity = 0; }, 34); setTimeout(step, D[k++] * 1000 + 34); }; step(); }, 380); };
+  let d = $('empflash'); if (!d) { d = document.createElement('div'); d.id = 'empflash'; document.body.appendChild(d); }
+  const v = empFilm(); d.replaceChildren(v); let over = false; const end = () => { if (over) return; over = true; clearInterval(iv); d.classList.remove('on'); chaseEnd(); };
+  let iv = 0; setTimeout(() => { v.currentTime = 0; v.muted = !!muted; v.volume = 1; d.classList.add('on'); const t0 = performance.now(); v.play().catch(() => { v.muted = true; v.play().catch(end); });
+    iv = setInterval(() => { if (v.currentTime >= 4.5 || v.error || performance.now() - t0 > 9000 || (v.currentTime < .05 && performance.now() - t0 > 3500)) end(); }, 30); }, 380); }; /* the picture hands back at 4.5 s; the gong rings on under Rio's line */
 const chaseEnd = () => { CHASE.on = false; CHASE.flash = false; if (CHASE.ball) CHASE.ball.visible = false; dog.modeT = rnd(20, 35); endPov(true); KW.pov = 0; /* our own order, not the generic one */ karenThink('catback', { pri: 3, delay: 1.0 }); /* one of her three lines on what just happened (Paul, 23 Dec); the old 'throne' follow-ups are retired, the new lines cover the emperor */ }; /* first back in her body: "Hands. Good. Never again.", then the dog line (Paul, 23 Dec) */
 const endPov = (home = false) => { if (KSTAND.g) KSTAND.g.visible = false; if (CATMSG.shown > 1.2) karenThink('catten', { pri: 2, delay: 1.6, once: 'session' }); pov.t = 0; if (model) model.visible = true; cat.g.visible = true; const P = cat.g.position, sx = Math.cos(state.yaw), sz = -Math.sin(state.yaw);
   if (home) { P.set(-2, 0, 4); cat.state = 'idle'; cat.t = 0; catPlay('idle', .2); } /* after the chase the real cat is back in his spot in the square, not at her feet (Paul, 23 Dec) */ else { P.set(player.position.x + sx * .9, 0, player.position.z + sz * .9); cat.state = 'glare'; cat.t = 0; catPlay('idle', .2); } povFlash(); playSfx('scan', camera.position, 1.2, .8); dropCatEye({ x: player.position.x + sx * .45 - sz * .35, z: player.position.z + sz * .45 + sx * .35 }); };
@@ -3048,10 +3059,11 @@ const PETE_LINES = {
     "Live Aid. Philly side. Not the stage. The parking lot. We had our own thing going.",
     "Dylan looked at me once. Nineteen seventy-five. Right at me. Then he looked at something else.",
     "Lou Reed asked me the time. I told him. He said no. That's the whole... that's it."],
+  dog: ["Lost my dog, kid. If you see him, don't... don't tell him I'm looking. He gets a big head.", "Seen my dog? Answers to nothing. Bites. You'd... you'd know."], /* asked while the dog sits on the counter beside him (Paul, 24 Dec) */
   mutter: ["Everybody wants the seventies back. I was there. It smelled.", "My knees went at the Dead. Which show... all of them. Cumulative.",
     "I've got a system in here. Nobody can see it. That's... that's the system.", "Doctor says cut back. On what, he didn't say. So I'm cutting back on doctors."] };
-const PETE_CLIP = { intro: ['shrug'], cust: ['hip', 'shrug'], story: ['talk', 'angry', 'lefthip', 'rub', 'passion', 'chat', 'listen', 'checkout'], mutter: ['headache', 'hip', 'agree', 'stomp'] }; /* one Meshy gesture per line (Paul, 23 Dec): hands open for Daltrey, angry for the Ramones' van, left hand on hip for CBGB, the hand rub for Lemmy's fiver, passionate for Stevie's palm, stand and chat for Live Aid, listening for Dylan, the wrist glance for Lou Reed's time, headache for the seventies, hand on hip for his knees, agree for the system, the stomp for the doctor */
-const PETE_HDR = { intro: ['PROPRIETOR // 店主', 'PETE · ピート', 'FOUND SOUND, OWNER', '店主'], cust: ['HOUSE RULES // 店の掟', 'PETE · ピート', 'FOUND SOUND, OWNER', '店主'], story: ['UNVERIFIED // 真偽不明', 'PETE · ピート', 'FOUND SOUND, OWNER', '店主'], mutter: ['OVERHEARD // 独り言', 'PETE · ピート', 'FOUND SOUND, OWNER', '店主'] };
+const PETE_CLIP = { intro: ['shrug'], dog: ['headache', 'shrug'], cust: ['hip', 'shrug'], story: ['talk', 'angry', 'lefthip', 'rub', 'passion', 'chat', 'listen', 'checkout'], mutter: ['headache', 'hip', 'agree', 'stomp'] }; /* one Meshy gesture per line (Paul, 23 Dec): hands open for Daltrey, angry for the Ramones' van, left hand on hip for CBGB, the hand rub for Lemmy's fiver, passionate for Stevie's palm, stand and chat for Live Aid, listening for Dylan, the wrist glance for Lou Reed's time, headache for the seventies, hand on hip for his knees, agree for the system, the stomp for the doctor */
+const PETE_HDR = { dog: ['MISSING DOG // 迷子犬', 'PETE · ピート', 'FOUND SOUND, OWNER', '店主'], intro: ['PROPRIETOR // 店主', 'PETE · ピート', 'FOUND SOUND, OWNER', '店主'], cust: ['HOUSE RULES // 店の掟', 'PETE · ピート', 'FOUND SOUND, OWNER', '店主'], story: ['UNVERIFIED // 真偽不明', 'PETE · ピート', 'FOUND SOUND, OWNER', '店主'], mutter: ['OVERHEARD // 独り言', 'PETE · ピート', 'FOUND SOUND, OWNER', '店主'] };
 const PETE_AT = { x: SHOP.x0 + 1.55, z: SHOP.z1 - .75 };
 PETE.g.position.set(PETE_AT.x, 0, PETE_AT.z); PETE.g.rotation.y = Math.atan2((SHOP.x0 + SHOP.x1) / 2 + 1 - PETE_AT.x, SHOP.z0 + 1 - PETE_AT.z); scene.add(PETE.g); solid(PETE_AT.x, PETE_AT.z, .55, .4); PETE.sol = solids[solids.length - 1];
 /* from time to time he paces the back of the shop, along the wall behind the bins, and comes home to the counter (Paul, 24 Dec) */
@@ -3093,7 +3105,8 @@ const updatePete = dt => { if (!PETE.ready) return; const P = PETE.g.position, d
   if (!PETE.met && d < 3.4) { if (peteSay('intro', 0)) { PETE.met = true; PETE.storyCd = rnd(6, 9); PETE.mutterCd = rnd(14, 20); } }
   /* she stays near him: a story, every 12 to 18 seconds, never the same one twice until all are told */
   if (PETE.met && !PETE.ruled && d < 3.0 && PETE.storyCd <= 0) { if (peteSay('cust', (Math.random() * PETE_LINES.cust.length) | 0)) { PETE.ruled = true; PETE.storyCd = rnd(12, 18); } else PETE.storyCd = 1.5; }
-  else if (PETE.met && d < 3.0 && PETE.storyCd <= 0) { const bag = peteBag('story'); if (peteSay('story', bag[bag.length - 1])) { bag.pop(); PETE.storyCd = rnd(12, 18); } else PETE.storyCd = 1.5; }
+  else if (PETE.met && d < 3.4 && PETE.storyCd <= 0 && (PETE.dogN || 0) < 2 && (PETE.told || 0) >= (PETE.dogN ? 3 : 1) && dog.ready && dog.mode === 'counter') { if (peteSay('dog', PETE.dogN || 0)) { PETE.dogN = (PETE.dogN || 0) + 1; PETE.told = 0; PETE.storyCd = rnd(12, 18); } else PETE.storyCd = 1.5; } /* a story first, then the dog; three more stories before he asks again */
+  else if (PETE.met && d < 3.0 && PETE.storyCd <= 0) { const bag = peteBag('story'); if (peteSay('story', bag[bag.length - 1])) { bag.pop(); PETE.told = (PETE.told || 0) + 1; PETE.storyCd = rnd(12, 18); } else PETE.storyCd = 1.5; }
   /* she's elsewhere in the shop: he mutters to himself */
   if (PETE.met && d >= 3.0 && PETE.mutterCd <= 0) { const bag = peteBag('mutter'); if (peteSay('mutter', bag[bag.length - 1])) { bag.pop(); PETE.mutterCd = rnd(30, 45); } else PETE.mutterCd = 2; } };
 const CRAIG = { g: new THREE.Group(), ready: false, mixer: null, act: null, raw: {}, buf: {}, sub: null, subT: -1, src: null, yaw: 0, flinch: 0, bumpCd: 0, lingerT: 0, factCd: 6, mutterCd: 12, kickCd: 0,
@@ -3202,8 +3215,8 @@ const pyroAxe = () => { const g = new THREE.Group(), uni = { uT: { value: 0 }, u
   const sh = new THREE.Shape(); sh.moveTo(.01, .97); sh.quadraticCurveTo(.12, 1.02, .2, 1.07); sh.quadraticCurveTo(.26, .94, .22, .78); sh.quadraticCurveTo(.15, .79, .09, .74); sh.quadraticCurveTo(.06, .82, .01, .88); sh.closePath();
   add(new THREE.ExtrudeGeometry(sh, { depth: .012, bevelEnabled: true, bevelThickness: .004, bevelSize: .004, bevelSegments: 1, curveSegments: 14 }).translate(0, 0, -.006));
   const sp = new THREE.Shape(); sp.moveTo(-.01, .96); sp.lineTo(-.11, .93); sp.lineTo(-.01, .9); sp.closePath(); add(new THREE.ExtrudeGeometry(sp, { depth: .016, bevelEnabled: false }).translate(0, 0, -.008));
-  const L = new THREE.PointLight(0x46c8ff, .5, .9, 2); L.position.set(.12, .9, 0); g.add(L);
-  g.userData.tick = dt => { uni.uT.value += dt; L.intensity = .35 + .15 * Math.sin(uni.uT.value * 3.1); }; return g; };
+  
+  g.userData.tick = dt => { uni.uT.value += dt; }; return g; };
 const loadPyro = () => { if (PYRO.asked) return; PYRO.asked = true; loadB64('pyromonk-model.txt').then(b => loader.parse(b, '', g => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), k = 1.8 / (bb.max.y - bb.min.y), ctr = bb.getCenter(new THREE.Vector3());
   m.scale.setScalar(k); m.position.set(-ctr.x * k, -bb.min.y * k, -ctr.z * k); let head = null, hand = null;
   m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; if (o.material && 'envMapIntensity' in o.material) o.material.envMapIntensity = 1.3; } if (o.isBone && /Head$/.test(o.name)) head = o; if (o.isBone && /RightHand$/.test(o.name)) hand = o; if (o.isBone && /LeftHand$/.test(o.name)) PYRO.lhand = o; });
@@ -3213,8 +3226,7 @@ const loadPyro = () => { if (PYRO.asked) return; PYRO.asked = true; loadB64('pyr
   PYRO.mixer.update(0); m.updateMatrixWorld(true);
   PYRO.head = head; if (head) { const ws = new THREE.Vector3(); head.getWorldScale(ws); /* the lenses, measured on the model in head-bone space */
     [[-.052, .127, .206], [.052, .127, .206]].forEach(v => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: pyroGlowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false, fog: false }));
-      sp.position.set(...v); sp.scale.setScalar(.095 / ws.x); sp.renderOrder = 10; head.add(sp); PYRO.eyes.push(sp);
-      const L = new THREE.PointLight(0xff2010, 0, .16, 2); L.position.set(v[0], v[1], v[2] + .02 / ws.x); head.add(L); PYRO.lights.push(L); }); PYRO.eyeK = .095 / ws.x; }
+      sp.position.set(...v); sp.scale.setScalar(.095 / ws.x); sp.renderOrder = 10; head.add(sp); PYRO.eyes.push(sp); /* the lens glow is the sprite's; two real lights 16 cm across cost a rebuild and showed nothing */ }); PYRO.eyeK = .095 / ws.x; }
   if (hand) { const ws = new THREE.Vector3(); hand.getWorldScale(ws); const holder = new THREE.Group(); holder.scale.setScalar(1 / ws.x); holder.position.set(0, .085 / ws.x, .01 / ws.x); holder.rotation.set(-2.7797, .1154, -.2181);
     PYRO.axe = pyroAxe(); PYRO.axe.position.y = -.28; holder.add(PYRO.axe); hand.add(holder); }
   solid(PYRO.at.x, PYRO.at.z, .9, .7); PYRO.sol = solids[solids.length - 1]; PYRO.solX = [PYRO.sol.x0, PYRO.sol.x1]; pyroShow(!!CAP.gave);
@@ -3379,7 +3391,7 @@ const robotFloor = dt => { if (!ROBOT.bones) { ROBOT.bones = []; ROBOT.m.travers
   const base = ROBOT.y0, v = robotFloor.v || (robotFloor.v = new THREE.Vector3()); ROBOT.m.position.y = base + ROBOT.lift; ROBOT.g.updateMatrixWorld(true);
   let lo = 1e9; for (const b of ROBOT.bones) { b.getWorldPosition(v); if (v.y < lo) lo = v.y; }
   const want = Math.max(0, ROBOT.lift + (.07 - lo)); ROBOT.lift = want > ROBOT.lift ? want : ROBOT.lift + (want - ROBOT.lift) * Math.min(1, dt * 5); ROBOT.m.position.y = base + ROBOT.lift; };
-const robotShatter = quiet => { ROBOT.freed = true; if (quiet) { ROBOT.frost.value = 0; ROBOT.ice.visible = false; ROBOT.dust.visible = false; ROBOT.pv.rotation.z = 0; ROBOT.pv.position.set(0, 0, 0); ROBOT.m.position.set(0, ROBOT.y0, 0); ROBOT.step = 1; ROBOT.stepT = 0; robotPlay(ROBOT_SEQ[1][0], .05); return; } if (!ROBOT.lt) { ROBOT.lt = new THREE.PointLight(0xcfefff, 0, 9, 1.6); ROBOT.lt.position.set(0, 1.2, 0); ROBOT.g.add(ROBOT.lt); } ROBOT.lt.visible = true; ROBOT.lt.intensity = 40; shake = Math.max(shake, .35); /* a flash of cold light on the downbeat */ playSfx('glitch', ROBOT.g.position, .8, 1.2); ROBOT.gl.value = 1; ROBOT.seed.value = Math.random() * 100;
+const robotShatter = quiet => { ROBOT.freed = true; if (quiet) { ROBOT.frost.value = 0; ROBOT.ice.visible = false; ROBOT.dust.visible = false; ROBOT.pv.rotation.z = 0; ROBOT.pv.position.set(0, 0, 0); ROBOT.m.position.set(0, ROBOT.y0, 0); ROBOT.step = 1; ROBOT.stepT = 0; robotPlay(ROBOT_SEQ[1][0], .05); return; } ROBOT.lt = spareLight(0xcfefff, 9, 1.6); ROBOT.g.updateMatrixWorld(); ROBOT.lt.position.copy(ROBOT.g.localToWorld(LXV.set(0, 1.2, 0))); ROBOT.lt.intensity = 40; shake = Math.max(shake, .35); /* a flash of cold light on the downbeat */ playSfx('glitch', ROBOT.g.position, .8, 1.2); ROBOT.gl.value = 1; ROBOT.seed.value = Math.random() * 100;
   ROBOT.pv.rotation.z = 0; ROBOT.pv.position.set(0, 0, 0); ROBOT.m.position.set(0, ROBOT.y0, 0);
   const geo = new THREE.TetrahedronGeometry(.06), mat = new THREE.MeshBasicMaterial({ color: 0xdff4ff, transparent: true, opacity: .95 });
   for (let i = 0; i < 0; i++) { const s = new THREE.Mesh(geo, mat.clone()), a = Math.random() * 6.283, up = Math.random(); s.position.set(Math.cos(a) * .3, .3 + up * 1.7, Math.sin(a) * .3); s.userData.v = new THREE.Vector3(Math.cos(a) * rnd(1.5, 4), rnd(1, 4), Math.sin(a) * rnd(1.5, 4)); s.userData.noWire = true; ROBOT.g.add(s); ROBOT.shards.push(s); }
@@ -3403,7 +3415,7 @@ const updateRobot = dt => { if (!ROBOT.ready) return; ROBOT.time.value += dt; co
       ROBOT.jamT += dt; ROBOT.jamSay = (ROBOT.jamSay || 0) + dt; if (ROBOT.jamSay > 3.5 && performance.now() > (ROBOT.jamLineAt || 0) && !voBusy('bboy') && !CUT.on && !TALK.on) { ROBOT.jamLineAt = performance.now() + 45000; bboySay('bboy_offwin', BBOY_OFF.offwin, 'JAM · セッション'); } /* dancing together, he calls out a line (Paul, 23 Dec), at most every 45 s */
       const st = ROBOT_SEQ[ROBOT.jamStep % ROBOT_SEQ.length]; if (ROBOT.jamT >= st[1]) { ROBOT.jamT = 0; ROBOT.jamStep++; robotPlay(ROBOT_SEQ[ROBOT.jamStep % ROBOT_SEQ.length][0]); } }
     else if (ROBOT.jam) { ROBOT.jam = false; ROBOT.jamSay = 0; robotPlay('Idle', .5); } }
-  if (ROBOT.freed) { ROBOT.mixer.update(dt); robotFloor(dt); } if (ROBOT.lt && ROBOT.lt.visible) { ROBOT.lt.intensity = Math.max(0, ROBOT.lt.intensity - dt * 90); if (!ROBOT.lt.intensity) ROBOT.lt.visible = false; }
+  if (ROBOT.freed) { ROBOT.mixer.update(dt); robotFloor(dt); } if (ROBOT.lt && ROBOT.lt.intensity) ROBOT.lt.intensity = Math.max(0, ROBOT.lt.intensity - dt * 90);
   for (let i = ROBOT.shards.length - 1; i >= 0; i--) { const s = ROBOT.shards[i], v = s.userData.v; v.y -= 9 * dt; s.position.addScaledVector(v, dt); s.rotation.x += dt * 7; s.rotation.y += dt * 5;
     if (s.position.y < .03) { s.position.y = .03; v.multiplyScalar(.3); v.y = Math.abs(v.y) * .3; } s.material.opacity -= dt * .55; if (s.material.opacity <= 0) { s.removeFromParent(); ROBOT.shards.splice(i, 1); } }
   const playing = !!(ROBOT.el && !ROBOT.el.paused && !ROBOT.el.ended); ROBOT.mix = THREE.MathUtils.clamp(ROBOT.mix + (playing && !ROBOT.songOff && d < 32 && !aloft() ? 1 : -1) * dt / 1.2, 0, 1); if (ROBOT.songOff && playing && ROBOT.mix <= 0) ROBOT.el.pause(); /* once he has said thanks his song is over: walking up to him again stays quiet */
@@ -3443,7 +3455,7 @@ const SWIM_SHAFTS = new THREE.Group(); SWIM_SHAFTS.userData.noWire = true; scene
   for (let i = 0; i < 6; i++) { const q = new THREE.Mesh(new THREE.PlaneGeometry(.55 + Math.random() * .4, RPOOL.deep - .2), mat); q.position.set(RPOOL.x0 + .9 + i * 1.35 + Math.random() * .3, ROOF_Y - .1 - (RPOOL.deep - .2) / 2, (RPOOL.zs + RPOOL.z1) / 2 + (Math.random() - .5) * .8); q.rotation.z = .18; q.userData.ph = Math.random() * 6; SWIM_SHAFTS.add(q); } }
 /* the Allen key (Paul, 22 Dec): a chrome hex key lying on the trench floor against the plaza glass, catching the light. It opens the hatch on the Orrery Hand's plinth */
 { const g = SWIM.obj = new THREE.Group(); const key = makeAllenKey(1.15); g.add(key); key.rotation.set(0, .5, Math.PI / 2 - .12); const chrome = key.userData.mat;
-  const lt = new THREE.PointLight(0xdff6ff, 1.8, 1.8, 1.6); lt.position.set(0, .2, 0); lt.visible = false; g.add(lt); g.userData.lt = lt; /* lit only with the roof's own lights, so the plaza's shaders don't carry an extra light */ g.userData.core = { material: chrome };
+  g.userData.lt = LX.key; g.userData.core = { material: chrome };
   g.position.set((RPOOL.x0 + RPOOL.x1) / 2 + 1.6, PW.fd + .03, RPOOL.z1 - .16); g.userData.noWire = true; scene.add(g); }
 const ALLEN_ITEM = { id: 'allenkey', name: 'Allen key 六角レンチ', icon: 'hexkey', col: '#cfe6f2', desc: 'A chrome hex key from the bottom of the Arashi pool, pressed against the glass. Somebody up here owns flat-pack furniture, or a hatch.' };
 /* bubbles */
@@ -3528,9 +3540,9 @@ const swimMove = (dt, ix, iz, il, running) => { if (!SWIM.ready) return; const P
   if (!SWIM.said.club && P.z > PW.z1 - .45 && !SWIM.under) { SWIM.said.club = true; karenThink('poolclub', { pri: 2, delay: .3, wait: 20 }); }
   SWIM.mixer.update(dt); };
 /* each frame: lazy load, the object's pulse, shafts, bubbles, and the camera's view from underwater */
-const swimTick = dt => { const up = aloft(); if (POOLS.beds) poolBedTick(); if (SWIM.obj && SWIM.obj.parent) SWIM.obj.userData.lt.visible = !!ROOF.lit; if (up && !SWIM.asked && poolDist(player.position) < 14) loadSwim();
+const swimTick = dt => { const up = aloft(); if (POOLS.beds) poolBedTick(); if (up && !SWIM.asked && poolDist(player.position) < 14) loadSwim();
   wsurf.visible = up || (LIFTS.on && LIFTS.y > ROOF_Y * .6); SWIM_SHAFTS.visible = wsurf.visible; SWIM.obj.visible = wsurf.visible && !SWIM.objGot; const t = (WSURF_SH.uniforms.uT.value += dt);
-  if (SWIM.obj.visible) { const k = .5 + .5 * Math.sin(t * 2.2); SWIM.obj.userData.lt.intensity = .9 + k * 1.4; } /* a glint that catches her eye */
+  if (SWIM.obj.visible) { const k = .5 + .5 * Math.sin(t * 2.2); LX.key.position.copy(SWIM.obj.position); LX.key.position.y += .2; LX.key.intensity = .9 + k * 1.4; } else LX.key.intensity = 0; /* a glint that catches her eye */
   SWIM_SHAFTS.children.forEach((q, i) => { q.rotation.y = Math.atan2(camera.position.x - q.position.x, camera.position.z - q.position.z); });
   const pos = SWIM_BUB.geometry.attributes.position; SWIM.bub.forEach((b, i) => { if (b.p.y > -100) { b.t += dt; b.p.y += dt * (.7 + .2 * Math.sin(b.t * 5)); b.p.x += Math.sin(b.t * 7 + i) * dt * .08; if (b.p.y > PW.ws - .03) b.p.y = -999; } pos.setXYZ(i, b.p.x, b.p.y, b.p.z); }); pos.needsUpdate = true;
   /* the prompt pill */ const pl = swimNearObj() ? ['Take the Allen key 六角レンチ', SWIM.obj.position] : swimCanExit() ? ['Get out 上がる', player.position] : swimCanEnter() ? ['Swim 泳ぐ', player.position] : SWIM.on && SWIM.mode !== 'wade' ? [SWIM.under ? '<b class="lz">SPACE</b> up 浮上 · <b class="lz">Q</b> down' : '<b class="lz">Q</b> dive 潜る · <b class="lz">SPACE</b> up', player.position, true] : null;
@@ -3798,31 +3810,31 @@ const TALK_LINES = {
 };
 const TALK = { on: false, who: null, src: null, skip: null, pick: null, cam: null, look: null, shot: 'two', raw: {}, buf: {}, loaded: false };
 { const st = document.createElement('style'); st.textContent = `/* one subtitle panel for every character (Paul, 22 Dec): the tactical stamp, on the Captain's glass. One line at a time, timed to the pauses in the take */
-#talk{position:fixed;left:50%;bottom:calc(var(--kh, 120px) + 62px);width:min(780px,94vw);height:186px;padding:0;color:#eaf6ff;z-index:40;opacity:0;pointer-events:none;
+#talk{position:fixed;left:50%;bottom:calc(var(--kh, 120px) + 62px);width:min(540px,94vw);height:132px;padding:0;color:#eaf6ff;z-index:40;opacity:0;pointer-events:none;
  background:linear-gradient(135deg,#ffffff2e,#ffffff0a 42%,#ffffff12),#0a0816b0;transform:translate(-50%,12px) scaleY(.82);clip-path:inset(0 46% 0 46% round 18px);
  transition:opacity .14s ease-in,transform .16s ease-in,clip-path .16s ease-in}
 #talk.on{opacity:1;pointer-events:auto;transform:translate(-50%,0) scaleY(1);clip-path:inset(0 0 0 0 round 18px);transition:opacity .12s ease-out,transform .24s cubic-bezier(.2,.9,.25,1.12),clip-path .24s cubic-bezier(.2,.8,.2,1)}
-#talk .cb{position:absolute;width:30px;height:30px;border:3px solid #eaf6ffd9;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-#talk .cb.a{left:10px;top:10px;border-right:0;border-bottom:0;transform:translate(26px,18px)}#talk .cb.b{right:10px;top:10px;border-left:0;border-bottom:0;transform:translate(-26px,18px)}
-#talk .cb.c{left:10px;bottom:10px;border-right:0;border-top:0;transform:translate(26px,-18px)}#talk .cb.d{right:10px;bottom:10px;border-left:0;border-top:0;transform:translate(-26px,-18px)}
+#talk .cb{position:absolute;width:20px;height:20px;border:2px solid #eaf6ffd9;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#talk .cb.a{left:7px;top:7px;border-right:0;border-bottom:0;transform:translate(26px,18px)}#talk .cb.b{right:7px;top:7px;border-left:0;border-bottom:0;transform:translate(-26px,18px)}
+#talk .cb.c{left:7px;bottom:7px;border-right:0;border-top:0;transform:translate(26px,-18px)}#talk .cb.d{right:7px;bottom:7px;border-left:0;border-top:0;transform:translate(-26px,-18px)}
 #talk.on .cb{transform:none}
-#talk .hd,#talk .ft{position:absolute;left:32px;right:32px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:500 11px/1 "Orbitron","DotGothic16",sans-serif;letter-spacing:.2em;color:#eaf6ffd0;white-space:nowrap}
-#talk .hd{top:22px;padding-bottom:8px;border-bottom:1px solid #eaf6ff55}#talk .ft{bottom:20px}
+#talk .hd,#talk .ft{position:absolute;left:22px;right:22px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:500 9px/1 "Orbitron","DotGothic16",sans-serif;letter-spacing:.2em;color:#eaf6ffd0;white-space:nowrap}
+#talk .hd{top:13px;padding-bottom:6px;border-bottom:1px solid #eaf6ff55}#talk .ft{bottom:12px}
 #talk h2{margin:0;font:inherit;letter-spacing:inherit;color:var(--yel)}
-#talk .body{position:absolute;left:32px;right:32px;top:48px;bottom:40px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;text-align:center;text-shadow:0 0 10px #8fd4ff80,0 1px 2px #000c}
-#talk .j{font:400 26px/1.15 "DotGothic16",sans-serif;letter-spacing:.04em}#talk .j:empty,#talk .e:empty{display:none}
-#talk .e{font:800 20px/1.25 "Orbitron",sans-serif;letter-spacing:.05em;text-transform:uppercase}
+#talk .body{position:absolute;left:20px;right:20px;top:34px;bottom:28px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;text-align:center;text-shadow:0 0 10px #8fd4ff80,0 1px 2px #000c}
+#talk .j{font:400 19px/1.15 "DotGothic16",sans-serif;letter-spacing:.04em}#talk .j:empty,#talk .e:empty{display:none}
+#talk .e{font:800 16px/1.2 "Orbitron",sans-serif;letter-spacing:.05em;text-transform:uppercase}
 #talk.gl .body{animation:subgl .24s steps(2) 1}
 @keyframes subgl{0%{transform:translateX(-6px);clip-path:inset(0 0 58% 0);text-shadow:3px 0 var(--hot),-3px 0 var(--cy)}30%{transform:translateX(5px);clip-path:inset(42% 0 8% 0)}60%{transform:translateX(-2px);clip-path:inset(8% 0 28% 0);text-shadow:2px 0 var(--hot),-2px 0 var(--cy)}100%{transform:none;clip-path:inset(0)}}
-#talk .skip{display:flex;align-items:center;gap:6px;border:0;background:none;color:#eaf6ffc0;font:500 10px/1 "Orbitron",sans-serif;letter-spacing:.16em;padding:0;cursor:pointer;pointer-events:auto}
-#talk .skip kbd{font:800 9px/1 "Orbitron",sans-serif;letter-spacing:.08em;color:#120c22;background:#eaf6ffd9;border-radius:4px;padding:4px 5px}
+#talk .skip{display:flex;align-items:center;gap:6px;border:0;background:none;color:#eaf6ffc0;font:500 9px/1 "Orbitron",sans-serif;letter-spacing:.16em;padding:0;cursor:pointer;pointer-events:auto}
+#talk .skip kbd{font:800 8px/1 "Orbitron",sans-serif;letter-spacing:.08em;color:#120c22;background:#eaf6ffd9;border-radius:4px;padding:3px 4px}
 #talk .skip:hover{color:#fff}#talk .fr{display:none}#talk.bark .skip{display:none}#talk.bark .fr{display:inline}
 #talk .opts{position:absolute;left:32px;right:32px;top:52px;bottom:40px;display:none;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;gap:8px}
-#talk.picking .opts{display:grid}#talk.picking .body{display:none}#talk.picking .skip{visibility:hidden}
+#talk.picking{width:min(700px,94vw);height:176px}#talk.picking .opts{display:grid}#talk.picking .body{display:none}#talk.picking .skip{visibility:hidden}
 #talk button.op{display:flex;gap:10px;align-items:center;text-align:left;min-height:44px;padding:6px 12px 6px 6px;border-radius:999px;border:0;background:#ffffff16;box-shadow:inset 0 0 0 1px #ffffff33;color:var(--ink);font:500 13px/1.2 "Orbitron","DotGothic16",sans-serif;letter-spacing:.04em;cursor:pointer}
 #talk button.op kbd{font:900 12px/1 "Orbitron",sans-serif;background:var(--yel);color:#1a1030;border-radius:999px;padding:9px 11px}
 #talk button.op:hover{background:#ffffff2a}#talk button.op:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
-@media (max-width:560px){#talk{height:170px}#talk .j{font-size:21px}#talk .e{font-size:16px}#talk .hd,#talk .ft{left:24px;right:24px;font-size:9px}#talk .body,#talk .opts{left:24px;right:24px}#talk .opts{grid-template-columns:1fr}}`; document.head.appendChild(st); }
+@media (max-width:560px){#talk{height:128px}#talk .j{font-size:17px}#talk .e{font-size:14px}#talk .opts{left:20px;right:20px;grid-template-columns:1fr}#talk.picking{height:auto;min-height:176px}}`; document.head.appendChild(st); }
 const talkEl = (() => { const d = document.createElement('div'); d.id = 'talk'; d.className = 'glass'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Conversation');
   d.innerHTML = '<i class="cb a"></i><i class="cb b"></i><i class="cb c"></i><i class="cb d"></i><div class="hd"><span id="talkh">TRANSMISSION // 通信</span><h2 id="talkn"></h2></div>'
     + '<div class="body"><div class="j" id="talkj"></div><div class="e" id="talkt"></div></div><div class="opts" id="talko"></div>'
@@ -3848,7 +3860,7 @@ const subTimes = (lines, dur, pz) => { const L = lines.map(l => Math.max(1, l.le
   const at = f => { let v = f * voiced, t = lead; for (const g of gaps) { if (t + v <= g[0]) break; v -= g[0] - t; t = g[1]; } return t + v; };
   const st = [0]; let acc = 0; for (let k = 1; k < L.length; k++) { acc += L[k - 1]; let t = at(acc / tot); const g = gaps.reduce((b, p) => Math.abs((p[0] + p[1]) / 2 - t) < Math.abs(b ? (b[0] + b[1]) / 2 - t : 1e9) ? p : b, null);
     if (g && Math.abs((g[0] + g[1]) / 2 - t) < .9) t = g[1] - .04; st.push(Math.max(st[k - 1] + .3, t)); } return st; };
-const subPlan = (en, jp, dur, buf) => { const W = Math.min(780, innerWidth * .94) - 64, maxE = Math.max(16, Math.floor(W / (innerWidth < 560 ? 13.5 : 16.5))), maxJ = Math.max(8, Math.floor(W / (innerWidth < 560 ? 22 : 27)));
+const subPlan = (en, jp, dur, buf) => { const W = Math.min(540, innerWidth * .94) - 40, maxE = Math.max(16, Math.floor(W / (innerWidth < 560 ? 11.8 : 13.2))), maxJ = Math.max(8, Math.floor(W / (innerWidth < 560 ? 18 : 20.5))); /* size B (Paul, 24 Dec): each chunk fits on one line, longer ones step through on the pauses */
   let lines, jps; if (en) { lines = subLines(en, maxE, false); jps = jp ? subSplitN(jp, lines.length, true) : []; } else { jps = subLines(jp, maxJ, true); lines = jps.map(() => ''); }
   const d = buf ? buf.duration : dur; return { lines, jps, starts: subTimes(en ? lines : jps, d, buf ? subPauses(buf) : []), dur: d }; };
 const subSet = (P, i) => { SUBQ.i = i; $('talkj').textContent = P.jps[i] || ''; $('talkt').textContent = P.lines[i] || ''; talkEl.classList.remove('gl'); void talkEl.offsetWidth; talkEl.classList.add('gl'); };
@@ -4785,7 +4797,7 @@ let qOrder = shuffle([...QUIZ.keys()]), qPos = 0, qCur = -1;
 const head = { g: new THREE.Group(), base: new THREE.Vector3(-5, 2.35, -6), off: new THREE.Vector3(), vel: new THREE.Vector3(),
   yaw: 0, spin: 0, spinV: 0, tilt: 0, tiltV: 0, r: 1.05, half: 1.2, mats: [], flash: 0, greeted: false, ready: false, qs: 'idle', talk: 0, wins: 0, boom: 0, shatter: null, awake: false, wakeT: 9 };
 head.g.position.copy(head.base); scene.add(head.g);
-const headLight = new THREE.PointLight(0xff3d6e, 0, 10, 1.8); headLight.position.set(0, 0, 1.4); head.g.add(headLight);
+const headLight = new THREE.PointLight(0xff3d6e, 0, 10, 1.8); scene.add(headLight);
 const headShadow = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: .35, depthWrite: false }));
 headShadow.rotation.x = -Math.PI / 2; headShadow.position.set(head.base.x, .015, head.base.z); scene.add(headShadow);
 function onHead(gltf) {
@@ -5199,7 +5211,7 @@ function updateHead(dt, t) {
   if (!head.ready) return;
   if (!head.awake) { /* asleep: out of sight, except through the Cat's Eye, where it hangs in wireframe and can be kicked awake (Paul, 22 Dec) */
     const see = WIRE.on && CATEYE.on && !aloft(); head.g.visible = see; headShadow.visible = false;
-    if (!see) { head.g.position.set(head.base.x, -80, head.base.z); return; }
+    headLight.intensity = 0; if (!see) { head.g.position.set(head.base.x, -80, head.base.z); return; }
     head.g.position.copy(head.base); head.g.position.y += Math.sin(t * 1.3) * .16; head.g.rotation.set(0, head.yaw + Math.sin(t * .4) * .3, 0); head.g.scale.setScalar(1);
     head.g.traverse(o => { if (o.isMesh && o.material === WIRE.mat) o.material = HEAD_WIRE; });
     const d = Math.hypot(player.position.x - head.base.x, player.position.z - head.base.z);
@@ -5220,7 +5232,7 @@ function updateHead(dt, t) {
   if (analyser && voiceSrc) { analyser.getByteTimeDomainData(anaData); for (const v of anaData) rms += ((v - 128) / 128) ** 2; rms = Math.sqrt(rms / anaData.length); }
   head.talk = THREE.MathUtils.damp(head.talk, Math.min(1, rms * 5), 18, dt);
   for (const mt of head.mats) mt.emissiveIntensity = head.flash * 1.4 + head.talk * 1.1;
-  headLight.intensity = 6 + head.flash * 60 + head.talk * 45 + Math.sin(t * 3) * 2;
+  headLight.position.copy(head.g.localToWorld(LXV.set(0, 0, 1.4))); headLight.intensity = 6 + head.flash * 60 + head.talk * 45 + Math.sin(t * 3) * 2;
   if (head.wakeT >= 1.6) head.g.scale.setScalar(1 + head.talk * .05);
   headShadow.position.set(head.g.position.x, .015, head.g.position.z); headShadow.scale.setScalar(1.1 - (head.g.position.y - 2.35) * .2);
   // nobody walks through royalty
@@ -5259,7 +5271,7 @@ function updateDeath(dt) {
     if (deathT > 6.5 && !head.sfx6) { head.sfx6 = true; playSfx('head_melt', head.g.position, 1, 1.2); }
     glitchTarget = deathT < 6 ? deathT / 6 * .35 : deathT < 9.2 ? .35 + (deathT - 6) / 3.2 * .65 : 0;
     head.flash = deathT < 9.2 ? .3 + Math.random() * .7 * (deathT / 9.2) : head.flash;
-    if (deathT >= 9.2 && head.boom === 0) { head.boom = .001; shake = .9; boomFlash.position.copy(head.g.position); boomFlash.intensity = 400; for (let i = 0; i < 8; i++) spark(head.g.position.clone().add(new THREE.Vector3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)))); showKO('ELIMINATED', '', 4); glitch = 1; victory(); playSfx('eliminated', null, 1, 1); /* Paul's Braaam, in place of the old tinny destruction sounds (23 Dec) */ }
+    if (deathT >= 9.2 && head.boom === 0) { head.boom = .001; shake = .9; spareLight(0xff5a3a, 22, 1.6); boomFlash.position.copy(head.g.position); boomFlash.intensity = 400; for (let i = 0; i < 8; i++) spark(head.g.position.clone().add(new THREE.Vector3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)))); showKO('ELIMINATED', '', 4); glitch = 1; victory(); playSfx('eliminated', null, 1, 1); /* Paul's Braaam, in place of the old tinny destruction sounds (23 Dec) */ }
     if (head.boom > 0) { head.boom = Math.min(1, head.boom + dt * .9); head.shatter.value = head.boom; for (const mt of head.mats) { mt.transparent = true; mt.opacity = 1 - Math.max(0, head.boom - .55) / .45; } }
     boomFlash.intensity *= Math.exp(-dt * 5);
     if (deathT > 12 && !head.gone) { head.gone = true; head.g.visible = false; deathT = -1; } /* destroyed for good: no reform */
@@ -5307,7 +5319,7 @@ class MoshPass extends Pass {
     this.copy.material.map = this.prev.texture; renderer.setRenderTarget(this.renderToScreen ? null : writeBuffer); this.copy.render(renderer);
   }
 }
-const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+const composer = new EffectComposer(renderer); window.__warmRT = composer.renderTarget1; composer.addPass(new RenderPass(scene, camera));
 /* PERFORMANCE: the frame rate sets the resolution. When frames run long the render scale steps down (to about half the screen's pixel ratio at worst)
    and creeps back up when there's headroom, so a big retina screen doesn't drag the whole game down. Tune PERF. */
 const PERF = { max: Math.min(devicePixelRatio, 2), pr: Math.min(devicePixelRatio, 2), ema: 1 / 60, t: 0, slow: 1 / 45, fast: 1 / 57 }; PERF.min = Math.max(.6, PERF.max * .5);
@@ -5383,7 +5395,7 @@ applyEnv(false);
 const npc = { g: new THREE.Group(), mixer: null, act: {}, cur: null, state: 'wander', hp: 3, yaw: 0, speed: 0, target: new THREE.Vector3(), t: 0, cd: 0,
   hits: [], hitIdx: 0, knock: new THREE.Vector3(), mats: [], fade: 1, ready: false, headBone: null, mutterT: 6, lastMutter: 0, replies: [], };
 npc.g.position.set(16.5, 0, -16.5); scene.add(npc.g); /* starts out on the edge of the plaza, clear of the opening (Paul, 22 Dec) */
-const npcLight = new THREE.PointLight(0xffa040, 0, 2.6, 1.6);
+const npcLight = new THREE.PointLight(0xffa040, 0, 2.6, 1.6); scene.add(npcLight);
 const starTex = cv(64, 64, g => { g.fillStyle = '#ffe27a'; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 12 : 30, a = i * Math.PI / 5 - Math.PI / 2; g.lineTo(32 + Math.cos(a) * r, 32 + Math.sin(a) * r); } g.fill(); });
 const stars = Array.from({ length: 3 }, () => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, toneMapped: false, transparent: true, depthWrite: false })); sp.scale.setScalar(.22); sp.visible = false; scene.add(sp); return sp; });
 const NPC_ONCE = ['backflip', 'handstand', 'flipsweep', 'ko', 'hit', 'punch'];
@@ -5398,7 +5410,7 @@ function onNpc(gltf) {
   clips.idle = hold('idle', clips.walk); clips.guard = hold('guard', clips.fightwalk);
   for (const [n, c] of Object.entries(clips)) { const a = npc.mixer.clipAction(c); npc.act[n] = a; if (NPC_ONCE.includes(n)) { a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true; } }
   npc.mixer.addEventListener('finished', e => npcFinished(e.action));
-  if (npc.headBone) { npc.headBone.add(npcLight); npcLight.position.set(0, 10, 25); }
+  
   npcPlay('idle'); npcNewTarget(); npc.ready = true;
 }
 const npcPlay = (name, fade = .2, ts = 1) => {
@@ -5499,7 +5511,7 @@ function updateNpc(dt) { npcRobotAvoid();
   // dizzy stars over his head
   const showStars = npc.state === 'dizzy' || (npc.state === 'ko' && npc.t < 3);
   stars.forEach((sp, i) => { sp.visible = showStars; if (showStars) { const a = performance.now() / 300 + i * 2.09; sp.position.set(P.x + Math.cos(a) * .35, (npc.state === 'ko' ? .5 : 2.0) + Math.sin(a * 2) * .05, P.z + Math.sin(a) * .35); } });
-  npcLight.intensity = npc.g.visible ? 2.2 * npc.fade : 0;
+  if (npc.headBone) npcLight.position.copy(npc.headBone.localToWorld(LXV.set(0, 10, 25))); npcLight.intensity = npc.g.visible ? 2.2 * npc.fade : 0;
   // muttering under his breath; you only catch it up close
   if (npc.state === 'wander' && npc.g.visible) { npc.mutterT -= dt; if (npc.mutterT <= 0 && dK < 6 && !strSrc) { if (!npc.mutterBag || !npc.mutterBag.length) { npc.mutterBag = shuffle([1, 2, 3, 4, 5, 6]); if (npc.mutterBag[npc.mutterBag.length - 1] === npc.lastMutter) npc.mutterBag.unshift(npc.mutterBag.pop()); } const k = npc.mutterBag.pop(); npc.lastMutter = k; if (playStranger('mutter_' + k) === false) { npc.mutterBag.push(k); npc.mutterT = 3; } else npc.mutterT = rnd(18, 34); } }
   if (strPan && ac) { const t = ac.currentTime, hp = new THREE.Vector3(); (npc.headBone || npc.g).getWorldPosition(hp); if (!npc.headBone) hp.y += 1.6;
@@ -5787,7 +5799,7 @@ function update(dt) {
   updateChips(dt);
   updateTrip(dt);
   updatePov(dt);
-  updateSCBarrel(dt); if (!ROOFWARM.done && !aloft() && Math.hypot(player.position.x - BNC_POST.x, player.position.z - BNC_POST.z) < 16) roofPrewarm(); liftTick(dt); roofFirstUseTick(); updateRoofTalk(dt); updateCap(dt); updateBartender(dt); updateKeep(dt); catEyeTick(dt); strMeetTick(); priestMeetTick(); kickTick(dt); updateSun(dt); if (TALK.on) karHold(.6);  if (ROOF.lit && !ROOF.statuesAsked) { ROOF.statuesAsked = true; talkLoad(); loadCap(); loadBartender(); ['monstera', 'strelitzia', 'maple'].forEach(n => loadB64(`plant-${n}-model.txt`).then(b => loader.parse(b, '', g => ROOF.loadPlant(n, g), e => console.error('plant', n, e))).catch(e => console.error('plant', n, e))); loadB64('grand-model.txt').then(b => loader.parse(b, '', g => ROOF.loadPiano(g), e => console.error('piano', e))).catch(e => console.error('piano', e)); /* Paul's white grand (Meshy) */ ['raijin', 'fujin'].forEach(n => loadB64(`statue-${n}-model.txt`).then(b => loader.parse(b, '', g => ROOF.loadStatue(n, g), e => console.error('statue', n, e))).catch(e => console.error('statue', n, e))); } /* the gold gods load the first time she heads up */ ROOF.update(dt, performance.now() / 1000); if (ROOF.piano.gr && !ROOF.piano.shot && aloft() && !LIFTS.on && ROOF.lit) ROOF.piano.shot = ROOF.piano.gr.capture(renderer, scene, [KEEP.g, player]); /* the bar, the neon and the skyline in the grand's lacquer */
+  updateSCBarrel(dt); if (!ROOFWARM.done && !aloft() && Math.hypot(player.position.x - BNC_POST.x, player.position.z - BNC_POST.z) < 16) roofPrewarm(); liftTick(dt); roofFirstUseTick(); updateRoofTalk(dt); updateCap(dt); updateBartender(dt); updateKeep(dt); catEyeTick(dt); strMeetTick(); priestMeetTick(); kickTick(dt); updateSun(dt); if (TALK.on) karHold(.6);  if (ROOF.lit && !ROOF.statuesAsked) roofFolk(); /* the gold gods load the first time she heads up */ ROOF.update(dt, performance.now() / 1000); if (ROOF.piano.gr && !ROOF.piano.shot && aloft() && !LIFTS.on && ROOF.lit) ROOF.piano.shot = ROOF.piano.gr.capture(renderer, scene, [KEEP.g, player]); /* the bar, the neon and the skyline in the grand's lacquer */
   updateDog(dt); updateChimp(dt); updateBiz(dt); updateCraig(dt); updatePete(dt); updatePyro(dt); catStampTick(dt); shopCull(); escHint(); wireTick(dt); rewRecord(dt);
   updateCat(dt); updateWraith(dt); updateSammy(dt); updateBouncer(dt); updatePriest(dt); updateRobot(dt); swimTick(dt); hatchNearTick(); act3Tick(dt); daysTick(dt); singTick(dt);
   updateMusicMix(dt);
