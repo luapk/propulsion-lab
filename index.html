@@ -472,7 +472,7 @@ const $ = id => document.getElementById(id);
    left on the artifact still works. Textures, images, the scripts and the arcade stay on the artifact: small, and no cross-origin rules to think about. */
 try { localStorage.removeItem('plAssets'); } catch (e) {} /* the Vercel file test is over: Claude blocks every outside address (0 of 55 files got through, Paul, 24 Dec), so anyone who left it on goes back to normal here */
 const ASSET_BASE = new URLSearchParams(location.search).get('assets') ?? ''; /* for local tests only */
-const ASSET_RE = /^(audio\/|video\/|[\w-]+-model\.txt$|anim-[\w-]+\.txt$)/;
+const ASSET_RE = /^(audio\/|video\/|[\w-]+-model\.glb$|anim-[\w-]+\.txt$)/;
 const asset = u => (ASSET_BASE && typeof u === 'string' && ASSET_RE.test(u)) ? ASSET_BASE + u : u; window.__assetBase = ASSET_BASE || '(same origin)';
 const ASTAT = { ok: 0, fell: 0, fail: 0, last: '' };
 { const f0 = window.fetch.bind(window); window.fetch = async (u, o) => { const a = asset(u); if (a === u) return f0(u, o); try { const r = await f0(a, o); if (r.ok) { ASTAT.ok++; return r; } ASTAT.last = u + ' ' + r.status; } catch (e) { ASTAT.last = u + ' ' + (e && e.message || e); } ASTAT.fell++; console.warn('asset fell back to the page origin:', ASTAT.last); try { return await f0(u, o); } catch (e) { ASTAT.fail++; throw e; } }; }
@@ -4486,7 +4486,9 @@ requestAnimationFrame(bootDraw);
 fetch('preload.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(async j => { if (!j) return; const ix = await apkIndex(); const need = { ...j.files };
   if (ix) { const want = new Set(); for (const [u, e] of Object.entries(ix.clips)) if (/^audio\/(head_|str_|sfx_)/.test(u)) want.add(e[0]); for (const g of want) need['audio/packs/' + ix.packs[g].file] = ix.packs[g].bytes; }
   GATE.need = need; }).catch(() => {});
-const loadB64 = async url => { const b64 = new TextDecoder().decode(await grab(url)).trim(); /* the native decoder where there is one; else a plain loop, many times faster than Uint8Array.from with a callback (the profile caught it stalling the lift ride) */
+/* models are plain .glb files (24 Dec: a third smaller than the old base64 text, and nothing to decode); callers still say x-model.txt. Only anim-*.txt is base64 now */
+const loadB64 = async url => { if (url.endsWith('-model.txt')) { const g = await grab(url.replace(/\.txt$/, '.glb')); return g.buffer && g.byteLength !== undefined && !(g instanceof ArrayBuffer) ? g.buffer.slice(g.byteOffset, g.byteOffset + g.byteLength) : g; }
+  const b64 = new TextDecoder().decode(await grab(url)).trim(); /* the native decoder where there is one; else a plain loop, many times faster than Uint8Array.from with a callback (the profile caught it stalling the lift ride) */
   if (Uint8Array.fromBase64) try { return Uint8Array.fromBase64(b64).buffer; } catch (e) {} const bin = atob(b64), n = bin.length, u = new Uint8Array(n); for (let i = 0; i < n; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
 /* audio packs, built by tools/packaudio.mjs: the clips sit byte for byte inside a few pack files, so the artifact needs far fewer files.
    getAudio(url) hands back one clip's exact original bytes; a clip that isn't in a pack (a new take, say) is fetched as its own file. */

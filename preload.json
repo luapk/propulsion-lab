@@ -1,11 +1,11 @@
 {
  "note": "Built by tools/preload.mjs. Do not edit by hand.",
  "files": {
-  "karen-model.txt": 4725480,
-  "oni-model.txt": 2412792,
-  "skull-model.txt": 2458344,
-  "tree_pine-model.txt": 872780,
-  "tree_maple-model.txt": 996872,
-  "cat-model.txt": 3940380
+  "karen-model.glb": 3544108,
+  "oni-model.glb": 1809592,
+  "skull-model.glb": 887092,
+  "tree_pine-model.glb": 654584,
+  "tree_maple-model.glb": 747652,
+  "cat-model.glb": 2955284
  }
 }

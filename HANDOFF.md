@@ -436,3 +436,4 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - **Subtitles**: size B, 540 x 132 (was 780 x 186); the choices panel is 700 x 176. `subPlan` widths match.
 - **The Emperor**: Paul picked test A, `video/emperor_eye.mp4` (`empFilm`), one fall through the eyes. It hands back to Rio at 4.5 s and the gong rings on. `img/emp_*.jpg` are its sources and no longer load in the game.
 - **Pete** asks after his dog (`pete_dog_1`, `pete_dog_2`), only while the dog is on the counter.
+- **Models are plain `.glb` files now**, not base64 `.txt` (the artifact hit 256 MiB; this freed 33 MB, lossless). Callers still say `loadB64('x-model.txt')`; it fetches `x-model.glb`. A new model: just save the `.glb` as `name-model.glb`. `anim-*.txt` is still base64.
