@@ -464,7 +464,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { capInvKeekee } from './capinv.js?v=23c';
 import { pondLook } from './pond.js?v=23c';
 import { makePagoda } from './pagoda.js?v=25b';
-import { makePhilomel } from './philomel.js?v=25b';
+import { makePhilomel } from './philomel.js?v=25c';
 import { makeMind } from './mind.js';
 import { handsOn } from './grand.js?v=24a';
 import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK, POOL as RPOOL, STEAM_GEO, STEAM_VS, STEAM_FS } from './roof.js?v=24a';
@@ -4830,9 +4830,11 @@ const RIDE = { spot: new THREE.Vector3(2.2, 0, 3.4), g: null, asked: false, on: 
 const PAG = makePagoda({ get scene() { return scene; }, get camera() { return camera; }, get player() { return player; }, get state() { return state; }, get cam() { return cam; }, solids, flags: PAGF, warmUp: g => warmUp(g), think: m => karenThink(m, { pri: 2, delay: .25, wait: 8, once: 'session' }), tex: f => asset('tex/' + f), loadModel: async n => { const b = await loadB64(n); return new Promise((ok, no) => loader.parse(b, '', gl => ok(gl.scene), no)); } });
 /* Madame Philomel, up there (philomel.js). Her mind is an item: it sits in the fountain once she has asked for it */
 const MIND_ITEM = { id: 'mind', name: 'A mind, slightly wet 心', icon: 'mind', col: '#b9c6ff', desc: "Weather and all. It was in the fountain, where someone last had it. She'll be wanting this." };
+const BIRD_HDR = { hl: 'NIGHTINGALE // 夜鳴鶯', hr: 'MADAME PHILOMEL', fl: 'TRANSLATED FROM BIRD', fr: '字幕' };
 const PHIL = makePhilomel({ PAG, flags: PAGF, get scene() { return scene; }, get camera() { return camera; }, get player() { return player; }, get state() { return state; }, get cam() { return cam; }, warmUp: g => warmUp(g), ac: () => ac, muted: () => muted, getAudio: p => getAudio(p), tex: f => asset('tex/' + f),
   loadGLTF: async n => { const b = await loadB64(n); return new Promise((ok, no) => loader.parse(b, '', ok, no)); }, basin: BASIN, waterY: WATER_Y, pixels: () => renderer.domElement.height * .9, hidden: () => aloft() || inShop(player.position) || gal.on, busy: () => CUT.on || CUT.cover,
-  sub: (text, dur, who, buf) => subBark(who === 'rio' ? { hl: 'INNER VOICE // 心の声', hr: TALK_WHO.kar, fl: 'WORKING IT OUT', fr: '字幕' } : who === 'her' ? { hl: 'MADAME PHILOMEL', hr: 'フィロメル夫人', fl: 'IN HER RIGHT MIND', fr: '字幕' } : { hl: 'NIGHTINGALE // 夜鳴鶯', hr: 'MADAME PHILOMEL', fl: 'TRANSLATED FROM BIRD', fr: '字幕' }, '', text, dur, buf), think: m => karenThink(m, { pri: 2, delay: .3, wait: 14, once: 'session' }),
+  filmLoad: () => filmQueue(['video/bird_first.mp4']), film: (en, at, dur) => cutPlay('video/bird_first.mp4', { sub: { at, dur, who: BIRD_HDR, en, jp: '' } }), /* the nightingale's first line is a film (Paul, 25 Dec) */
+  sub: (text, dur, who, buf) => subBark(who === 'rio' ? { hl: 'INNER VOICE // 心の声', hr: TALK_WHO.kar, fl: 'WORKING IT OUT', fr: '字幕' } : who === 'her' ? { hl: 'MADAME PHILOMEL', hr: 'フィロメル夫人', fl: 'IN HER RIGHT MIND', fr: '字幕' } : BIRD_HDR, '', text, dur, buf), think: m => karenThink(m, { pri: 2, delay: .3, wait: 14, once: 'session' }),
   giveMind: () => INV.add(MIND_ITEM), takeMind: () => INV.remove('mind'), hasMind: () => INV.has('mind'), giveBall: () => giveBall67(), flash: () => flashScreen() });
 const RIDE_CREW = [
   { id: 'gorlin', name: 'GORLIN', jp: '通信士 · COMMS', col: '#9fe8ff', feed: 'pilot', txt: 'Ship systems online, Captain.', gap: .55 },
