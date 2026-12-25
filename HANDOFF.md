@@ -503,3 +503,9 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - Models: `philomel-model.glb` (body, cage and cigarette baked by a page script from `phil_a.glb`), `philomel-head-model.glb` (portrait A through Meshy, jaw is a morph target driven by her voice's level), `nightingale-model.glb`. The bird, perch and smoke hang under the pagoda's group, so they keep normal gravity.
 - Clues: the nightingale's song gets louder up the avenue; a woman stands upright only in the wet paving (`H.ghost`, a planar reflection done in the vertex shader); after 90 s Rio says "Who's smoking?" (`smoking_1`). The Captain never mentions her.
 - **Storm film voices** (`tools/boards/storm_vo.sh`, takes in `tools/boards/storm_vo`): Rio "Match. Fuse. Giant metal hand. What could go wrong?"; Captain "She was always here, old friend. Just not in this dimension." / "We needed a lightning rod to draw her through." / "And Miss Novak worked it out." **Lore (Paul): StormCunt always existed, in another dimension; the lightning rod drew her into ours; Rio worked it out.**
+
+## 25 Dec 2026, evening: three fixes from Paul
+- Pyromonk's first film (`pyro_meet.mp4`): the translated line uses the standard card. `cutPlay` `opt.sub` calls `subCard`, and `#talk.film` lifts the card above the film. The old `.cutsub` style is gone.
+- `ship_turned_away.mp4`: same picture, new sound mix from `tools/boards/turn_audio.sh` (Captain's lines levelled, rain ducks under him).
+- Philomel, first visit only: Rio reacts to the reflection clue (`audio/phil_rio.mp3`, shot 'rio' in philomel.js).
+- To do: Rio needs a line when she lifts the mind out of the fountain (wording with Paul).

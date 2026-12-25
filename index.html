@@ -464,7 +464,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { capInvKeekee } from './capinv.js?v=23c';
 import { pondLook } from './pond.js?v=23c';
 import { makePagoda } from './pagoda.js?v=25b';
-import { makePhilomel } from './philomel.js?v=25a';
+import { makePhilomel } from './philomel.js?v=25b';
 import { makeMind } from './mind.js';
 import { handsOn } from './grand.js?v=24a';
 import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK, POOL as RPOOL, STEAM_GEO, STEAM_VS, STEAM_FS } from './roof.js?v=24a';
@@ -3849,7 +3849,7 @@ const TALK_LINES = {
 };
 const TALK = { on: false, who: null, src: null, skip: null, pick: null, cam: null, look: null, shot: 'two', raw: {}, buf: {}, loaded: false };
 { const st = document.createElement('style'); st.textContent = `/* one subtitle panel for every character (Paul, 22 Dec): the tactical stamp, on the Captain's glass. One line at a time, timed to the pauses in the take */
-#talk{position:fixed;left:50%;bottom:calc(var(--kh, 120px) + 62px);width:min(540px,94vw);height:132px;padding:0;color:#eaf6ff;z-index:40;opacity:0;pointer-events:none;
+#talk.film{z-index:55!important}#talk{position:fixed;left:50%;bottom:calc(var(--kh, 120px) + 62px);width:min(540px,94vw);height:132px;padding:0;color:#eaf6ff;z-index:40;opacity:0;pointer-events:none;
  background:linear-gradient(135deg,#ffffff2e,#ffffff0a 42%,#ffffff12),#0a0816b0;transform:translate(-50%,12px) scaleY(.82);clip-path:inset(0 46% 0 46% round 18px);
  transition:opacity .14s ease-in,transform .16s ease-in,clip-path .16s ease-in}
 #talk.on{opacity:1;pointer-events:auto;transform:translate(-50%,0) scaleY(1);clip-path:inset(0 0 0 0 round 18px);transition:opacity .12s ease-out,transform .24s cubic-bezier(.2,.9,.25,1.12),clip-path .24s cubic-bezier(.2,.8,.2,1)}
@@ -3907,10 +3907,11 @@ const subAt = (P, t) => { let k = 0; P.starts.forEach((x, j) => { if (t >= x - .
 const SUBQ = { i: -1, iv: 0, t: 0 };
 /* a character's line outside a conversation (the cat, Craig, the salaryman, voice-off fallbacks): same panel, closes itself */
 const subBarkEnd = () => { clearInterval(SUBQ.iv); clearTimeout(SUBQ.t); if (!TALK.on) talkEl.classList.remove('on', 'bark'); };
-const subBark = (m, jp, en, dur, buf) => { if (TALK.on) return; clearInterval(SUBQ.iv); clearTimeout(SUBQ.t);
+const subBark = (m, jp, en, dur, buf) => { if (TALK.on) return; subCard(m, jp, en, dur, buf); };
+const subCard = (m, jp, en, dur, buf) => { clearInterval(SUBQ.iv); clearTimeout(SUBQ.t);
   $('talkh').textContent = m.hl || 'TRANSMISSION // 通信'; $('talkn').textContent = m.hr || ''; talkEl.querySelector('.code').textContent = m.fl || ''; $('talkfr').textContent = m.fr || '';
   talkEl.classList.remove('picking'); talkEl.classList.add('on', 'bark'); const P = subPlan(en, jp, Math.max(1, dur - .8), buf), t0 = performance.now(); subSet(P, 0);
-  SUBQ.iv = setInterval(() => { const k = subAt(P, (performance.now() - t0) / 1000); if (k !== SUBQ.i) subSet(P, k); }, 50); SUBQ.t = setTimeout(subBarkEnd, dur * 1000); };
+  SUBQ.iv = setInterval(() => { const k = subAt(P, (performance.now() - t0) / 1000); if (k !== SUBQ.i) subSet(P, k); }, 50); SUBQ.t = setTimeout(() => { if (talkEl.classList.contains('film')) { clearInterval(SUBQ.iv); talkEl.classList.remove('film', 'on', 'bark'); } else subBarkEnd(); }, dur * 1000); };
 const talkLoad = () => { if (TALK.loaded) return; TALK.loaded = true; Object.keys(TALK_LINES).forEach(id => getAudio(`audio/talk_${id}.mp3`).then(a => { TALK.raw[id] = a; talkDecode(id); }).catch(() => {})); };
 const talkDecode = id => { if (TALK.buf[id] || !TALK.raw[id] || !ac) return; const raw = TALK.raw[id]; delete TALK.raw[id]; ac.decodeAudioData(raw).then(b => TALK.buf[id] = b).catch(() => {}); };
 /* each voice placed at its speaker's head; Karen's stays inside her head */
@@ -4105,7 +4106,7 @@ const pyroTalk = async () => { if (TALK.on || !PYRO.ready) return; talkBegin('py
   try {
     if (!INV.has('translator')) { await talkSay(CAP.gave && !SUN.lit ? 'pyr_look' : brush()); await talkSay('kar_notrans'); return; } /* Japanese only: Karen can't follow him yet */
     if (!PYRO.cine) { PYRO.cine = true; talkEl.classList.remove('on'); /* the first time she can understand him: Paul's film at the Orrery Hand, his first words in Japanese with the translation under them (23 Dec) */
-      if (await cutPlay('video/pyro_meet.mp4', { sub: { at: 3.3, dur: 4.8, en: "Don't ask the smoke for answers. Only fire answers.", jp: '煙に答えを訊くな。答えるのは、火だけだ。' } })) { PYRO.nb = 0; if (!CAP.gave) return; } }
+      if (await cutPlay('video/pyro_meet.mp4', { sub: { at: 3.3, dur: 4.8, who: { hl: 'TRANSMISSION // 通信', hr: TALK_WHO.pyr + ' · 翻訳', fl: 'ARASHI · 屋上バー', fr: '字幕' }, en: "Don't ask the smoke for answers. Only fire answers.", jp: '煙に答えを訊くな。答えるのは、火だけだ。' } })) { PYRO.nb = 0; if (!CAP.gave) return; } }
     if (!CAP.gave) { await talkSay(brush()); return; }
     if (INV.has('matches') || SUN.lit) { await talkSay('pyr_read'); return; }
     /* the matchbook pops up turning the moment he mentions it, while he is still speaking */
@@ -4690,13 +4691,13 @@ const cutPlay = (src, opt = {}) => new Promise(res => { whoosh(); let d = $('cut
     d.style.cssText = 'position:fixed;inset:0;z-index:53;background:#000;display:none;place-items:center;opacity:0;transition:opacity .4s';
     d.innerHTML = '<video playsinline preload="auto" style="width:100%;height:100%;object-fit:contain;background:#000"></video><button class="glass" style="position:absolute;right:18px;bottom:18px;padding:8px 12px;color:var(--ink);font:500 12px Orbitron,sans-serif;letter-spacing:.08em;border:0;cursor:pointer">SKIP · Space</button>';
     document.body.appendChild(d); d.addEventListener('pointerdown', e => e.stopPropagation()); }
-  const v = d.querySelector('video'); let done = false, okv = false, dog = 0, cov = 0; const fin = () => { if (done) return; done = true; clearInterval(dog); clearTimeout(cov); CUT.cover = false; v.onerror = null; v.onplaying = null; whoosh(.7); CUT.lastT = v.currentTime || 0; CUT.on = false; CUT.skip = null; d.style.opacity = 0; setTimeout(() => { d.style.display = 'none'; v.pause(); }, 420); res(okv); };
+  const v = d.querySelector('video'); let done = false, okv = false, dog = 0, cov = 0; const fin = () => { if (done) return; done = true; clearInterval(dog); clearTimeout(cov); CUT.cover = false; v.onerror = null; v.onplaying = null; whoosh(.7); CUT.lastT = v.currentTime || 0; CUT.on = false; CUT.skip = null; if (talkEl.classList.contains('film')) { clearInterval(SUBQ.iv); clearTimeout(SUBQ.t); talkEl.classList.remove('film', 'on', 'bark'); } d.style.opacity = 0; setTimeout(() => { d.style.display = 'none'; v.pause(); }, 420); res(okv); };
   CUT.on = true; CUT.skip = () => { okv = true; fin(); }; keys.clear(); state.speed = 0; CUT.skipAt = performance.now() + 900; /* a key already going down as the film cuts in must not skip it */ const pre = FILMS[src]; if (pre && !pre.url) { pre.failed = true; pre.ac && pre.ac.abort(); } let mem = !!(pre && pre.url); v.src = mem ? pre.url : asset(src); v.currentTime = 0; v.muted = !!muted; v.volume = opt.vol ?? 1; d.querySelector('button').onclick = CUT.skip; v.onended = () => { okv = true; fin(); }; v.onerror = () => { if (mem) { mem = false; v.src = asset(src); v.play().catch(() => {}); } else fin(); }; v.onplaying = () => { okv = true; clearTimeout(cov); cov = setTimeout(() => { if (!done) CUT.cover = true; }, 480); /* the world behind an opaque film is not drawn: the GPU is the film's */ };
   if (opt.flash) { let f = $('cutflash'); if (!f) { f = document.createElement('div'); f.id = 'cutflash'; f.style.cssText = 'position:fixed;inset:0;z-index:54;background:#fff;pointer-events:none;opacity:0;transition:opacity .22s'; document.body.appendChild(f); } f.style.transition = 'none'; f.style.opacity = .95; void f.offsetWidth; f.style.transition = 'opacity .22s'; requestAnimationFrame(() => f.style.opacity = 0); } /* a hard white hit on the cut (Paul, 23 Dec: wireframe to live action) */
   if (opt.instant) { d.style.transition = 'none'; d.style.display = 'grid'; d.style.opacity = 1; void d.offsetWidth; d.style.transition = 'opacity .4s'; } else { d.style.display = 'grid'; requestAnimationFrame(() => d.style.opacity = 1); }
-  { let sb = d.querySelector('.cutsub'); if (!sb) { sb = document.createElement('div'); sb.className = 'cutsub'; sb.style.cssText = 'position:absolute;left:50%;bottom:9%;transform:translateX(-50%);max-width:70%;text-align:center;font:500 clamp(14px,1.7vw,22px) Orbitron,sans-serif;color:#fff;text-shadow:0 2px 8px #000,0 0 2px #000;opacity:0;transition:opacity .25s;pointer-events:none'; d.appendChild(sb); } sb.style.opacity = 0;
+  { clearTimeout(SUBQ.t); let sub = 0; talkEl.classList.remove('film');
     v.onfade = null; if (opt.fade) { const F = opt.fade; let fired = false; v.onfade = () => { const t = v.currentTime; if (t >= F.at) { if (!fired) { fired = true; try { F.fn && F.fn(); } catch (e) {} } v.volume = (opt.vol ?? 1) * Math.max(0, 1 - (t - F.at) / (F.dur || 1.5)); } }; } /* the film's baked sound hands over to the game's own track (Paul, 23 Dec) */
-    if (opt.sub) { const S = opt.sub; v.ontimeupdate = () => { v.onfade && v.onfade(); const on = v.currentTime >= S.at && v.currentTime < S.at + S.dur; if (on && !sb.dataset.on) { sb.innerHTML = (S.jp ? `<div style="font:400 .8em 'Noto Sans JP',sans-serif;opacity:.75;margin-bottom:.3em">${S.jp}</div>` : '') + S.en; } sb.dataset.on = on ? '1' : ''; sb.style.opacity = on ? 1 : 0; }; } else v.ontimeupdate = v.onfade; } /* one translated line over a film (Paul, 23 Dec: Pyromonk's first words) */
+    if (opt.sub) { const S = opt.sub; v.ontimeupdate = () => { v.onfade && v.onfade(); if (!sub && v.currentTime >= S.at) { sub = 1; talkEl.classList.add('film'); subCard(S.who, S.jp, S.en, S.dur); } }; } else v.ontimeupdate = v.onfade; } /* one translated line over a film (Pyromonk's first words), in the same card as everyone else's (Paul, 25 Dec) */
   const mem0 = mem; v.play().catch(e => { if (e && e.name === 'AbortError') return; if (mem0 && !(e && e.name === 'NotAllowedError')) return; /* the copy in memory was refused, not the sound: onerror is already streaming it instead (Paul, 25 Dec) */ v.muted = true; v.play().catch(e2 => { if (!e2 || e2.name !== 'AbortError') fin(); }); });
   let lt = -1, still = 0; dog = setInterval(() => { if (document.hidden) return; if (v.currentTime !== lt) { lt = v.currentTime; still = 0; } else if (++still > 20) fin(); }, 1000); }); /* gives up only after 20 s without a new frame; it used to cut any film off 40 s after it was asked for */
 /* the matchbook in 3D: a back panel, a comb of ten red-headed matches on a striker, and the cover flap hinged at the top fold: front art outside, the clue in biro inside (tex/matchbook_*, flat scans made on Higgsfield to match the film) */
@@ -4824,7 +4825,7 @@ const PAG = makePagoda({ get scene() { return scene; }, get camera() { return ca
 const MIND_ITEM = { id: 'mind', name: 'A mind, slightly wet 心', icon: 'mind', col: '#b9c6ff', desc: "Weather and all. It was in the fountain, where someone last had it. She'll be wanting this." };
 const PHIL = makePhilomel({ PAG, flags: PAGF, get scene() { return scene; }, get camera() { return camera; }, get player() { return player; }, get state() { return state; }, get cam() { return cam; }, warmUp: g => warmUp(g), ac: () => ac, muted: () => muted, getAudio: p => getAudio(p), tex: f => asset('tex/' + f),
   loadGLTF: async n => { const b = await loadB64(n); return new Promise((ok, no) => loader.parse(b, '', ok, no)); }, basin: BASIN, waterY: WATER_Y, pixels: () => renderer.domElement.height * .9, hidden: () => aloft() || inShop(player.position) || gal.on, busy: () => CUT.on || CUT.cover,
-  sub: (text, dur, who) => subBark(who === 'her' ? { hl: 'MADAME PHILOMEL', hr: 'フィロメル夫人', fl: 'IN HER RIGHT MIND', fr: '字幕' } : { hl: 'NIGHTINGALE // 夜鳴鶯', hr: 'MADAME PHILOMEL', fl: 'TRANSLATED FROM BIRD', fr: '字幕' }, '', text, dur), think: m => karenThink(m, { pri: 2, delay: .3, wait: 14, once: 'session' }),
+  sub: (text, dur, who, buf) => subBark(who === 'rio' ? { hl: 'INNER VOICE // 心の声', hr: TALK_WHO.kar, fl: 'WORKING IT OUT', fr: '字幕' } : who === 'her' ? { hl: 'MADAME PHILOMEL', hr: 'フィロメル夫人', fl: 'IN HER RIGHT MIND', fr: '字幕' } : { hl: 'NIGHTINGALE // 夜鳴鶯', hr: 'MADAME PHILOMEL', fl: 'TRANSLATED FROM BIRD', fr: '字幕' }, '', text, dur, buf), think: m => karenThink(m, { pri: 2, delay: .3, wait: 14, once: 'session' }),
   giveMind: () => INV.add(MIND_ITEM), takeMind: () => INV.remove('mind'), hasMind: () => INV.has('mind'), giveBall: () => giveBall67(), flash: () => flashScreen() });
 const RIDE_CREW = [
   { id: 'gorlin', name: 'GORLIN', jp: '通信士 · COMMS', col: '#9fe8ff', feed: 'pilot', txt: 'Ship systems online, Captain.', gap: .55 },
