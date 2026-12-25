@@ -451,3 +451,10 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - `filmQueue([...])` now fetches films whole, one at a time, into memory (`FILMS`), and never while a film is playing. `sunFilms()` calls it as soon as Rio has the matches. `cutPlay` plays from memory, or streams directly if the download isn't finished (it cancels the download first).
 - The fuse keeps burning until the storm film is ready (at most to the orb), and the hand stays on fire up to 12 s for the rooftop film.
 - `CUT.cover`: the world isn't drawn behind an opaque film. Films can't be skipped in their first 0.9 s or by a held key. A film is only abandoned after 20 s without a new frame.
+
+## In progress (25 Dec): Madame Philomel, the twin pagoda, Eva and Andy
+- **Madame Philomel**: headless, birdcage for a head, hangs upside down; the nightingale and her cigarette smoke obey normal gravity. "I've lost my mind." Rio finds it, brings it back, Philomel helps her. Rio reaches her by walking up the pagoda's curved wall; no item needed.
+- **Her mind** is `mind.js` (`makeMind(size)`, call `userData.tick(dt)`): a glass marble with weather in it, all in the shader. Not placed yet.
+- **Twin pagoda**: one Meshy pagoda used twice (one upside down), the frame and curved lacquer wall built in code. Tested at x 4.5, z 44 on the north avenue. The walking limit `LIM` (19) has to open there first.
+- **Eva (5'4") and Andy (6'0")** of ULTRARABBIT: modelled, rigged with fingers, one 10 s idle each. Heights include ears and hat: 1.83 m and 1.87 m.
+- Full-size sources are in `/home/claude/scratch/characters` (not in the repo), and on Paul's Meshy account.
