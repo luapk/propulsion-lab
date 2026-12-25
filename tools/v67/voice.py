@@ -22,7 +22,7 @@ h=SR//100; e=np.array([np.sqrt((v[i:i+h]**2).mean()) for i in range(0,N,h)]); g=
 for k in range(len(g)):                                     # duck the machine and the rain under him
     t=min(g[k:k+8]); s+=(t-s)*(.25 if t<s else .035); o.append(s)
 b*=np.interp(np.arange(N),np.arange(len(o))*h,o)[:,None]
-m=b+v; m[-int(.6*SR):]*=np.linspace(1,0,int(.6*SR))[:,None]
+m=(b+v*1.15)*10**(2.8/20); m[-int(.6*SR):]*=np.linspace(1,0,int(.6*SR))[:,None]
 w=tempfile.mktemp('.wav')
-subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-af','alimiter=limit=.8:level=0','-c:a','pcm_s16le',w],input=m.astype('f4').tobytes(),check=True)
+subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-af','alimiter=limit=.82:attack=3:release=80:level=0','-c:a','pcm_s16le',w],input=m.astype('f4').tobytes(),check=True)
 subprocess.run(['ffmpeg','-v','error','-y','-i',sys.argv[1],'-i',w,'-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','192k','-movflags','+faststart',sys.argv[2]],check=True); os.remove(w)
