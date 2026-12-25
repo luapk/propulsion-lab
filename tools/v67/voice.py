@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # The Captain's two lines over the vending machine film (picture copied): the DNA line as his glove
-# takes the box, "smart one" as he looks at her, "ready to go" on the walk.
+# takes the box, "smart one" as he looks at her, "ready to go" as he turns away.
 #   python3 tools/v67/voice.py <base film without voices> out.mp4
 import subprocess, sys, os, tempfile, numpy as np
-D='tools/v67/'; SR=48000; T=16.667; N=int(T*SR)
+D='tools/v67/'; SR=48000; T=14.5; N=int(T*SR)
 def rd(f, af='anull'):
     p=subprocess.run(['ffmpeg','-v','error','-i',f,'-vn','-af',af,'-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True)
     return np.frombuffer(p.stdout,dtype='f4').reshape(-1,2).copy()
@@ -14,9 +14,11 @@ v=np.zeros((N,2),'f4')
 def put(x,at):
     i=int(at*SR); x=x[:N-i]; v[i:i+len(x)]+=x
 dna=rd(D+'dna.mp3',V)
-put(fade(dna[int(.08*SR):int(2.75*SR)],.02,.12),6.1)      # "Her DNA's encoded in the keyring."
-put(fade(dna[int(2.95*SR):],.02,.1),8.75)                  # "Nothing out there can scramble it."
-put(fade(rd(D+'smart_one.mp3',V)[int(.7*SR):],.05,.1),10.75)
+put(fade(dna[int(.08*SR):int(2.75*SR)],.02,.12),6.05)     # "Her DNA's encoded in the keyring."
+put(fade(dna[int(2.95*SR):],.02,.1),8.55)                  # "Nothing out there can scramble it."
+one=rd(D+'smart_one.mp3',V)
+put(fade(one[int(.7*SR):int(3.05*SR)].copy(),.05,.12),10.35)   # "She's a smart one, that Rio."
+put(fade(one[int(3.2*SR):].copy(),.03,.1),12.7)                # "Now we're ready to go." as he turns away
 b=np.zeros((N,2),'f4'); r=rd(sys.argv[1]); b[:len(r)]=r[:N]; b*=10**(2.5/20)
 h=SR//100; e=np.array([np.sqrt((v[i:i+h]**2).mean()) for i in range(0,N,h)]); g=np.where(e>.012,.45,1.); s=1.; o=[]
 for k in range(len(g)):                                     # duck the machine and the rain under him
