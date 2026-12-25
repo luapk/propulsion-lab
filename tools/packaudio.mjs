@@ -27,7 +27,7 @@ const RULES = [
   ['rec', /^(kar_(rec|fanclub)_\d+|phone_.*)$/],                                    // Karen's record reviews and the fan club slip line, on opening the crate
   ['kar', /^kar_/],                                                        // Karen's thoughts, on the first click
   ['arashi', /^(talk_|crew_|bird_|phil_|mind_)/],                                                   // the Arashi bar: Atticus, Pyromonk and Karen's side of it, on the first conversation
-  ['sam', /^(sam_|craig_|pete_)/],                                             // Sammy, and Craig in the shop beside him,                                                        // Sammy, when she first comes near
+  ['sam', /^(sam_|craig_|pete_|ultra_)/],                                             // Sammy, and Craig in the shop beside him,                                                        // Sammy, when she first comes near
   ['boot', /.*/],                                                          // the Head, the Stranger, the salaryman, plaza sound effects: start screen
 ];
 
