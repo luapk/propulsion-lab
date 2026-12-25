@@ -4816,7 +4816,7 @@ const RIDE = { spot: new THREE.Vector3(2.2, 0, 3.4), g: null, asked: false, on: 
 const RIDE_CREW = [
   { id: 'gorlin', name: 'GORLIN', jp: '通信士 · COMMS', col: '#9fe8ff', feed: 'pilot', txt: 'Ship systems online, Captain.', gap: .55 },
   { id: 'gravity', name: 'GRAVITY', jp: '操縦士 · PILOT', col: '#ff5f8a', feed: 'gravity', txt: "Helm's awake.", gap: .5 },
-  { id: 'psy', name: 'PSYSQUATCH', jp: '砲手 · GUNNER', col: '#ffb347', feed: 'psy', txt: '', gap: 1.1 }, /* his line is with Paul: until then he only shows up */
+  { id: 'psy', name: 'PSYSQUATCH', jp: '砲手 · GUNNER', col: '#ffb347', feed: 'psy', txt: 'Weapons tested.', late: 'Nobody go in the toilet.', at: 2.05, gap: .7 }, /* the second half of the caption waits for him to say it */
   { id: 'keekee', name: 'KEEKEEOKE', jp: '整備士 · ENGINEER', col: '#8dffb0', feed: 'keekee_nod.mp4', nod: true, txt: '', gap: 2.3 }]; /* no line: he just nods (Paul, 25 Dec) */
 const rideShaft = (r0, r1, h) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, 48, 1, true).translate(0, -h / 2, 0), new THREE.ShaderMaterial({ uniforms: { t: { value: 0 }, a: { value: 1 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false,
   vertexShader: 'varying vec2 vUv; varying float vF; void main(){ vUv = uv; vec4 mv = modelViewMatrix*vec4(position,1.); vec3 n = normalize(normalMatrix*normal); vF = abs(dot(n, normalize(-mv.xyz))); gl_Position = projectionMatrix*mv; }',
@@ -4838,7 +4838,7 @@ const ridePanel = () => { if ($('roll')) return; const st = document.createEleme
 #roll b{display:block;color:var(--c);font-size:13px;font-weight:900;letter-spacing:.2em}#roll i{display:block;font:400 10px DotGothic16,sans-serif;letter-spacing:.2em;opacity:.75;margin:4px 0 7px}#roll p{margin:0;font:500 12px/1.45 Orbitron,sans-serif}
 body.rollon #hud,body.rollon #keys,body.rollon #keystog,body.rollon #rpanels,body.rollon #brand,body.rollon #hudtop,body.rollon #bars,body.rollon #pickp{opacity:0!important;pointer-events:none!important;transition:opacity .4s}
 @media(max-width:760px){#roll{left:10px;gap:7px}#roll .c{width:230px;gap:8px;padding:6px}#roll .f{flex-basis:78px;height:56px}#roll b{font-size:11px}#roll p{font-size:10px}#roll i{margin:2px 0 3px;font-size:9px}}`; document.head.appendChild(st);
-  const d = document.createElement('div'); d.id = 'roll'; d.innerHTML = RIDE_CREW.map(c => `<div class="c" style="--c:${c.col}"><div class="f"><video src="${asset(`audio/${c.nod ? c.feed : c.feed + '_feed.mp4'}`)}" muted playsinline${c.nod ? '' : ' loop'} preload="auto"></video></div><div><b>${c.name}</b><i>${c.jp}</i><p>${c.txt}</p></div></div>`).join(''); document.body.appendChild(d); };
+  const d = document.createElement('div'); d.id = 'roll'; d.innerHTML = RIDE_CREW.map(c => `<div class="c" style="--c:${c.col}"><div class="f"><video src="${asset(`audio/${c.nod ? c.feed : c.feed + '_feed.mp4'}`)}" muted playsinline${c.nod ? '' : ' loop'} preload="auto"></video></div><div><b>${c.name}</b><i>${c.jp}</i><p>${c.txt}${c.late ? `<br><span style="visibility:hidden">${c.late}</span>` : ''}</p></div></div>`).join(''); document.body.appendChild(d); };
 /* called behind the film, so nothing pops */
 const rideShow = () => { if (RIDE.on) return; rideBuild(); RIDE.on = true; RIDE.phase = 'wait'; RIDE.t = 0; TEASE.over = true; RIDE.g.visible = true; };
 /* the film ends: she is stood by the hand looking north at the ship, camera low behind her, as in its last shot */
@@ -4847,7 +4847,7 @@ const rideBack = () => { rideStand(); karenThink('rideready', { pri: 3, delay: 1
 const rideSay = id => { const b = RIDE.buf[id]; if (!b || !ac || muted) return 0; const s = ac.createBufferSource(), g = ac.createGain(); g.gain.value = 1; s.buffer = b; s.connect(g).connect(ac.destination); s.start(); return b.duration; };
 const rideRoll = async () => { const zz = s => new Promise(r => setTimeout(r, s * 1000)); RIDE.phase = 'roll'; RIDE.cam = true; RIDE.cp = null; keys.clear(); state.speed = 0; if (state.mode === 'move') endMove(); const cards = [...$('roll').children]; document.body.classList.add('rollon');
   await zz(1.1);
-  for (let i = 0; i < RIDE_CREW.length; i++) { const c = RIDE_CREW[i], el = cards[i], v = el.querySelector('video'); v.currentTime = 0; v.play().catch(() => {}); el.classList.add('on'); playSfx('ui_unlock', camera.position, 1.3, .35); await zz(.3); await zz(rideSay(c.id) || (c.txt ? 1.8 : .4)); await zz(c.gap); }
+  for (let i = 0; i < RIDE_CREW.length; i++) { const c = RIDE_CREW[i], el = cards[i], v = el.querySelector('video'); v.currentTime = 0; v.play().catch(() => {}); el.classList.add('on'); playSfx('ui_unlock', camera.position, 1.3, .35); await zz(.3); if (c.late) setTimeout(() => { el.querySelector('p span').style.visibility = 'visible'; }, c.at * 1000); await zz(rideSay(c.id) || (c.late ? 3.8 : c.txt ? 1.8 : .4)); await zz(c.gap); }
   for (let i = 0; i < 60 && !filmReady('video/ship_turned_away.mp4'); i++) await zz(.2);
   const off = () => cards.forEach(el => { el.classList.remove('on'); el.querySelector('video').pause(); }); setTimeout(off, 350);
   await cutPlay('video/ship_turned_away.mp4', { vol: .95 }); off(); RIDE.cam = false; RIDE.phase = 'rise'; RIDE.t = 0; document.body.classList.remove('rollon'); rideStand();
