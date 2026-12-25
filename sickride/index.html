@@ -527,7 +527,7 @@ function drawFinale() {
   }
   if (t > dur + FIN_HOLD * 0.4 && (Math.floor(now * 2) & 1) === 0) {
     MAIN.setTransform(SCALE, 0, 0, SCALE, 0, 0);
-    var w2 = 'PRESS SPACE';
+    var w2 = padOn() ? 'PRESS X' : 'PRESS SPACE';
     text(w2, Math.round(W / 2 - textW(w2, 2) / 2), 194, '#7fe36b', 2);
     MAIN.setTransform(1, 0, 0, 1, 0, 0);
   }
@@ -2471,6 +2471,9 @@ function setKey(k, v) {
   audioInit();
 }
 
+/* a controller is in use in the game around the cabinet (Paul, 25 Dec) */
+function padOn() { try { return !!window.parent.__padOn; } catch (e) { return false; } }
+
 var KEYMAP = {
   ArrowLeft: 'left', KeyA: 'left',
   ArrowRight: 'right', KeyD: 'right',
@@ -3013,11 +3016,11 @@ function drawTitle() {
   /* the 'WITH KAREN DIO' line is gone: in PROPULSION LAB the cabinet is just SICK RIDE (Paul, 21 Dec) */
 
   if ((Math.floor(now * 2) & 1) === 0) {
-    var ps = 'PRESS SPACE';
+    var ps = padOn() ? 'PRESS X' : 'PRESS SPACE';
     text(ps, Math.round(SW / 2 - textW(ps, 3) / 2), baseY + 48, '#ffd23f', 3);
   }
 
-  var c1 = 'ARROWS MOVE   J PUNCH   K KICK';
+  var c1 = padOn() ? 'SQUARE PUNCH   TRIANGLE KICK' : 'ARROWS MOVE   J PUNCH   K KICK';
   text(c1, Math.round(SW / 2 - textW(c1, 2) / 2), 374, '#6f6796', 2);
   /* the duck and jump tells are gone from the title: they confused people (Paul, 23 Dec) */
 
