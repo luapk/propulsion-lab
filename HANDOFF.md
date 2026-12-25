@@ -482,3 +482,11 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - **Captain turns Rio away:** `video/ship_turned_away.mp4`, 14.9 s, four approved shots at 720p, voices mixed in (`tools/boards/turn.sh`). Not wired in: it plays when Rio steps into the light under the solid ship.
 - **Storm film:** now `storm_strike_v3.mp4`, prints on the towers (`tools/boards/storm.py`). v2 is in scratch `ship/`. **Films carry no subtitles** (removed from the 67 film).
 - **Credits:** Higgsfield Seedance at 720p costs 28 for 4 s against 64 at 1080p. The game plays films at 720p, so always render at 720p. Quote before rendering.
+
+### 25 Dec, midday: one film, then the ship for real (built)
+- **One unbroken film:** `video/storm_full.mp4` (37.2 s) = `storm_strike_v3` + `rooftop_storm_v2` + `ship_real`, joined, re-encoded once. The three parts stay in the repo as sources only; the artifact carries just the joined film. `sunLit()` sets the burning hand and `rideShow()` puts the ship up behind the film.
+- **The ship in play (`RIDE`, after `sunCamera`):** textured `ship-model`, 21 m, over the north end at (4.5, 10.2, 15), nose to screen right as in the film. No real lights (shader shafts, glow planes, motes). `RIDE.dim` cuts the environment light 58% while she is here: the glass towers behind her were sheets of white. The film leaves Rio at `RIDE.spot`; line `rideready_1`. The follow camera looks up near the ship (`rideCamera`).
+- **Roll call:** stepping into the shaft (`RIDE.beam`, 1.9 m) runs `rideRoll()`: panel `#roll` at the left, Gorlin and Gravity voiced (`audio/crew_*.mp3`, in the arashi pack). **Keekeeoke has no line: he just nods** (`audio/keekee_nod.mp4`, made from his own feed by `tools/keekee_nod.py`). **Psysquatch shows up silent until Paul picks his line**: put it in `RIDE_CREW` `txt`, record `audio/crew_psy.mp3`, repack.
+- Then `ship_turned_away.mp4`, the ship rises into the cloud, and **as a stand-in Rio is given the 67 ball** (end of `rideRoll`). Remove that when Madame Philomel gives it to her.
+- The run no longer opens straight after the balcony film; it opens from the machine (67), after the Chapter 2 title.
+- **Philomel's voice:** `FvE0X03ZzrKn0gbrvRr9` "Madame Philomel (SC:3K)", eleven_v4. Rio's wall line takes are recorded but not in the game yet.
