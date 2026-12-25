@@ -466,7 +466,7 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - **67 film, colours (Paul, 25 Dec):** pink is Keekeeoke's, Rio's box is black with cobalt blue. Current stills: keypad `9aefcb85`, pushed forward `e24fdf07`, glove `a9e3e23c`, Captain looks `7b3b8075`, belt `99fcc58a`. Rendered, see below.
 - **Ship becomes real (new film, stills only, awaiting Paul):** bolt hits the wireframe `a9a6c0c7`, half real `d1837725`, ready over Rio `748d45c7`. Picks up the bolt that leaves the orb at about 9.6 s in `storm_strike_v2.mp4`.
 - **Philomel with her mind back:** same body, a woman's head in place of the cage. Auditions: A silver waves `657b787c`, B gold leaf `0adb74c9`, C cage opened into a headdress `3bbe8ed2`. **Paul chose A.**
-- **67, built (25 Dec):** `giveBall67()` gives the blue ball with 67 on it (`makeBall10('67')`) and starts downloading the film; Philomel will call it once she exists. Machine: 67# without the ball shows "no"; with it, `vend67()` plays `video/vend_rio67.mp4` (19 s, 1280x720) and opens the Captain's run. After her toy is sold the keypad only comes back when she has the ball. The wink close-up is stills `5d0e4b95` to `08e760e5`.
+- **67, built (25 Dec):** `giveBall67()` gives the blue ball with 67 on it (`makeBall10('67')`) and starts downloading the film; Philomel will call it once she exists. Machine: 67# without the ball shows "no"; with it, `vend67()` plays `video/vend_rio67.mp4` (16.7 s, 1280x720) and opens the Captain's run. After her toy is sold the keypad only comes back when she has the ball. Paul cut the wink close-up: it ends on the wide of the Captain walking.
 - **The Captain never mentions or points to Philomel.** His one cryptic line is Paul's pick, `cap_upside`: "You're thinking the right way up. That's the trouble." Recorded, not triggered yet: it goes in the ship boarding scene, after "I won't fit in your pocket." Clues lead there: nightingale song, a woman standing upright only in the wet paving's reflection, Rio's "Who's smoking?" after about 90 s.
 
 ### Story from the lightning on, agreed with Paul (25 Dec, replaces the numbered story above)
@@ -475,3 +475,4 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - With the 67 ball in hand the machine's "hiding something cute" line is off: it is about Keekeeoke.
 - The film without the Captain's voice is `/home/claude/scratch/v67/base.mp4`, with its six shots.
 
+- **Titles:** Chapter 1 is FREE YOUR MIND (after the opening film, `openFilm`), Chapter 2 is STORMCUNT (Paul, 25 Dec). **Philomel's line:** "67. I never used mine. You know what to do."
