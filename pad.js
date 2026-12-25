@@ -41,7 +41,7 @@ body.pad #keys .k[data-k=r],body.pad #keys .k[data-k=m],body.pad #keys .k[data-k
   const was = new Map(); let lastLab = 0;
   const swap = (el, to) => { if (to == null || el.textContent === to) return; was.set(el, { from: el.textContent, to }); el.textContent = to; };
   const relabel = () => { lastLab = performance.now(); for (const [el] of was) if (!el.isConnected) was.delete(el);
-    document.querySelectorAll('kbd,.lz').forEach(el => { const w = was.get(el); if (w && w.to === el.textContent) return; swap(el, label(el, el.textContent)); });
+    document.querySelectorAll('kbd').forEach(el => { const w = was.get(el); if (w && w.to === el.textContent) return; swap(el, label(el, el.textContent)); });
     for (const [s, re, f] of TXT) document.querySelectorAll(s).forEach(el => { if (el.childElementCount) return; const w = was.get(el), t = el.textContent; if (w && w.to === t) return; re.lastIndex = 0; if (re.test(t)) { re.lastIndex = 0; swap(el, t.replace(re, f())); } }); };
   const unlabel = () => { for (const [el, w] of was) if (el.isConnected && el.textContent === w.to) el.textContent = w.from; was.clear(); };
   const setOn = v => { if (P.on === v) return; P.on = v; window.__padOn = v; document.body.classList.toggle('pad', v); if (v) { P.x0 = null; relabel(); if (!P.seen) { P.seen = true; say('CONTROLLER ON'); } } else { release(); ring.style.display = 'none'; clearSel(); unlabel(); } };
@@ -59,7 +59,7 @@ body.pad #keys .k[data-k=r],body.pad #keys .k[data-k=m],body.pad #keys .k[data-k
   const step = (g, now, dt) => { const b = i => !!(g.buttons[i] && (g.buttons[i].pressed || g.buttons[i].value > .5)), hit = {}; for (const n in B) { const v = b(B[n]); hit[n] = v && !prev[B[n]]; prev[B[n]] = v; }
     const [lx, ly] = dz(g.axes[0] || 0, g.axes[1] || 0), [rx, ry] = dz(g.axes[2] || 0, g.axes[3] || 0);
     if (!P.on) { if (!Object.values(hit).some(Boolean) && Math.hypot(lx, ly) < .5 && Math.hypot(rx, ry) < .5) return; P.ps = !/xbox|045e|xinput|microsoft/i.test(g.id); setOn(true); }
-    if (now - lastLab > 250) relabel(); else if (P.last === 'swim') document.querySelectorAll('.lz').forEach(el => { const w = was.get(el); if (!w || w.to !== el.textContent) swap(el, label(el, el.textContent)); }); /* the pool's hint is rewritten every frame */
+    if (now - lastLab > 250) relabel();
     const c = K.ctx(); if (c !== P.last) { release(); clearSel(); ring.style.display = 'none'; P.last = c; kv = '5'; if (c === 'run' || c === 'storm' || c === 'puzzle') P.cur = { x: innerWidth / 2, y: innerHeight * .45 }; }
     /* d-pad or left stick as a menu direction, repeating while held */
     const sx = Math.abs(lx) > .6 && Math.abs(lx) > Math.abs(ly) ? Math.sign(lx) : 0, sy = Math.abs(ly) > .6 && !sx ? Math.sign(ly) : 0;
@@ -111,5 +111,6 @@ body.pad #keys .k[data-k=r],body.pad #keys .k[data-k=m],body.pad #keys .k[data-k
   /* the real keyboard or mouse takes over at once */
   addEventListener('keydown', e => { if (e.isTrusted && P.on) setOn(false); }, true);
   addEventListener('pointermove', e => { if (!e.isTrusted || !P.on) return; if (!P.x0) P.x0 = [e.clientX, e.clientY]; else if (Math.hypot(e.clientX - P.x0[0], e.clientY - P.x0[1]) > 14) setOn(false); }, true);
+  P.name = (key, b) => P.on ? G()[b] : key; /* for prompts the game writes itself */
   P.begin = begin; P.release = release; return P;
 }
