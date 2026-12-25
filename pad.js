@@ -2,10 +2,11 @@
    Nothing here runs until a pad is used. The first button or stick on the pad turns pad mode on: the on-screen prompts change to the pad's
    buttons. A real key or a real mouse move turns it off again and every prompt goes back to how it was.
    It works by pressing the game's own keys and moving its own pointer, so the keyboard and mouse game is untouched.
-   K: ctx() the screen we are on, stick, cam, stormMode(), keypad(which) the keys on screen, slipReady(), panel(id, open), puzzleReady() */
+   K: ctx() the screen we are on, stick, cam, orbit(d) swings the camera itself round Rio, stormMode(), keypad(which) the keys on screen, slipReady(), panel(id, open), puzzleReady() */
 export function makePad(K) {
   const P = { on: false, seen: false, ps: true, cur: { x: innerWidth / 2, y: innerHeight / 2 }, sel: 0, last: '', down: new Map() };
   const B = { x: 0, o: 1, sq: 2, tri: 3, l1: 4, r1: 5, l2: 6, r2: 7, share: 8, opt: 9, l3: 10, r3: 11, up: 12, dn: 13, lt: 14, rt: 15 };
+  const LOOK = P.look = { yaw: 1.75, pitch: .85 }; P.vx = P.vy = P.wm = P.ha = 0; /* camera speed at full tilt, radians a second (was 2.9 and 1.5) */
   const $ = s => document.querySelector(s);
   /* ---- pressing keys and moving the pointer ---- */
   const CODE = { ' ': 'Space', escape: 'Escape', enter: 'Enter', arrowleft: 'ArrowLeft', arrowright: 'ArrowRight', arrowup: 'ArrowUp', arrowdown: 'ArrowDown', shift: 'ShiftLeft' };
@@ -14,7 +15,7 @@ export function makePad(K) {
   const tap = k => { send('keydown', k); send('keyup', k); };
   const hold = (k, v) => { if (v && !P.down.has(k)) { P.down.set(k, 1); send('keydown', k); } else if (!v && P.down.has(k)) { P.down.delete(k); send('keyup', k); } };
   const ptr = (type, button = 0) => { document.body.dispatchEvent(new PointerEvent(type, { clientX: P.cur.x, clientY: P.cur.y, button, pointerId: 77, bubbles: true, cancelable: true })); };
-  let lifted = null, orb = false; const release = () => { for (const k of [...P.down.keys()]) hold(k, false); if (lifted || orb) ptr('pointerup'); lifted = null; orb = false; K.stick.id = null; K.stick.x = K.stick.y = 0; };
+  let lifted = null, orb = false; const release = () => { for (const k of [...P.down.keys()]) hold(k, false); if (lifted || orb) ptr('pointerup'); lifted = null; orb = false; K.stick.id = null; K.stick.x = K.stick.y = 0; P.vx = P.vy = P.wm = 0; P.run = false; };
   /* ---- the ring that shows where the pad is pointing ---- */
   const css = document.createElement('style'); css.textContent = `#padring{position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2.5px solid #ffe14d;box-shadow:0 0 14px #ffe14d99,inset 0 0 10px #ffe14d55;z-index:9998;pointer-events:none;display:none}
 #padring.dot{width:20px;height:20px;margin:-10px 0 0 -10px}
@@ -54,18 +55,27 @@ body.pad #keys .k[data-k=r],body.pad #keys .k[data-k=m],body.pad #keys .k[data-k
   const prev = [], rep = {}; let t0 = 0, dirWas = { x: 0, y: 0 }, fireT = 0, looping = false;
   const dz = (x, y) => { const l = Math.hypot(x, y), k = l < .16 ? 0 : Math.min(1, (l - .16) / .78) / l; return [x * k, y * k]; };
   const find = () => { try { return [...navigator.getGamepads()].find(g => g && g.connected && g.mapping === 'standard') || [...navigator.getGamepads()].find(g => g && g.connected && g.buttons.length > 9); } catch (e) { return null; } };
-  const frame = () => { requestAnimationFrame(frame); const now = performance.now(), dt = Math.min(.05, (now - t0) / 1000); t0 = now; const g = find(); if (!g) { if (P.on) setOn(false); return; } step(g, now, dt); };
+  const frame = ts => { requestAnimationFrame(frame); const now = ts || performance.now(), dt = Math.max(0, Math.min(.05, (now - t0) / 1000)); t0 = now; const g = find(); if (!g) { if (P.on) setOn(false); return; } step(g, now, dt); };
   const step = (g, now, dt) => { const b = i => !!(g.buttons[i] && (g.buttons[i].pressed || g.buttons[i].value > .5)), hit = {}; for (const n in B) { const v = b(B[n]); hit[n] = v && !prev[B[n]]; prev[B[n]] = v; }
     const [lx, ly] = dz(g.axes[0] || 0, g.axes[1] || 0), [rx, ry] = dz(g.axes[2] || 0, g.axes[3] || 0);
     if (!P.on) { if (!Object.values(hit).some(Boolean) && Math.hypot(lx, ly) < .5 && Math.hypot(rx, ry) < .5) return; P.ps = !/xbox|045e|xinput|microsoft/i.test(g.id); setOn(true); }
-    if (now - lastLab > 250) relabel();
+    if (now - lastLab > 250) relabel(); else if (P.last === 'swim') document.querySelectorAll('.lz').forEach(el => { const w = was.get(el); if (!w || w.to !== el.textContent) swap(el, label(el, el.textContent)); }); /* the pool's hint is rewritten every frame */
     const c = K.ctx(); if (c !== P.last) { release(); clearSel(); ring.style.display = 'none'; P.last = c; kv = '5'; if (c === 'run' || c === 'storm' || c === 'puzzle') P.cur = { x: innerWidth / 2, y: innerHeight * .45 }; }
     /* d-pad or left stick as a menu direction, repeating while held */
     const sx = Math.abs(lx) > .6 && Math.abs(lx) > Math.abs(ly) ? Math.sign(lx) : 0, sy = Math.abs(ly) > .6 && !sx ? Math.sign(ly) : 0;
     const dirs = (dx, dy) => { const o = { x: 0, y: 0 }; if (dx !== dirWas.x || dy !== dirWas.y) { o.x = dx; o.y = dy; rep.at = now + 380; rep.n = 0; } else if ((dx || dy) && ++rep.n > 8 && now > rep.at) { o.x = dx; o.y = dy; rep.at = now + 130; } dirWas = { x: dx, y: dy }; return o; };
     const dpx = (b(B.rt) ? 1 : 0) - (b(B.lt) ? 1 : 0), dpy = (b(B.dn) ? 1 : 0) - (b(B.up) ? 1 : 0);
     const menu = () => dirs(dpx || sx, dpy || sy), aim = s => { P.cur.x = Math.max(4, Math.min(innerWidth - 4, P.cur.x + rx * Math.abs(rx) ** .6 * s * dt)); P.cur.y = Math.max(4, Math.min(innerHeight - 4, P.cur.y + ry * Math.abs(ry) ** .6 * s * dt)); if (rx || ry) ptr('pointermove'); };
-    const walk = () => { K.stick.x = lx; K.stick.y = ly; }, look = () => { K.cam.yaw -= rx * Math.abs(rx) ** .5 * 2.9 * dt; K.cam.pitch = Math.max(.05, Math.min(1.1, K.cam.pitch + ry * Math.abs(ry) ** .5 * 1.5 * dt)); };
+    /* the sticks are eased, not raw (Paul, 25 Dec: 'jerky, a bit quick, erratic'): a slower top speed, a gentle start for small pushes, a sideways push that doesn't also
+       tip the camera, and the camera swings round her with the stick instead of cutting across to catch up. Running has a margin, so near full tilt she doesn't flick between a walk and a run */
+    /* her heading: a real stick wobbles a few degrees all the time, where the keys give eight clean directions. So a push within 6 degrees of one of those eight counts as exactly it (the rest is stretched to
+       fill the gap, nothing jumps), and the direction and the push are eased apart from each other, so swinging from left to right turns her round in an arc */
+    const walk = () => { const m = Math.hypot(lx, ly); P.run = m > (P.run ? .72 : .93); const want = !m ? 0 : P.run ? 1 : Math.min(m, .9);
+      if (m) { const Q = Math.PI / 4, G6 = .105, a0 = Math.atan2(ly, lx), n = Math.round(a0 / Q) * Q, d0 = a0 - n, a = n + Math.sign(d0) * Math.max(0, Math.abs(d0) - G6) * (Q / 2) / (Q / 2 - G6); let d = a - P.ha; d = Math.atan2(Math.sin(d), Math.cos(d)); P.ha += P.wm < .08 || Math.abs(d) > 2.6 ? d : d * (1 - Math.exp(-dt / (P.run ? .075 : .055))); }
+      P.wm += (want - P.wm) * (1 - Math.exp(-dt / .05)); if (!m && P.wm < .05) P.wm = 0; const k = P.run ? Math.max(P.wm, .925) : Math.min(P.wm, .9); K.stick.x = Math.cos(P.ha) * k; K.stick.y = Math.sin(P.ha) * k; if (!k) K.stick.x = K.stick.y = 0; };
+    const look = () => { const ax = Math.abs(rx), ay = Math.abs(ry), cx = ax < ay * .35 ? 0 : rx, cy = ay < ax * .35 ? 0 : ry, tx = -cx * Math.abs(cx) ** .8 * LOOK.yaw, ty = cy * Math.abs(cy) ** .8 * LOOK.pitch;
+      P.vx += (tx - P.vx) * (1 - Math.exp(-dt / (Math.abs(tx) > Math.abs(P.vx) ? .13 : .08))); P.vy += (ty - P.vy) * (1 - Math.exp(-dt / (Math.abs(ty) > Math.abs(P.vy) ? .13 : .08))); if (!tx && Math.abs(P.vx) < .004) P.vx = 0; if (!ty && Math.abs(P.vy) < .004) P.vy = 0;
+      const dy = P.vx * dt, p0 = K.cam.pitch; if (dy) { K.cam.yaw += dy; K.orbit(dy); } if (P.vy) K.cam.pitch = Math.max(.05, Math.min(1.1, p0 + P.vy * dt)); };
     if (c === 'gate') { if (hit.x || hit.opt) { const go = $('#go'), ua = navigator.userActivation; if (go && !go.disabled) { if (ua && !ua.hasBeenActive) say('ONE CLICK WITH THE MOUSE TO START · THEN PUT YOUR FEET UP', 6000); else go.click(); } } return; }
     if (c === 'none') return;
     if (c === 'film') { if (hit.o || hit.opt) tap('escape'); return; }
