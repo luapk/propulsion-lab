@@ -2,8 +2,8 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PROPULSION LAB: Rio Novak playground</title>
-<meta name="claude:search" content="A playable 3D street playground for Rio Novak, the lead character of the SICK RIDE beat-em-up, set in the PROPULSION LAB. Walk and run around a dusk-lit plaza with the keyboard, throw roundhouse, high and sweeping kicks to send crates and barrels flying, and break into two dance routines. The plaza sits at the foot of black onyx megatowers in a rain-soaked future Japanese city, with three giant artwork billboards, vertical kanji signs, a fountain and a channel of leaping water jets with reflections and ripples, holograms, lanterns on overhead cables, a neon torii gate and air traffic above. It is a night garden courtyard of faceted stone planters with pines and red maples, warm light under every planter and a perforated metal path. A masked stranger wanders it and fights back if kicked, with health bars, a dizzy spell and a knockout. A giant floating skull answers kicks with spoken riddles and a multiple-choice quiz; three right answers make him glitch and explode. In one corner floats a giant stone hand holding a small sun, with asteroids, a rocket, a satellite, a balloon and twin planets orbiting it. Third-person camera you can drag to orbit, with on-screen controls on touch screens.">
+<title>WRONG MIDNIGHT</title>
+<meta name="claude:search" content="A playable 3D street playground for Rio Novak, the lead character of the SICK RIDE beat-em-up, called WRONG MIDNIGHT. Walk and run around a dusk-lit plaza with the keyboard, throw roundhouse, high and sweeping kicks to send crates and barrels flying, and break into two dance routines. The plaza sits at the foot of black onyx megatowers in a rain-soaked future Japanese city, with three giant artwork billboards, vertical kanji signs, a fountain and a channel of leaping water jets with reflections and ripples, holograms, lanterns on overhead cables, a neon torii gate and air traffic above. It is a night garden courtyard of faceted stone planters with pines and red maples, warm light under every planter and a perforated metal path. A masked stranger wanders it and fights back if kicked, with health bars, a dizzy spell and a knockout. A giant floating skull answers kicks with spoken riddles and a multiple-choice quiz; three right answers make him glitch and explode. In one corner floats a giant stone hand holding a small sun, with asteroids, a rocket, a satellite, a balloon and twin planets orbiting it. Third-person camera you can drag to orbit, with on-screen controls on touch screens.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=DotGothic16&family=Permanent+Marker&display=swap" rel="stylesheet">
 <style>
@@ -394,7 +394,7 @@ body.keepon .glass:not(#talk),body.keepon #brand,body.keepon #hudtop,body.arcon 
 }
 </style>
 <div id="hud">
- <div id="brand" class="glass"><svg class="mark" viewBox="0 0 46 46" aria-hidden="true"><rect width="46" height="46" rx="12" fill="#ff2e88"/><path d="M14 34V12h11a6 6 0 0 1 0 12H14" fill="none" stroke="#ffe14d" stroke-width="6" stroke-linecap="round"/><circle cx="35" cy="33" r="3.2" fill="#4fd8ff"/></svg><div class="word"><b>PROPULSION LAB<sup>™</sup></b><span class="kana dot">推進ラボ · プロパルジョン</span></div><div class="chips"><i style="background:#ffe14d">PL 0144</i><i style="background:#ff2e88">PL 2718</i><i style="background:#4fd8ff">PL 0809</i><i style="background:#ff6a1f">PL 1530</i></div></div>
+ <div id="brand" class="glass"><svg class="mark" viewBox="0 0 46 46" aria-hidden="true"><rect width="46" height="46" rx="12" fill="#ff2e88"/><path d="M10 14l6 18 7-14 7 14 6-18" fill="none" stroke="#ffe14d" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="37" cy="36" r="3" fill="#4fd8ff"/></svg><div class="word"><b>WRONG MIDNIGHT</b><span class="kana dot">間違った真夜中</span></div><div class="chips"><i style="background:#ffe14d">WM 0144</i><i style="background:#ff2e88">WM 2718</i><i style="background:#4fd8ff">WM 0809</i><i style="background:#ff6a1f">WM 1530</i></div></div>
  <div id="score" class="glass">
   <div class="cell" style="--c:var(--yel)"><span class="lab dot">Crates 箱</span><em id="hits">0</em></div>
   <div class="cell" style="--c:var(--cy)"><span class="lab dot">Riddles 謎</span><em id="solved">0/0</em></div>
@@ -437,12 +437,12 @@ body.keepon .glass:not(#talk),body.keepon #brand,body.keepon #hudtop,body.arcon 
 <div id="touch"><div id="stick"><i></i></div><div id="pads"></div></div>
 <div id="gate"><div class="sheet glass"><div class="glow" aria-hidden="true"><div class="pulse"><i></i><i></i><i></i><i></i></div></div>
  <span class="reg" style="left:-9px;top:-9px"></span><span class="reg" style="right:-9px;bottom:-9px"></span>
- <div class="card"><span class="code">PL-26 / Logotype / Plaza edition</span><h1>PROPULSION<br>LAB<sup>™</sup></h1><span class="kana dot">推進ラボ · プロパルジョン</span><span class="code">Lead: Rio Novak リオ・ノヴァク<br>Build 0.26 · Neo district, Plaza 7</span></div>
+ <div class="card"><span class="code">WM-26 / Logotype / Plaza edition</span><h1>WRONG<br>MIDNIGHT</h1><span class="kana dot">間違った真夜中</span><span class="code">Lead: Rio Novak リオ・ノヴァク<br>Build 0.26 · Neo district, Plaza 7</span></div>
  <div class="spec">
   <div class="tac"><span>SYS // 起動シーケンス</span><span id="pnum">000%</span></div>
   <div class="bar"><i id="prog"></i></div>
   <p id="ptext" class="sr">Loading 0%</p>
-  <button id="go" disabled><i class="cb a"></i><i class="cb b"></i><i class="cb c"></i><i class="cb d"></i><span class="gk">出撃</span><span class="gl" id="golab">LOADING</span><span class="gs">PL-26 · 作戦開始 · UNIT K-D</span><span class="bc" aria-hidden="true"></span><span class="gd"><b></b><em id="gstat">読込中 · STANDBY</em></span></button>
+  <button id="go" disabled><i class="cb a"></i><i class="cb b"></i><i class="cb c"></i><i class="cb d"></i><span class="gk">出撃</span><span class="gl" id="golab">LOADING</span><span class="gs">WM-26 · 作戦開始 · UNIT K-D</span><span class="bc" aria-hidden="true"></span><span class="gd"><b></b><em id="gstat">読込中 · STANDBY</em></span></button>
  </div>
 </div></div>
 
