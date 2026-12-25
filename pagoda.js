@@ -9,6 +9,7 @@ export function makePagoda(K) { /* K: scene, camera, player, state, cam, solids,
   /* a point on the strip: s along it -> local x, y and the turn */
   const on = s => { if (s <= 0) return [XC - s, 0, 0]; if (s < S1) { const a = s / R; return [XC - Math.sin(a) * R, R - Math.cos(a) * R, -a]; } if (s < S2) return [XW, R + s - S1, -Math.PI / 2]; if (s < S3) { const a = (s - S2) / R; return [XC - Math.cos(a) * R, W - R + Math.sin(a) * R, -Math.PI / 2 - a]; } return [XC + s - S3, W, -Math.PI]; };
   P.on = on;
+  let okReady; P.ready = new Promise(r => { okReady = r; });
   P.build = async () => { if (P.built) return; P.built = true; const g = P.g = new THREE.Group(); g.position.copy(AT); g.visible = false; K.scene.add(g);
     /* the lacquer: one ribbon with thickness, so its edges read from the side */
     const tx = await new THREE.TextureLoader().loadAsync(K.tex('pagoda_wall.webp')); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
@@ -17,7 +18,7 @@ export function makePagoda(K) { /* K: scene, camera, player, state, cam, solids,
       for (const z of [-HZ, HZ]) { v.push(q[0] - nx * .0 + nx * lift * 0, q[1] + (q[2] === 0 ? lift * .3 : 0), z); uv.push(z < 0 ? 0 : 1, L / 10.4); ev.push(q[0], q[1], z, q[0] - nx * .22, q[1] - ny * .22, z); }
       if (i) { const a = i * 2; ix.push(a - 2, a - 1, a, a - 1, a + 1, a); for (const o of [0, 2]) { const b = i * 4 + o; ei.push(b - 4, b - 3, b, b - 3, b + 1, b); } } });
     const geo = (p, u, x) => { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); if (u) q.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); q.setIndex(x); q.computeVertexNormals(); return q; };
-    g.add(P.wall = new THREE.Mesh(geo(v, uv, ix), new THREE.MeshStandardMaterial({ map: tx, roughness: .26, metalness: .35, side: THREE.DoubleSide, emissiveMap: tx, emissive: 0xffffff, emissiveIntensity: .3 })));
+    okReady(); g.add(P.wall = new THREE.Mesh(geo(v, uv, ix), new THREE.MeshStandardMaterial({ map: tx, roughness: .26, metalness: .35, side: THREE.DoubleSide, emissiveMap: tx, emissive: 0xffffff, emissiveIntensity: .3 })));
     const gold = new THREE.MeshStandardMaterial({ color: 0xc08a3a, metalness: .9, roughness: .35, side: THREE.DoubleSide, emissive: 0x5a3508, emissiveIntensity: .7 }); g.add(new THREE.Mesh(geo(ev, null, ei), gold));
     /* the timber frame that holds it all */
     const tm = new THREE.MeshStandardMaterial({ color: 0x2a1d15, roughness: .8 }), bm = (x0, y0, z0, x1, y1, z1) => { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), tm); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); g.add(m); };
