@@ -18,7 +18,7 @@ def cam(t):
 os.makedirs('/tmp/bird', exist_ok=True)
 G = open(os.path.join(os.path.dirname(__file__), '../film_grade.txt')).read().strip()
 ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', 'audio/bird_lost.mp3', '-stream_loop', '-1', '-i', 'audio/sfx_rain.mp3', '-filter_complex',
-    f"[0:v]{G},format=yuv420p[v];[1:a]aresample=48000,aformat=channel_layouts=stereo,volume=4.5dB,aecho=0.9:0.7:90|210|380:0.16|0.10|0.06,adelay=450:all=1,apad=whole_dur={T}[b];[2:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{T},volume=-9dB,afade=t=in:d=0.3[r];[b][r]amix=inputs=2:normalize=0,atrim=0:{T},alimiter=limit=.87:level=0,afade=t=out:st={T-.35}:d=0.35[a]",
+    f"[0:v]{G},format=yuv420p[v];[1:a]aresample=48000,aformat=channel_layouts=stereo,volume=8.5dB,aecho=0.9:0.7:90|210|380:0.16|0.10|0.06,adelay=450:all=1,apad=whole_dur={T}[b];[2:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{T},volume=-5dB,afade=t=in:d=0.3[r];[b][r]amix=inputs=2:normalize=0,atrim=0:{T},alimiter=limit=.87:level=0,afade=t=out:st={T-.35}:d=0.35[a]",
     '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-crf', '20', '-preset', 'slow', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
 for i in range(N):
     t = i / FPS; src = F[i // 2]; sub = 6 if 3.0 < t < 4.5 else 1; acc = np.zeros((H, W, 3), np.uint16)
