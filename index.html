@@ -2069,13 +2069,15 @@ const loadVend = () => loadB64('vending-model.txt').then(b => loader.parse(b, ''
     VEND.flash = new THREE.Mesh(new THREE.PlaneGeometry(62 / 2048 * fw, 54 / 3448 * fh), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); m.add(VEND.flash); VEND.tx = tx;
     VEND.padLocal = new THREE.Vector3(((bb.min.x + bb.max.x) / 2 + .37 * fw) * k, .64 * fh * k, bb.max.z * k); } VEND.g.updateMatrixWorld(true); VEND.pad.copy(VEND.padLocal).applyMatrix4(VEND.g.matrixWorld); VEND.ready = true;
 }, e => console.error('vending', e))).catch(e => console.error('vending', e));
-/* Eva and Andy of ULTRARABBIT (Paul, 25 Dec): between the pots just past the vending machine, by the sake. They don't speak; they just stand there. One loop each, baked from the idles he approved (Andy folds his arms) */
+/* Eva and Andy of ULTRARABBIT (Paul, 25 Dec): between the pots just past the vending machine, by the sake. Lines with Paul. One loop each, baked from the idles he approved (Andy folds his arms) */
 const ULTRA = { ready: 0, mx: [], g: [], x: -14.0, z: 20.12 };
 const loadUltra = () => { for (const [f, dx, dz, ry, k] of [['eva', .36, -.04, .16, .9], ['andy', -.36, .06, -.14, 1]]) loadB64(f + '-model.txt').then(b => loader.parse(b, '', gl => { const o = gl.scene, g = new THREE.Group(); o.scale.multiplyScalar(k); g.add(o);
   o.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; const t = m.material; t.metalnessMap = null; t.metalness = 0; t.roughnessMap = null; t.roughness = .82; t.envMapIntensity = .5; t.needsUpdate = true; } });
   g.position.set(ULTRA.x + dx, 0, ULTRA.z + dz); g.rotation.y = Math.PI + ry; const mx = new THREE.AnimationMixer(o); mx.clipAction(gl.animations[0]).play(); mx.update(0); ULTRA.mx.push(mx); ULTRA.g.push(g); scene.add(g); warmUp(g); ULTRA.ready++; }, e => console.error(f, e))).catch(e => console.error(f, e)); };
-solid(ULTRA.x, ULTRA.z, 1.25, .5);
-const ultraTick = dt => { if (!ULTRA.ready) return; const d = Math.hypot(player.position.x - ULTRA.x, player.position.z - ULTRA.z), on = d < 45 && !aloft() && !inShop(player.position); ULTRA.g.forEach(g => { g.visible = on; }); if (on && d < 32) ULTRA.mx.forEach(m => m.update(dt)); };
+solid(ULTRA.x, ULTRA.z, 1.25, .5); ULTRA.sol = solids[solids.length - 1];
+/* their one job is to send a lost player to the record shop: once she has been in it (or the storm has started) they have gone, and don't come back (Paul, 25 Dec) */
+const ultraGo = () => { ULTRA.gone = true; ULTRA.g.forEach(g => { g.visible = false; }); const i = solids.indexOf(ULTRA.sol); if (i >= 0) solids.splice(i, 1); };
+const ultraTick = dt => { if (ULTRA.gone) { ULTRA.g.forEach(g => { g.visible = false; }); return; } if (inShop(player.position) || ACT3.on) { ultraGo(); return; } if (!ULTRA.ready) return; const d = Math.hypot(player.position.x - ULTRA.x, player.position.z - ULTRA.z), on = d < 45 && !aloft() && !inShop(player.position); ULTRA.g.forEach(g => { g.visible = on; }); if (on && d < 32) ULTRA.mx.forEach(m => m.update(dt)); };
 const beep = (f = 1320, d = .07, type = 'square', v = .06) => { if (!ac || muted) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); };
 /* the red seven-segment readout */
 const SEG = { '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcfgd', '-': 'g', 'E': 'afged', 'r': 'eg', 'o': 'gcde', 'P': 'abfge', 'n': 'ceg', ' ': '' };
