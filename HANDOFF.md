@@ -508,4 +508,5 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - Pyromonk's first film (`pyro_meet.mp4`): the translated line uses the standard card. `cutPlay` `opt.sub` calls `subCard`, and `#talk.film` lifts the card above the film. The old `.cutsub` style is gone.
 - `ship_turned_away.mp4`: same picture, new sound mix from `tools/boards/turn_audio.sh` (Captain's lines levelled, rain ducks under him).
 - Philomel, first visit only: Rio reacts to the reflection clue (`audio/phil_rio.mp3`, shot 'rio' in philomel.js).
-- To do: Rio needs a line when she lifts the mind out of the fountain (wording with Paul).
+- Lifting the mind out of the fountain: its card opens with the marble turning, and Rio says `kar_mindget_1` over it (Paul's wording).
+- Next: Paul wants a film for the nightingale's first line (stills to him first). Eva: English with an Italian accent, rolled Rs. Andy: 50s, dry North London. Both invented; lines and voices with Paul.
