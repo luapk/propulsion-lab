@@ -339,7 +339,7 @@ body.keepon .glass:not(#talk),body.keepon #brand,body.keepon #hudtop,body.arcon 
 .sw:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
 #envp{position:absolute;right:16px;top:150px;display:flex;justify-content:space-between;gap:10px;padding:8px 12px 8px 8px;pointer-events:auto;width:290px}
 #envp .row{display:flex;align-items:center;gap:8px;cursor:pointer}
-#rpanels #envp:not(.min){flex-direction:column;align-items:flex-start;gap:8px;padding:10px 40px 10px 10px;position:relative;top:auto;right:auto}#rpanels #envp:not(.min) .ptog{position:absolute;right:8px;top:8px} /* Orbitron runs wide: stack the two switches */
+
 #envp .lab{letter-spacing:.1em}
 #envp .lab{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink);white-space:nowrap}
 #envp .lab kbd{font:900 9px/1 "Orbitron","DotGothic16",sans-serif;letter-spacing:.04em;background:var(--cy);color:#1a1030;border-radius:999px;padding:3px 5px}
@@ -353,7 +353,13 @@ body.keepon .glass:not(#talk),body.keepon #brand,body.keepon #hudtop,body.arcon 
 @keyframes mscroll{to{transform:translateX(-100%)}}
 #mvol{flex:none;width:84px;accent-color:var(--yel);cursor:pointer}
 #rpanels{position:absolute;right:16px;top:86px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
-#rpanels #music,#rpanels #envp,#rpanels #invp{position:static}
+#rpanels #setp,#rpanels #invp{position:static}
+/* settings: music and weather behind one cog (Paul, 25 Dec) */
+#rpanels #setp:not(.min){position:relative;pointer-events:auto;width:290px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:12px}#setp .invhead{padding-right:30px}#setp .invhead .lab{font-size:11px;letter-spacing:.12em;white-space:nowrap}
+#rpanels #setp #music{position:static;width:auto;padding:0;background:none}#rpanels #setp #envp{position:static;width:auto;padding:12px 0 0;border-top:1px solid #ffffff1f;flex-direction:column;align-items:flex-start;gap:10px}
+#setp .invhead kbd{font:900 9px/1 "Orbitron","DotGothic16",sans-serif;background:var(--cy);color:#1a1030;border-radius:999px;padding:3px 5px;margin-left:5px}
+#setp .cog{width:19px;height:19px;display:block;transition:transform .35s}#setp .ptog:hover .cog{transform:rotate(45deg)}#setp:not(.min) .ptog{position:absolute;right:8px;top:5px}#setp:not(.min) .cog{display:none}
+#rpanels #setp.min{pointer-events:auto;width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center}#rpanels #setp.min .ptog{padding:0}#rpanels #setp.min .ptog b{display:none}
 #invp{pointer-events:auto;width:290px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;position:relative}
 #invp .invhead{display:flex;justify-content:space-between;align-items:center;padding-right:30px}
 #invp .invn{font:900 12px/1 "Orbitron","DotGothic16",sans-serif;letter-spacing:.06em;color:#ffffffb0}
@@ -379,7 +385,7 @@ body.keepon .glass:not(#talk),body.keepon #brand,body.keepon #hudtop,body.arcon 
 #rpanels .min > :not(.ptog){display:none}
 #rpanels .min .ptog .pl{display:inline}
 #rpanels .min .ptog b{transform:rotate(90deg)}
-@media (pointer:coarse){#rpanels{top:150px}#music,#envp{width:250px}}
+@media (pointer:coarse){#rpanels{top:150px}#rpanels #setp:not(.min){width:250px}}
 @media (max-width:640px){#gate .sheet{grid-template-columns:minmax(0,1fr);padding:16px}#score .cell{min-width:0;padding:8px 10px}#brand .chips,#brand .kana{display:none}}
 #touch{display:none}
 @media (pointer:coarse){
@@ -415,16 +421,14 @@ body.keepon .glass:not(#talk),body.keepon #brand,body.keepon #hudtop,body.arcon 
  <div id="arc"><button id="arcx" class="glass"><kbd>ESC</kbd>Step away from the cabinet</button><div id="arcmsg" class="glass"><b>SICK RIDE</b><span>Insert coin. The cartridge is on its way.</span></div><iframe id="arcf" title="SICK RIDE" allow="autoplay; fullscreen"></iframe><div id="arcglass"></div></div>
  <div id="pickp" class="glass"><kbd>E</kbd><span class="dot" id="pickt">Pick up data chip 拾う</span></div>
  <div id="rpanels">
- <div id="music" class="glass min">
-  <button id="mtog" role="switch" aria-checked="true" aria-label="Music on or off"><i></i></button>
-  <div class="mmeta"><span class="lab dot">Music 音楽 <kbd>N</kbd></span><span class="title"><b>The Charm of a Gravity Assist</b></span></div>
-  <input id="mvol" type="range" min="0" max="100" value="60" aria-label="Music volume">
-  <button class="ptog" data-p="music" aria-expanded="false" aria-label="Show or hide the music panel"><span class="pl dot">Music 音楽</span><b>▾</b></button>
- </div>
- <div id="envp" class="glass min">
-  <label class="row"><button class="sw" id="rtog" role="switch" aria-checked="true" aria-label="Rain on or off"><i></i></button><span class="lab dot">Rain 雨 <kbd>H</kbd></span></label>
-  <label class="row"><button class="sw" id="gtog" role="switch" aria-checked="false" aria-label="Golden hour on or off"><i></i></button><span class="lab dot">Golden hour 夕暮れ <kbd>G</kbd></span></label>
-  <button class="ptog" data-p="envp" aria-expanded="false" aria-label="Show or hide the weather panel"><span class="pl dot">Weather 天気</span><b>▾</b></button>
+ <div id="setp" class="glass min" aria-label="Settings">
+  <div class="invhead"><span class="lab dot">Settings 設定 <kbd>O</kbd></span></div>
+  <div id="music"><button id="mtog" role="switch" aria-checked="true" aria-label="Music on or off"><i></i></button>
+   <div class="mmeta"><span class="lab dot">Music 音楽 <kbd>N</kbd></span><span class="title"><b>The Charm of a Gravity Assist</b></span></div>
+   <input id="mvol" type="range" min="0" max="100" value="60" aria-label="Music volume"></div>
+  <div id="envp"><label class="row"><button class="sw" id="rtog" role="switch" aria-checked="true" aria-label="Rain on or off"><i></i></button><span class="lab dot">Rain 雨 <kbd>H</kbd></span></label>
+   <label class="row"><button class="sw" id="gtog" role="switch" aria-checked="false" aria-label="Golden hour on or off"><i></i></button><span class="lab dot">Golden hour 夕暮れ <kbd>G</kbd></span></label></div>
+  <button class="ptog" data-p="setp" aria-expanded="false" aria-label="Settings: music and weather"><svg class="cog" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.2 2h3.6l.5 2.7a7.6 7.6 0 0 1 1.9 1.1l2.6-.9 1.8 3.1-2.1 1.8a7.6 7.6 0 0 1 0 2.4l2.1 1.8-1.8 3.1-2.6-.9a7.6 7.6 0 0 1-1.9 1.1l-.5 2.7h-3.6l-.5-2.7a7.6 7.6 0 0 1-1.9-1.1l-2.6.9L3.4 14l2.1-1.8a7.6 7.6 0 0 1 0-2.4L3.4 8l1.8-3.1 2.6.9a7.6 7.6 0 0 1 1.9-1.1zM12 7.7a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6z"/></svg><b>▾</b></button>
  </div>
  <div id="invp" class="glass min" aria-label="Rio's inventory">
   <div class="invhead"><span class="lab dot">Inventory 持ち物 <kbd>I</kbd></span><span class="invn" id="invn">0 / 8</span></div>
@@ -467,10 +471,10 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { capInvKeekee } from './capinv.js?v=23c';
 import { pondLook } from './pond.js?v=23c';
-import { makePagoda } from './pagoda.js?v=25b';
-import { makePhilomel } from './philomel.js?v=25c';
+import { makePagoda } from './pagoda.js?v=25e';
+import { makePhilomel } from './philomel.js?v=25e';
 import { makeMind } from './mind.js';
-import { makePad } from './pad.js?v=25d';
+import { makePad } from './pad.js?v=25e';
 import { handsOn } from './grand.js?v=24a';
 import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK, POOL as RPOOL, STEAM_GEO, STEAM_VS, STEAM_FS } from './roof.js?v=24a';
 {
@@ -499,7 +503,7 @@ const MOVES = [
   { id: 'float', key: '6', label: 'Float', dance: true, col: 0xff4fd8, colName: 'bag', trip: true },
 ];
 const unlocked = new Set(); // dances unlock one data chip at a time; Float comes from the Stranger's bag
-$('keys').innerHTML = [['WASD', 'Move'], ['Shift', 'Run'], ...MOVES.map(m => [m.key.toUpperCase(), m.label]), ['E', 'Pick up'], ['C', 'Hide controls'], ['R', 'Reset crates'], ['M', 'Mute voices'], ['N', 'Music'], ['H', 'Rain'], ['G', 'Golden hour'], ['I', 'Inventory'], ['Drag', 'Look']]
+$('keys').innerHTML = [['WASD', 'Move'], ['Shift', 'Run'], ...MOVES.map(m => [m.key.toUpperCase(), m.label]), ['E', 'Pick up'], ['C', 'Hide controls'], ['R', 'Reset crates'], ['M', 'Mute voices'], ['O', 'Settings'], ['I', 'Inventory'], ['Drag', 'Look']]
   .map(([k, l]) => `<div class="k${MOVES.find(m => m.dance && m.key === k) ? ' locked' : ''}" data-k="${k.toLowerCase()}"><kbd>${k}</kbd>${l}</div>`).join('');
 $('pads').innerHTML = MOVES.map(m => `<button data-m="${m.id}" class="${m.dance ? '' : 'hot'}">${m.label}</button>`).join('') + '<button data-m="run">Run</button>';
 
@@ -1746,12 +1750,15 @@ INV.has = id => INV.items.some(x => x.id === id);
 INV.remove = id => { const i = INV.items.findIndex(x => x.id === id); if (i < 0) return; INV.items.splice(i, 1); INV.render(); };
 /* using an item where it matters. No prompt anywhere: the player has to remember to do it */
 const invUse = it => { /* the Cat's Eye opens its card now; V looks through it (Paul, 22 Dec) */ if (it.id === 'allenkey' && SUN.built && !SUN.open && (() => { const h = sunHatchWorld(); return h && Math.hypot(player.position.x - h.x, player.position.z - h.z) < 2.2; })()) { hatchKey(); return true; } if (it.id === 'chip' && robotNear()) { if ((it.n || 0) >= 5) { robotChip(it); return true; } karenThink('bboynochip', { pri: 2, delay: .3 }); } /* an unfinished chip opens its progress card here too (Paul, 23 Dec) */ if (it.id === 'yen' && PHONE.on) { phoneCoinIn(); return true; } if (it.id === 'matches') { invView(it, false, true); return true; } if (it.id === 'shades') { invView(it); return true; } if (it.id === 'fanclub' && it.pw && bncCanHear()) { bncPassword(); return true; } return false; };
-INV.render = (selId = INV.sel) => { const g = $('invgrid'); g.innerHTML = ''; for (let i = 0; i < INV.max; i++) { const it = INV.items[i], b = document.createElement('button'); b.className = 'slot' + (it ? ' full' : ''); b.tabIndex = it ? 0 : -1;
-    if (it) { b.style.setProperty('--ic', it.col); b.style.color = it.col; b.innerHTML = INV_ICON[it.icon] || INV_ICON.chip; b.setAttribute('aria-label', it.name); b.onclick = () => { INV.sel = it.id; INV.render(); if (invUse(it)) return; invView(it); }; if (it.id === selId) b.classList.add('sel'); } else b.setAttribute('aria-hidden', 'true');
+/* the name and the words under the grid follow whatever is pointed at, tabbed to or picked with the pad (Paul, 25 Dec) */
+INV.tell = it => { $('invinfo').innerHTML = it ? `<b>${it.name}</b><span>${it.desc}</span>` : '<b>Empty handed</b><span>Things Rio picks up are kept here.</span>'; };
+INV.point = (it, b) => { if (INV.sel === it.id && b.classList.contains('sel')) return; INV.sel = it.id; $('invgrid').querySelectorAll('.sel').forEach(q => q.classList.remove('sel')); b.classList.add('sel'); INV.tell(it); };
+INV.render = (selId = INV.sel) => { const g = $('invgrid'); g.innerHTML = ''; const slots = Math.max(INV.max, Math.ceil(INV.items.length / 4) * 4); /* as many as she carries: with eight fixed slots the ninth thing, the 6-7 ball, was in there but not drawn (Paul, 25 Dec: a dead end) */ for (let i = 0; i < slots; i++) { const it = INV.items[i], b = document.createElement('button'); b.className = 'slot' + (it ? ' full' : ''); b.tabIndex = it ? 0 : -1;
+    if (it) { b.style.setProperty('--ic', it.col); b.style.color = it.col; b.innerHTML = INV_ICON[it.icon] || INV_ICON.chip; b.setAttribute('aria-label', it.name); b.onmouseenter = b.onfocus = () => INV.point(it, b); b.onclick = () => { INV.sel = it.id; INV.render(); if (invUse(it)) return; invView(it); }; if (it.id === selId) b.classList.add('sel'); } else b.setAttribute('aria-hidden', 'true');
     g.appendChild(b); }
   const cur = INV.items.find(x => x.id === selId) || INV.items[INV.items.length - 1]; INV.sel = cur ? cur.id : null;
-  $('invinfo').innerHTML = cur ? `<b>${cur.name}</b><span>${cur.desc}</span>` : '<b>Empty handed</b><span>Things Rio picks up are kept here.</span>';
-  $('invn').textContent = `${INV.items.length} / ${INV.max}`; $('invc').textContent = INV.items.length ? '· ' + INV.items.length : ''; };
+  INV.tell(cur);
+  $('invn').textContent = `${INV.items.length} / ${slots}`; $('invc').textContent = INV.items.length ? '· ' + INV.items.length : ''; };
 window.INV = INV;
 /* the item viewer: a glass panel with the item turning in 3D above a tactical tag, Japanese over English */
 const INVV = { seen: new Set(), on: false, r: null, scene: null, cam: null, holder: null, t: 0 };
@@ -2131,13 +2138,13 @@ const vkpPress = v => { if (!VEND.on || VEND.busy) return; const kk = VEND.keyUV
     if (VEND.code === '10' && !VEND.done) { VEND.busy = true; VEND.msg = '10'; beep(1568, .09, 'square', .05); setTimeout(() => beep(2093, .16, 'square', .05), 110); vkpDraw();
       setTimeout(() => { setVend(false); setTimeout(vendDispense, 420); }, 700); return; }
     if (VEND.code === '67') { /* Rio's own number: only once Philomel has given her the ball; before that the machine just says no */
-      if (INV.has('ball67')) { VEND.busy = true; VEND.msg = '67'; beep(1568, .09, 'square', .05); setTimeout(() => beep(2349, .2, 'square', .05), 110); vkpDraw(); { const t0 = performance.now(), go = () => { if ((karSrc && performance.now() - t0 < 24000) || (karQ.some(q => q.moment === 'inreverse') && performance.now() - t0 < 14000)) { setTimeout(go, 120); return; } setVend(false); setTimeout(vend67, 420); }; setTimeout(go, 700); } /* a fast typist still hears her finish the line */ return; }
+      if (has67()) { VEND.busy = true; VEND.msg = '67'; beep(1568, .09, 'square', .05); setTimeout(() => beep(2349, .2, 'square', .05), 110); vkpDraw(); { const t0 = performance.now(), go = () => { if ((karSrc && performance.now() - t0 < 24000) || (karQ.some(q => q.moment === 'inreverse') && performance.now() - t0 < 14000)) { setTimeout(go, 120); return; } setVend(false); setTimeout(vend67, 420); }; setTimeout(go, 700); } /* a fast typist still hears her finish the line */ return; }
       VEND.msg = 'no'; VEND.code = ''; beep(240, .16, 'square', .05); setTimeout(() => beep(180, .3, 'square', .05), 190); setTimeout(() => { VEND.msg = ''; vkpDraw(); }, 1100); vkpDraw(); return; }
     if (VEND.code === '10' && VEND.done) { VEND.msg = 'no'; VEND.code = ''; beep(180, .3, 'square', .05); setTimeout(() => { VEND.msg = ''; vkpDraw(); }, 1100); vkpDraw(); return; }
     VEND.msg = 'Err'; VEND.code = ''; beep(180, .35, 'sawtooth', .05); VEND.wrong++; karenThink('vendwrong', { pri: VEND.wrong === 1 ? 2 : 1 }); setTimeout(() => { VEND.msg = ''; vkpDraw(); }, 900); }
   else { if (VEND.code.length >= 4) VEND.code = ''; VEND.code += v; beep(1320 + (+v) * 40, .05, 'square', .025); }
   vkpDraw(); };
-const setVend = on => { if (!$('vkp')) vkpBuild(); if (on && INV.has('ball67') && !VEND.rev) { VEND.rev = true; VEND.seen = true; karThinkClear(); karenThink('inreverse', { pri: 3, delay: .7, wait: 20 }); } /* she works it out as the keypad opens, before 67 is typed (Paul, 25 Dec) */ if (on && !VEND.done) setTimeout(() => playSfx('vcoin', VEND.pad, 1, 1.1), 120); /* coin in */ $('recfade').classList.add('on'); setTimeout(() => { VEND.on = on; VEND.t = 0; VEND.code = ''; VEND.msg = ''; VEND.busy = false; vkpDraw();
+const setVend = on => { if (!$('vkp')) vkpBuild(); if (on && has67() && !VEND.rev) { VEND.rev = true; VEND.seen = true; karThinkClear(); karenThink('inreverse', { pri: 3, delay: .7, wait: 20 }); } /* she works it out as the keypad opens, before 67 is typed (Paul, 25 Dec) */ if (on && !VEND.done) setTimeout(() => playSfx('vcoin', VEND.pad, 1, 1.1), 120); /* coin in */ $('recfade').classList.add('on'); setTimeout(() => { VEND.on = on; VEND.t = 0; VEND.code = ''; VEND.msg = ''; VEND.busy = false; vkpDraw();
     document.body.classList.toggle('rec-on', on); keys.clear(); state.speed = 0; $('recfade').classList.remove('on'); }, 220); };
 addEventListener('pointerdown', e => { if (!VEND.on || !VEND.face || e.target !== renderer.domElement) return; const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
   const h = rc.intersectObject(VEND.face, false)[0]; if (!h || !h.uv) return; const u = h.uv.x, vt = 1 - h.uv.y; const key = VEND.keyUV.find(q => Math.abs(q.u - u) < 34 / 2048 && Math.abs(q.vt - vt) < 30 / 3448); if (key) vkpPress(key.v); });
@@ -2283,7 +2290,7 @@ const toyEnd = () => { if (!TOY.on || TOY.t < 1.5) return; $('recfade').classLis
 const toyUpdate = dt => { if (!TOY.on) return; TOY.t += dt; TOY.obj.rotation.y += dt * .9; TOY.obj.rotation.x = Math.sin(TOY.t * .6) * .12; TOY.obj.position.y = .16 + Math.sin(TOY.t * 1.1) * .03;
   TOY.cam.position.z = 3.2 - Math.min(.5, TOY.t * .06); TOY.cam.aspect = innerWidth / innerHeight; TOY.cam.updateProjectionMatrix(); if (TOY.t > 9) toyEnd(); };
 const vendUpdate = dt => { if (!VEND.ready) return; if (VEND.shake > 0) { VEND.shake = Math.max(0, VEND.shake - dt * 1.6); VEND.g.children[0] && (VEND.g.children[0].rotation.z = Math.sin(VEND.shake * 40) * .025 * VEND.shake); }
-  if (!VEND.seen && !INV.has('ball67') && state.mode === 'loco' && /* 'hiding something cute' is about Keekeeoke; never once the machine is about her (Paul, 25 Dec) */ player.position.distanceTo(VEND.front) < 2.6) { VEND.seen = true; karenThink('vendfirst', { pri: 1 }); } };
+  if (!VEND.seen && !has67() && state.mode === 'loco' && /* 'hiding something cute' is about Keekeeoke; never once the machine is about her (Paul, 25 Dec) */ player.position.distanceTo(VEND.front) < 2.6) { VEND.seen = true; karenThink('vendfirst', { pri: 1 }); } };
 
 // ---------- the chimp: Found Sound's old dancing shopkeeper. Taken out of the shop (Paul, 21 Dec): the real Keekeeoke is trapped in the keyring and goes back to the Captain at the Arashi bar. Not loaded; the model is still used by the bridge crew ----------
 const chimp = { g: new THREE.Group(), ready: false, cur: null, act: {}, next: 0, yaw: 0, idleT: 0, bag: [] };
@@ -2419,7 +2426,7 @@ const nearThing = () => { if (KEEP.scene || TALK.on || CUT.on || CAP.blessing ||
   { const d = liftDoorPt(false); if (Math.hypot(P.x - d.x, P.z - d.z) < 1.6) return bncBlocks() ? { kind: 'bouncer', label: 'Up to Arashi 嵐へ', at: tmpA.set(d.x, 2.4, d.z) } : { kind: 'lift', dir: 1, label: 'Up to Arashi 嵐へ', at: tmpA.set(d.x, 2.4, d.z) }; }
   if (DECK.ready && inShop(P) && Math.hypot(P.x - DECK.C.x, P.z - DECK.C.z) < 1.35 && P.z > DECK.C.z) return { kind: 'deck', label: 'Look at the record 見る', at: DECK.C };
   for (let i = 0; i < PLAQUES.length; i++) { const q = PLAQUES[i]; if (Math.hypot(P.x - q.x, P.z - q.z) < 2.2) return { kind: 'plaque', i, label: 'Read plaque 読む', at: q }; }
-  if (VEND.ready && !TOY.on && (!VEND.done || INV.has('ball67')) && Math.hypot(P.x - VEND.front.x, P.z - VEND.front.z) < 1.1) return { kind: 'vend', label: 'Use keypad 入力', at: VEND.pad };
+  if (VEND.ready && !TOY.on && (!VEND.done || has67()) && Math.hypot(P.x - VEND.front.x, P.z - VEND.front.z) < 1.1) return { kind: 'vend', label: 'Use keypad 入力', at: VEND.pad };
   if (DAYS.on && DAYS.phase === 'wait' && !aloft() && Math.hypot(P.x - DAYS.g.position.x, P.z - DAYS.g.position.z) < 2.2) return { kind: 'days', label: 'Talk to skater スケーターと話す', at: tmpA.set(DAYS.g.position.x, DAYS_H + .35, DAYS.g.position.z) };
   if (ultraNear(P)) return { kind: 'ultra', label: 'Talk to Ultrarabbit 話す', at: tmpA.set(ULTRA.x, 2.05, ULTRA.z) };
   if (PHONE.ready && Math.hypot(P.x - PHONE.front.x, P.z - PHONE.front.z) < 1.05) return PHONE_COIN && !PHONE.coin && INV.has('yen') ? { kind: 'phonecoin', label: 'Insert coin 硬貨', at: PHONE.pad } : { kind: 'phone', label: 'Use payphone 公衆電話', at: PHONE.pad };
@@ -2983,8 +2990,10 @@ const povFlash = () => { const f = $('povflash'); f.classList.remove('go'); void
 const CHASE = { on: false, got: false, flash: false, t: 0, hinted: false, at: new THREE.Vector3((DOG_OUT.x0 + DOG_OUT.x1) / 2, 0, DOG_OUT.z - .55), ball: null, imgs: null };
 const BALL_ITEM = { id: 'ball10', name: 'Ball with a 10 on it ボール', icon: 'ball10', col: '#7ff4ff', desc: "The chihuahua's treasure: a ball that only exists in wireframe, with a big 10 on it. He guarded it like the crown jewels." };
 /* Philomel's thank-you: the same ball with the other number on it. It says 67 so nobody has to remember it (Paul, 25 Dec) */
-const BALL67_ITEM = { id: 'ball67', name: 'Ball with a 67 on it ボール', icon: 'ball67', col: '#4f8dff', desc: "Same make as the chihuahua's, different number. I'll know what to do with it. Apparently." };
-const giveBall67 = () => { if (!INV.has('ball67')) { INV.add(BALL67_ITEM); playSfx('ui_unlock', camera.position, 1.1, .8); filmQueue(['video/vend_rio67.mp4']); } }; /* the film starts downloading on her walk back to the machine */
+const BALL67_ITEM = { id: 'ball67', name: 'Ball with 6-7 on it ボール', icon: 'ball67', col: '#4f8dff', desc: "Same make as the chihuahua's, different number. I'll know what to do with it. Apparently." };
+/* 67 works once she has the ball, and in any case once Philomel is herself again: this step can never lock the game (Paul, 25 Dec) */
+const has67 = () => INV.has('ball67') || (PHIL.whole && !VEND.rio);
+const giveBall67 = () => { if (!INV.has('ball67') && !VEND.rio) { INV.add(BALL67_ITEM); playSfx('ui_unlock', camera.position, 1.1, .8); filmQueue(['video/vend_rio67.mp4']); } }; /* the film starts downloading on her walk back to the machine */
 const chaseBallBuild = () => { if (CHASE.ball) return; const g = new THREE.Group(), m = new THREE.Mesh(new THREE.IcosahedronGeometry(.2, 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, .5, 1.9), wireframe: true, toneMapped: false, fog: false })); g.add(m);
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.shadowColor = '#7ff4ff'; x.shadowBlur = 24; x.fillStyle = '#e8ffff'; x.font = '900 150px Orbitron, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('10', 128, 136);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false, toneMapped: false, fog: false })); sp.scale.set(.42, .42, 1); sp.renderOrder = 9; g.add(sp);
@@ -3332,7 +3341,7 @@ const loadPyro = () => { if (PYRO.asked) return; PYRO.asked = true; loadB64('pyr
       sp.position.set(...v); sp.scale.setScalar(.095 / ws.x); sp.renderOrder = 10; head.add(sp); PYRO.eyes.push(sp); /* the lens glow is the sprite's; two real lights 16 cm across cost a rebuild and showed nothing */ }); PYRO.eyeK = .095 / ws.x; }
   if (hand) { const ws = new THREE.Vector3(); hand.getWorldScale(ws); const holder = new THREE.Group(); holder.scale.setScalar(1 / ws.x); holder.position.set(0, .085 / ws.x, .01 / ws.x); holder.rotation.set(-2.7797, .1154, -.2181);
     PYRO.axe = pyroAxe(); PYRO.axe.position.y = -.28; holder.add(PYRO.axe); hand.add(holder); }
-  solid(PYRO.at.x, PYRO.at.z, .9, .7); PYRO.sol = solids[solids.length - 1]; PYRO.solX = [PYRO.sol.x0, PYRO.sol.x1]; pyroShow(!!CAP.gave);
+  solid(PYRO.at.x, PYRO.at.z, .9, .7); PYRO.sol = solids[solids.length - 1]; PYRO.solX = [PYRO.sol.x0, PYRO.sol.x1]; pyroShow(!!CAP.gave && !SUN.lit && !SUN.burning);
   PYRO.ready = true; talkLoad(); }, e => console.error('pyromonk', e))).catch(e => console.error('pyromonk', e)); };
 /* Karen on the roof: arrival is fired by the lift ('roof'); these fire by where she wanders. One each per session except the gods, who get a first line then a fact per visit */
 const ROOFTALK = { t: 0, gods: false, near: {} };
@@ -3350,7 +3359,7 @@ const updateRoofTalk = dt => { if (!aloft() || LIFTS.on) { ROOFTALK.t = 0; retur
   if (ROOFTALK.t > 26) karenThink('roofdry', { pri: 0, once: 'session' }); };
 /* he only turns up at the Orrery Hand once the Captain has his keyring (Paul, 23 Dec); hidden, he has no collider either */
 const pyroShow = on => { PYRO.shown = on; PYRO.g.visible = on; if (PYRO.sol) { PYRO.sol.x0 = on ? PYRO.solX[0] : 1e6; PYRO.sol.x1 = on ? PYRO.solX[1] : 1e6; } };
-const updatePyro = dt => { if (PYRO.sol && PYRO.shown !== !!CAP.gave) pyroShow(!!CAP.gave); if (!PYRO.shown) return; if (!PYRO.ready || aloft() || Math.hypot(player.position.x - PYRO.at.x, player.position.z - PYRO.at.z) > 40) return; loadMB3(); if (!PYRO.mb && PYRO.lhand && MB3.done) { const mb = PYRO.mb = MB3.closed ? mb3Fit(MB3.closed, 1) : makeMatchbook(); const ws = PYRO.lhand.getWorldScale(new THREE.Vector3()).x || 1; mb.scale.setScalar(.075 / ws); mb.position.set(0, .09 / ws, .03 / ws); mb.rotation.set(-1.3, 0, 0); PYRO.lhand.add(mb); mb.visible = !CAP.gave || !INV.has('matches'); } PYRO.t += dt; PYRO.mixer.update(dt); if (PYRO.axe) PYRO.axe.userData.tick(dt);
+const updatePyro = dt => { const here = !!CAP.gave && !SUN.lit && !SUN.burning; /* once the fuse is lit he is gone, and nobody sees him go (Paul, 25 Dec) */ if (PYRO.sol && PYRO.shown !== here) pyroShow(here); if (!PYRO.shown) return; if (!PYRO.ready || aloft() || Math.hypot(player.position.x - PYRO.at.x, player.position.z - PYRO.at.z) > 40) return; loadMB3(); if (!PYRO.mb && PYRO.lhand && MB3.done) { const mb = PYRO.mb = MB3.closed ? mb3Fit(MB3.closed, 1) : makeMatchbook(); const ws = PYRO.lhand.getWorldScale(new THREE.Vector3()).x || 1; mb.scale.setScalar(.075 / ws); mb.position.set(0, .09 / ws, .03 / ws); mb.rotation.set(-1.3, 0, 0); PYRO.lhand.add(mb); mb.visible = !CAP.gave || !INV.has('matches'); } PYRO.t += dt; PYRO.mixer.update(dt); if (PYRO.axe) PYRO.axe.userData.tick(dt);
   const p = .5 + .5 * Math.sin(PYRO.t * 1.6 * Math.PI), f = .55 + .45 * p * p; /* a slow breath of a pulse */
   PYRO.eyes.forEach(sp => { sp.material.opacity = .45 + .55 * f; sp.scale.setScalar(PYRO.eyeK * (.8 + .35 * f)); }); PYRO.lights.forEach(L => L.intensity = .04 + .16 * f); };
 const samRaw = {}, samBuf = {}; let samSrc = null, samVoLoaded = false;
@@ -4610,7 +4619,7 @@ globalThis.plAudio = getAudio; // storm.js and puzzle.js use it too
   try {
     const voiceP = Promise.all([...VOICE.map(n => ['head_' + n, n]), ...STR_VOICE.map(n => ['str_' + n, 's_' + n]), ...SFX.map(n => ['sfx_' + n, 'x_' + n])].map(async ([f, n]) => { try { voiceRaw[n] = await getAudio(`audio/${f}.mp3`); } catch (e) { console.error(e); } }));
     const [kb, ob, sb, tp, tm, cb] = await Promise.all(['karen-model.txt', 'oni-model.txt', 'skull-model.txt', 'tree_pine-model.txt', 'tree_maple-model.txt', 'cat-model.txt'].map(u => loadB64(u).then(b => { bootStep(); return b; })));
-    loadSCBarrel(); loadDog(); loadDeck(); loadArcade(); loadBench(); loadBoombox(); loadTaru(); loadPriest(); loadRobot(); loadVend(); loadPhone(); loadBiz(); loadCraig(); loadPete(); loadBouncer(); loadPyro(); loadKeyring(); loadProps(); setTimeout(loadLiftTrees, 2500); setTimeout(loadUltra, 4000); loadBagModel(); loadB64('furniture-model.txt').then(b => loader.parse(b, '', g => ROOF.loadFurniture(g), e => console.error('furniture', e))).catch(e => console.error('furniture', e)); setTimeout(shopTidy, 9000); setTimeout(shopTidy, 24000);
+    loadSCBarrel(); loadDog(); loadDeck(); loadArcade(); loadBench(); loadBoombox(); loadTaru(); loadPriest(); loadRobot(); loadVend(); loadPhone(); loadBiz(); loadCraig(); loadPete(); loadBouncer(); loadPyro(); loadKeyring(); loadProps(); setTimeout(() => PAG.reveal(), 6000); /* the pagoda stands at the end of the avenue all game, out of reach behind the wall (Paul, 25 Dec) */ setTimeout(loadLiftTrees, 2500); setTimeout(loadUltra, 4000); loadBagModel(); loadB64('furniture-model.txt').then(b => loader.parse(b, '', g => ROOF.loadFurniture(g), e => console.error('furniture', e))).catch(e => console.error('furniture', e)); setTimeout(shopTidy, 9000); setTimeout(shopTidy, 24000);
     Promise.all(['crate', 'drum', 'car', 'hand'].map(n => loadB64('prop_' + n + '-model.txt'))).then(bs => Promise.all(bs.map(b => new Promise((res, rej) => loader.parse(b, '', res, rej))))).then(onProps).catch(e => console.error('props', e));
     loader.parse(cb, '', g => { bootStep(); onCat(g); }, e => console.error('cat', e));
     loadB64('sammy-model.txt').then(b => loader.parse(b, '', onSammy, e => console.error('sammy', e)));
@@ -5163,7 +5172,7 @@ applyMusic(false);
 // controls bar: collapsible, remembered
 // weather and music panels: minimised by default, remembered per browser
 const setPanel = (id, open, save = true) => { $(id).classList.toggle('min', !open); $(id).querySelector('.ptog').setAttribute('aria-expanded', open); if (save) try { const o = JSON.parse(localStorage.getItem('pl-panels') || '{}'); o[id] = open; localStorage.setItem('pl-panels', JSON.stringify(o)); } catch (e) {} };
-{ let o = {}; try { o = JSON.parse(localStorage.getItem('pl-panels') || '{}'); } catch (e) {} for (const id of ['music', 'envp', 'invp']) setPanel(id, !!o[id], false); INV.render(); }
+{ let o = {}; try { o = JSON.parse(localStorage.getItem('pl-panels') || '{}'); } catch (e) {} for (const id of ['setp', 'invp']) setPanel(id, !!o[id], false); INV.render(); }
 document.querySelectorAll('.ptog').forEach(b => b.addEventListener('click', () => { const id = b.dataset.p; setPanel(id, $(id).classList.contains('min')); renderer.domElement.focus(); }));
 const setKeysOpen = open => { document.body.classList.toggle('keys-off', !open); $('keystog').setAttribute('aria-expanded', open); document.documentElement.style.setProperty('--kh', $('keys').offsetHeight + 'px'); try { localStorage.setItem('sickride-keys', open ? '1' : '0'); } catch (e) {} };
 $('keystog').addEventListener('click', () => { setKeysOpen(document.body.classList.contains('keys-off')); renderer.domElement.focus(); });
@@ -5707,7 +5716,7 @@ function updateNpc(dt) { npcRobotAvoid();
   if (npc.headBone) npcLight.position.copy(npc.headBone.localToWorld(LXV.set(0, 10, 25))); npcLight.intensity = npc.g.visible ? 2.2 * npc.fade : 0;
   // muttering under his breath; you only catch it up close
   if (npc.state === 'wander' && npc.g.visible) { npc.mutterT -= dt; if (npc.mutterT <= 0 && dK < 6 && !strSrc && !riddleOn()) { if (!npc.mutterBag || !npc.mutterBag.length) { npc.mutterBag = shuffle([1, 2, 3, 4, 5, 6]); if (npc.mutterBag[npc.mutterBag.length - 1] === npc.lastMutter) npc.mutterBag.unshift(npc.mutterBag.pop()); } const k = npc.mutterBag.pop(); npc.lastMutter = k; if (playStranger('mutter_' + k) === false) { npc.mutterBag.push(k); npc.mutterT = 3; } else npc.mutterT = rnd(18, 34); } }
-  if (strPan && ac) { const t = ac.currentTime, hp = new THREE.Vector3(); (npc.headBone || npc.g).getWorldPosition(hp); if (!npc.headBone) hp.y += 1.6;
+  if (strPan && ac) { const t = ac.currentTime, hp = new THREE.Vector3(); (npc.headBone || npc.g).getWorldPosition(hp); if (!npc.headBone) hp.y += 1.6; if (![hp.x, hp.y, hp.z, player.position.x, player.position.y, player.position.z, camera.quaternion.x, camera.quaternion.w].every(Number.isFinite)) return; /* one bad number here threw, and a throw in the frame loop stopped the picture for good */
     const L = ac.listener, f = new THREE.Vector3(); camera.getWorldDirection(f); const ear = player.position.clone(); ear.y += 1.5; // hear from Karen, facing where the camera looks
     if (L.positionX) { L.positionX.setTargetAtTime(ear.x, t, .05); L.positionY.setTargetAtTime(ear.y, t, .05); L.positionZ.setTargetAtTime(ear.z, t, .05);
       L.forwardX.setTargetAtTime(f.x, t, .05); L.forwardY.setTargetAtTime(f.y, t, .05); L.forwardZ.setTargetAtTime(f.z, t, .05); L.upX.value = 0; L.upY.value = 1; L.upZ.value = 0; }
@@ -5779,6 +5788,7 @@ addEventListener('keydown', e => {
   if (k === 'h') { rainOn = !rainOn; applyEnv(false); }
   if (k === 'g') { golden = !golden; applyEnv(); }
   if (k === 'v' && INV.has('catseye')) catEyeToggle();
+  if (k === 'o') setPanel('setp', $('setp').classList.contains('min'));
   if (k === 'i') setPanel('invp', $('invp').classList.contains('min'));
   if (k === 'n') { musicOn = !musicOn; applyMusic(musicLive); saveMusic(); }
   if (k === 'm') { muted = !muted; setKey('m', muted); if (muted) { try { voiceSrc?.stop(); } catch (e) {} try { strSrc?.stop(); } catch (e) {} } }
@@ -5862,13 +5872,14 @@ const wallArcs = () => { const a = WALL.arcs.geometry.attributes.position, v = a
   for (let n = 0; n < 6; n++) { let x = rnd(-1.8, 1.8), y = 1.55 + rnd(-.56, .56); const dx = rnd(-.09, .09), dy = rnd(-.05, .05);
     for (let s2 = 0; s2 < 14; s2++) { const nx = x + dx + rnd(-.06, .06), ny = y + dy + rnd(-.06, .06); v[k++] = x; v[k++] = y; v[k++] = .01; v[k++] = nx; v[k++] = ny; v[k++] = .01; x = nx; y = ny; } }
   a.needsUpdate = true; };
+const shownUp = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; }; /* a ray hits hidden things too: the parked ship, out of sight, was keeping the stamp off the avenue (Paul, 25 Dec) */
 const wallSeen = (hx, hz, p) => { /* is anything visible ahead (a billboard, a shopfront, a tower)? then this isn't open space: no stamp */
   const rc = new THREE.Raycaster(); rc.camera = camera; let seen = false;
   const side = new THREE.Vector3(-hz, 0, hx); /* the stamp only goes up over open ground she can see down: a long clear view, its full width, nothing standing in it */
   for (const o of [-1.9, 0, 1.9]) for (const y of [.6, 1.3, 2.0]) { rc.set(new THREE.Vector3(p.x + side.x * o, y, p.z + side.z * o), new THREE.Vector3(hx, 0, hz)); rc.far = 3.2;
-    if (rc.intersectObjects(scene.children, true).some(h => h.object.isMesh && !h.object.isSkinnedMesh && h.object.visible && h.face && !(WALL.g && WALL.g.getObjectById(h.object.id)) && !player.getObjectById(h.object.id))) { seen = true; break; } }
+    if (rc.intersectObjects(scene.children, true).some(h => h.object.isMesh && !h.object.isSkinnedMesh && shownUp(h.object) && h.face && !(WALL.g && WALL.g.getObjectById(h.object.id)) && !player.getObjectById(h.object.id))) { seen = true; break; } }
   return seen; };
-const wallHit = (hx, hz, p, line) => { if (WALL.t >= 0 || WALL.cool > 0) return; if (wallSeen(hx, hz, p)) { WALL.cool = .5; return; } if (!WALL.g) wallBuild();
+const wallHit = (hx, hz, p, line) => { if (WALL.t >= 0 || WALL.cool > 0) return; if (hz > 0 && RIDE.on && p.x > -2.5 && p.x < 11) return; /* the avenue's stamp is gone from the moment the ship is there */ if (wallSeen(hx, hz, p)) { WALL.cool = .5; return; } if (!WALL.g) wallBuild();
   const g = WALL.g, at = (line ?? (hx || hz) * LIM) + (hx || hz) * .36; if (hx) { g.position.set(at, 0, p.z); g.rotation.y = -hx * Math.PI / 2; } else { g.position.set(p.x, 0, at); g.rotation.y = hz > 0 ? Math.PI : 0; }
   g.visible = true; WALL.t = 0; WALL.at = 0;
   if (ac) { galHoloSndLoad(); const go = () => { if (galHoloSnd.energy.length) { galHoloPlay(pickOne(galHoloSnd.energy), muted ? 0 : .7, 3.2, rnd(.95, 1.05)); } else if (WALL.t >= 0 && WALL.t < .6) setTimeout(go, 120); }; go(); } };
@@ -6122,10 +6133,12 @@ const rewTick = dt => { REW.t += dt; const hold = .35; rewPass.uniforms.time.val
   const left = Math.max(0, REW.pos * REW.dtS), s = Math.floor(left), fr = Math.floor((left - s) * 25); $('rewtc').textContent = '00:00:' + String(s).padStart(2, '0') + ':' + String(fr).padStart(2, '0');
   if (REW.pos <= 0) rewEnd(); };
 const PAUSE = { on: false }; /* the Captain's hold overlay runs its own renderer: the world holds its last frame underneath instead of fighting it for the GPU (Paul, 23 Dec: the wireframe crawled) */
-renderer.setAnimationLoop(() => { const rawDt = clock.getDelta(); if (PAUSE.on) return; const dt = Math.min(rawDt, aloft() ? 1 / 12 : 1 / 20); /* the roof is the heaviest scene: below 20 fps the old cap slowed Karen to a crawl up there */ if (ARC.on) return; invPendTick(dt); if (INVV.on) { invvTick(dt); karQTick(); phoneCallTick(); return; } if (FLIP.on) { flipTick(dt); return; } if (STORM.mod && STORM.mod.on) { STORM.mod.tick(dt); return; } if (PUZ.mod && PUZ.mod.on) { PUZ.mod.tick(dt); return; } /* the world holds still behind the glass while an item is inspected */ if (gal.on) { if (gal.built) { updateGallery(dt); gal.composer.render(dt); } else { trip.enabled = true; trip.uniforms.amt.value = 1.4; trip.uniforms.time.value = performance.now() / 1000 * 3; composer.render(dt); } return; } /* loading: the barrel's trip loops until the simulation is ready */ if (REW.on) rewTick(dt); else { update(dt); karenUpdate(dt); }
+/* an error in one frame is logged and the next frame goes on: unguarded, it stopped the game for good (25 Dec) */
+let frameErrs = 0; const oneFrame = () => { const rawDt = clock.getDelta(); if (PAUSE.on) return; const dt = Math.min(rawDt, aloft() ? 1 / 12 : 1 / 20); /* the roof is the heaviest scene: below 20 fps the old cap slowed Karen to a crawl up there */ if (ARC.on) return; invPendTick(dt); if (INVV.on) { invvTick(dt); karQTick(); phoneCallTick(); return; } if (FLIP.on) { flipTick(dt); return; } if (STORM.mod && STORM.mod.on) { STORM.mod.tick(dt); return; } if (PUZ.mod && PUZ.mod.on) { PUZ.mod.tick(dt); return; } /* the world holds still behind the glass while an item is inspected */ if (gal.on) { if (gal.built) { updateGallery(dt); gal.composer.render(dt); } else { trip.enabled = true; trip.uniforms.amt.value = 1.4; trip.uniforms.time.value = performance.now() / 1000 * 3; composer.render(dt); } return; } /* loading: the barrel's trip loops until the simulation is ready */ if (REW.on) rewTick(dt); else { update(dt); karenUpdate(dt); }
   if (CUT.cover) return;
   roofLook(); /* on the roof the plaza's mirror pass moves up to the deck instead */
-  mosh.enabled = false; composer.render(dt); if (TOY.on) renderer.render(TOY.scene, TOY.cam); perfTick(rawDt); perfHud(rawDt); }); // the glitch now lives on the Head alone
+  mosh.enabled = false; composer.render(dt); if (TOY.on) renderer.render(TOY.scene, TOY.cam); perfTick(rawDt); perfHud(rawDt); };
+renderer.setAnimationLoop(() => { try { oneFrame(); } catch (e) { if (frameErrs++ < 12) console.error('frame', e); } }); // the glitch now lives on the Head alone
 camera.position.set(0, 3, -6); camera.lookAt(0, 1, 0);
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 
@@ -6140,8 +6153,8 @@ const padCtx = () => $('gate') ? 'gate' : POND.on ? 'pond' : PAUSE.on ? 'space' 
 const padV = new THREE.Vector3(), padKeys = w => (w === 'phone' ? PHONE.keys.map(q => [q.v, q.hit.getWorldPosition(padV).clone()]) : (VEND.keyUV || []).map(q => [q.v, VEND.flash.parent.localToWorld(VEND.tx(q.u, q.vt).clone())])).map(([v, p]) => { p.project(camera); return { v, x: (p.x * .5 + .5) * innerWidth, y: (-p.y * .5 + .5) * innerHeight }; });
 /* turn the camera itself round her by the same angle as the stick: left to the follow, it slides along the chord, dips in close and swings back out */
 const padOrbit = d => { if (PAGF.on || pov.mix > 0 || SWIM.on || LIFTS.on || EDGE.k > .002) return; const c = camera.position, P = player.position, x = c.x - P.x, z = c.z - P.z, s = Math.sin(d), k = Math.cos(d); c.x = P.x + x * k + z * s; c.z = P.z + z * k - x * s; };
-const PAD = makePad({ ctx: padCtx, stick, cam, orbit: padOrbit, keypad: padKeys, slipReady: () => flipSlipReady(), stormMode: () => STORM.mod ? STORM.mod.S.mode : '', puzzleReady: () => !!(PUZ.mod && PUZ.mod.P.mode === 'ready'), panel: (id, open) => setPanel(id, open), panelOpen: id => !$(id).classList.contains('min') });
-window.__k = { RCV, phoneLiftTick, FLIP, flStamp, askRiddle, QUIZ, kickHead, PAD, padCtx, padKeys, openGallery, PUZ, talkBegin, talkEnd, VEND, cam, stick, INVV, setVend, setPhone, boardStorm, startPuzzle, openArcade: typeof openArcade === 'function' ? openArcade : null, storyOn, storyNow, nudgeOk, karenThink, KW, karState: () => ({ src: !!karSrc, moment: karNow1, q: karQ.map(q => q.moment) }), nudgeFree: () => { nudgeLast = -999; karStory = -99; karLast = -99; for (const k in karKeyLast) delete karKeyLast[k]; }, ULTRA, PHIL, MIND_ITEM, PAG, PAGF, cheatPagoda, state, RIDE, rideBack, rideRoll, rideShow, rideTick, rideBuild, sunLit, giveBall67, vend67, riddleOn, karQTick, head, player, daysTick, flipTick, CHASE, chaseStart, chaseBall, chaseTick, tryThing, dog, PETE, peteSay, PACE, craigSay, NOWPLAY, flipOpen, flipClose, nearThing, CAMOCC, ROOFWARM, roofPrewarm, DAYS, DAYS_STAGES, daysSpawn, OPEN, openStart, openSkip, ACT3, act3Start, SWIM, PW, swimEnter, swimExit, swimTake, wsurf, subBark, ROBOT, robotChip, TEASE, CATEYE, dropCatEye, catEyeToggle, WIRE, giveYen, PHONE, SING, karQ, KEEP, keepStart, loadKeep, PYRO_AT: PYRO.at, PRIEST, BNC, BARK, barTalk, KICKS, ARCV, dropShades, SHADES_PICK, arcadeWon, invUse, CHIMP: chimp, EDGE, SHADES, shadesWear, bizSorry, MB3, loadMB3, TRANS_ITEM, SHADES_ITEM, KSIT, talkChunks, BARK, cutPlay, CUT, matchPlay, MATCHV, THREE_V: THREE.Vector3, CAP, TALK, SUN, updateSun, updateCap, sculpt, MATCH_ITEM, invView, capTalk, pyroTalk, kickHatch, sunIgnite, sunHatchWorld, karSit, INV, cheatPass, ROOFTALK, updateRoofTalk, karenThink, karQ, ROOF, rain, roofMusic, getRoofMix: () => roofMusicMix, LIFTM, liftMusicStart, liftMusicStop, PYRO, loadPyro, CRAIG, craigSay, kickCraig, updateCraig, galHero, PERF, PHONE, setPhone, phonePress, BNC, bncRig, bncPlay, bncBlocks, updateBouncer, kickBouncer, bncRefuse, nearThing, getUp, KSTAND, catWire, CATW, unlockDance, MOVES, ROOF, LIFTS, liftRide, afterCinematic, kickSCBarrel, PUZ, startPuzzle, STORM, boardStorm, gal, SING, PRIEST, singStart, catMsgPlace, cam, REW, WIRE, WEV, wireArm, startRewind, CATMSG, setWire, wr, pov, kickCat, FLIP, flipOpen, flipClose, flipGo, flipTo, flipTakeSlip, flipSlipReady, invView, invClose, ALBUMS, SHOP_INNER, shopNearF: () => shopNear, renderer, scene, catStamp, CATSUB, cat, dog, dogSwap, INVV, invView, BIZ, bizShout, solids, waterAt, VEND, setVend, vkpPress, TOY, toyEnd, head, chimp, WALL, wallHit, wallSeen, PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
+const PAD = makePad({ ctx: padCtx, stick, cam, orbit: padOrbit, keypad: padKeys, slipReady: () => flipSlipReady(), stormMode: () => STORM.mod ? STORM.mod.S.mode : '', puzzleReady: () => !!(PUZ.mod && PUZ.mod.P.mode === 'ready'), panel: (id, open) => setPanel(id, open), cheat: () => cheatItems(), panelOpen: id => !$(id).classList.contains('min') });
+window.__k = { WALL, has67, RCV, phoneLiftTick, FLIP, flStamp, askRiddle, QUIZ, kickHead, PAD, padCtx, padKeys, openGallery, PUZ, talkBegin, talkEnd, VEND, cam, stick, INVV, setVend, setPhone, boardStorm, startPuzzle, openArcade: typeof openArcade === 'function' ? openArcade : null, storyOn, storyNow, nudgeOk, karenThink, KW, karState: () => ({ src: !!karSrc, moment: karNow1, q: karQ.map(q => q.moment) }), nudgeFree: () => { nudgeLast = -999; karStory = -99; karLast = -99; for (const k in karKeyLast) delete karKeyLast[k]; }, ULTRA, PHIL, MIND_ITEM, PAG, PAGF, cheatPagoda, state, RIDE, rideBack, rideRoll, rideShow, rideTick, rideBuild, sunLit, giveBall67, vend67, riddleOn, karQTick, head, player, daysTick, flipTick, CHASE, chaseStart, chaseBall, chaseTick, tryThing, dog, PETE, peteSay, PACE, craigSay, NOWPLAY, flipOpen, flipClose, nearThing, CAMOCC, ROOFWARM, roofPrewarm, DAYS, DAYS_STAGES, daysSpawn, OPEN, openStart, openSkip, ACT3, act3Start, SWIM, PW, swimEnter, swimExit, swimTake, wsurf, subBark, ROBOT, robotChip, TEASE, CATEYE, dropCatEye, catEyeToggle, WIRE, giveYen, PHONE, SING, karQ, KEEP, keepStart, loadKeep, PYRO_AT: PYRO.at, PRIEST, BNC, BARK, barTalk, KICKS, ARCV, dropShades, SHADES_PICK, arcadeWon, invUse, CHIMP: chimp, EDGE, SHADES, shadesWear, bizSorry, MB3, loadMB3, TRANS_ITEM, SHADES_ITEM, KSIT, talkChunks, BARK, cutPlay, CUT, matchPlay, MATCHV, THREE_V: THREE.Vector3, CAP, TALK, SUN, updateSun, updateCap, sculpt, MATCH_ITEM, invView, capTalk, pyroTalk, kickHatch, sunIgnite, sunHatchWorld, karSit, INV, cheatPass, ROOFTALK, updateRoofTalk, karenThink, karQ, ROOF, rain, roofMusic, getRoofMix: () => roofMusicMix, LIFTM, liftMusicStart, liftMusicStop, PYRO, loadPyro, CRAIG, craigSay, kickCraig, updateCraig, galHero, PERF, PHONE, setPhone, phonePress, BNC, bncRig, bncPlay, bncBlocks, updateBouncer, kickBouncer, bncRefuse, nearThing, getUp, KSTAND, catWire, CATW, unlockDance, MOVES, ROOF, LIFTS, liftRide, afterCinematic, kickSCBarrel, PUZ, startPuzzle, STORM, boardStorm, gal, SING, PRIEST, singStart, catMsgPlace, cam, REW, WIRE, WEV, wireArm, startRewind, CATMSG, setWire, wr, pov, kickCat, FLIP, flipOpen, flipClose, flipGo, flipTo, flipTakeSlip, flipSlipReady, invView, invClose, ALBUMS, SHOP_INNER, shopNearF: () => shopNear, renderer, scene, catStamp, CATSUB, cat, dog, dogSwap, INVV, invView, BIZ, bizShout, solids, waterAt, VEND, setVend, vkpPress, TOY, toyEnd, head, chimp, WALL, wallHit, wallSeen, PLQ, setPlq, PLAQUES, INV, unlockDance, MOVES, PRIEST, voBusy, speaking: () => [karSrc && 'karen', voiceSrc && 'head', samSrc && 'sammy', strSrc && 'stranger', vNow() < catVoUntil && 'cat'].filter(Boolean), catSay, playVoice, playStranger, samSay, chimp, DECK, ARC, REC, setRec, openArcade, closeArcade, nearThing, getFount: () => fountGain, karenThink, karenUpdate, bodies, barrelRoll, KW, karBuf, getKarSrc: () => karSrc, dog, THREE, updateGallery, gal, SCB, openGallery, closeGallery, galFire, pov, kickCat, sam, wr, voiceBuf, wrDust, dustMat, shopMusic, updateMusicMix, releaseChips, getChipsOpen: () => chipsOpen, skyWall, QUIZ, danceMusic, music, playCinematic, victory, unlocked, unlockDance, cat, catSay, startTrip, dropBag, bag, tryPick, chips, captureCity, waterAt, BASIN, CH, sculpt, destroyHead, getGlitch: () => glitch, composer, npc, hurtKaren, pick, askRiddle, voiceBuf, head, state, player, keys, startMove, MOVES, update, bodies, camera, renderer, scene, cam };
 }
 </script>
 </body></html>

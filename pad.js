@@ -2,7 +2,7 @@
    Nothing here runs until a pad is used. The first button or stick on the pad turns pad mode on: the on-screen prompts change to the pad's
    buttons. A real key or a real mouse move turns it off again and every prompt goes back to how it was.
    It works by pressing the game's own keys and moving its own pointer, so the keyboard and mouse game is untouched.
-   K: ctx() the screen we are on, stick, cam, orbit(d) swings the camera itself round Rio, stormMode(), keypad(which) the keys on screen, slipReady(), panel(id, open), puzzleReady() */
+   K: ctx() the screen we are on, stick, cam, orbit(d) swings the camera itself round Rio, stormMode(), keypad(which) the keys on screen, slipReady(), panel(id, open), cheat(), puzzleReady() */
 export function makePad(K) {
   const P = { on: false, seen: false, ps: true, cur: { x: innerWidth / 2, y: innerHeight / 2 }, sel: 0, last: '', down: new Map() };
   const B = { x: 0, o: 1, sq: 2, tri: 3, l1: 4, r1: 5, l2: 6, r2: 7, share: 8, opt: 9, l3: 10, r3: 11, up: 12, dn: 13, lt: 14, rt: 15 };
@@ -26,14 +26,14 @@ body.pad #keys .k[data-k=r],body.pad #keys .k[data-k=m],body.pad #keys .k[data-k
   const say = (t, ms = 3200) => { note.textContent = t; note.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => note.classList.remove('on'), ms); };
   const ringAt = (x, y, dot) => { ring.style.display = 'block'; ring.className = dot ? 'dot' : ''; ring.style.transform = `translate(${x}px,${y}px)`; };
   /* ---- prompts ---- */
-  const G = () => P.ps ? { x: '✕', o: '○', sq: '□', tri: '△', l1: 'L1', r1: 'R1', l2: 'L2', r2: 'R2', opt: 'OPTIONS', share: 'SHARE' } : { x: 'A', o: 'B', sq: 'X', tri: 'Y', l1: 'LB', r1: 'RB', l2: 'LT', r2: 'RT', opt: 'MENU', share: 'VIEW' };
+  const G = () => P.ps ? { x: '✕', o: '○', sq: '□', tri: '△', l1: 'L1', r1: 'R1', l2: 'L2', r2: 'R2', opt: 'OPTIONS', share: 'SHARE', r3: 'R3' } : { x: 'A', o: 'B', sq: 'X', tri: 'Y', l1: 'LB', r1: 'RB', l2: 'LT', r2: 'RT', opt: 'MENU', share: 'VIEW', r3: 'R3' };
   const label = (el, t) => { const g = G(), k = t.trim().toUpperCase(), inn = s => el.closest(s);
-    if (inn('#keys')) return { WASD: 'L STICK', SHIFT: 'FULL TILT', J: g.sq, K: g.tri, L: g.o, 1: '↑', 2: '→', 3: '↓', 4: '←', 5: g.l1, 6: g.r1, E: g.x, C: g.share, I: g.opt, DRAG: 'R STICK' }[k];
+    if (inn('#keys')) return { WASD: 'L STICK', SHIFT: 'FULL TILT', J: g.sq, K: g.tri, L: g.o, 1: '↑', 2: '→', 3: '↓', 4: '←', 5: g.l1, 6: g.r1, E: g.x, C: g.share, I: g.opt, O: g.r3, DRAG: 'R STICK' }[k];
     if (inn('#swimhelp') || inn('#pickp') || el.classList.contains('lz')) return { 'W A S D': 'L STICK', SHIFT: 'FULL TILT', Q: g.l2, SPACE: g.r2, E: g.x }[k];
     if (inn('#storm')) return { '← → ↑ ↓': 'L STICK', MOUSE: 'R STICK', 'CLICK / SPACE': g.r2, ESC: g.opt }[k];
     if (inn('#pz')) return { DRAG: 'L STICK + ' + g.x, WHEEL: g.l2 + ' ' + g.r2, 'A D': g.l1 + ' ' + g.r1, 'RIGHT-DRAG': 'R STICK', ESC: g.opt }[k];
     if (inn('#arcx')) return g.opt; if (inn('#opts') || inn('#talko')) return null; if (inn('#cineskip')) return g.o;
-    return { E: g.x, ESC: g.o, SPACE: g.x, V: g.l2, I: g.opt, C: g.share, '← →': 'D-PAD', CLICK: g.x, N: null }[k]; };
+    return { E: g.x, ESC: g.o, SPACE: g.x, V: g.l2, I: g.opt, C: g.share, O: g.r3, '← →': 'D-PAD', CLICK: g.x, N: null }[k]; };
   /* prompts that are plain sentences rather than keys */
   const TXT = [['#galmsg i', /WASD to run/g, () => 'Left stick to run'], ['#kosub', /Press R to/g, () => `Press ${G().x} to`], ['.galhint', /Move: WASD.*Leave: Esc/g, () => `Move: left stick · Aim: right stick · Fire: ${G().r2} · Leave: ${G().opt}`], ['#galsch b', /^ESC/g, () => G().o], ['#schv b,#schv span', /\bESC\b/g, () => G().o],
     ['#vkp .hint', /TYPE OR TAP · ESC TO STEP AWAY/g, () => `D-PAD AND ${G().x} · ${G().o} TO STEP AWAY`], ['#ppk span', /TYPE OR CLICK THE KEYS/g, () => `D-PAD AND ${G().x}`], ['#ppk span', /# DIALS · \* CLEARS · ESC HANGS UP/g, () => `${G().tri} DIALS · ${G().sq} CLEARS · ${G().o} HANGS UP`],
@@ -47,7 +47,7 @@ body.pad #keys .k[data-k=r],body.pad #keys .k[data-k=m],body.pad #keys .k[data-k
   const setOn = v => { if (P.on === v) return; P.on = v; window.__padOn = v; document.body.classList.toggle('pad', v); if (v) { P.x0 = null; relabel(); if (!P.seen) { P.seen = true; say('CONTROLLER ON'); } } else { release(); ring.style.display = 'none'; clearSel(); unlabel(); } };
   /* ---- choosing from a list of buttons on the page ---- */
   let selEl = null; const clearSel = () => { if (selEl) selEl.classList.remove('padsel'); selEl = null; };
-  const list = (q, dx, dy, cols = 1) => { const L = [...document.querySelectorAll(q)].filter(b => !b.disabled && b.offsetParent !== null); if (!L.length) { clearSel(); return null; } let i = L.indexOf(selEl); if (i < 0) i = 0; else { const d = dx + dy * cols; if (d) i = (i + d + L.length) % L.length; } if (L[i] !== selEl) { clearSel(); selEl = L[i]; selEl.classList.add('padsel'); } return selEl; };
+  const list = (q, dx, dy, cols = 1) => { const L = [...document.querySelectorAll(q)].filter(b => !b.disabled && b.offsetParent !== null); if (!L.length) { clearSel(); return null; } let i = L.indexOf(selEl); if (i < 0) i = 0; else { const d = dx + dy * cols; if (d) i = (i + d + L.length) % L.length; } if (L[i] !== selEl) { clearSel(); selEl = L[i]; selEl.classList.add('padsel'); if (selEl.onmouseenter) selEl.onmouseenter(); } return selEl; };
   /* ---- the 3D keypads: the pad walks from key to key ---- */
   let kv = '5'; const keypad = (w, dx, dy) => { const L = K.keypad(w); if (!L.length) return null; let c = L.find(q => q.v === kv) || L[0];
     if (dx || dy) { let best = null, bs = 1e9; for (const q of L) { if (q === c) continue; const x = q.x - c.x, y = q.y - c.y, along = x * dx + y * dy, off = Math.abs(x * dy) + Math.abs(y * dx); if (along < 6 || off > along * .8) continue; const s = along + off * 2; if (s < bs) { bs = s; best = q; } } if (best) c = best; } kv = c.v; ringAt(c.x, c.y); return c; };
@@ -101,6 +101,9 @@ body.pad #keys .k[data-k=r],body.pad #keys .k[data-k=m],body.pad #keys .k[data-k
     /* on foot, in the water, or being the cat */
     walk(); look();
     if (c === 'swim') { hold(' ', b(B.r2)); hold('q', b(B.l2)); if (hit.x) tap('e'); return; }
+    if (hit.opt && b(B.l1) && b(B.r1)) { K.cheat(); return; } /* TEST CHEAT: hold L1 and R1, press OPTIONS: every item */
+    if (hit.r3) { K.panel('setp', !K.panelOpen('setp')); K.panel('invp', false); clearSel(); }
+    if (K.panelOpen('setp') && c !== 'quiz') { const m = dirs(dpx, dpy), el = list('#mtog,#mvol,#rtog,#gtog', 0, m.y); if (el && el.id === 'mvol' && m.x) { el.value = +el.value + m.x * 5; el.dispatchEvent(new Event('input', { bubbles: true })); } else if (el && el.id !== 'mvol' && (hit.x || m.x)) el.click(); if (hit.o || hit.opt) { K.panel('setp', false); clearSel(); } return; }
     if (hit.share) tap('c'); if (hit.opt) { K.panel('invp', !K.panelOpen('invp')); clearSel(); }
     if (c === 'quiz') { const m = dirs(dpx, dpy), el = list('#opts button', m.x, m.y, innerWidth > 640 ? 2 : 1); if (hit.x && el) el.click(); return; }
     if (K.panelOpen('invp') && document.querySelector('#invgrid .slot.full')) { const m = dirs(dpx, dpy), el = list('#invgrid .slot.full', m.x, m.y, 4); if (hit.x && el) { K.panel('invp', false); clearSel(); el.click(); return; } if (hit.o) { K.panel('invp', false); clearSel(); return; } }
