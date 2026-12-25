@@ -445,3 +445,9 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - **Riddles**: `riddleOn()` holds the Stranger's film, line and muttering from the first riddle until the skull is beaten or she is 9 m away.
 - Option numbers are white on black circles. Sammy's greeting is the grand doorman take of "Good DAY to YOU, madam!".
 - **Storm film v2** (`video/storm_strike_v2.mp4`): the opening wide now has the fuse winding up the arm to the orb, with a push-in. Built by `tools/fuse/fuse.py` over Paul's own shot (first 48 frames, upscaled to 4K with Topaz), fizz in `tools/fuse/fizz.wav`. In the game the fuse burns to about 40% (3.7 s, or until Rio's line ends) and the film takes over with a straight cut.
+
+## Film loading (25 Dec)
+- The storm and rooftop films stuttered on a friend's connection: `sunIgnite` started two downloads at once while the storm film was trying to stream. In a throttled test at 6 Mbit/s that froze the film 5 times for 20 s.
+- `filmQueue([...])` now fetches films whole, one at a time, into memory (`FILMS`), and never while a film is playing. `sunFilms()` calls it as soon as Rio has the matches. `cutPlay` plays from memory, or streams directly if the download isn't finished (it cancels the download first).
+- The fuse keeps burning until the storm film is ready (at most to the orb), and the hand stays on fire up to 12 s for the rooftop film.
+- `CUT.cover`: the world isn't drawn behind an opaque film. Films can't be skipped in their first 0.9 s or by a held key. A film is only abandoned after 20 s without a new frame.
