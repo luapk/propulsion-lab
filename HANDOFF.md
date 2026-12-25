@@ -476,3 +476,5 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - The film without the Captain's voice is `/home/claude/scratch/v67/base.mp4`, with its six shots.
 
 - **Titles:** Chapter 1 is FREE YOUR MIND (after the opening film, `openFilm`), Chapter 2 is STORMCUNT (Paul, 25 Dec). **Philomel's line:** "67. I never used mine. You know what to do."
+- **Ship film (25 Dec):** `video/ship_real.mp4`, 9.5 s, not wired in yet (plays after the balcony film). Paul found the film posters "low rent": the three boards now carry real woodblock prints (public domain): Kuniyoshi's skeleton, Hiroshige's plum garden, Hiroshige's sudden shower. Swapped in by `tools/boards/swap.py` (tracks each board, keeps lanterns, wires and hull in front), no re-render. Cut before the ship drops. `storm_strike_v2.mp4` still has the old posters.
+- **Captain turns Rio away, stills:** wide `61008191`, Captain alone `c98fd32e` (no Keekeeoke: he is aboard, in the side panel), Rio `740f60a5`, goggles with Rio upside down `2750eee1`. **Paul: no clips until he has approved the stills; credits are low.**
