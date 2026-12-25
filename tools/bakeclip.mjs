@@ -1,0 +1,9 @@
+/* node tools/bakeclip.mjs in.glb bake.json who out.glb : replaces a character's clips with one looping idle baked from a page (bone turns + hips) */
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { MeshoptDecoder } from 'meshoptimizer'; import fs from 'fs'; await MeshoptDecoder.ready;
+const [, , a, j, who, b] = process.argv, d = await new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }).read(a), B = JSON.parse(fs.readFileSync(j)), R = B[who], N = B.NN, root = d.getRoot(), buf = root.listBuffers()[0];
+for (const an of root.listAnimations()) { an.listChannels().forEach(c => c.dispose()); an.listSamplers().forEach(s => s.dispose()); an.dispose(); }
+const san = s => s.replace(/\s/g, '_').replace(/[\[\]\.:\/]/g, ''), node = n => root.listNodes().find(q => san(q.getName()) === n), an = d.createAnimation('idle'), T = new Float32Array(N + 1).map((_, i) => i / N * B.P), ti = d.createAccessor().setType('SCALAR').setArray(T).setBuffer(buf);
+const add = (n, path, arr, k) => { const v = new Float32Array((N + 1) * k); v.set(arr); v.set(arr.slice(0, k), N * k); if (k === 4) for (let i = 1; i <= N; i++) { let dt = 0; for (let c = 0; c < 4; c++) dt += v[i * 4 + c] * v[i * 4 - 4 + c]; if (dt < 0) for (let c = 0; c < 4; c++) v[i * 4 + c] *= -1; }
+  const s = d.createAnimationSampler().setInput(ti).setOutput(d.createAccessor().setType(k === 4 ? 'VEC4' : 'VEC3').setArray(v).setBuffer(buf)).setInterpolation('LINEAR'); an.addSampler(s).addChannel(d.createAnimationChannel().setTargetNode(n).setTargetPath(path).setSampler(s)); };
+let miss = 0; R.names.forEach((n, i) => { const q = node(n); if (!q) { miss++; return; } add(q, 'rotation', R.q[i], 4); if (/Hips$/.test(n)) add(q, 'translation', R.hip, 3); });
+await new NodeIO().registerExtensions(ALL_EXTENSIONS).write(b, d); console.log(who, 'bones', R.names.length, 'missing', miss);
