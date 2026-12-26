@@ -104,6 +104,7 @@
 </div>
 <div id="sound">SOUND: ON</div>
 
+<script src="snd.js?v=26a"></script>
 <script>
 (function () {
 'use strict';
@@ -2078,7 +2079,7 @@ function spawnCoins(x, y, n) {
 // ---------------------------------------------------------------------------
 // AUDIO
 // ---------------------------------------------------------------------------
-var actx = null, master = null, muted = false, noiseBuf = null;
+var actx = null, master = null, sfxBus = null, musicBus = null, muted = false, noiseBuf = null;
 var musicStep = 0, musicNext = 0;
 
 function audioInit() {
@@ -2089,7 +2090,13 @@ function audioInit() {
   actx = new AC();
   master = actx.createGain();
   master.gain.value = 0.5;
-  master.connect(actx.destination);
+  // a limiter on the way out, so a knockout over the music can't crackle
+  var lim = actx.createDynamicsCompressor();
+  lim.threshold.value = -5; lim.knee.value = 4; lim.ratio.value = 12; lim.attack.value = 0.002; lim.release.value = 0.12;
+  master.gain.value = 0.9;
+  master.connect(lim); lim.connect(actx.destination);
+  musicBus = actx.createGain(); musicBus.gain.value = 0.42; musicBus.connect(master);
+  sfxBus = actx.createGain(); sfxBus.gain.value = 0.8; sfxBus.connect(master);
   var len = actx.sampleRate * 0.4;
   noiseBuf = actx.createBuffer(1, len, actx.sampleRate);
   var d = noiseBuf.getChannelData(0);
@@ -2166,7 +2173,7 @@ function now_() { return actx ? actx.currentTime : 0; }
 
 // Recorded one-shots. Everything here degrades to the synth voices below
 // if a clip is missing or the browser has not unlocked audio yet.
-var SAMPLE_DATA = null;
+var SAMPLE_DATA = window.SR_SND || null; // snd.js: Paul's picks and the music loop (26 Dec)
 var SAMPLES = {};
 var samplesReady = false;
 
@@ -2200,7 +2207,7 @@ function play(name, gain, spread) {
   sp.buffer = buf;
   sp.playbackRate.value = 1 + (Math.random() - 0.5) * (spread == null ? 0.10 : spread);
   g.gain.value = (gain == null ? 0.9 : gain) * (0.88 + Math.random() * 0.24);
-  sp.connect(g); g.connect(master);
+  sp.connect(g); g.connect(sfxBus);
   sp.start();
   return true;
 }
@@ -2210,26 +2217,34 @@ function playAny(names, gain, spread) {
 }
 
 var PAIN = { punk: 'pain_punk', bruiser: 'pain_bruiser', boss: 'pain_boss' };
+PAIN.bruiser = 'pain_big';
 
 var SFX = {
-  swing: function () {
-    if (!play('whiff', 0.5)) { noise(0.08, 0.10, 1600); }
+  swing: function (big) {
+    if (!play(big ? 'whiff2' : 'whiff1', big ? 0.85 : 0.42)) { noise(0.08, 0.10, 1600); }
   },
   // Karen's own voice, picked at random so a combo does not repeat one shout
-  kiai: function (kind) {
-    if (kind === 'leap') { return play('karen_leap', 0.75); }
-    if (kind === 'heavy') { return playAny(['karen_effort', 'karen_kiai2'], 0.7); }
-    return playAny(['karen_kiai1', 'karen_kiai2', 'karen_effort'], 0.65);
+  // not on every blow, or a fast combo turns into one long shout
+  kiai: function (always) {
+    var t = now_();
+    if (t - (SFX.shout || -9) < 0.45 || (!always && Math.random() > 0.55)) { return; }
+    if (play('rio_attack', always ? 0.62 : 0.5, 0.12)) { SFX.shout = t; }
   },
-  impact: function (heavy) {
-    if (heavy === 'sweep') { return play('hit_sweep', 0.85) || noise(0.18, 0.3, 380); }
-    if (heavy) { return play('hit_heavy', 0.9) || SFX.heavy(); }
-    return play('hit_light', 0.85) || SFX.hit();
+  // each move has its own hit; punches alternate a jab and a straight
+  impact: function (atk, type) {
+    var ok;
+    if (atk === 'sweep') { ok = play('sweep1', 0.9); }
+    else if (atk === 'jumpkick') { ok = play('fly1', 0.9); }
+    else if (atk === 'kick' || atk === true) { ok = play('kick2', 0.95); }
+    else { SFX.n = (SFX.n || 0) + 1; ok = play(SFX.n % 2 ? 'jab3' : 'punch2', 0.85); if (type && type !== 'punk') { play('block', 0.5); } } // the big two soak a punch: a dull thud under it
+    if (!ok) { if (atk && atk !== 'punch') { SFX.heavy(); } else { SFX.hit(); } }
   },
-  pain: function (type) {
-    play(PAIN[type] || 'pain_punk', 0.7, 0.14);
+  pain: function (type) { play(PAIN[type] || 'pain_punk', type === 'boss' ? 0.45 : 0.6, 0.14); },
+  body: function (x) {
+    var into = x != null && scene.props.some(function (q) { return (q.kind === 'bin' || q.kind === 'pallets') && Math.abs(q.x - x) < 44; });
+    if (!play('fall', into ? 0.55 : 0.8)) { noise(0.14, 0.22, 300); }
+    if (into) { play('crash', 0.85); }
   },
-  body: function () { play('ko_body', 0.8); },
   hit: function () { noise(0.12, 0.30, 700); tone(220, 0.09, 'square', 0.12, 90); },
   heavy: function () { noise(0.18, 0.34, 380); tone(150, 0.16, 'sawtooth', 0.14, 60); },
   coin: function () {
@@ -2237,8 +2252,9 @@ var SFX = {
     bell(1318.5, t, 0.45, 0.065);
     bell(1760, t + 0.065, 0.55, 0.055);
   },
-  hurt: function () { tone(330, 0.22, 'sawtooth', 0.15, 90); noise(0.16, 0.2, 500); },
-  ko: function () {
+  hurt: function () { if (play('rio_hurt', 0.8)) { play('punch2', 0.5); return; } tone(330, 0.22, 'sawtooth', 0.15, 90); noise(0.16, 0.2, 500); },
+  ko: function (type) {
+    if (play('ko2', 1, 0.05)) { play(PAIN[type] || 'pain_punk', type === 'boss' ? 0.95 : 0.55, 0.12); return; }
     var t = now_();
     noise(0.10, 0.20, 240);
     voice(130.8, t, 0.34, { type: 'triangle', gain: 0.11, slide: 70 });
@@ -2246,7 +2262,7 @@ var SFX = {
       bell(f, t + i * 0.05, 0.32, 0.05);
     });
   },
-  jump: function () { tone(392, 0.11, 'square', 0.08, 720); },
+  jump: function () { if (play('jump', 0.6)) { return; } tone(392, 0.11, 'square', 0.08, 720); },
   start: function () {
     // the mechanism, then the credit
     var t = now_();
@@ -2431,8 +2447,34 @@ function hat(t0, open) {
   nz(t0, open ? 0.16 : 0.032, 'highpass', 8400, 0, open ? 0.075 : 0.055);
 }
 
+// The recorded music: Paul's Coin Op Breaker, from the title to the boss (26 Dec). One looping source, faded out for a knockout and the boss film.
+var TRACK = { name: null, src: null, g: null };
+function setTrack(name, fade) {
+  if (TRACK.name === name) { return; }
+  if (TRACK.src) {
+    var o = TRACK, t = actx.currentTime, f = fade || 0.25;
+    o.g.gain.setValueAtTime(1, t); o.g.gain.linearRampToValueAtTime(0, t + f);
+    o.src.stop(t + f + 0.05);
+  }
+  TRACK = { name: name, src: null, g: null };
+  if (!name) { return; }
+  var sp = actx.createBufferSource(), g = actx.createGain(), L = (window.SR_LOOPS || {})[name];
+  sp.buffer = SAMPLES[name]; sp.loop = true;
+  if (L) { sp.loopStart = L[0]; sp.loopEnd = L[1]; }
+  sp.connect(g); g.connect(musicBus); sp.start();
+  TRACK.src = sp; TRACK.g = g;
+}
+window.__srTrack = function () { return TRACK.name; };
+
 function musicTick() {
-  if (!actx || muted) { return; }
+  if (!actx) { return; }
+  if (SAMPLE_DATA && SAMPLE_DATA.music) {
+    var want = state === 'title' ? 'music' : state === 'play' ? (player.state === 'ko' ? null : 'music') : null;
+    if (want && !SAMPLES[want]) { return; }       // still decoding
+    setTrack(want, state === 'finale' ? 0.12 : 0.35);
+    return;
+  }
+  if (muted) { return; }
   // the clear jingle and the finale both need the floor to themselves
   if (state !== 'play' && state !== 'title') { musicNext = 0; return; }
   buildGuitar();
@@ -2512,7 +2554,7 @@ var soundEl = document.getElementById('sound');
 function toggleMute() {
   muted = !muted;
   soundEl.textContent = 'SOUND: ' + (muted ? 'OFF' : 'ON');
-  if (master) { master.gain.value = muted ? 0 : 0.5; }
+  if (master) { master.gain.value = muted ? 0 : 0.9; }
 }
 soundEl.addEventListener('pointerdown', function (e) { e.preventDefault(); audioInit(); toggleMute(); });
 
@@ -2550,8 +2592,7 @@ function hurtEnemy(e, dmg, kb, dir) {
     spawnWord('kaboom', e.x, e.y - 138, e.type === 'boss' ? 1.3 : 1.05);
     spawnImpact(e.x, e.y - 64, e.type === 'boss' ? 2.1 : 1.6, '#ff6a4d');
     cam.shake = 4;
-    SFX.ko();
-    SFX.body();
+    SFX.ko(e.type);
     if (e === boss) {
       // the cutscene first, if it is baked in; otherwise straight to the
       // clear screen, so a missing clip can never hang the game
@@ -2576,8 +2617,8 @@ function hurtEnemy(e, dmg, kb, dir) {
       // staying dizzy through hits is the point: the window is for a combo
       e.state = 'hurt'; e.t = 0.26;
     }
-    SFX.impact(dmg > 1);
-    SFX.pain(e.type);
+    SFX.impact(player.atk, e.type);
+    if (e.type !== 'boss' || Math.random() < 0.4) { SFX.pain(e.type); }
   }
 }
 
@@ -2647,14 +2688,14 @@ function updatePlayer(dt) {
       if (!p.grounded) {
         if (p.state !== 'jumpkick') {
           p.state = 'jumpkick'; p.atk = 'jumpkick'; p.atkT = 0; p.hitSet = {};
-          SFX.swing();
+          SFX.swing(true); SFX.kiai(true);
         }
       } else if (ducking) {
-        p.state = 'sweep'; p.atk = 'sweep'; p.atkT = 0; p.hitSet = {}; p.t = ATK.sweep.dur; SFX.swing();
+        p.state = 'sweep'; p.atk = 'sweep'; p.atkT = 0; p.hitSet = {}; p.t = ATK.sweep.dur; SFX.swing(true); SFX.kiai();
       } else if (wantP) {
-        p.state = 'punch'; p.atk = 'punch'; p.atkT = 0; p.hitSet = {}; p.t = ATK.punch.dur; SFX.swing();
+        p.state = 'punch'; p.atk = 'punch'; p.atkT = 0; p.hitSet = {}; p.t = ATK.punch.dur; SFX.swing(); SFX.kiai();
       } else {
-        p.state = 'kick'; p.atk = 'kick'; p.atkT = 0; p.hitSet = {}; p.t = ATK.kick.dur; SFX.swing();
+        p.state = 'kick'; p.atk = 'kick'; p.atkT = 0; p.hitSet = {}; p.t = ATK.kick.dur; SFX.swing(true); SFX.kiai();
       }
     }
   }
@@ -2735,7 +2776,7 @@ function updateEnemy(e, dt) {
         e.y = GY; e.vy = 0; e.grounded = true; e.vx *= 0.35;
         cam.shake = Math.max(cam.shake, 3);
         spawnSparks(e.x, GY - 4, 6, '#8d93a6');
-        noise(0.14, 0.22, 300);
+        SFX.body(e.x);
       }
     } else {
       e.vx *= 0.86;

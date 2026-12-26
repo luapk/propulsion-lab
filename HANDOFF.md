@@ -542,3 +542,8 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - **Recital film.** `filmURL` leaves blob: addresses alone (the version tag killed the copy in memory); if that copy fails the film is streamed. `CUT.hide` stops one film's fade-out closing the next.
 - **Ship camera.** The low angle goes into the follow target, not onto the camera each frame. `camSnap` = frames for which the camera goes straight to its place. `cutPlay`'s `under` runs at the film's end behind its last picture, which lifts once frames are smooth.
 - **Lift rug.** `tex/rug_lift.webp`, drawn by `tools/rug/make.py`, laid in roof.js.
+
+## 26 Dec 2026: record shop shelf, SICK RIDE sound and cabinet
+- Shop shelf where the dog sits: two 60 cm speakers built in code (search `Orange Ring`), dog to the left of the left one, gap in the middle for a sculpture (Paul still choosing). `tex/frame_whomp.jpg` hangs over it in a white frame.
+- SICK RIDE sound: `SAMPLE_DATA` had been `null`, so every hit was a synth. Paul's picks plus Coin Op Breaker (the only theme, title to boss) are packed in `sickride/snd.js` by `tools/arcade/pack.py <folder>`; bump `snd.js?v=` when it changes. Music and effects have their own level (`musicBus`, `sfxBus`) into a limiter. The game has no blocking, so the "block" clip sits under punches on the bruiser and boss.
+- Arcade close-up: `arccab.js` is its own small scene. The game runs unseen in `#arcf`; its canvas is drawn on a curved tube, and the bezel, art and controls sample that picture for their light and reflections. If the canvas can't be read, the old flat view shows. Controls panel `#arckeys`: C or SHARE, open for the first 9 seconds.

@@ -32,7 +32,7 @@ body.pad #keys .k[data-k=r],body.pad #keys .k[data-k=m],body.pad #keys .k[data-k
     if (inn('#swimhelp') || inn('#pickp') || el.classList.contains('lz')) return { 'W A S D': 'L STICK', SHIFT: 'FULL TILT', Q: g.l2, SPACE: g.r2, E: g.x }[k];
     if (inn('#storm')) return { '← → ↑ ↓': 'L STICK', MOUSE: 'R STICK', 'CLICK / SPACE': g.r2, ESC: g.opt }[k];
     if (inn('#pz')) return { DRAG: 'L STICK + ' + g.x, WHEEL: g.l2 + ' ' + g.r2, 'A D': g.l1 + ' ' + g.r1, 'RIGHT-DRAG': 'R STICK', ESC: g.opt }[k];
-    if (inn('#arcx')) return g.opt; if (inn('#opts') || inn('#talko')) return null; if (inn('#cineskip')) return g.o;
+    if (inn('#arckeys')) return { 'A D': 'D-PAD', SPACE: g.x, J: g.sq, K: g.tri, S: '↓', ESC: g.opt }[k]; if (inn('#arcx')) return g.opt; if (inn('#opts') || inn('#talko')) return null; if (inn('#cineskip')) return g.o;
     return { E: g.x, ESC: g.o, SPACE: g.x, V: g.l2, I: g.opt, C: g.share, O: g.r3, '← →': 'D-PAD', CLICK: g.x, N: null }[k]; };
   /* prompts that are plain sentences rather than keys */
   const TXT = [['#galmsg i', /WASD to run/g, () => 'Left stick to run'], ['#kosub', /Press R to/g, () => `Press ${G().x} to`], ['.galhint', /Move: WASD.*Leave: Esc/g, () => `Move: left stick · Aim: right stick · Fire: ${G().r2} · Leave: ${G().opt}`], ['#galsch b', /^ESC/g, () => G().o], ['#schv b,#schv span', /\bESC\b/g, () => G().o],
@@ -86,7 +86,7 @@ body.pad #keys .k[data-k=r],body.pad #keys .k[data-k=m],body.pad #keys .k[data-k
     if (c === 'card') { if (hit.sq) { const v = $('#invvo'); if (v && v.offsetParent !== null) { v.click(); return; } } if (hit.x || hit.o) tap('escape'); return; }
     if (c === 'flip') { const m = menu(); if (m.x || m.y) tap(m.x + m.y > 0 ? 'arrowright' : 'arrowleft'); if (hit.x && K.slipReady()) tap('e'); if (hit.o) tap('escape'); return; }
     if (c === 'rec') { const m = menu(); if (m.x) tap(m.x > 0 ? 'arrowright' : 'arrowleft'); if (hit.x) tap('enter'); if (hit.o) tap('escape'); return; }
-    if (c === 'arcade') { hold('arrowleft', dpx < 0 || lx < -.4); hold('arrowright', dpx > 0 || lx > .4); hold('arrowdown', dpy > 0 || ly > .55); hold('arrowup', dpy < 0 || ly < -.6); hold(' ', b(B.x)); hold('j', b(B.sq) || b(B.r1)); hold('k', b(B.tri) || b(B.o)); if (hit.opt) tap('escape'); return; }
+    if (c === 'arcade') { hold('arrowleft', dpx < 0 || lx < -.4); hold('arrowright', dpx > 0 || lx > .4); hold('arrowdown', dpy > 0 || ly > .55); hold('arrowup', dpy < 0 || ly < -.6); hold(' ', b(B.x)); hold('j', b(B.sq) || b(B.r1)); hold('k', b(B.tri) || b(B.o)); if (hit.share) tap('c'); if (hit.opt) tap('escape'); return; }
     if (c === 'phone' || c === 'vend') { if (hit.opt && c === 'phone') { K.panel('invp', !K.panelOpen('invp')); clearSel(); } if (c === 'phone' && K.panelOpen('invp') && document.querySelector('#invgrid .slot.full')) { ring.style.display = 'none'; const m = menu(), el = list('#invgrid .slot.full', m.x, m.y, 4); if (hit.x && el) el.click(); if (hit.o) { K.panel('invp', false); clearSel(); } return; }
       const m = menu(), k = keypad(c, m.x, m.y); if (hit.x && k) tap(k.v); if (hit.sq) tap('*'); if (hit.tri) tap('#'); if (hit.o) tap('escape'); return; }
     if (c === 'run') { hold('a', dpx < 0 || lx < -.35); hold('d', dpx > 0 || lx > .35); hold('w', dpy < 0 || ly < -.35); hold('s', dpy > 0 || ly > .35); aim(innerWidth * .85); if (b(B.r2) || b(B.x)) { if (now > fireT) { fireT = now + 170; tap(' '); } } else fireT = 0; if (hit.opt) tap('escape'); return; }

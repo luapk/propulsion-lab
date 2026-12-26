@@ -330,6 +330,11 @@ body.keepon .glass:not(#talk),body.keepon #brand,body.keepon #hudtop,body.arcon 
 #arcmsg{display:none;flex-direction:column;align-items:center;gap:12px;padding:28px 36px;border-radius:22px;text-align:center;color:var(--ink)}
 #arcmsg b{font:900 22px/1.1 "Orbitron","DotGothic16",sans-serif;letter-spacing:.04em;letter-spacing:.04em}
 #arc.nogame #arcmsg{display:flex} #arc.nogame iframe{display:none}
+#arc.tube iframe{opacity:.004;pointer-events:none} #arc.tube #arcglass{display:none} /* the 3D tube shows the picture; the game's own frame stays running underneath, unseen */
+#arckeys{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:8px;border-radius:22px;width:max-content;max-width:94vw;z-index:2;transition:opacity .25s,transform .25s}
+#arckeys.off{opacity:0!important;transform:translate(-50%,20px);pointer-events:none}
+#arckt{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;cursor:pointer;z-index:2;color:var(--ink);font-size:13px;border:0}
+#arckt kbd{font:900 12px/1 "Orbitron","DotGothic16",sans-serif;letter-spacing:.04em;background:var(--cy);color:#1a1030;border-radius:999px;padding:7px 9px}
 /* music control, under the score */
 #music{position:absolute;right:16px;top:86px;display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;pointer-events:auto;width:290px}
 #mtog,.sw{flex:none;width:44px;height:26px;border-radius:999px;border:0;padding:0;background:#ffffff26;box-shadow:inset 0 0 0 1px #ffffff33;cursor:pointer;position:relative;transition:background .15s}
@@ -418,7 +423,7 @@ body.keepon .glass:not(#talk),body.keepon #brand,body.keepon #hudtop,body.arcon 
  <div id="povflash"></div>
  <div id="gal"><div class="glass galhud"><div class="gw"><span class="gsim">SIMULATION</span><b>GET TO YOUR SHIP</b><span class="kana">シミュレーション · 船へ</span></div><div class="gprox"><canvas id="galship" width="168" height="96"></canvas><div class="gpm"><em id="galm">— m</em><span class="kana">TO SHIP · 船まで</span></div></div><div class="gholo"><em id="galn">0</em><span class="kana">HOLOGRAMS · 消去</span></div></div><div id="galfeed" class="glass"><div class="vw"><video id="galfv" muted playsinline preload="auto" src="audio/pilot_feed.mp4"></video></div><div class="cap"><span>CAM 1 · STORMCUNT</span><b>● LIVE</b></div><div class="sub">“We’re waiting at StormCunt for you, Captain. Calibrate your weapons first.”</div></div><div id="galmsg" class="glass"></div><button id="galboard" class="glass">BOARD STORMCUNT ▶<span>搭乗 · B</span></button><button id="galsch" class="glass">VIEW SCHEMATIC <span>設計図</span></button><div id="schv" class="glass"><div class="sv"><video id="schvid" playsinline preload="none" src="audio/schematic.mp4"></video></div><div class="sc"><span>SC:3K · SCHEMATIC FEED</span><b>ESC · 戻る</b></div></div><div id="galx"><i></i><b></b><em>LOCK · 捕捉</em></div><div class="galhint glass dot">Move: WASD (he runs) · Aim: mouse · Fire: click or Space · Leave: Esc</div></div>
  <div id="recfade"></div><div id="rewhud"><b>◀◀ REWIND</b><span>巻き戻し</span><i id="rewtc">00:00:00:00</i></div><div id="esch" class="glass"><kbd>ESC</kbd>RETURN<span>戻る</span></div><div id="reccap" class="glass"><kbd>ESC</kbd><span>BACK</span><span style="margin-left:6px;opacity:.85"><kbd>← →</kbd> FLIP RECORDS · 捲る</span></div><div id="rectag"><i><span id="recg">ELECTRONICA</span><span id="recn">NOW PLAYING · 再生中</span></i><b id="recj"></b><strong id="rect"></strong><em id="reca"></em></div>
- <div id="arc"><button id="arcx" class="glass"><kbd>ESC</kbd>Step away from the cabinet</button><div id="arcmsg" class="glass"><b>SICK RIDE</b><span>Insert coin. The cartridge is on its way.</span></div><iframe id="arcf" title="SICK RIDE" allow="autoplay; fullscreen"></iframe><div id="arcglass"></div></div>
+ <div id="arc"><button id="arcx" class="glass"><kbd>ESC</kbd>Step away from the cabinet</button><div id="arcmsg" class="glass"><b>SICK RIDE</b><span>Insert coin. The cartridge is on its way.</span></div><iframe id="arcf" title="SICK RIDE" allow="autoplay; fullscreen"></iframe><div id="arcglass"></div><button id="arckt" class="glass" aria-controls="arckeys" aria-expanded="false"><kbd>C</kbd>Controls</button><div id="arckeys" class="glass off"><div class="k"><kbd>A D</kbd>Move</div><div class="k"><kbd>SPACE</kbd>Jump</div><div class="k"><kbd>J</kbd>Punch</div><div class="k"><kbd>K</kbd>Kick</div><div class="k"><kbd>S</kbd>Duck</div><div class="k"><kbd>ESC</kbd>Leave</div></div></div>
  <div id="pickp" class="glass"><kbd>E</kbd><span class="dot" id="pickt">Pick up data chip 拾う</span></div>
  <div id="rpanels">
  <div id="setp" class="glass min" aria-label="Settings">
@@ -474,7 +479,7 @@ import { pondLook } from './pond.js?v=23c';
 import { makePagoda } from './pagoda.js?v=25e';
 import { makePhilomel } from './philomel.js?v=25e';
 import { makeMind } from './mind.js';
-import { makePad } from './pad.js?v=25e';
+import { makePad } from './pad.js?v=26a';
 import { handsOn } from './grand.js?v=24a';
 import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK, POOL as RPOOL, STEAM_GEO, STEAM_VS, STEAM_FS } from './roof.js?v=26a';
 {
@@ -966,7 +971,6 @@ const shopTick = [];
     const lab = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .017, 20), new THREE.MeshStandardMaterial({ color: [0xff5a3c, 0xcafe04, 0x4fd8ff][(Math.random() * 3) | 0], roughness: .6 })); lab.position.copy(pl.position); g.add(lab);
     const arm = new THREE.Mesh(new THREE.BoxGeometry(.012, .012, .22), silver); arm.position.set(.15, .12, -.02); arm.rotation.y = .35; g.add(arm);
     shopTick.push(t => { pl.rotation.y = lab.rotation.y = t * 3.5; }); return g; };
-  turntable(x0 + .45, 1.0, cz + .1, Math.PI / 2); // the front counter's deck is the pink one, loaded with the props
   { /* NOW PLAYING: a small crate on the floor in front of the pink deck, Faces at the front, a neon card on a stand behind (Paul, 22 Dec) */
     const bx = x0 + 2.05, bz = z0 + 1.55, G = new THREE.Group(); G.position.set(bx, 1.0 - .3 * .8, bz); G.scale.setScalar(.8); scene.add(G); NOWBIN.g = G; NOWBIN.x = bx; NOWBIN.z = bz; NOWBIN.at.set(bx, 1.55, bz); /* on the counter, beside the pink deck (Paul, 22 Dec) */
     const wd = new THREE.MeshStandardMaterial({ color: 0x6a4428, roughness: .7 }), bxm = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wd); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; G.add(m); };
@@ -984,13 +988,18 @@ const shopTick = [];
       x.fillStyle = '#ffd3ef'; x.fillText(t, 256, 150); x.restore(); st.needsUpdate = true; };
     NOWBIN.sign(NOWPLAY[NOW.cur][1]); st.colorSpace = THREE.SRGBColorSpace; const sign = new THREE.Mesh(new THREE.PlaneGeometry(.4, .15), new THREE.MeshBasicMaterial({ map: st, toneMapped: false })); sign.position.set(0, .86, -.2); G.add(sign);
     bxm(.015, .25, .015, 0, .73, -.215); }
-  { const rr = new THREE.Group(); rr.position.set(x0 + .45, 1.0, cz + 1.25); rr.rotation.y = Math.PI / 2; scene.add(rr);
-    const body = new THREE.Mesh(new THREE.BoxGeometry(.5, .55, .2), silver); body.position.y = .3; rr.add(body);
-    const side = new THREE.Mesh(new THREE.BoxGeometry(.52, .57, .16), new THREE.MeshStandardMaterial({ color: 0x5a3418, roughness: .5 })); side.position.set(0, .3, -.03); rr.add(side);
-    [-.12, .12].forEach(o => { const reel = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .02, 28).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xd8dade, metalness: .8, roughness: .25 })); reel.position.set(o, .42, .11); rr.add(reel); shopTick.push(t => reel.rotation.z = -t * 2); }); }
-  { const amp = new THREE.Group(); amp.position.set(x0 + .45, 1.0, cz - .9); amp.rotation.y = Math.PI / 2; scene.add(amp);
-    const b = new THREE.Mesh(new THREE.BoxGeometry(.6, .14, .3), silver); b.position.y = .07; amp.add(b);
-    for (let i = 0; i < 4; i++) { const tb = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .12, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, .7, .2), toneMapped: false, transparent: true, opacity: .85 })); tb.position.set(-.2 + i * .13, .2, 0); amp.add(tb); } }
+  /* the shelf where the dog sits (Paul, 26 Dec): a pair of 60 cm speakers in place of the old deck, reel-to-reel and valve amp. Built here after the 'Orange Ring' he picked from Meshy's library: black lacquer, two pale cones in gold rings, an orange tweeter between them */
+  { const H = .6, Wd = .25, Dp = .28, lacq = new THREE.MeshStandardMaterial({ color: 0x0c0c0e, roughness: .22, metalness: .25 }), satin = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: .62 }), cone = new THREE.MeshStandardMaterial({ color: 0xd9d8d2, roughness: .6, side: THREE.DoubleSide }), rub = new THREE.MeshStandardMaterial({ color: 0x17171a, roughness: .85 }), gold = new THREE.MeshStandardMaterial({ color: 0xd9a441, roughness: .28, metalness: .85 }), orng = new THREE.MeshStandardMaterial({ color: 0xff8a12, roughness: .4, emissive: 0xff7a00, emissiveIntensity: .35 });
+    const prof = (pts, mat) => new THREE.Mesh(new THREE.LatheGeometry(pts.map(([q, z]) => new THREE.Vector2(q, z)), 48).rotateX(Math.PI / 2), mat);
+    const driver = (g, y, r, tweet) => { const d = new THREE.Group(); d.position.set(0, y, Dp / 2); g.add(d);
+      d.add(prof([[r * 1.14, 0], [r * 1.14, .007], [r * 1.09, .010], [r * 1.05, .007], [r * 1.05, 0]], tweet ? orng : gold));
+      d.add(prof([[r * 1.05, .003], [r * .97, .010], [r * .88, .004]], rub)); d.add(prof([[r * .88, .004], [r * .34, .0012]], tweet ? orng : cone));
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(r * .36, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2), tweet ? satin : rub); cap.scale.z = .42; d.add(cap); };
+    [cz + 1.3, cz - .85].forEach((sz, i) => { const g = new THREE.Group(); g.position.set(x0 + .42, 1.0, sz); g.rotation.y = Math.PI / 2 + (i ? -.12 : .12); /* toed in a little */ scene.add(g);
+      const box = new THREE.Mesh(new RoundedBoxGeometry(Wd, H - .012, Dp, 4, .012), lacq); box.position.y = .012 + (H - .012) / 2; g.add(box);
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(Wd - .028, H - .044), satin); face.position.set(0, box.position.y, Dp / 2 + .0006); g.add(face);
+      driver(g, .455, .083); driver(g, .305, .04, true); driver(g, .155, .083);
+      [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([a, c]) => { const f = new THREE.Mesh(new THREE.CylinderGeometry(.012, .014, .014, 12), gold); f.position.set(a * (Wd / 2 - .025), .007, c * (Dp / 2 - .025)); g.add(f); }); }); }
   // record bins: covers face the door, sleeves sit at uneven heights, handwritten genre dividers poke up between them
   const binMat = new THREE.MeshStandardMaterial({ color: 0x1a1b1f, metalness: .6, roughness: .5 }); onyxMats.push(binMat);
   const tileMat = (m, cols, rows, frontOnly) => { m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aTile;' + (frontOnly ? '\nattribute float aFront;' : ''))
@@ -1049,6 +1058,10 @@ const shopTick = [];
       add(new THREE.BoxGeometry(pw + 2 * (m + b), ph + 2 * (m + b), .05), fMat, fx, fy, wz - .025);
       if (matted) add(new THREE.PlaneGeometry(pw + 2 * m, ph + 2 * m), mat, fx, fy, wz - .052, 0, Math.PI, 0, false);
       add(new THREE.PlaneGeometry(pw, ph), new THREE.MeshStandardMaterial({ map: t, roughness: .5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .22 }), fx, fy, wz - .055, 0, Math.PI, 0, false); }); }
+  { /* WHOMPS ATTACK! (Paul's sticker, 26 Dec), in a white frame on the wall over the shelf where the dog sits */
+    const t = texL.load('tex/frame_whomp.jpg'); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const pw = 1.32, ph = pw * 843 / 1280, wf = new THREE.MeshStandardMaterial({ color: 0xf6f5f1, roughness: .45 }), fx = x0 + .03, fy = 2.2, fz = cz - .02, b = .055;
+    [[0, ph / 2 + b / 2, pw + 2 * b, b], [0, -ph / 2 - b / 2, pw + 2 * b, b], [-pw / 2 - b / 2, 0, b, ph], [pw / 2 + b / 2, 0, b, ph]].forEach(([dz, dy, w, h2]) => add(new THREE.BoxGeometry(.055, h2, w), wf, fx + .027, fy + dy, fz + dz));
+    add(new THREE.PlaneGeometry(pw, ph), new THREE.MeshStandardMaterial({ map: t, roughness: .5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .22 }), fx + .02, fy, fz, 0, Math.PI / 2, 0, false); }
   // (the listening stations that stood on the right wall made way for the SICK RIDE cabinet)
   // the shopfront: steel frame, a big window, a transom, and the glass door standing open on the right
   const fz = z0 + .05, doorX0 = x1 - 2.0;
@@ -2464,19 +2477,24 @@ const arcScreen = () => { /* the screen: centred 1.27 m up the cabinet's front; 
   const o = ARC.g.position.clone().addScaledVector(ARCV.N, 1.2); o.y = 1.27; const hit = new THREE.Raycaster(o, ARCV.N.clone().negate(), 0, 2).intersectObject(ARC.g, true)[0];
   ARCV.C.copy(hit ? hit.point : ARC.g.position.clone().addScaledVector(ARCV.N, .2).setY(1.27)); const d = (ARCV.H / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / .88;
   ARCV.T.copy(ARCV.C).addScaledVector(ARCV.N, d); const m = new THREE.Matrix4().lookAt(ARCV.T, ARCV.C, ARCV.U); ARCV.q.setFromRotationMatrix(m); };
+/* the close-up is its own small scene (arccab.js, Paul, 26 Dec): a curved tube carrying the game's live picture, with a bezel, side art and controls lit by that picture. If the game's canvas can't be read, the old flat screen stays */
+const ARCC = { mod: null }; const arcCab = () => ARCC.p || (ARCC.p = import('./arccab.js?v=26a').then(m => { ARCC.mod = m.makeCabinet({ THREE, renderer }); }).catch(e => { console.warn('cabinet', e); }));
+const arcTube = () => { if (!ARC.on || !ARCC.mod || ARCC.mod.on) return; const f = $('arcf'); let ok = false; try { ok = f.contentDocument.readyState !== 'loading' && f.contentWindow.__srState && ARCC.mod.open(f); } catch (e) {} if (ok) { renderer.setPixelRatio(PERF.max); $('arc').classList.add('tube'); renderer.domElement.focus(); } };
+const setArcKeys = v => { clearTimeout(ARCC.kt); $('arckeys').classList.toggle('off', !v); $('arckt').setAttribute('aria-expanded', !!v); };
+$('arckt').addEventListener('click', () => { setArcKeys($('arckeys').classList.contains('off')); ARCC.mod && ARCC.mod.on ? renderer.domElement.focus() : $('arcf').focus(); });
 const arcPlace = () => { /* the game's rectangle on screen: the four corners of the cabinet screen, projected */
   const f = $('arcf'), gl = $('arcglass'); camera.updateMatrixWorld(true); const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => ARCV.C.clone().addScaledVector(ARCV.R, a * ARCV.W / 2).addScaledVector(ARCV.U, b * ARCV.H / 2).project(camera));
   const xs = pts.map(p => (p.x * .5 + .5) * innerWidth), ys = pts.map(p => (-p.y * .5 + .5) * innerHeight), L = Math.min(...xs), T = Math.min(...ys), W = Math.max(...xs) - L, H = Math.max(...ys) - T;
   for (const el of [f, gl]) Object.assign(el.style, { left: L + 'px', top: T + 'px', width: W + 'px', height: H + 'px' }); };
-const openArcade = () => { if (ARC.on || ARCV.phase) return; if (!ARC.ready) return; if (!KICKS.on) { karQ.length = 0; if (karSrc) { try { karSrc.onended = null; karSrc.stop(); } catch (e) {} karSrc = null; } } /* her shop commentary stops at the cabinet, so none of it is left waiting for when she comes out (Paul, 22 Dec) */ if (KICKS.on) { showKO('STAGE COMPLETE', 'ステージクリア · ONE PLAY ONLY', 2.2); playSfx('ui_close', camera.position, 1, .7); karenThink('arcadedone', { pri: 2, delay: .5 }); return; } /* one play only (Paul, 22 Dec) */ arcScreen(); ARCV.from = { p: camera.position.clone(), q: camera.quaternion.clone() }; ARCV.k = 0; ARCV.phase = 'in'; keys.clear(); state.speed = 0; if (state.mode === 'move') endMove();
+const openArcade = () => { if (ARC.on || ARCV.phase) return; if (!ARC.ready) return; if (!KICKS.on) { karQ.length = 0; if (karSrc) { try { karSrc.onended = null; karSrc.stop(); } catch (e) {} karSrc = null; } } /* her shop commentary stops at the cabinet, so none of it is left waiting for when she comes out (Paul, 22 Dec) */ if (KICKS.on) { showKO('STAGE COMPLETE', 'ステージクリア · ONE PLAY ONLY', 2.2); playSfx('ui_close', camera.position, 1, .7); karenThink('arcadedone', { pri: 2, delay: .5 }); return; } /* one play only (Paul, 22 Dec) */ arcScreen(); ARCV.from = { p: camera.position.clone(), q: camera.quaternion.clone() }; ARCV.k = 0; ARCV.phase = 'in'; arcCab(); keys.clear(); state.speed = 0; if (state.mode === 'move') endMove();
   const f = $('arcf'); if (ARC.hasGame !== false && !f.src) f.src = 'sickride/index.html'; /* start loading while the camera moves in */ };
 const arcCamera = dt => { if (ARCV.phase !== 'in' && ARCV.phase !== 'hold') return; if (ARCV.phase === 'in') { ARCV.k = Math.min(1, ARCV.k + dt / 1.25); } const e = ARCV.k * ARCV.k * (3 - 2 * ARCV.k);
   camera.position.lerpVectors(ARCV.from.p, ARCV.T, e); camera.quaternion.slerpQuaternions(ARCV.from.q, ARCV.q, e); if (ARCV.phase === 'in' && ARCV.k >= 1) { ARCV.phase = 'hold'; arcShow(); } };
 const arcShow = () => { const el = $('arc'), f = $('arcf'); document.body.classList.add('arcon'); el.classList.toggle('nogame', ARC.hasGame === false); arcPlace(); el.classList.add('on'); ARC.on = true; ARC.won = false;
-  try { music.pause(); danceMusic.pause(); shopMusic.pause(); roofMusic.pause(); ac && ac.suspend(); } catch (e) {} const focus = () => { try { f.contentWindow && f.contentWindow.focus(); } catch (e) {} f.focus(); }; focus(); setTimeout(focus, 300);
-  clearInterval(ARC.poll); ARC.poll = setInterval(() => { let st = null; try { st = f.contentWindow && f.contentWindow.__srState && f.contentWindow.__srState(); } catch (e) {} if (st === 'finale' || st === 'clear') ARC.beat = true; if (st === 'clear' && !ARC.won) { ARC.won = true; setTimeout(() => { closeArcade(); arcadeWon(); }, 3200); } }, 250); };
-const closeArcade = () => { document.body.classList.remove('arcon'); if (ARC.beat && !KICKS.on) setTimeout(arcadeWon, 400); /* walked away after the boss: the kicks still come back */ if (!ARC.on && !ARCV.phase) return; clearInterval(ARC.poll); ARC.on = false; ARCV.phase = ''; const f = $('arcf'); f.removeAttribute('src'); $('arc').classList.remove('on'); try { ac && ac.resume(); } catch (e) {} musicLive && musicOn && music.play().catch(() => {}); clock.getDelta(); renderer.domElement.focus(); };
-addEventListener('resize', () => { if (ARC.on) { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); arcScreen(); camera.position.copy(ARCV.T); camera.quaternion.copy(ARCV.q); composer.render(0); arcPlace(); } });
+  try { music.pause(); danceMusic.pause(); shopMusic.pause(); roofMusic.pause(); ac && ac.suspend(); } catch (e) {} const focus = () => { if (!ARC.on || ARCC.mod && ARCC.mod.on) return; try { f.contentWindow && f.contentWindow.focus(); } catch (e) {} f.focus(); }; focus(); setTimeout(focus, 300); setArcKeys(true); ARCC.kt = setTimeout(() => setArcKeys(false), 9000); /* shown as she steps up, then out of the way; C brings it back */ arcTube();
+  clearInterval(ARC.poll); ARC.poll = setInterval(() => { arcTube(); let st = null; try { st = f.contentWindow && f.contentWindow.__srState && f.contentWindow.__srState(); } catch (e) {} if (st === 'finale' || st === 'clear') ARC.beat = true; if (st === 'clear' && !ARC.won) { ARC.won = true; setTimeout(() => { closeArcade(); arcadeWon(); }, 3200); } }, 250); };
+const closeArcade = () => { document.body.classList.remove('arcon'); if (ARC.beat && !KICKS.on) setTimeout(arcadeWon, 400); /* walked away after the boss: the kicks still come back */ if (!ARC.on && !ARCV.phase) return; clearInterval(ARC.poll); ARC.on = false; ARCV.phase = ''; setArcKeys(false); if (ARCC.mod && ARCC.mod.on) { ARCC.mod.close(); renderer.setPixelRatio(PERF.pr); } $('arc').classList.remove('tube'); const f = $('arcf'); f.removeAttribute('src'); $('arc').classList.remove('on'); try { ac && ac.resume(); } catch (e) {} musicLive && musicOn && music.play().catch(() => {}); clock.getDelta(); renderer.domElement.focus(); };
+addEventListener('resize', () => { if (ARC.on) { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); arcScreen(); camera.position.copy(ARCV.T); camera.quaternion.copy(ARCV.q); if (ARCC.mod && ARCC.mod.on) ARCC.mod.fit(); else composer.render(0); arcPlace(); } });
 /* kicks: locked until she's played the cabinet through once (she's lost her memory; the game is the rejig) */
 const KICKS = { on: false, said: 0 };
 const kickIds = ['roundhouse', 'highkick', 'sweep'];
@@ -5773,7 +5791,7 @@ addEventListener('keydown', e => {
   if (MATCHV.on) { if (['e', 'escape', ' ', 'enter', 'i'].includes(k)) matchClose(); return; }
   if (TALK.on) { if (TALK.pick && /^[1-4]$/.test(k)) TALK.pick(+k - 1); else if (!TALK.pick && k === 'escape' && TALK.skipAll) TALK.skipAll(); else if (!TALK.pick && [' ', 'enter', 'e'].includes(k) && TALK.skip) { if (!e.repeat) TALK.skip(); } return; }
   if (ARCV.phase === 'in') return;
-  if (ARC.on) { if (k === 'escape') { closeArcade(); return; } try { const w = $('arcf').contentWindow; w && w.dispatchEvent(new w.KeyboardEvent('keydown', { code: e.code, key: e.key, bubbles: true })); w && w.focus(); } catch (er) {} return; }
+  if (ARC.on) { if (k === 'escape') { closeArcade(); return; } if (k === 'c') { if (!e.repeat) setArcKeys($('arckeys').classList.contains('off')); return; } const tube = ARCC.mod && ARCC.mod.on; if (tube) { ARCC.mod.key(e.code, true); if (/^(arrow|\s$)/.test(k)) e.preventDefault(); } try { const w = $('arcf').contentWindow; w && w.dispatchEvent(new w.KeyboardEvent('keydown', { code: e.code, key: e.key, bubbles: true })); w && !tube && w.focus(); } catch (er) {} return; }
   if (REC.on) { if (k === 'arrowleft' || k === 'a') { nowFlip(-1); return; } if (k === 'arrowright' || k === 'd') { nowFlip(1); return; } if (k === 'enter') { nowFlip(1, true); return; } if (k === 'e' || k === 'escape' || k === ' ') setRec(false); return; }
   if (PLQ.on) { if (k === 'e' || k === 'escape' || k === ' ') setPlq(false); return; }
   if (INVV.on) { if (k === 'escape' || k === 'i' || k === 'e') invClose(); return; }
@@ -5803,7 +5821,7 @@ addEventListener('keydown', e => {
   if (k === 'r') { resetBodies(); state.hits = 0; $('hits').textContent = 0; }
   if (k === 'shift') setKey('shift', true);
 });
-addEventListener('keyup', e => { const k = e.key.toLowerCase(); keys.delete(k); if (k === 'shift') setKey('shift', false); if (ARC.on) { try { const w = $('arcf').contentWindow; w && w.dispatchEvent(new w.KeyboardEvent('keyup', { code: e.code, key: e.key, bubbles: true })); } catch (er) {} } });
+addEventListener('keyup', e => { const k = e.key.toLowerCase(); keys.delete(k); if (k === 'shift') setKey('shift', false); if (ARC.on) { ARCC.mod && ARCC.mod.key(e.code, false); try { const w = $('arcf').contentWindow; w && w.dispatchEvent(new w.KeyboardEvent('keyup', { code: e.code, key: e.key, bubbles: true })); } catch (er) {} } });
 addEventListener('blur', () => keys.clear());
 
 // camera orbit by drag, zoom by wheel
@@ -6143,7 +6161,7 @@ const rewTick = dt => { REW.t += dt; const hold = .35; rewPass.uniforms.time.val
   if (REW.pos <= 0) rewEnd(); };
 const PAUSE = { on: false }; /* the Captain's hold overlay runs its own renderer: the world holds its last frame underneath instead of fighting it for the GPU (Paul, 23 Dec: the wireframe crawled) */
 /* an error in one frame is logged and the next frame goes on: unguarded, it stopped the game for good (25 Dec) */
-let frameErrs = 0; const oneFrame = () => { const rawDt = clock.getDelta(); if (PAUSE.on) return; const dt = Math.min(rawDt, aloft() ? 1 / 12 : 1 / 20); /* the roof is the heaviest scene: below 20 fps the old cap slowed Karen to a crawl up there */ if (ARC.on) return; invPendTick(dt); if (INVV.on) { invvTick(dt); karQTick(); phoneCallTick(); return; } if (FLIP.on) { flipTick(dt); return; } if (STORM.mod && STORM.mod.on) { STORM.mod.tick(dt); return; } if (PUZ.mod && PUZ.mod.on) { PUZ.mod.tick(dt); return; } /* the world holds still behind the glass while an item is inspected */ if (gal.on) { if (gal.built) { updateGallery(dt); gal.composer.render(dt); } else { trip.enabled = true; trip.uniforms.amt.value = 1.4; trip.uniforms.time.value = performance.now() / 1000 * 3; composer.render(dt); } return; } /* loading: the barrel's trip loops until the simulation is ready */ if (REW.on) rewTick(dt); else { update(dt); karenUpdate(dt); }
+let frameErrs = 0; const oneFrame = () => { const rawDt = clock.getDelta(); if (PAUSE.on) return; const dt = Math.min(rawDt, aloft() ? 1 / 12 : 1 / 20); /* the roof is the heaviest scene: below 20 fps the old cap slowed Karen to a crawl up there */ if (ARC.on) { ARCC.mod && ARCC.mod.on && ARCC.mod.tick(rawDt); return; } invPendTick(dt); if (INVV.on) { invvTick(dt); karQTick(); phoneCallTick(); return; } if (FLIP.on) { flipTick(dt); return; } if (STORM.mod && STORM.mod.on) { STORM.mod.tick(dt); return; } if (PUZ.mod && PUZ.mod.on) { PUZ.mod.tick(dt); return; } /* the world holds still behind the glass while an item is inspected */ if (gal.on) { if (gal.built) { updateGallery(dt); gal.composer.render(dt); } else { trip.enabled = true; trip.uniforms.amt.value = 1.4; trip.uniforms.time.value = performance.now() / 1000 * 3; composer.render(dt); } return; } /* loading: the barrel's trip loops until the simulation is ready */ if (REW.on) rewTick(dt); else { update(dt); karenUpdate(dt); }
   if (CUT.cover) return;
   roofLook(); /* on the roof the plaza's mirror pass moves up to the deck instead */
   mosh.enabled = false; composer.render(dt); if (TOY.on) renderer.render(TOY.scene, TOY.cam); perfTick(rawDt); perfHud(rawDt); };
