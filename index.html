@@ -479,7 +479,7 @@ import { pondLook } from './pond.js?v=23c';
 import { makePagoda } from './pagoda.js?v=25e';
 import { makePhilomel } from './philomel.js?v=25e';
 import { makeMind } from './mind.js';
-import { makePad } from './pad.js?v=26a';
+import { makePad } from './pad.js?v=26b';
 import { handsOn } from './grand.js?v=24a';
 import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK, POOL as RPOOL, STEAM_GEO, STEAM_VS, STEAM_FS } from './roof.js?v=26a';
 {
@@ -5287,7 +5287,8 @@ const strMeetTick = () => { if (riddleOn()) return; if (strMet || CUT.on || TALK
 let priestMet = false; const priestMeetTick = () => {};
 const priestAsk = () => { singStart(); if (!priestMet && !CUT.on) { priestMet = true; cutPlay('video/priest_meet.mp4', { vol: .2 }); } };
 let PLAYED = false; /* set by the Play button: no lines and no Stranger film behind the start screen */
-const KAR_GATE = { catbump_3: () => head.qs === 'dead' }; /* lines that only make sense later: 'Ruder than the skull' waits till the skull is beaten (Paul, 23 Dec) */
+const karSaid = new Set(); /* takes already heard this game */
+const KAR_GATE = { catbump_3: () => head.qs === 'dead', run_2: () => !karSaid.has('run_2') && karNow() - KW.t0 < 240, run_1: () => !karSaid.has('run_1') && rainOn && (karSaid.has('run_2') || karNow() - KW.t0 >= 240) }; /* running: 'Nothing here is on time' once, on her first run near the start; 'Running in the rain' once, later, in the rain (Paul, 26 Dec) */ /* lines that only make sense later: 'Ruder than the skull' waits till the skull is beaten (Paul, 23 Dec) */
 const karenThink = (moment, o = {}) => { if (!PLAYED) return;
   if ((ARC.on || ARCV.phase) && moment !== 'arcadeback') return; /* nothing queues up while she plays */
   if (STR_MOMENTS.includes(moment)) { if (riddleOn()) return; if (Math.hypot(player.position.x - npc.g.position.x, player.position.z - npc.g.position.z) > STR_NEAR) return;
@@ -5311,7 +5312,7 @@ const karPlay = p => {
   const k = p.vars[(Math.random() * p.vars.length) | 0], now = karNow();
   /* a take that hasn't decoded yet waits in the queue (till its deadline) instead of being dropped, so a story line isn't lost the first time it comes up */
   if (ac && !muted && !karMiss.has(k) && !karBufFor(k)) { karLoad(); if (now < p.until) { p.at = now + .4; karQ.push(p); } return; }
-  karLast = now; if (NUDGE.has(p.moment)) nudgeLast = now; karKeyLast[p.moment] = now; karSession.add(p.moment);
+  karSaid.add(k); karLast = now; if (NUDGE.has(p.moment)) nudgeLast = now; karKeyLast[p.moment] = now; karSession.add(p.moment);
   if (p.once === 'player') { karOnce.add(p.moment); try { localStorage.setItem('pl-kar-once', JSON.stringify([...karOnce])); } catch (e) {} }
   const b = karBufFor(k); (window.__karLog ||= []).push(k);
   if (!ac || muted || !b) { const miss = karMiss.has(k); if (!muted && !b && !miss) return; subBark({ hl: 'INNER VOICE // 心の声', hr: 'RIO · リオ', fl: miss ? 'NO TAKE YET' : 'VOICE OFF', fr: '字幕' }, '', KAR_LINES[k], 3.2 + KAR_LINES[k].length * .03); return; } // subtitles only when voices are muted
@@ -5325,10 +5326,10 @@ function karenUpdate(dt) {
   karDuck = THREE.MathUtils.damp(karDuck, karSrc ? .7 : 1, 6, dt); // music dips while she thinks
   nudgeGuard(); if (!mixer || gal.on) return;
   const P = player.position, now = karNow(), inside = inShop(P);
-  if (!KW.started) { KW.started = true; karenThink('start', { pri: 2, once: 'session', delay: 2.5 }); KW.rain = rainOn; KW.gold = golden; }
+  if (!KW.started) { KW.started = true; KW.t0 = karNow(); karenThink('start', { pri: 2, once: 'session', delay: 2.5 }); KW.rain = rainOn; KW.gold = golden; }
   // idle, standing about, running
   if (state.mode === 'loco' && state.speed < .2 && pov.t <= 0) { const heard = voBusy('karen') || TALK.on || CUT.on || !!karSrc; /* the idle clock stands still while anyone is talking (Paul, 23 Dec) */ if (!heard) KW.idleT += dt; const it = KW.idleT, it0 = heard ? it : it - dt; if (it > 18 && it0 <= 18) karenThink('idle', { pri: 0 }); if (it > 42 && it0 <= 42) karenThink('silence', { pri: 0, wait: 1.5 }); /* 'become architecture' only after 42 s of real stillness */ if (it > 124 && it0 <= 124 && !TALK.on && aloft()) karenThink('jazzy', { pri: 1 }); /* only in the bar (Paul, 21 Dec) */ } else KW.idleT = 0;
-  if (state.speed > 3.6 && pov.t <= 0) { KW.runT += dt; if (KW.runT > 3.5 && KW.runT - dt <= 3.5) karenThink('run', { pri: 0 }); } else KW.runT = 0;
+  if (state.speed > 3.6 && pov.t <= 0) { KW.runT += dt; if (KW.runT > 3.5 && KW.runT - dt <= 3.5) karenThink('run', { pri: 0, wait: 6 }); } else KW.runT = 0;
   if (KW.rain !== rainOn) { KW.rain = rainOn; karenThink(rainOn ? 'rainon' : 'rainoff', { pri: 0 }); }
   if (KW.gold !== golden) { KW.gold = golden; if (golden) karenThink('golden', { pri: 0 }); }
   // down and back up; health
@@ -5796,12 +5797,12 @@ addEventListener('keydown', e => {
   if (SUN.cam || RIDE.cam || PHIL.talk) return;
   if (CUT.on) { if (['e', 'escape', ' ', 'enter'].includes(k) && CUT.skip && !e.repeat && performance.now() > (CUT.skipAt || 0)) CUT.skip(); return; }
   if (MATCHV.on) { if (['e', 'escape', ' ', 'enter', 'i'].includes(k)) matchClose(); return; }
+  if (INVV.on) { if (['escape', 'i', 'e', ' ', 'enter'].includes(k)) invClose(); return; } /* before the talk: an item handed over mid-conversation sits on top of it (Pyromonk's matches had no way out, Paul, 26 Dec) */
   if (TALK.on) { if (TALK.pick && /^[1-4]$/.test(k)) TALK.pick(+k - 1); else if (!TALK.pick && k === 'escape' && TALK.skipAll) TALK.skipAll(); else if (!TALK.pick && [' ', 'enter', 'e'].includes(k) && TALK.skip) { if (!e.repeat) TALK.skip(); } return; }
   if (ARCV.phase === 'in') return;
   if (ARC.on) { if (k === 'escape') { closeArcade(); return; } if (k === 'c') { if (!e.repeat) setArcKeys($('arckeys').classList.contains('off')); return; } const tube = ARCC.mod && ARCC.mod.on; if (tube) { ARCC.mod.key(e.code, true); if (/^(arrow|\s$)/.test(k)) e.preventDefault(); } try { const w = $('arcf').contentWindow; w && w.dispatchEvent(new w.KeyboardEvent('keydown', { code: e.code, key: e.key, bubbles: true })); w && !tube && w.focus(); } catch (er) {} return; }
   if (REC.on) { if (k === 'arrowleft' || k === 'a') { nowFlip(-1); return; } if (k === 'arrowright' || k === 'd') { nowFlip(1); return; } if (k === 'enter') { nowFlip(1, true); return; } if (k === 'e' || k === 'escape' || k === ' ') setRec(false); return; }
   if (PLQ.on) { if (k === 'e' || k === 'escape' || k === ' ') setPlq(false); return; }
-  if (INVV.on) { if (k === 'escape' || k === 'i' || k === 'e') invClose(); return; }
   if (TOY.on) { if (k === 'e' || k === 'escape' || k === ' ' || k === 'enter') toyEnd(); return; }
   if (PHONE.on) { if (k === 'escape' || k === 'e') setPhone(false); else if (/^[0-9]$/.test(k)) phonePress(k); else if (k === 'enter' || k === '#') phonePress('#'); else if (k === 'backspace' || k === '*' || k === 'delete') phonePress('*'); return; }
   if (VEND.on) { if (k === 'escape' || k === 'e') setVend(false); else if (/^[0-9]$/.test(k)) vkpPress(k); else if (k === 'enter' || k === '#') vkpPress('#'); else if (k === 'backspace' || k === '*' || k === 'delete') vkpPress('*'); return; }
@@ -6182,8 +6183,8 @@ hot?.snapshot(() => ({ x: player.position.x, z: player.position.z, yaw: state.ya
 const restore = d => { if (d && typeof d.x === 'number') { player.position.set(d.x, 0, d.z); state.yaw = d.yaw || 0; if (d.cam) Object.assign(cam, d.cam); } };
 hot ? hot.ready(restore) : restore(hot?.data);
 /* ---------- controller (Paul, 25 Dec): play it on the TV with a PlayStation pad. Only wakes up when a pad is used; see pad.js. A new full-screen view needs a line in padCtx ---------- */
-const padCtx = () => $('gate') ? 'gate' : POND.on ? 'pond' : PAUSE.on ? 'space' : window.__pzOn ? 'puzzle' : window.__stormOn ? 'storm' : cineOn ? 'film' : SUN.cam && !CUT.on || RIDE.cam && !CUT.on || PHIL.talk && !CUT.on ? 'none' : CUT.on ? 'film' : MATCHV.on ? 'card' : TALK.on ? (TALK.pick ? 'pick' : 'talk') : ARCV.phase === 'in' ? 'none' : ARC.on ? 'arcade'
-  : INVV.on ? 'card' : FLIP.on ? 'flip' : REC.on ? 'rec' : PLQ.on || TOY.on ? 'card' : PHONE.on ? 'phone' : VEND.on ? 'vend' : gal.on ? (SCH.on ? 'card' : gal.state === 'clear' ? 'clear' : 'run') : OPEN.on ? 'open' : state.mode === 'down' ? 'down' : head.qs === 'question' ? 'quiz' : SWIM.on ? 'swim' : 'walk';
+const padCtx = () => $('gate') ? 'gate' : POND.on ? 'pond' : PAUSE.on ? 'space' : window.__pzOn ? 'puzzle' : window.__stormOn ? 'storm' : cineOn ? 'film' : SUN.cam && !CUT.on || RIDE.cam && !CUT.on || PHIL.talk && !CUT.on ? 'none' : CUT.on ? 'film' : MATCHV.on || INVV.on ? 'card' : TALK.on ? (TALK.pick ? 'pick' : 'talk') : ARCV.phase === 'in' ? 'none' : ARC.on ? 'arcade'
+  : FLIP.on ? 'flip' : REC.on ? 'rec' : PLQ.on || TOY.on ? 'card' : PHONE.on ? 'phone' : VEND.on ? 'vend' : gal.on ? (SCH.on ? 'card' : gal.state === 'clear' ? 'clear' : 'run') : OPEN.on ? 'open' : state.mode === 'down' ? 'down' : head.qs === 'question' ? 'quiz' : SWIM.on ? 'swim' : 'walk';
 const padV = new THREE.Vector3(), padKeys = w => (w === 'phone' ? PHONE.keys.map(q => [q.v, q.hit.getWorldPosition(padV).clone()]) : (VEND.keyUV || []).map(q => [q.v, VEND.flash.parent.localToWorld(VEND.tx(q.u, q.vt).clone())])).map(([v, p]) => { p.project(camera); return { v, x: (p.x * .5 + .5) * innerWidth, y: (-p.y * .5 + .5) * innerHeight }; });
 /* turn the camera itself round her by the same angle as the stick: left to the follow, it slides along the chord, dips in close and swings back out */
 const padOrbit = d => { if (PAGF.on || pov.mix > 0 || SWIM.on || LIFTS.on || EDGE.k > .002) return; const c = camera.position, P = player.position, x = c.x - P.x, z = c.z - P.z, s = Math.sin(d), k = Math.cos(d); c.x = P.x + x * k + z * s; c.z = P.z + z * k - x * s; };
