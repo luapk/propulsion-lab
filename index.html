@@ -479,7 +479,7 @@ import { pondLook } from './pond.js?v=23c';
 import { makePagoda } from './pagoda.js?v=25e';
 import { makePhilomel } from './philomel.js?v=25e';
 import { makeMind } from './mind.js';
-import { makePondWall } from './pondwall.js?v=26a';
+import { makePondWall } from './pondwall.js?v=26b';
 import { makePad } from './pad.js?v=26d';
 import { handsOn } from './grand.js?v=24a';
 import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK, POOL as RPOOL, STEAM_GEO, STEAM_VS, STEAM_FS } from './roof.js?v=26b';
@@ -1597,13 +1597,11 @@ const brassW = new THREE.MeshStandardMaterial({ color: 0xb08a4a, metalness: .9, 
 const ledW = new THREE.MeshBasicMaterial({ color: 0x4fd8ff, toneMapped: false, visible: false });
 // fountain basin
 const BASIN = { x: -5.0, z: 10.5, r: 2.4 }; /* 1.5 m west of where it was (Paul, 23 Dec): a clear metre between the wall and the stone bench, room for Rio to walk through */
-{ const prof = [[BASIN.r, 0], [BASIN.r, .5], [BASIN.r + .1, .56], [BASIN.r + .55, .56], [BASIN.r + .63, .5], [BASIN.r + .63, 0]].map(([a, b]) => new THREE.Vector2(a, b)); /* 63 cm thick, 15 cm more than before: a wall to sit on (Paul, 23 Dec) */
+{
   /* banded onyx for the basin wall (Paul, 23 Dec: 'a beautiful swirling stone'): a seamless agate swirl, black through deep teal and umber to cream with gold veins, generated once in tools and wrapped seven times round the lathe */
   const swirlT = (f, srgb) => { const t = T(f, srgb, 1); t.repeat.set(14, 3); return t; }; /* 14 round by 3 up the profile keeps the tile's 2:1 shape on the 50 cm wall, so the swirls stay swirls and not streaks */
   const swirlStone = new THREE.MeshPhysicalMaterial({ map: swirlT('onyx_swirl', true), normalMap: swirlT('onyx_swirl_n', false), normalScale: new THREE.Vector2(.6, .6), roughnessMap: swirlT('onyx_swirl_r', false), roughness: 1, clearcoat: .8, clearcoatRoughness: .12, envMapIntensity: .8 }); onyxMats.push(swirlStone);
-  const PW_STYLE = (new URLSearchParams(location.search).get('pond') || 'now').replace(/[^a-z]/g, '');
-  if (PW_STYLE === 'now') { const wall = new THREE.Mesh(new THREE.LatheGeometry(prof, 72), swirlStone); wall.position.set(BASIN.x, 0, BASIN.z); wall.castShadow = wall.receiveShadow = true; scene.add(wall); }
-  else scene.add(makePondWall({ THREE, B: BASIN, T, onyxMats, loadGLB: n => loadB64(n).then(b => new Promise((ok, no) => loader.parse(b, '', q => ok(q.scene), no))) })(PW_STYLE));
+  scene.add(makePondWall({ THREE, B: BASIN, onyxMats })('wave')); /* Paul's pick, 26 Dec: pondwall.js */
   const led = new THREE.Mesh(new THREE.TorusGeometry(BASIN.r + .65, .025, 6, 96), ledW); led.rotation.x = -Math.PI / 2; led.position.set(BASIN.x, .04, BASIN.z); scene.add(led);
   const ped = new THREE.Mesh(new THREE.CylinderGeometry(.16, .3, .5, 24), swirlStone); ped.position.set(BASIN.x, WATER_Y, BASIN.z); scene.add(ped);
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(.07, .13, .12, 16), brassW); cap.position.set(BASIN.x, WATER_Y + .3, BASIN.z); scene.add(cap);
@@ -2124,7 +2122,7 @@ const loadUltra = () => { for (const [f, dx, dz, ry, k] of [['eva', .36, -.04, .
 solid(ULTRA.x, ULTRA.z, 1.2, .8); ULTRA.sol = solids[solids.length - 1];
 /* their one job is to send a lost player to the record shop: once she has been in it (or the storm has started) they have gone, and don't come back (Paul, 25 Dec) */
 const ultraGo = () => { ULTRA.gone = true; ULTRA.g.forEach(g => { g.visible = false; }); const i = solids.indexOf(ULTRA.sol); if (i >= 0) solids.splice(i, 1); };
-/* E: Rio opens with one of three, Andy answers with one of three, never the same one twice running (Paul's picks, 25 Dec) */
+/* E: Rio opens with one of three, Andy answers with one of three (his directions always first), never the same one twice running (Paul's picks, 25 Dec) */
 const ULTRA_SAY = { rio: ["Hi. New here. I think. I might be old here. Any tips?", "Nice ears. I've lost my memory. You haven't seen it, have you?", "I don't know where I am or who I am. You two seem normal."],
   andy: ["Memory, is it? Found Sound, far end of the street. There's an old arcade machine in there. Kicks things loose.", "Found Sound. Play the arcade machine. If it doesn't jog your memory, at least you've had a nice time.", "I forgot a whole decade once. Went in the record shop, played one game, it all came back. Wish it hadn't."] };
 const ultraLoad = () => { if (ULTRA.vo) return; ULTRA.vo = {}; for (const w of ['rio', 'andy']) for (let i = 1; i < 4; i++) getAudio(`audio/ultra_${w}_${i}.mp3`).then(a => { ULTRA.vo[w + i] = { raw: a }; }).catch(() => {}); };
@@ -2133,7 +2131,7 @@ const ultraLine = async (w, i) => { const text = ULTRA_SAY[w][i], v = ULTRA.vo &
   if (!live) { await new Promise(r => setTimeout(r, dur * 1000)); return; }
   await new Promise(res => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; g.gain.value = .95; if (w === 'rio') { karSrc = s; s.connect(g).connect(ac.destination); } else { const pn = new PannerNode(ac, { panningModel: 'HRTF', distanceModel: 'linear', refDistance: 2.5, maxDistance: 18, rolloffFactor: 1 }); pn.positionX.value = ULTRA.ap.x; pn.positionY.value = 1.65; pn.positionZ.value = ULTRA.ap.z; s.connect(g).connect(pn).connect(ac.destination); } s.onended = () => { if (karSrc === s) karSrc = null; res(); }; s.start(); }); };
 const ultraNear = P => ULTRA.ready === 2 && !ULTRA.gone && !ULTRA.busy && Math.hypot(P.x - ULTRA.x, P.z - ULTRA.z) < 3.1; /* wide enough to catch her walking straight ahead */
-const ultraTalk = async () => { if (ULTRA.busy || (karSrc && !NUDGE.has(karNow1))) return; ULTRA.busy = true; ULTRA.met = true; const pick = k => { let i; do { i = (Math.random() * 3) | 0; } while (i === ULTRA[k]); return ULTRA[k] = i; }; ultraLoad(); state.yaw = Math.atan2(ULTRA.x - player.position.x, ULTRA.z - player.position.z);
+const ultraTalk = async () => { if (ULTRA.busy || (karSrc && !NUDGE.has(karNow1))) return; ULTRA.busy = true; ULTRA.met = true; const first = !ULTRA.la && ULTRA.la !== 0, pick = k => { if (k === 'la' && first) return ULTRA[k] = 0; /* the first thing Andy ever says is the clear one: Found Sound, far end of the street, arcade machine (Paul, 26 Dec) */ let i; do { i = (Math.random() * 3) | 0; } while (i === ULTRA[k]); return ULTRA[k] = i; }; ultraLoad(); state.yaw = Math.atan2(ULTRA.x - player.position.x, ULTRA.z - player.position.z);
   try { await ultraLine('rio', pick('lr')); await new Promise(r => setTimeout(r, 350)); if (!ULTRA.gone) await ultraLine('andy', pick('la')); } catch (e) { console.error('ultra', e); } setTimeout(() => { ULTRA.busy = false; }, 700); };
 const ultraTick = dt => { if (ULTRA.gone) { ULTRA.g.forEach(g => { g.visible = false; }); return; } if (inShop(player.position) || ACT3.on) { ultraGo(); return; } if (!ULTRA.ready) return; const d = Math.hypot(player.position.x - ULTRA.x, player.position.z - ULTRA.z), on = d < 45 && !aloft() && !inShop(player.position); if (d < 14 && PLAYED) ultraLoad(); ULTRA.g.forEach(g => { g.visible = on; }); if (on && d < 32) ULTRA.mx.forEach(m => m.update(dt)); };
 const beep = (f = 1320, d = .07, type = 'square', v = .06) => { if (!ac || muted) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .02); };
