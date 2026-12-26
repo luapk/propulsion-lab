@@ -479,6 +479,7 @@ import { pondLook } from './pond.js?v=23c';
 import { makePagoda } from './pagoda.js?v=25e';
 import { makePhilomel } from './philomel.js?v=25e';
 import { makeMind } from './mind.js';
+import { makePondWall } from './pondwall.js?v=26a';
 import { makePad } from './pad.js?v=26d';
 import { handsOn } from './grand.js?v=24a';
 import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK, POOL as RPOOL, STEAM_GEO, STEAM_VS, STEAM_FS } from './roof.js?v=26b';
@@ -1600,7 +1601,9 @@ const BASIN = { x: -5.0, z: 10.5, r: 2.4 }; /* 1.5 m west of where it was (Paul,
   /* banded onyx for the basin wall (Paul, 23 Dec: 'a beautiful swirling stone'): a seamless agate swirl, black through deep teal and umber to cream with gold veins, generated once in tools and wrapped seven times round the lathe */
   const swirlT = (f, srgb) => { const t = T(f, srgb, 1); t.repeat.set(14, 3); return t; }; /* 14 round by 3 up the profile keeps the tile's 2:1 shape on the 50 cm wall, so the swirls stay swirls and not streaks */
   const swirlStone = new THREE.MeshPhysicalMaterial({ map: swirlT('onyx_swirl', true), normalMap: swirlT('onyx_swirl_n', false), normalScale: new THREE.Vector2(.6, .6), roughnessMap: swirlT('onyx_swirl_r', false), roughness: 1, clearcoat: .8, clearcoatRoughness: .12, envMapIntensity: .8 }); onyxMats.push(swirlStone);
-  const wall = new THREE.Mesh(new THREE.LatheGeometry(prof, 72), swirlStone); wall.position.set(BASIN.x, 0, BASIN.z); wall.castShadow = wall.receiveShadow = true; scene.add(wall);
+  const PW_STYLE = (new URLSearchParams(location.search).get('pond') || 'now').replace(/[^a-z]/g, '');
+  if (PW_STYLE === 'now') { const wall = new THREE.Mesh(new THREE.LatheGeometry(prof, 72), swirlStone); wall.position.set(BASIN.x, 0, BASIN.z); wall.castShadow = wall.receiveShadow = true; scene.add(wall); }
+  else scene.add(makePondWall({ THREE, B: BASIN, T, onyxMats, loadGLB: n => loadB64(n).then(b => new Promise((ok, no) => loader.parse(b, '', q => ok(q.scene), no))) })(PW_STYLE));
   const led = new THREE.Mesh(new THREE.TorusGeometry(BASIN.r + .65, .025, 6, 96), ledW); led.rotation.x = -Math.PI / 2; led.position.set(BASIN.x, .04, BASIN.z); scene.add(led);
   const ped = new THREE.Mesh(new THREE.CylinderGeometry(.16, .3, .5, 24), swirlStone); ped.position.set(BASIN.x, WATER_Y, BASIN.z); scene.add(ped);
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(.07, .13, .12, 16), brassW); cap.position.set(BASIN.x, WATER_Y + .3, BASIN.z); scene.add(cap);
