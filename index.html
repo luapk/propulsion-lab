@@ -995,7 +995,7 @@ const shopTick = [];
       d.add(prof([[r * 1.14, 0], [r * 1.14, .007], [r * 1.09, .010], [r * 1.05, .007], [r * 1.05, 0]], tweet ? orng : gold));
       d.add(prof([[r * 1.05, .003], [r * .97, .010], [r * .88, .004]], rub)); d.add(prof([[r * .88, .004], [r * .34, .0012]], tweet ? orng : cone));
       const cap = new THREE.Mesh(new THREE.SphereGeometry(r * .36, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2), tweet ? satin : rub); cap.scale.z = .42; d.add(cap); };
-    [cz + 1.3, cz - .85].forEach((sz, i) => { const g = new THREE.Group(); g.position.set(x0 + .42, 1.0, sz); g.rotation.y = Math.PI / 2 + (i ? -.12 : .12); /* toed in a little */ scene.add(g);
+    [cz + 1.25, cz - .93].forEach((sz, i) => { const g = new THREE.Group(); g.scale.setScalar(2); /* doubled to 1.2 m (Paul, 26 Dec) */ g.position.set(x0 + .42, 1.0, sz); g.rotation.y = Math.PI / 2 + (i ? -.12 : .12); /* toed in a little */ scene.add(g);
       const box = new THREE.Mesh(new RoundedBoxGeometry(Wd, H - .012, Dp, 4, .012), lacq); box.position.y = .012 + (H - .012) / 2; g.add(box);
       const face = new THREE.Mesh(new THREE.PlaneGeometry(Wd - .028, H - .044), satin); face.position.set(0, box.position.y, Dp / 2 + .0006); g.add(face);
       driver(g, .455, .083); driver(g, .305, .04, true); driver(g, .155, .083);
@@ -1059,7 +1059,7 @@ const shopTick = [];
       if (matted) add(new THREE.PlaneGeometry(pw + 2 * m, ph + 2 * m), mat, fx, fy, wz - .052, 0, Math.PI, 0, false);
       add(new THREE.PlaneGeometry(pw, ph), new THREE.MeshStandardMaterial({ map: t, roughness: .5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .22 }), fx, fy, wz - .055, 0, Math.PI, 0, false); }); }
   { /* WHOMPS ATTACK! (Paul's sticker, 26 Dec), in a white frame on the wall over the shelf where the dog sits */
-    const t = texL.load('tex/frame_whomp.jpg'); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const pw = 1.32, ph = pw * 843 / 1280, wf = new THREE.MeshStandardMaterial({ color: 0xf6f5f1, roughness: .45 }), fx = x0 + .03, fy = 2.2, fz = cz - .02, b = .055;
+    const t = texL.load('tex/frame_whomp.jpg'); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const pw = 1.32, ph = pw * 843 / 1280, wf = new THREE.MeshStandardMaterial({ color: 0xf6f5f1, roughness: .45 }), fx = x0 + .03, fy = 2.2, fz = cz + .16 /* midway between the speakers */, b = .055;
     [[0, ph / 2 + b / 2, pw + 2 * b, b], [0, -ph / 2 - b / 2, pw + 2 * b, b], [-pw / 2 - b / 2, 0, b, ph], [pw / 2 + b / 2, 0, b, ph]].forEach(([dz, dy, w, h2]) => add(new THREE.BoxGeometry(.055, h2, w), wf, fx + .027, fy + dy, fz + dz));
     add(new THREE.PlaneGeometry(pw, ph), new THREE.MeshStandardMaterial({ map: t, roughness: .5, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .22 }), fx + .02, fy, fz, 0, Math.PI / 2, 0, false); }
   // (the listening stations that stood on the right wall made way for the SICK RIDE cabinet)
@@ -2416,6 +2416,9 @@ const loadBench = () => loadB64('bench-model.txt').then(b => loader.parse(b, '',
 const BOOM = { g: new THREE.Group(), W: .62 }; BOOM.g.position.set(-18.72, 0, -1.55); BOOM.g.rotation.y = Math.PI / 2 - .22; scene.add(BOOM.g); solid(-18.72, -1.55, .4, .7);
 const loadBoombox = () => loadB64('boombox-model.txt').then(b => loader.parse(b, '', gltf => { const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = BOOM.W / (bb.max.x - bb.min.x); m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k);
   m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); BOOM.g.add(m); }, e => console.error('boombox', e))).catch(e => console.error('boombox', e));
+/* the pile of records under the Whomps picture, made in Meshy from Paul's photo (26 Dec) */
+const loadRecPile = () => loadB64('recordpile-model.txt').then(b => loader.parse(b, '', gltf => { const m = gltf.scene, bb = new THREE.Box3().setFromObject(m), k = .4 / (bb.max.x - bb.min.x), g = new THREE.Group(); m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k);
+  g.add(m); g.position.set(SHOP.x0 + .45, 1.0, (SHOP.z0 + SHOP.z1) / 2 - .08); g.rotation.y = Math.PI / 2 + .1; m.traverse(o => { if (o.isMesh) { o.receiveShadow = true; o.visible = shopNear; SHOP_INNER.push(o); } }); scene.add(g); }, e => console.error('record pile', e))).catch(e => console.error('record pile', e));
 // the SICK RIDE cabinet in the back corner, where the listening stations used to be
 const ARC = { g: new THREE.Group(), ready: false, front: new THREE.Vector3(), on: false, hasGame: null };
 ARC.g.position.set(SHOP.x1 - .5, 0, SHOP.z0 + (SHOP.z1 - SHOP.z0) / 2 + 1.4); ARC.g.rotation.y = -Math.PI / 2; scene.add(ARC.g); solid(SHOP.x1 - .5, ARC.g.position.z, .95, .82);
@@ -4643,7 +4646,7 @@ globalThis.plAudio = getAudio; // storm.js and puzzle.js use it too
   try {
     const voiceP = Promise.all([...VOICE.map(n => ['head_' + n, n]), ...STR_VOICE.map(n => ['str_' + n, 's_' + n]), ...SFX.map(n => ['sfx_' + n, 'x_' + n])].map(async ([f, n]) => { try { voiceRaw[n] = await getAudio(`audio/${f}.mp3`); } catch (e) { console.error(e); } }));
     const [kb, ob, sb, tp, tm, cb] = await Promise.all(['karen-model.txt', 'oni-model.txt', 'skull-model.txt', 'tree_pine-model.txt', 'tree_maple-model.txt', 'cat-model.txt'].map(u => loadB64(u).then(b => { bootStep(); return b; })));
-    loadSCBarrel(); loadDog(); loadDeck(); loadArcade(); loadBench(); loadBoombox(); loadTaru(); loadPriest(); loadRobot(); loadVend(); loadPhone(); loadBiz(); loadCraig(); loadPete(); loadBouncer(); loadPyro(); loadKeyring(); loadProps(); setTimeout(() => PAG.reveal(), 6000); /* the pagoda stands at the end of the avenue all game, out of reach behind the wall (Paul, 25 Dec) */ setTimeout(loadLiftTrees, 2500); setTimeout(loadUltra, 4000); loadBagModel(); loadB64('furniture-model.txt').then(b => loader.parse(b, '', g => ROOF.loadFurniture(g), e => console.error('furniture', e))).catch(e => console.error('furniture', e)); setTimeout(shopTidy, 9000); setTimeout(shopTidy, 24000);
+    loadSCBarrel(); loadDog(); loadDeck(); loadArcade(); loadBench(); loadBoombox(); loadRecPile(); loadTaru(); loadPriest(); loadRobot(); loadVend(); loadPhone(); loadBiz(); loadCraig(); loadPete(); loadBouncer(); loadPyro(); loadKeyring(); loadProps(); setTimeout(() => PAG.reveal(), 6000); /* the pagoda stands at the end of the avenue all game, out of reach behind the wall (Paul, 25 Dec) */ setTimeout(loadLiftTrees, 2500); setTimeout(loadUltra, 4000); loadBagModel(); loadB64('furniture-model.txt').then(b => loader.parse(b, '', g => ROOF.loadFurniture(g), e => console.error('furniture', e))).catch(e => console.error('furniture', e)); setTimeout(shopTidy, 9000); setTimeout(shopTidy, 24000);
     Promise.all(['crate', 'drum', 'car', 'hand'].map(n => loadB64('prop_' + n + '-model.txt'))).then(bs => Promise.all(bs.map(b => new Promise((res, rej) => loader.parse(b, '', res, rej))))).then(onProps).catch(e => console.error('props', e));
     loader.parse(cb, '', g => { bootStep(); onCat(g); }, e => console.error('cat', e));
     loadB64('sammy-model.txt').then(b => loader.parse(b, '', onSammy, e => console.error('sammy', e)));
