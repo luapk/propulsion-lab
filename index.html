@@ -4574,7 +4574,7 @@ const state = { mode: 'loco', move: null, moveT: 0, hitDone: false, yaw: 0, spee
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 const onModel = gltf => {
   model = gltf.scene;
-  model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } if (o.isBone && !spine && /Spine1?$/.test(o.name)) spine = o; if (o.isBone && /LeftHand$/.test(o.name)) rHand = o; });
+  model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; o.material.side = THREE.DoubleSide; o.material.shadowSide = THREE.BackSide; /* her hair is a thin shell: without its inside you look straight through it from the front */ } if (o.isBone && !spine && /Spine1?$/.test(o.name)) spine = o; if (o.isBone && /LeftHand$/.test(o.name)) rHand = o; });
   const bb = new THREE.Box3().setFromObject(model); const sc = 1.7 / (bb.max.y - bb.min.y);
   model.scale.setScalar(sc); model.position.y = -bb.min.y * sc;
   player.add(model);
