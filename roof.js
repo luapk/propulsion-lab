@@ -298,6 +298,9 @@ export function buildRoof(scene, opt = {}) {
   /* the cab: glass drum, chrome floor and ceiling with a ring light, a handrail */
   const cab = new THREE.Group(); E.add(cab); R.cab = cab;
   { const r = LIFT.r - .14; const floor = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .16, 48), chrome); floor.position.y = .08; cab.add(floor); floor.receiveShadow = true;
+    /* a round Japanese rug, wall to wall (Paul, 26 Dec): tex/rug_lift.webp, drawn by tools/rug/make.py */
+    { const t = new THREE.TextureLoader().load('tex/rug_lift.webp'); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const wool = new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: .6, roughness: 1, metalness: 0, envMapIntensity: .5 }), edge = new THREE.MeshStandardMaterial({ color: 0x8d6526, roughness: 1 });
+      const rug = new THREE.Mesh(new THREE.CylinderGeometry(r - .012, r - .006, .014, 64), [edge, wool, edge]); rug.position.y = .167; rug.rotation.y = Math.PI / 2; rug.receiveShadow = true; cab.add(rug); }
     const ceil = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .14, 48), dark); ceil.position.y = 2.86; cab.add(ceil); const ring = new THREE.Mesh(new THREE.TorusGeometry(r * .7, .035, 8, 64), neon(0xfff2dc, 2.6)); ring.rotation.x = Math.PI / 2; ring.position.y = 2.78; cab.add(ring);
     const wall = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 2.7, 48, 1, true), glassM); wall.position.y = 1.45; cab.add(wall);
     const rail = new THREE.Mesh(new THREE.TorusGeometry(r - .08, .02, 6, 64, Math.PI * 1.1), chrome); rail.rotation.set(Math.PI / 2, 0, Math.PI * .45); rail.position.y = 1.0; cab.add(rail);

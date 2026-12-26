@@ -536,3 +536,9 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - **Pad cheat:** hold L1 + R1, press OPTIONS: every item (`cheatItems`).
 - **Pagoda** 35% bigger (PH 11.6, W 25.8). `PAG.reveal()` shows it from about 6 s after load; `PAG.show()` still opens it. The mesh wall ignores hidden objects (`shownUp`) and stops on the avenue once `RIDE.on`.
 - **Pyromonk** is gone from the moment the fuse is lit (`SUN.burning || SUN.lit`).
+
+## 26 Dec, after midnight
+- **Vending machine lock (the real cause).** `tryThing`'s 'vend' branch still refused the keypad once `VEND.done`; it now checks `has67()` too. Test this step through the prompt, never by calling `setVend` directly. With 6-7 in hand: 67, 6*7, 76 and a stray digit in front all count, no ENTER needed; the SOLD OUT stamp (`VEND.sold`) comes down.
+- **Recital film.** `filmURL` leaves blob: addresses alone (the version tag killed the copy in memory); if that copy fails the film is streamed. `CUT.hide` stops one film's fade-out closing the next.
+- **Ship camera.** The low angle goes into the follow target, not onto the camera each frame. `camSnap` = frames for which the camera goes straight to its place. `cutPlay`'s `under` runs at the film's end behind its last picture, which lifts once frames are smooth.
+- **Lift rug.** `tex/rug_lift.webp`, drawn by `tools/rug/make.py`, laid in roof.js.
