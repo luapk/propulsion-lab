@@ -481,7 +481,7 @@ import { makePhilomel } from './philomel.js?v=25e';
 import { makeMind } from './mind.js';
 import { makePad } from './pad.js?v=26d';
 import { handsOn } from './grand.js?v=24a';
-import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK, POOL as RPOOL, STEAM_GEO, STEAM_VS, STEAM_FS } from './roof.js?v=26a';
+import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK, POOL as RPOOL, STEAM_GEO, STEAM_VS, STEAM_FS } from './roof.js?v=26b';
 {
 const $ = id => document.getElementById(id);
 /* ---------- where the heavy assets live (Paul, 23 Dec): the artifact has a 256 MiB ceiling, so models, audio and films are served from the game's own Vercel site and fetched from there.
@@ -1506,11 +1506,11 @@ const roofEnv = () => { if (RREF.env) return RREF.env; const sc = new THREE.Scen
   RREF.env = pmrem.fromScene(sc, .02).texture; return RREF.env; };
 /* the lift shaft reflects what is actually around it: one cube render at street level and one at the roof, taken the first time each is needed (Paul, 23 Dec: 'more real, more reflective') */
 const SHAFTREF = { cams: {}, done: {} };
-const liftShaftReflect = up => { if (!ROOF.shaftMats) return; const key = up ? 'roof' : 'street'; if (!SHAFTREF.done[key]) { SHAFTREF.done[key] = true;
-    const rt = new THREE.WebGLCubeRenderTarget(192, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cc = new THREE.CubeCamera(.3, 120, rt); cc.position.set(LIFTP.x, up ? ROOF_Y + 1.7 : 1.7, LIFTP.z); scene.add(cc);
+const liftShaftReflect = (up, again) => { if (!ROOF.shaftMats) return; const key = up ? 'roof' : 'street'; if (!SHAFTREF.done[key] || again) { const old = SHAFTREF.cams[key]; if (old) setTimeout(() => old.dispose(), 500); SHAFTREF.done[key] = true;
+    const rt = new THREE.WebGLCubeRenderTarget(512, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cc = new THREE.CubeCamera(.3, 120, rt); cc.position.set(LIFTP.x, up ? ROOF_Y + 1.7 : 4.2, LIFTP.z + (up ? 0 : LIFTP.r + .8)) /* out in front of the shaft, clear of its own doorway */; scene.add(cc);
     const hid = ROOF.shaftMeshes.map(m => m.visible); ROOF.shaftMeshes.forEach(m => m.visible = false); const kv = model ? model.visible : true; if (model) model.visible = false;
     try { cc.update(renderer, scene); } catch (e) {} ROOF.shaftMeshes.forEach((m, i) => m.visible = hid[i]); if (model) model.visible = kv; scene.remove(cc); SHAFTREF.cams[key] = rt.texture; }
-  ROOF.shaftMats.forEach(m => { m.envMap = SHAFTREF.cams[key]; m.envMapIntensity = 1.6; m.needsUpdate = true; }); };
+  ROOF.shaftMats.forEach(m => { m.envMap = SHAFTREF.cams[key]; m.envMapIntensity = up ? 1.6 : 4; m.needsUpdate = true; }); };
 const roofLook = () => { const up = LIFTS.on && LIFTS.look !== undefined ? LIFTS.look : aloft(); if (ROOF.heavy) ROOF.heavy.visible = !!(up || LIFTS.on || aloft()); /* every frame, not only on a change: the piano went missing for Paul (24 Dec) */ if (RREF.up === up) return; RREF.up = up; ROOF.setLit(up); /* plaza and roof lighting change together, once: two separate light-count changes per ride meant two shader swaps, one of them mid-swoop */
   refl.visible = !up; if (!RREF.env0) RREF.env0 = scene.environment; scene.environment = up ? roofEnv() : RREF.env0;
   if (!RREF.plazaLights) { RREF.plazaLights = []; scene.traverse(o => { if ((o.isPointLight || o.isSpotLight) && o.visible) { for (let q = o; q; q = q.parent) if (q === ROOF.g || q === player) return; RREF.plazaLights.push(o); } }); }
@@ -4731,9 +4731,10 @@ const openEnd = () => { OPEN.on = false; state.mode = 'loco'; document.body.clas
    Geometry only (tools/silhouette.mjs, 23 KB each). The panel of light behind them is a mesh, not a light: the light count never changes */
 const LIFTV = { g: new THREE.Group(), ready: 0, on: false, hold: false, t: 0, y: 0, phase: '', turn: 2.0, at: 4.1 }; LIFTV.g.visible = false; ROOF.cab.add(LIFTV.g);
 document.head.appendChild(Object.assign(document.createElement('style'), { textContent: 'body.liftshow .glass,body.liftshow #hud,body.liftshow #keys,body.liftshow #keystog,body.liftshow #rpanels,body.liftshow #brand,body.liftshow #hudtop,body.liftshow #bars,body.liftshow #pickp{opacity:0!important;pointer-events:none!important}' }));
-const liftFolk = () => { if (LIFTV.asked) return; LIFTV.asked = true; const dark = new THREE.MeshBasicMaterial({ color: 0x050404 });
-  { const c = document.createElement('canvas'); c.width = 8; c.height = 128; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, '#fff0d2'); g.addColorStop(.45, '#f0bd7c'); g.addColorStop(1, '#8a4e22'); x.fillStyle = g; x.fillRect(0, 0, 8, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(LIFTP.r - .2, LIFTP.r - .2, 2.6, 40, 1, true, Math.PI / 2, Math.PI), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide })); m.position.y = 1.48; m.userData.noWire = true; LIFTV.g.add(m); }
+const liftFolk = () => { if (LIFTV.asked) return; LIFTV.asked = true; const dark = new THREE.MeshBasicMaterial({ color: 0x030303, fog: false });
+  { /* a low amber glow behind their heads, gone by the edges and the floor: just enough to cut them out, dark enough for the glass to reflect over it (Paul: the first one was too bright) */
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#0d0907'; x.fillRect(0, 0, 256, 128); x.setTransform(1, 0, 0, .8, 0, 0); const g = x.createRadialGradient(150, 66, 6, 150, 74, 118); g.addColorStop(0, '#b98650'); g.addColorStop(.5, '#7d522c'); g.addColorStop(1, 'rgba(13,9,7,0)'); x.fillStyle = g; x.fillRect(0, 0, 256, 160); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(LIFTP.r - .2, LIFTP.r - .2, 2.6, 40, 1, true, Math.PI / 2, Math.PI), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, fog: false })); m.position.y = 1.48; m.userData.noWire = true; LIFTV.g.add(m); }
   for (const [f, h, x, z, ry] of [['liftman-model.txt', 1.8, -.46, .2, .35], ['liftwoman-model.txt', 1.74, .36, .02, -.75]]) loadB64(f).then(b => loader.parse(b, '', o => { const m = o.scene, bb = new THREE.Box3().setFromObject(m), k = h / (bb.max.y - bb.min.y), g = new THREE.Group();
     m.scale.multiplyScalar(k); m.position.set(m.position.x * k - (bb.min.x + bb.max.x) / 2 * k, m.position.y * k - bb.min.y * k, m.position.z * k - (bb.min.z + bb.max.z) / 2 * k); m.traverse(q => { if (q.isMesh) { q.material = dark; q.castShadow = false; } }); g.add(m); g.position.set(x, .175, z); g.rotation.y = ry; LIFTV.g.add(g); if (++LIFTV.ready === 2) warmUp(LIFTV.g); }, e => console.warn(f, e))).catch(e => console.warn(f, e)); };
 const liftShow = () => { if (LIFTV.ready < 2 || LIFTS.on) return false; const P = player.position; LIFTV.on = LIFTV.hold = true; LIFTV.t = 0; LIFTV.phase = 'up'; LIFTV.g.visible = true; document.body.classList.add('liftshow'); keys.clear(); state.mode = 'loco'; state.speed = 0;
@@ -4752,7 +4753,7 @@ const liftShowCamera = focus => { const V = LIFTV; if (!V.hold) return; /* low b
    already on her feet. If the film can't play, the in-engine wake-up runs instead. */
 const openFilm = async () => { document.body.classList.add('openon'); liftFolk(); setTimeout(() => { try { if (!$('invv')) invvBuild(); } catch (e) {} }, 1500); /* the item card's renderer, built while the film plays: building it on the first pickup stalled the game (the Allen key) */ const p = cutPlay('video/opening.mp4', { vol: .9, instant: true });
   setTimeout(() => { if (CUT.on) karenThink(OPEN.line, { pri: 3, film: true, wait: 14 }); }, 2400);
-  const ok = await p; document.body.classList.remove('openon'); if (!ok) { openStart(); return; } chapterCard('CHAPTER 1', 'FREE YOUR MIND', '第一章 · 心を解き放て', liftShow, false); /* she gets up, the title, then you're her (Paul, 25 Dec) */ state.mode = 'loco'; state.speed = 0; cam.yaw = state.yaw + Math.PI; };
+  const ok = await p; document.body.classList.remove('openon'); if (!ok) { openStart(); return; } chapterCard('CHAPTER 1', 'FREE YOUR MIND', '第一章 · 心を解き放て', liftShow, false); setTimeout(() => { try { liftShaftReflect(false, true); } catch (e) { console.warn('shaft', e); } }, 2600); /* the first capture is taken before the plaza has loaded: the glass reflected an empty street. Taken again here, hidden by the title */ /* she gets up, the title, then you're her (Paul, 25 Dec) */ state.mode = 'loco'; state.speed = 0; cam.yaw = state.yaw + Math.PI; };
 const openSkip = () => { if (!OPEN.rising) { if (karSrc) { try { karSrc.onended = null; karSrc.stop(); } catch (e) {} karSrc = null; } openRise(); } else openEnd(); };
 const openCamera = dt => { if (!OPEN.on || !OPEN.head) return; OPEN.t += dt; const t = OPEN.t; player.updateMatrixWorld(true);
   const h = OPEN.head.getWorldPosition(new THREE.Vector3()), dir = OPEN.front ? OPEN.front.getWorldPosition(new THREE.Vector3()).sub(h).normalize() : new THREE.Vector3(0, 1, 0);
