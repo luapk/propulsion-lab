@@ -1,5 +1,7 @@
 # PROPULSION LAB · handoff
 
+> **Live site only since 26 Dec 2026.** Push to main; do not update the artifact (see the end of this file).
+
 > **The lead is now Rio Novak** (リオ・ノヴァク), chosen by Paul on 22 Dec 2026. "Karen Dio" was the working title. On screen she is Rio everywhere (start credit, health bar, subtitle tag RIO · リオ, inventory). Code, comments and file names keep `kar`/Karen as internal names; don't rename those. Her home year is 2026.
 
 
@@ -548,4 +550,4 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - SICK RIDE sound: `SAMPLE_DATA` had been `null`, so every hit was a synth. Paul's picks plus Coin Op Breaker (the only theme, title to boss) are packed in `sickride/snd.js` by `tools/arcade/pack.py <folder>`; bump `snd.js?v=` when it changes. Music and effects have their own level (`musicBus`, `sfxBus`) into a limiter. The game has no blocking, so the "block" clip sits under punches on the bruiser and boss.
 - Arcade close-up: `arccab.js` is its own small scene. The game runs unseen in `#arcf`; its canvas is drawn on a curved tube, and the bezel, art and controls sample that picture for their light and reflections. If the canvas can't be read, the old flat view shows. Controls panel `#arckeys`: C or SHARE, open for the first 9 seconds.
 - **Shelf, afternoon:** speakers doubled to 1.2 m (`g.scale.setScalar(2)`), frame centred between them, `recordpile-model.glb` (Meshy, from Paul's photo, task `01a2b2ba-2f00-7078-8771-810f7b7862a6`) under it via `loadShelf` (0.58 m wide, bigger than real 12 inch sleeves on purpose). New props: `node tools/packglb.mjs in.glb out.glb 1536`. `fern-model.glb` is Paul's Meshy fern (2 million triangles) cut to 110k by `tools/slimplant.mjs`, colour in the vertices.
-- **Artifact size:** it is at the 256 MiB cap. To fit the fern, the pink deck's arm (all maps) and body (normal, roughness) went to 1k textures. Anything new needs something else slimmed. Loading from Vercel is not a way out: Claude blocks that host inside artifacts (tested, 0 of 55 files). The live site has no such cap.
+- **Live site only (Paul, 26 Dec, 14:48).** Push to main and stop there: the artifact is no longer updated and stays as a snapshot from that afternoon. This replaces every earlier instruction to update it. Why: it is at its 256 MiB cap, and Claude blocks the Vercel host inside artifacts (tested, 0 of 55 files), so it can't borrow files from the site. The turntable's full 2k textures are back.
