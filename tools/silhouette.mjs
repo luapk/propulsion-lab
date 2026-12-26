@@ -1,0 +1,11 @@
+// node --max-old-space-size=6000 tools/silhouette.mjs in.glb out.glb [triangles]: geometry only, for a figure seen as a dark shape. No textures, no colour.
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { prune, meshopt } from '@gltf-transform/functions'; import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier as S } from 'meshoptimizer';
+const [i, o, T = 6000] = process.argv.slice(2); await MeshoptDecoder.ready; await MeshoptEncoder.ready; await S.ready;
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder }), d = await io.read(i), root = d.getRoot(), buf = root.listBuffers()[0];
+for (const m of root.listMeshes()) for (const p of m.listPrimitives()) { const P = p.getAttribute('POSITION').getArray(), I = p.getIndices().getArray(), map = new Map(), id = new Uint32Array(P.length / 3), pos = [];
+  for (let v = 0; v < id.length; v++) { const k = P[v * 3] + ',' + P[v * 3 + 1] + ',' + P[v * 3 + 2]; let q = map.get(k); if (q === undefined) { q = pos.length / 3; map.set(k, q); pos.push(P[v * 3], P[v * 3 + 1], P[v * 3 + 2]); } id[v] = q; }
+  const X = new Float32Array(pos), [r, e] = S.simplify(Uint32Array.from(I, v => id[v]), X, 3, T * 3, 1, ['Prune']), re = new Map(), oi = Uint16Array.from(r, v => { let q = re.get(v); if (q === undefined) re.set(v, q = re.size); return q; }), op = new Float32Array(re.size * 3); for (const [v, q] of re) for (let k = 0; k < 3; k++) op[q * 3 + k] = X[v * 3 + k];
+  const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let v = 0; v < op.length; v++) { lo[v % 3] = Math.min(lo[v % 3], op[v]); hi[v % 3] = Math.max(hi[v % 3], op[v]); } console.log(I.length / 3, '->', r.length / 3, 'verts', re.size, 'error', e.toFixed(4), 'size', hi.map((h, k) => (h - lo[k]).toFixed(2)).join(' x '));
+  for (const s of p.listSemantics()) p.setAttribute(s, null); p.setAttribute('POSITION', d.createAccessor().setType('VEC3').setArray(op).setBuffer(buf)).setIndices(d.createAccessor().setType('SCALAR').setArray(oi).setBuffer(buf)); p.setMaterial(null); }
+root.listMaterials().forEach(m => m.dispose()); root.listTextures().forEach(t => t.dispose());
+await d.transform(prune(), meshopt({ encoder: MeshoptEncoder, level: 'medium' })); await io.write(o, d);
