@@ -1990,7 +1990,7 @@ const ctlNew = keys => { const el = $('keys'); if (!el) return; const off = docu
   keys.forEach((k, i) => { const it = el.querySelector(`.k[data-k="${k}"]`); if (!it) return; it.classList.remove('newpulse'); setTimeout(() => { void it.offsetWidth; it.classList.add('newpulse'); setTimeout(() => it.classList.remove('newpulse'), 2500); }, 250 + i * 120); });
   clearTimeout(CTLNEW.t); CTLNEW.t = setTimeout(() => { if (CTLNEW.wasOff) { CTLNEW.wasOff = false; setKeysOpen(false); } }, 4800); };
 const catEyeKey = () => { if (CATEYE.key) return; CATEYE.key = true; const k = document.createElement('div'); k.className = 'k'; k.dataset.k = 'v'; k.innerHTML = "<kbd>V</kbd>Cat's Eye"; $('keys').appendChild(k); ctlNew(['v']); };
-const catEyeToggle = () => { teaseBuild(); if (!INV.has('catseye') || pov.t > 0 || gal.on || CUT.on) return; CATEYE.on = !CATEYE.on; wireSnd(.9, CATEYE.on ? 1.08 : .94); povFlash();
+const catEyeToggle = () => { teaseBuild(); if (!INV.has('catseye') || pov.t > 0 || gal.on || CUT.on) return; CATEYE.on = !CATEYE.on; wireSwitchSnd(); povFlash();
   if (CATEYE.on) { CATEYE.uses = (CATEYE.uses || 0) + 1; if (CATEYE.uses === 1) { CATEYE.firstAt = performance.now(); karenThink('wireon', { pri: 2, delay: .6 }); } else if (CATEYE.uses === 3) karenThink('wireon2', { pri: 1, delay: .8 }); } };
 const items = [...chips, bag, SHADES_PICK, CATEYE];
 const PICK_INSPECT = { id: 'pickinspect', key: 'e', label: 'Pick up', picking: true, grabT: 1.45, goneT: 3.5, dist: .5, ts: 1.8 };
@@ -4854,7 +4854,7 @@ const wireSnd = (vol = .8, rate = 1) => playSfx(pickOne(['energy_3', 'energy_4']
 let whooshLast = 0; const whoosh = (vol = .75) => { const n = performance.now(); if (n - whooshLast < 350) return; whooshLast = n; playSfx(Math.random() < .5 ? 'whoosh1' : 'whoosh2', null, rnd(.96, 1.04), vol); };
 /* films fetched whole, one at a time, well before they are needed, and played from memory (Paul, 25 Dec: the storm and rooftop films stuttered at a friend's; both used to download at once while the first was trying to play) */
 /* change this whenever a film in video/ is replaced under the same name: browsers kept the old one for a day (Paul, 25 Dec: a line already fixed was still soft on his TV) */
-const FILM_V = '27d1055', filmURL = src => /^(blob|data):/.test(src) ? src : asset(src) + '?v=' + FILM_V; /* a film already in memory takes no tag: with one its address is dead, and the recital was skipped (Paul, 26 Dec) */
+const FILM_V = '27d1105', filmURL = src => /^(blob|data):/.test(src) ? src : asset(src) + '?v=' + FILM_V; /* a film already in memory takes no tag: with one its address is dead, and the recital was skipped (Paul, 26 Dec) */
 const FILMS = {}; const filmReady = src => !FILMS[src] || !!FILMS[src].url || FILMS[src].failed;
 const filmQueue = async list => { for (const src of list) FILMS[src] ||= { url: null, failed: false, ac: null };
   for (const src of list) { const F = FILMS[src]; if (F.url || F.failed) continue; while (CUT.on) await new Promise(q => setTimeout(q, 400)); if (F.failed) continue; /* never against a film that is playing */
@@ -5237,13 +5237,15 @@ const deckArmTick = dt => { const A = DECK.arm; if (!A) return; const D = shopMu
   const X = A.P.x + a * d.x - A.side * h * d.y, Y = A.P.y + a * d.y + A.side * h * d.x, tgt = A.base - Math.atan2(Y - A.P.y, X - A.P.x);
   let dv = tgt - A.cur; dv = Math.atan2(Math.sin(dv), Math.cos(dv)); A.cur += dv * Math.min(1, dt * (Math.abs(dv) > .05 ? 3 : 8)); A.piv.rotation.y = A.cur; };
 const nowPick = i => { const al = NOWPLAY[i]; if (!al || !al.mus) return; NOW.cur = i; deckSkin(i); NOWBIN.sign && NOWBIN.sign(al[1]); const was = !shopMusic.paused; shopMusic.src = al.mus; shopMusic._started = true; shopMusic.currentTime = 0; playSfx('ui_open', camera.position, .6, .6); if (was) shopMusic.play().catch(() => {}); }; /* Meaning was mastered to Faces' loudness, so one shop gain serves both */
-/* wireframe world (Paul, 22 Dec): the plaza track cuts out and a dark drone takes over, with a hologram crackle on each switch */
-const wireMusic = mediaEl('audio', 'audio/music_wire_drone.mp3'); wireMusic.loop = true; wireMusic.preload = 'none'; let wireMix = 0, wireWas = false, wireSwB = null;
-const wireSwitchSnd = () => { if (!ac || muted) return; const go = b => { const s = ac.createBufferSource(); s.buffer = b; const g = ac.createGain(); g.gain.value = .55; s.connect(g).connect(ac.destination); s.start(); };
+/* wireframe world (Paul, 22 Dec): the plaza track cuts out and a dark drone takes over, and the force field sounds on each switch: a surge into the pulsing hum (Paul, 27 Dec; the old clip was one of the gun run's goblin laughs) */
+const wireMusic = mediaEl('audio', 'audio/music_wire_drone.mp3'); wireMusic.loop = true; wireMusic.preload = 'none'; let wireMix = 0, wireWas = false, wireSwB = null, wireSwCur = null;
+const wireSwitchSnd = () => { if (!ac || muted) return; const go = b => { const s = ac.createBufferSource(); s.buffer = b; const g = ac.createGain(); g.gain.value = .6; s.connect(g).connect(ac.destination);
+    if (wireSwCur) { const o = wireSwCur, t = ac.currentTime; o.g.gain.setTargetAtTime(0, t, .04); try { o.s.stop(t + .25); } catch (e) {} } /* a quick second press fades the first, never stacks */
+    s.start(); wireSwCur = { s, g }; };
   if (wireSwB) go(wireSwB); else getAudio('audio/sfx_wireswitch.mp3').then(a => ac.decodeAudioData(a)).then(b => { wireSwB = b; go(b); }).catch(() => {}); };
 function updateMusicMix(dt) {
   verbTick();
-  if (WIRE.on !== wireWas) { wireWas = WIRE.on; wireSwitchSnd(); if (WIRE.on) wireMusic.preload = 'auto'; }
+  if (WIRE.on !== wireWas) { wireWas = WIRE.on; if (WIRE.on) wireMusic.preload = 'auto'; }
   wireMix = THREE.MathUtils.clamp(wireMix + (WIRE.on ? 1 : -1) * dt / .35, 0, 1); const wm = wireMix;
   const dancing = state.mode === 'move' && !!state.move && !!state.move.dance;
   danceMix = THREE.MathUtils.clamp(danceMix + (dancing ? 1 : -1) * dt / .7, 0, 1);
@@ -6188,7 +6190,7 @@ const wireTick = dt => { WEV.clock += dt; let ev = false;
     ev = el < .07 || (el > .13 && el < .2) || (el > .3 && el < e.dur);
     if (el > e.dur) { WEV.q.shift(); wireSnd(.8, .95); karenThink(e.say, { pri: 2, delay: .5 }); } }
   const pw = pov.t > .15; /* inside the cat's head the whole world is wireframe, steady, until she's back */
-  if (pw !== !!pov.wasW) { pov.wasW = pw; wireSnd(.8); }
+  if (pw !== !!pov.wasW) { pov.wasW = pw; wireSwitchSnd(); }
   setWire(ev || pw || (CATEYE.on && !aloft()));
   if (CATMSG.m) { const vis = pov.t > 0; CATMSG.m.visible = vis; if (vis && CATMSG.ring) CATMSG.ring.rotation.z = Math.sin(performance.now() * .002) * .04; } catLeapTick(dt); };
 // REWIND: touch the wraith and the last few seconds run backwards, sound and all
