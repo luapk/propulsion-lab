@@ -2618,7 +2618,7 @@ function hurtEnemy(e, dmg, kb, dir) {
       e.state = 'hurt'; e.t = 0.26;
     }
     SFX.impact(player.atk, e.type);
-    if (e.type !== 'boss' || Math.random() < 0.4) { SFX.pain(e.type); }
+    if (e.type !== 'boss') { SFX.pain(e.type); }    // the boss's long cry is kept for the knockout (Paul, 27 Dec)
   }
 }
 

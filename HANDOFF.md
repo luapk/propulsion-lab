@@ -593,3 +593,11 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - Events: numbered steps `01 Finished loading` to `21 Won the flight` (the main road in order), `Side: ...`, `Still playing` at 1, 3, 5, 10... minutes with the furthest step, `Left` (best effort, on closing), `Frame rate` once, `Error` (three at most). Each once per visit, with minutes played. New milestones go in `TRACK.milestones([...])` near `window.__k`.
 - Paul's plays: `?me` marks a browser as not counted, `?me=off` undoes it, and every test cheat marks it too (`pl-me` in localStorage). Nothing is sent from localhost.
 - Read it with the Vercel connector: `aggregate_events` with `by: ["eventName"]`, project `prj_I8ZVQy4X1rO8Ross2rIa8Hni4CfZ`.
+
+## 27 Dec, late afternoon: Paul's play-through list
+- **Pete** paces the counter between the two big speakers (`PACE.stops`), not the back wall. **Craig and Pete** can only be heard with Rio inside the shop: they don't start a line otherwise, and `shopHush` fades one that is running as she leaves.
+- **"Crack Sparrow" twice:** `mutter_1` was the same joke as `strfirst_1` and could follow it; retired in `KAR_GATE`.
+- **Arcade boss:** `pain_boss` (2 s) only on the knockout. Short grunts are being auditioned.
+- **Cat:** kicking him plays `hitFx` like the Stranger; a yelp is being auditioned. In the chase the swipe is live 0.35 s after the ball (`CHASE.gotAt`), and fades Rio's ball line if it is still going.
+- **Sammy's shades:** `shades.js` `polish()` gives the red lenses a smooth curve and drawn neon reflections, the frame gloss.
+- Auditions waiting for Paul (loading/play sounds from `tools/uisound/make.py`, Rio's `strfirst` line, boss grunts, cat yelps): artifact "Sound auditions, 27 December".
