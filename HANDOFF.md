@@ -604,3 +604,4 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - **"Is that a giant mask?"** (`headsee`) and the first skull line wait for `headInSight()`: 90% of it in frame, a tenth of the screen high, not behind Rio, held half a second.
 - **The Stranger's last kick** (`strLastKick`): two heavy low hits under the usual one; his `ko` line waits up to 3 s for a gap instead of being lost (`strKoLine`). An oof and a groan for the dizzy spell are being auditioned.
 - **The salaryman on the move:** silent unless she walks into him (`BIZ_BUMP`, one line a bump, she has to step away first). `bizarms.js` hangs his arms at his sides for the walk and stand clips, with a small swing; the sit, shout and rant clips keep their own arms.
+- **Vending machine's Merry Christmas** (`vvoice`): played at 8.5, as the file is about 20 dB under the other voices.
