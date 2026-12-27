@@ -647,3 +647,5 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - **Ship reveal, second pass:** no sound stops at a cut; the ducking under the Captain only touches his own range; the braaam plays on into the square (`fuse_shiptail`, `shipTail`).
 - **Piano film data sounds:** `sfx_keepdata`, cut from Paul's three data files by `tools/recital/data_sounds/keep_data.py` with every event timed by rectrack.js's own maths (version 2: with the pips). `keepData` starts it on the film's first frame.
 - **Hand Grenade's skateboard:** `sfx_skate_roll`, `sfx_skate_stop`, `sfx_skate_leave` (Paul's files), `skTick`/`skHit`, heard from the board.
+- **Ship flash:** `tools/boards/ship_flash.py` adds the shudder, light burst and white flash on the 26.0 s cut (one flash only). Order: ship_flash.py on the picture from `git show 6f7efa5:video/storm_full.mp4`, then `PIC=that.mp4 tools/boards/storm_ship.sh out.mp4`. The braaam is its own file now (`fuse_braaam`, `shipBraaam`), replacing `fuse_shiptail`.
+- **Bolt from the hand:** also in `ship_flash.py` (`bolt`, frames 525 to 568): off the top right, gold like the rooftop strike, cooling to blue at the ship.
