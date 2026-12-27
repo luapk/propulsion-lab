@@ -568,3 +568,9 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - **Payphone receiver (Paul, 27 Dec):** `phoneCaps()` adds drilled caps with real holes, a ribbed collar and a security screw to both ends; they follow the receiver in `phoneLiftTick` (`RCV.caps`).
 - **6-7 film, new opening (in progress, Paul approved the beats 27 Dec):** one continuous video, never cutting to the game. Stills are composited from the film's own plates (keypad moved to the right of the toys, as in the wides).
 - **Crew roll call moved (Paul, 27 Dec):** `crewRoll()` now opens the Captain's run after chapter 2 (`gal.roll` set by `vend67`): the four cards come up one by one while the compound draws itself (`gal.introT` stretches to `crewSecs()`), then clear, then the pilot's orders (`galFeed`). Space or Esc skips it. Stepping into the ship's light goes straight to `ship_turned_away.mp4`. The Captain's new, clearer line for that film is with Paul (he is masked, so only the sound changes; `tools/boards/turn_audio.sh`).
+
+## 27 Dec, late morning: two films recut
+- `video/vend_rio67.mp4` (25.4 s) has a new opening: she keys 6 then 7, her arm turns to wireframe, it takes the rest of her, she is pulled through the glass and builds as the boxed toy. One film, no cut back to the game. Frames come from `tools/v67/opening.py` (with lib, s2, s3), joined and mixed by `tools/v67/join.sh`; it runs into the first cut from its frame 89. The first cut is in git history before this commit.
+- `video/ship_turned_away.mp4` (19.5 s) has the Captain's line A (`tools/boards/storm_vo/cap_dna.mp3`), cut by `tools/boards/turn2.sh`. The crew roll call is no longer in it; it opens his gun run.
+- `sfx_vkey_2.mp3` is silent (measured -91 dB).
+- `FILM_V` is `27d1055`.
