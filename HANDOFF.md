@@ -606,3 +606,9 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - **Vending machine's Merry Christmas** (`vvoice`): played at 8.5, as the file is about 20 dB under the other voices.
 - **Inventory names:** Japanese on top (DotGothic16), English under it (Orbitron), in both the card and the side panel. Japanese comes only from `JP_ITEM`; `it.name` is English only. A new item needs a line in `JP_ITEM`.
 - **Paul's sound picks, in the game (27 Dec):** loading done and Play = Glass (`audio/ui_ready.mp3`, `ui_play.mp3`, fetched on their own by `uiSfx`); Rio's `strfirst` = take 2, starting 0.2 s into the film; the Stranger = Oof 4 then Groan 1 (`sfx_str_oof`, `sfx_str_groan`); the cat = Robot cat 3 (`sfx_cat_yelp`); the arcade boss = Oof 1 and Snarl 3 turn about (`sickride/snd_boss.js`).
+
+## 27 Dec, 15:40: the cat wants a present (Paul's story change)
+- **Kicking the cat no longer gets her in.** Any kick: thud, yelp, then "Violence. How original. Most people bring a gift." (`cat_violence`, every 25 s at most) and Rio's "Bro looks like he needs a little catnip in his life." (`catlow_1`, once a session; also when she first nears him carrying the bag).
+- **The Stranger's bag does.** Picking it up still gives the full trip and the Float. With it in her inventory the cat stops for her and E gives it (`giveCatBag`): sniff, sneeze (`cat_sneeze`), `tripBurst(4.2)`, then `enterCat()` and the chihuahua chase as before. The bag leaves the inventory. It keeps the name "The Stranger's bag"; nobody says what is in it.
+- So the order is arcade (kicks), Stranger, bag, cat, Cat's Eye, skull. `catdog_in1` is out of use (it blames a kick). The punk's clue for the cat stage plays `catlow` until Paul picks new lines for `daycat` and a nudge to the Stranger.
+- Takes waiting for Paul: artifact "Cat and bag takes" (take 1 of each is in the game).
