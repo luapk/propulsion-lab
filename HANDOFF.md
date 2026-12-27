@@ -627,3 +627,15 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - `HEAD_LINES` + `headSub`: everything the Head says between the riddles (greeting, the three-riddle stakes, yelps, right and wrong replies, "Two?!") now shows on the shared `#talk` panel, Japanese over English, with the score (0 / 3) in the corner. English is the script the takes were rendered from. The spoken riddles have no subtitle: they are written on the answers panel. With voices muted the words stay up long enough to read. His reply waits 0.8 s for the answers panel to close.
 - `subSplitN` breaks Japanese at its own punctuation when there are enough phrases, so words are no longer cut in two (every character's subtitles).
 - Teaser: 9:16 first edit parked; edit script in scratch `teaser/`.
+
+## 27 Dec, late evening
+
+- The little skater is **Hand Grenade** (Paul). Subtitle and prompt say so; code still calls him `DAYS`.
+- **Bouncer:** after "Lift's open" he walks clear of the door (`bncStandAside` moves `BNC_POST` for good: left of the lift, or right if she is standing there), then turns and watches her in (`aside`, `see`).
+- **Pool:** swimming along the top used to count as underwater (she hung 14 cm too low), so the muffled bed played. She now rises to the surface, and going under and coming up have a gap between them.
+- **Pyromonk's axe:** `grip.js`. His gloves have joined fingers, so the four bend as one over three added bones, thumb over two; the haft lies in the closed fist, wrist cocked, head tilted forward. All numbers in `GRIP`.
+- **Salaryman:** `bizAway` takes him out of the square from the storm film until the ship has gone (only once he is up and roaming).
+- **Ship's light:** when she steps in, half a second of blue, a flicker, then her shaft goes red (`red` uniform); the nose shaft stays blue, both as in the film that follows. Still red as the ship lifts away.
+- **Fuse:** `FUSE`, `audio/fuse_catch.mp3` and `fuse_loop.mp3` (own files, fetched once she has the matches): follows the spark until the film, dips under her line.
+- Act three's synthetic wind is off; Paul is sending ambience and a new track for that stretch.
+- `body.rollon` HUD hiding now lives in the main stylesheet (it was only injected with the crew panel, so boarding showed the controls).
