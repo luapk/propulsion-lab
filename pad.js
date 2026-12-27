@@ -30,6 +30,7 @@ body.pad #keys .k[data-k=r],body.pad #keys .k[data-k=m],body.pad #keys .k[data-k
   const label = (el, t) => { const g = G(), k = t.trim().toUpperCase(), inn = s => el.closest(s);
     if (inn('#keys')) return { WASD: 'L STICK', SHIFT: 'FULL TILT', J: g.sq, K: g.tri, L: g.o, 1: '↑', 2: '→', 3: '↓', 4: '←', 5: g.l1, 6: g.r1, E: g.x, C: g.share, I: g.opt, O: g.r3, DRAG: 'R STICK' }[k];
     if (inn('#swimhelp') || inn('#pickp') || el.classList.contains('lz')) return { 'W A S D': 'L STICK', SHIFT: 'FULL TILT', Q: g.l2, SPACE: g.r2, E: g.x }[k];
+    if (inn('#sprayui')) return { 'HOLD CLICK': g.r2, '1-5': g.l1 + ' ' + g.r1, '← →': 'D-PAD', F: g.tri, Z: g.sq, X: g.share, ESC: g.o }[k];
     if (inn('#storm')) return { '← → ↑ ↓': 'L STICK', MOUSE: 'R STICK', 'CLICK / SPACE': g.r2, ESC: g.opt }[k];
     if (inn('#pz')) return { DRAG: 'L STICK + ' + g.x, WHEEL: g.l2 + ' ' + g.r2, 'A D': g.l1 + ' ' + g.r1, 'RIGHT-DRAG': 'R STICK', ESC: g.opt }[k];
     if (inn('#arckeys')) return { 'A D': 'D-PAD', SPACE: g.x, J: g.sq, K: g.tri, S: '↓', ESC: g.opt }[k]; if (inn('#arcx')) return g.opt; if (inn('#opts') || inn('#talko')) return null; if (inn('#cineskip')) return g.o;
@@ -60,7 +61,7 @@ body.pad #keys .k[data-k=r],body.pad #keys .k[data-k=m],body.pad #keys .k[data-k
     const [lx, ly] = dz(g.axes[0] || 0, g.axes[1] || 0), [rx, ry] = dz(g.axes[2] || 0, g.axes[3] || 0);
     if (!P.on) { if (!Object.values(hit).some(Boolean) && Math.hypot(lx, ly) < .5 && Math.hypot(rx, ry) < .5) return; P.ps = !/xbox|045e|xinput|microsoft/i.test(g.id); setOn(true); }
     if (now - lastLab > 250) relabel();
-    const c = K.ctx(); if (c !== P.last) { release(); clearSel(); ring.style.display = 'none'; P.last = c; kv = '5'; if (c === 'run' || c === 'storm' || c === 'puzzle') P.cur = { x: innerWidth / 2, y: innerHeight * .45 }; }
+    const c = K.ctx(); if (c !== P.last) { release(); clearSel(); ring.style.display = 'none'; P.last = c; kv = '5'; if (c === 'run' || c === 'storm' || c === 'puzzle' || c === 'spray') P.cur = { x: innerWidth / 2, y: innerHeight * .45 }; }
     /* d-pad or left stick as a menu direction, repeating while held */
     const sx = Math.abs(lx) > .6 && Math.abs(lx) > Math.abs(ly) ? Math.sign(lx) : 0, sy = Math.abs(ly) > .6 && !sx ? Math.sign(ly) : 0;
     const dirs = (dx, dy) => { const o = { x: 0, y: 0 }; if (dx !== dirWas.x || dy !== dirWas.y) { o.x = dx; o.y = dy; rep.at = now + 380; rep.n = 0; } else if ((dx || dy) && ++rep.n > 8 && now > rep.at) { o.x = dx; o.y = dy; rep.at = now + 130; } dirWas = { x: dx, y: dy }; return o; };
@@ -81,6 +82,10 @@ body.pad #keys .k[data-k=r],body.pad #keys .k[data-k=m],body.pad #keys .k[data-k
     if (c === 'film') { if (hit.o || hit.opt) tap('escape'); return; }
     if (c === 'space') { if (hit.x || hit.o) tap(' '); return; }
     if (c === 'pond') { if (hit.o) tap('escape'); else if (hit.x) { const q = $('.ask .go') || $('button.go:not(#go)'); if (q && q.offsetParent !== null) q.click(); } return; }
+    if (c === 'spray') { /* the can: left stick points it (the right one too, slower), R2 or X sprays */ const s = innerWidth * .52, f = innerWidth * .2, px = lx * Math.abs(lx) ** .5 * s + rx * f, py = ly * Math.abs(ly) ** .5 * s + ry * f; P.sx = (P.sx || 0) + (px - (P.sx || 0)) * (1 - Math.exp(-dt / .06)); P.sy = (P.sy || 0) + (py - (P.sy || 0)) * (1 - Math.exp(-dt / .06));
+      P.cur.x = Math.max(4, Math.min(innerWidth - 4, P.cur.x + P.sx * dt)); P.cur.y = Math.max(4, Math.min(innerHeight - 4, P.cur.y + P.sy * dt)); ptr('pointermove');
+      const on = b(B.r2) || b(B.x); if (on && !lifted) { lifted = true; ptr('pointerdown'); } else if (!on && lifted) { lifted = null; ptr('pointerup'); }
+      const m = dirs(dpx, dpy); if (m.x) tap(m.x > 0 ? 'arrowright' : 'arrowleft'); if (hit.l1) tap('q'); if (hit.r1) tap('w'); if (hit.tri) tap('f'); if (hit.sq) tap('z'); if (hit.share) tap('x'); if (hit.o || hit.opt) tap('escape'); return; }
     if (c === 'talk') { if (hit.x) tap(' '); else if (hit.o) tap('escape'); return; }
     if (c === 'pick') { const m = menu(), el = list('#talko button', 0, m.y || m.x); if (hit.x && el) el.click(); return; }
     if (c === 'card') { if (hit.sq) { const v = $('#invvo'); if (v && v.offsetParent !== null) { v.click(); return; } } if (hit.x || hit.o) tap('escape'); return; }
