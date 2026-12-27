@@ -17,16 +17,8 @@ def put(txt,x,y,font,col,rot=0,blur=1.6,drips=3):
         for q in range(L): cv2.circle(m,(int(xx+np.sin(q*.06)),int(yy+q)),max(1,int(r)),1.,-1,cv2.LINE_AA)
     n=rng.random((H,W)).astype(np.float32); a=np.clip(cv2.GaussianBlur(m,(0,0),blur)*(.8+.3*n)+cv2.GaussianBlur(m,(0,0),10)*.4*n,0,1); c=np.array(col,np.float32)[None,None]; A=a[...,None]; al2=al[...,None]; o=A+al2*(1-A); rgb=np.where(o>1e-4,(c*A+rgb*al2*(1-A))/np.maximum(o,1e-4),0); al=o[...,0]
 C1,C2,C3,C4=(120,235,255),(190,160,255),(150,255,200),(255,170,215)
-put('HAS ANYONE\nSEEN TUESDAY?',70,70,f('permanent-marker',88),C1,4)
-put('田中 1987\nすぐ戻る',860,60,jp(76),C4,-3)
-put("Tanaka. back in 5 min",866,292,f('reenie-beanie',56),C4,-3,1.1,0)
-put('THE SKULL\nCHEATS',1500,90,f('rock-salt',74),C3,-6)
-put('Brenda + Kev\n4 EVER\n(literally)',110,470,f('covered-by-your-grace',104),C2,6)
-put('DAY 4,112',760,560,f('permanent-marker',104),C1,2)
-for k in range(7):
-    s='||||'; put(s,770+k*92,700,f('permanent-marker',74),C1,2,1.3,1)
-    im=np.zeros((H,W),np.float32); cv2.line(im,(764+k*92,775),(846+k*92,712),1.,8,cv2.LINE_AA); A=np.maximum(al,cv2.GaussianBlur(im,(0,0),1.6)); rgb[im>.05]=C1; al=A
-put("it isn't midnight.\nit never was.",1420,560,f('reenie-beanie',112),C3,3)
-put('DOES THE LIFT GO DOWN?',560,930,f('rock-salt',50),C4,1)
+# Paul, 27 Dec: just these two, the others were overkill
+put('DOES THE LIFT\nGO DOWN?',130,430,f('permanent-marker',150),C1,4,2,5)
+put('THE SKULL\nCHEATS',1230,110,f('rock-salt',112),C3,-4,1.8,4)
 Image.fromarray(np.dstack([rgb,al*255]).clip(0,255).astype(np.uint8)).save('tex/wall_tags.webp',quality=84,alpha_quality=85)
 a=al[...,None]; cv2.imwrite('/tmp/spray/tags.jpg',cv2.cvtColor((rgb*a+8*(1-a)).astype(np.uint8),cv2.COLOR_RGB2BGR))

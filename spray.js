@@ -23,7 +23,7 @@ export function makeSpray(H) {
   const sheet = (map, dx, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(W.w, W.h), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, color: new THREE.Color(k, k, k) })); m.position.set(W.x + dx, W.y, W.z); m.rotation.y = Math.PI / 2; m.userData.noWire = true; m.visible = false; scene.add(m); return m; };
   const wall = sheet(tex, 0, 1.12); let tags = null; S.wall = wall;
   /* other people's tags: only through the Cat's Eye */
-  const tagsLoad = () => { if (tags) return; const t = new THREE.TextureLoader().load(H.asset('tex/wall_tags.webp')); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; tags = sheet(t, .004, 1.5); tags.material.toneMapped = false; tags.material.fog = false; S.tags = tags; };
+  const tagsLoad = () => { if (tags) return; const t = new THREE.TextureLoader().load(H.asset('tex/wall_tags.webp') + '?v=2'); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; tags = sheet(t, .004, 1.5); tags.material.toneMapped = false; tags.material.fog = false; S.tags = tags; };
   /* ---- stencils: a soft mask each, cut from the game's own models (tools/spray) ---- */
   const load = T => T.img || (T.img = new Promise((ok, no) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { T.mask = im; ok(im); }; im.onerror = no; im.src = H.asset(T.src); }).catch(e => { T.img = null; console.error('stencil', e); }));
   const tint = (im, w, h, col) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(im, 0, 0, w, h); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, w, h); return c; };
