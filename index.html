@@ -4008,10 +4008,10 @@ const TALK_WHO = { cap: 'ATTICUS · 船長', kar: 'RIO · リオ', pyr: 'PYROMON
 const TALK_LINES = {
   cap_sit: ['cap', 'Sit, sit! I am Atticus, captain of a ship you have not yet had the pleasure of. You arrive late, and yet precisely on the hour the stars appointed.'],
   kar_know: ['kar', 'Do I know you?'],
-  cap_q: ['cap', 'Not yet. But every step you have taken tonight has been bending towards this stool. One question, and then we may speak of destiny. Does the name Keekeeoke mean anything to you?'],
-  cap_still: ['cap', "Ah. You again. I still don't think you have what I am searching for, my dear."],
+  cap_q: ['cap', 'Not yet. But I have met you twice already, and you were charming both times. One question, and then we may speak of destiny. Does the name Keekeeoke mean anything to you?'],
+  cap_still: ['cap', "Ah. You again. I still don't think you have what I am searching for."],
   cap_busy: ['cap', 'Oh-ho! Someone has been busy. Sit, sit.'],
-  cap_empty: ['cap', 'You come with empty pockets, my dear. Seek the little machine behind the gate, and give it the number it craves. Storms do not wait for the unprepared.'],
+  cap_empty: ['cap', 'You come with empty pockets. Seek the little machine behind the gate, and give it the number it craves. Storms do not wait for the unprepared.'],
   cap_no: ['cap', 'Modesty, or a fib. Either way, I can hear him rattling in your pocket.'],
   cap_ask: ['cap', 'Then it is true. You are the one who carries him. That bauble on your keyring, the little ape. He is mine. I tucked him away in a vending machine in Osaka for safekeeping, many moons and several dimensions ago. He was in a spot of bother at the time. That keyring holds his genome, every last twist of him, waiting to be woken. And now it is time to bring him home. Will you return him to me?'],
   cap_again: ['cap', 'Back again. Good. Has your heart come round? Will you return the little ape to me?'],
@@ -4022,7 +4022,7 @@ const TALK_LINES = {
   cap_welcome: ['cap', 'Welcome back, old friend! How was the... Oh. Yes. I forgot. He likes to do that.'],
   cap_jazz: ['cap', 'He used to be the feared leader of the Jazzkuza.'],
   cap_upside: ['cap', "You're thinking the right way up. That's the trouble."], /* to Rio, when she won't fit in his pocket: his only clue to the pagoda wall. He never mentions Philomel (Paul, 25 Dec) */
-  cap_rail: ['cap', "The great hand, my dear. The storm won't wait."], /* all he says if she talks to him again */
+  cap_rail: ['cap', "The great hand. The storm won't wait."], /* all he says if she talks to him again */
   /* Pyromonk speaks only Japanese (voice: Taro, eleven_v4). Karen reads his English only once she has the salaryman's translator. Before the Captain has his chimp he brushes her off; nothing in it points at the Captain, the player works that out */
   pyr_b1: ['pyr', "Don't ask the smoke for answers. Only fire answers.", '煙に答えを訊くな。答えるのは、火だけだ。'],
   pyr_b2: ['pyr', 'Those who sell their name burn out. Those with no name keep burning. Now go.', '名を売る者は燃え尽きる。名を持たぬ者は、燃え続ける。さあ、行け。'],
@@ -4915,7 +4915,7 @@ const wireSnd = (vol = .8, rate = 1) => playSfx(pickOne(['energy_3', 'energy_4']
 let whooshLast = 0; const whoosh = (vol = .75) => { const n = performance.now(); if (n - whooshLast < 350) return; whooshLast = n; playSfx(Math.random() < .5 ? 'whoosh1' : 'whoosh2', null, rnd(.96, 1.04), vol); };
 /* films fetched whole, one at a time, well before they are needed, and played from memory (Paul, 25 Dec: the storm and rooftop films stuttered at a friend's; both used to download at once while the first was trying to play) */
 /* change this whenever a film in video/ is replaced under the same name: browsers kept the old one for a day (Paul, 25 Dec: a line already fixed was still soft on his TV) */
-const FILM_V = '27g2055', filmURL = src => /^(blob|data):/.test(src) ? src : asset(src) + '?v=' + FILM_V; /* a film already in memory takes no tag: with one its address is dead, and the recital was skipped (Paul, 26 Dec) */
+const FILM_V = '27h2110', filmURL = src => /^(blob|data):/.test(src) ? src : asset(src) + '?v=' + FILM_V; /* a film already in memory takes no tag: with one its address is dead, and the recital was skipped (Paul, 26 Dec) */
 const FILMS = {}; const filmReady = src => !FILMS[src] || !!FILMS[src].url || FILMS[src].failed;
 const filmQueue = async list => { for (const src of list) FILMS[src] ||= { url: null, failed: false, ac: null };
   for (const src of list) { const F = FILMS[src]; if (F.url || F.failed) continue; while (CUT.on) await new Promise(q => setTimeout(q, 400)); if (F.failed) continue; /* never against a film that is playing */
