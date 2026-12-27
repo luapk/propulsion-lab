@@ -621,3 +621,9 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - **Second version, same evening (Paul: hands and wrists, weak head):** the tracker is now `@mediapipe/holistic@0.5.1675471629` (body, 468 face points, 21 points a hand; its metres come out as `za`). Head turn comes from the face mesh, wrists and finger bends from the hands; a frame is 173 numbers (layout at the top of `lab/solve.js`). A hand in view places the arm even if the elbow is out of shot; short losses are bridged (`bridge`).
 - **`fingers.js` `rigFingers(THREE, model)`** gives characters finger bones on load (15 a hand), found from the mesh itself. Works on Craig, the salaryman, Rio, Sammy, the Stranger, the singer, the barman and Keekeeoke. Pete's fused fingers tear, so he is skipped; Eva, Andy, the punk, Pyromonk, the Captain and the door robot can't be split and keep wrists only. The game doesn't call it yet: it will need to for any take with `fingers` in it.
 
+
+## 27 Dec, evening: the Head's subtitles
+
+- `HEAD_LINES` + `headSub`: everything the Head says between the riddles (greeting, the three-riddle stakes, yelps, right and wrong replies, "Two?!") now shows on the shared `#talk` panel, Japanese over English, with the score (0 / 3) in the corner. English is the script the takes were rendered from. The spoken riddles have no subtitle: they are written on the answers panel. With voices muted the words stay up long enough to read. His reply waits 0.8 s for the answers panel to close.
+- `subSplitN` breaks Japanese at its own punctuation when there are enough phrases, so words are no longer cut in two (every character's subtitles).
+- Teaser: 9:16 first edit parked; edit script in scratch `teaser/`.

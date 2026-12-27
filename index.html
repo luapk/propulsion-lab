@@ -4072,7 +4072,10 @@ const subLines = (s, max, cjk) => { const ph = (s.match(cjk ? /[^、。！？!?]
   for (let p of ph) { while (p.length > max) { let at = cjk ? max : p.lastIndexOf(' ', max); if (at < max * .4) at = max; if (!cjk && p.length - at < 14) { const m = p.lastIndexOf(' ', Math.ceil(p.length / 2) + 3); if (m > max * .3) at = m; } /* never a word or two left alone on the next card */ parts.push(p.slice(0, at).trim()); p = p.slice(at).trim(); } if (p) parts.push(p); }
   const out = []; let cur = ''; for (const p of parts) { const end = /[.!?。！？]['"”’)]*$/.test(cur); if (cur && ((cur + (cjk ? '' : ' ') + p).length > max || (end && cur.length >= 12))) { out.push(cur); cur = p; } else cur = cur ? cur + (cjk ? '' : ' ') + p : p; }
   if (cur) out.push(cur); return out; };
-const subSplitN = (s, n, cjk) => { const ph = subLines(s, 6, cjk), tot = ph.reduce((a, p) => a + p.length, 0), out = Array(n).fill(''); let acc = 0;
+const subSplitN = (s, n, cjk) => { /* Japanese breaks at its own punctuation where there are enough phrases to go round, so a word is never cut in two (27 Dec) */
+  if (cjk) { const q = (s.match(/[^、。！？!?…]+[、。！？!?…]*/g) || []).map(x => x.trim()).filter(Boolean); if (q.length >= n) { const tq = q.reduce((a, p) => a + p.length, 0), o = Array(n).fill(''); let k = 0, ac0 = 0;
+    q.forEach((p, i) => { if (o[k] && k < n - 1 && (q.length - i <= n - 1 - k || ac0 + p.length / 2 > tq * (k + 1) / n)) k++; o[k] += p; ac0 += p.length; }); if (o.every(x => x && x.length <= 26)) return o; } }
+  const ph = subLines(s, 6, cjk), tot = ph.reduce((a, p) => a + p.length, 0), out = Array(n).fill(''); let acc = 0;
   ph.forEach(p => { const k = Math.min(n - 1, Math.floor((acc + p.length / 2) / tot * n)); out[k] += (out[k] && !cjk ? ' ' : '') + p; acc += p.length; }); return out; };
 const subTimes = (lines, dur, pz) => { const L = lines.map(l => Math.max(1, l.length)), tot = L.reduce((a, b) => a + b, 0), lead = pz.length && pz[0][0] < .05 ? pz[0][1] : 0;
   const gaps = pz.filter(p => p[0] > lead + .01 && p[1] < dur - .05), voiced = Math.max(.5, dur - lead - gaps.reduce((a, p) => a + p[1] - p[0], 0));
@@ -5207,13 +5210,50 @@ const unlockAudio = () => {
     ac.resume();
   } catch (e) { ac = null; }
 };
+/* the Head's own words on the shared subtitle panel (Paul, 27 Dec): everything it says between the riddles. The riddles themselves are written on the answers panel */
+const HEAD_LINES = {
+  greet: ['近う寄れ、小さなブーツよ。王を蹴り、その知恵を授かるがよい。', 'Closer, little boot. Kick the king... and receive his wisdom.'],
+  stakes: ['知るがよい、小さなブーツよ。三つの謎に答えれば、我が帝国は滅びる。しくじれば、永遠に我を蹴り続けるのだ。', 'Know this, small boot. Answer three of my riddles... and my empire falls. Fail, and you will kick me for all eternity.'],
+  two: ['二つだと？二つ答えた者はおらぬ。あと一つ…それで我は無に帰す。', 'Two?! Nobody has ever answered two. One more... and I am nothing.'],
+  death: ['三つだと？ならぬ…ならぬ！我が王国が…我が砂が…美しい、美しい砂が！', 'THREE?! No... NO! My kingdom... my sand... my beautiful, beautiful sand!'],
+  yelp_1: ['もう一度！心を込めて！', 'AGAIN! But with feeling!'],
+  yelp_2: ['今のは、我が王朝を貫いたぞ！', 'That went straight through my dynasty!'],
+  yelp_3: ['痛い。痛い。見事だ。', 'Ow. Ow. Magnificent.'],
+  yelp_4: ['小物の預言者のような蹴りだな！', 'You kick like a minor prophet!'],
+  correct_1: ['正解だ。お前が憎い。もう一度蹴れ。', 'Correct. I hate you. Kick me again.'],
+  correct_2: ['当たりだ！砂漠が泣いておる。次もやるか。', 'Right! The desert weeps. Another, if you dare.'],
+  correct_3: ['正解だ…なぜ分かった？誰に聞いた？', 'Correct... how did you know? Who told you?'],
+  wrong_01: ['違う！影だ、小さなブーツよ。今もお前を追っている。', 'WRONG! A shadow, small boot. It follows you even now.'],
+  wrong_02: ['違う！パイナップルだ。冠を戴く果実。敬意を払え。', 'WRONG! A pineapple. A crowned fruit. Show some respect.'],
+  wrong_03: ['違う！砂時計だ。お前の時も我が時も尽きかけておる。', 'WRONG! An hourglass. Your time, like mine, is running out.'],
+  wrong_04: ['違う！足跡だ。お前は我が王国中に残していった。', 'WRONG! Footsteps. You left yours all over my kingdom.'],
+  wrong_05: ['違う！時計だ。チク。タク。己の敗北に遅れておるぞ。', 'WRONG! A clock. Tick. Tock. You are late for your own defeat.'],
+  wrong_06: ['違う！明日だ。また聞くがよい…明日な。', 'WRONG! Tomorrow. Ask me again... tomorrow.'],
+  wrong_07: ['違う！嵐だ。歯で感じるがよい。', 'WRONG! A storm. Feel it in your teeth.'],
+  wrong_08: ['違う！卵だ。王は今も泣いておる。', 'WRONG! An egg. The king is still weeping.'],
+  wrong_09: ['違う！鏡だ。七人の王がお前を笑っておる。', 'WRONG! A mirror. Seven kings are laughing at you now.'],
+  wrong_10: ['違う！櫛だ。我が頭を見よ子よ。見よ！', 'WRONG! A comb. Look at my head, child. LOOK AT IT.'],
+  wrong_11: ['違う！ろうそくだ。迷う間に燃え尽きたわ。', 'WRONG! A candle. It burned down while you dithered.'],
+  wrong_12: ['違う！地図だ。迷子だな小さなブーツよ。', 'WRONG! A map. You are lost, small boot.'],
+  wrong_13: ['違う！沈黙だ。今お前が破った。', 'WRONG! Silence. And you just broke it.'],
+  wrong_14: ['違う！こだまだ。こだまだ。こだまだ。', 'WRONG! An echo. An echo. An echo.'],
+  wrong_15: ['違う！キーボードだ。もっと速く打て、小さなブーツよ。', 'WRONG! A keyboard. Type faster, small boot.'],
+  wrong_16: ['違う！電池だ。お前のはもう切れかけておる。', 'WRONG! A battery. Yours is nearly flat.'],
+  wrong_17: ['違う！息だ。次は止めておけ。', 'WRONG! Your breath. Hold it next time.'],
+  wrong_18: ['違う！名前だ。じきに忘れてやる。', 'WRONG! Your name. I will forget it soon enough.'],
+  wrong_19: ['違う！針だ。鋭い、お前と違ってな。', 'WRONG! A needle. Sharp. Unlike you.'],
+  wrong_20: ['違う！火だ。まだ飢えておる。', 'WRONG! Fire. It is still hungry.'],
+};
+const headSub = (name, dur, buf) => { const L = HEAD_LINES[name]; if (!L) return;
+  subBark({ hl: 'THE HEAD // 頭', hr: 'KING OF SAND · 砂の王', fl: /^wrong/.test(name) ? 'WRONG · 不正解' : /^(correct|two|death)/.test(name) ? 'CORRECT · 正解' : /^yelp/.test(name) ? 'DIRECT HIT · 直撃' : 'THREE RIDDLES · 三つの謎', fr: `${Math.min(3, head.wins)} / 3` }, L[0], L[1], dur, buf); };
 const playVoice = name => new Promise(async res => {
   const b = voiceBuf[name];
+  if (muted && b && ac && !povQuiet() && HEAD_LINES[name]) { const d = 1.8 + HEAD_LINES[name][1].length * .045; headSub(name, d, null); setTimeout(res, d * 1000); return; } /* voices off: the words stay up long enough to read */
   if (!ac || !b || muted || povQuiet()) { setTimeout(res, muted && b ? 400 : 50); return; }
   for (let w = 0; voBusy('head') && w < 60; w++) await new Promise(r => setTimeout(r, 100)); /* waits for whoever is speaking, up to 6 s */
   try { voiceSrc?.stop(); } catch (e) {}
   const src = ac.createBufferSource(); src.buffer = b; const lift = ac.createGain(); lift.gain.value = /^riddle_/.test(name) ? 1.3 : 1.2; /* the riddles, its clues, 30% louder; everything else it says 20% (Paul, 23 Dec); same pitch */ src.connect(lift).connect(voiceGain); src.onended = () => { if (voiceSrc === src) { voiceSrc = null; voEnded(); } res(); };
-  voiceSrc = src; src.start();
+  voiceSrc = src; src.start(); headSub(name, b.duration, b);
 });
 // sound effects: placed in the space with their own panner; M mutes voices only
 /* a smart reverb for the robots (the tin cat and the bouncer): a shared send into two made-up rooms, the open plaza (a long tail with slaps off the
@@ -5534,7 +5574,8 @@ const pick = async i => {
   if (head.wins < 3) karenThink(right ? (head.wins === 2 ? 'tworight' : 'right') : 'wrong', { pri: right && head.wins === 2 ? 2 : 1, wait: 9 });
   if (right && head.wins >= 3) { setTimeout(() => quizEl.classList.remove('on'), 700); renderer.domElement.focus(); head.qs = 'dead'; setTimeout(() => playCinematic(afterCinematic), 650); return; }
   if (right && head.wins === 2) { const v = $('cinev'); if (!v.src) { v.src = asset('video/head_cinematic_v2.mp4'); v.preload = 'auto'; v.load(); } }
-  setTimeout(() => { quizEl.classList.remove('on'); renderer.domElement.focus(); }, 750); // just long enough to see right or wrong; the Head keeps talking
+  setTimeout(() => { quizEl.classList.remove('on'); renderer.domElement.focus(); }, 750); // just long enough to see right or wrong; then the Head speaks
+  await new Promise(r => setTimeout(r, 800)); /* the answers panel closes first, so his subtitle never covers the right answer (27 Dec) */
   await playVoice(right ? (head.wins === 2 ? 'two' : 'correct_' + (1 + ((Math.random() * 3) | 0))) : 'wrong_' + String(qCur + 1).padStart(2, '0'));
   head.qs = 'idle';
 };
