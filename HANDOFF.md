@@ -601,3 +601,5 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - **Cat:** kicking him plays `hitFx` like the Stranger; a yelp is being auditioned. In the chase the swipe is live 0.35 s after the ball (`CHASE.gotAt`), and fades Rio's ball line if it is still going.
 - **Sammy's shades:** `shades.js` `polish()` gives the red lenses a smooth curve and drawn neon reflections, the frame gloss.
 - Auditions waiting for Paul (loading/play sounds from `tools/uisound/make.py`, Rio's `strfirst` line, boss grunts, cat yelps): artifact "Sound auditions, 27 December".
+- **"Is that a giant mask?"** (`headsee`) and the first skull line wait for `headInSight()`: 90% of it in frame, a tenth of the screen high, not behind Rio, held half a second.
+- **The Stranger's last kick** (`strLastKick`): two heavy low hits under the usual one; his `ko` line waits up to 3 s for a gap instead of being lost (`strKoLine`). An oof and a groan for the dizzy spell are being auditioned.
