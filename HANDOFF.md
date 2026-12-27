@@ -639,3 +639,4 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - **Fuse:** `FUSE`, `audio/fuse_catch.mp3` and `fuse_loop.mp3` (own files, fetched once she has the matches): follows the spark until the film, dips under her line.
 - Act three's synthetic wind is off; Paul is sending ambience and a new track for that stretch.
 - `body.rollon` HUD hiding now lives in the main stylesheet (it was only injected with the crew panel, so boarding showed the controls).
+- **Ship reveal sound:** `tools/boards/storm_ship.sh` rebuilds the storm film's whole soundtrack from its parts (picture copied) and replaces `storm_vo.sh` as the last step. Paul's two braaams are in `tools/boards/ship_sfx`: `braaam_before` peaks on the badge's white flash (21.6 s), `braaam_ship` lands on the full ship (26.0 s) after a breath of near silence.

@@ -4899,7 +4899,7 @@ const wireSnd = (vol = .8, rate = 1) => playSfx(pickOne(['energy_3', 'energy_4']
 let whooshLast = 0; const whoosh = (vol = .75) => { const n = performance.now(); if (n - whooshLast < 350) return; whooshLast = n; playSfx(Math.random() < .5 ? 'whoosh1' : 'whoosh2', null, rnd(.96, 1.04), vol); };
 /* films fetched whole, one at a time, well before they are needed, and played from memory (Paul, 25 Dec: the storm and rooftop films stuttered at a friend's; both used to download at once while the first was trying to play) */
 /* change this whenever a film in video/ is replaced under the same name: browsers kept the old one for a day (Paul, 25 Dec: a line already fixed was still soft on his TV) */
-const FILM_V = '27d1125', filmURL = src => /^(blob|data):/.test(src) ? src : asset(src) + '?v=' + FILM_V; /* a film already in memory takes no tag: with one its address is dead, and the recital was skipped (Paul, 26 Dec) */
+const FILM_V = '27e2025', filmURL = src => /^(blob|data):/.test(src) ? src : asset(src) + '?v=' + FILM_V; /* a film already in memory takes no tag: with one its address is dead, and the recital was skipped (Paul, 26 Dec) */
 const FILMS = {}; const filmReady = src => !FILMS[src] || !!FILMS[src].url || FILMS[src].failed;
 const filmQueue = async list => { for (const src of list) FILMS[src] ||= { url: null, failed: false, ac: null };
   for (const src of list) { const F = FILMS[src]; if (F.url || F.failed) continue; while (CUT.on) await new Promise(q => setTimeout(q, 400)); if (F.failed) continue; /* never against a film that is playing */
