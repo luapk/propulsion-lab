@@ -610,8 +610,8 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 ## 27 Dec, 15:40: the cat wants a present (Paul's story change)
 - **Kicking the cat no longer gets her in.** Any kick: thud, yelp, then "Violence. How original. Most people bring a gift." (`cat_violence`, every 25 s at most) and Rio's "Bro looks like he needs a little catnip in his life." (`catlow_1`, once a session; also when she first nears him carrying the bag).
 - **The Stranger's bag does.** Picking it up still gives the full trip and the Float. With it in her inventory the cat stops for her and E gives it (`giveCatBag`): sniff, sneeze (`cat_sneeze`), `tripBurst(4.2)`, then `enterCat()` and the chihuahua chase as before. The bag leaves the inventory. It keeps the name "The Stranger's bag"; nobody says what is in it.
-- So the order is arcade (kicks), Stranger, bag, cat, Cat's Eye, skull. `catdog_in1` is out of use (it blames a kick). The small punk's clues now have a `bag` stage before `cat`: `daybag_1` points to the Stranger, `daycat_1` to the cat (Paul's picks, C and A; take 1 of each until he picks takes).
-- Takes waiting for Paul: artifact "Cat and bag takes" (take 1 of each is in the game).
+- So the order is arcade (kicks), Stranger, bag, cat, Cat's Eye, skull. `catdog_in1` is out of use (it blames a kick). The small punk's clues now have a `bag` stage before `cat`: `daybag_1` points to the Stranger, `daycat_1` to the cat.
+- Takes, Paul's picks: cat's remark 3, Rio's catnip line 3, sneeze 1, `daybag` 3, `daycat` 1.
 
 ## 27 Dec, 16:30: the motion lab (`/lab`)
 - `lab/index.html`, `lab/lab.js`, `lab/solve.js`. Paul records himself on the webcam; MediaPipe Pose (`@mediapipe/pose@0.5.1675469404` from jsDelivr, light model live, heavy model on a second reading of the recording at a third of the speed) gives 33 body points; `makeSolver` turns them into Mixamo bone rotations, so any of our characters can play them. Hidden limbs hang at rest (visibility under .35 to .65). `tracker.reset()` before a new source, or it stays locked on the last one.
