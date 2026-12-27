@@ -642,3 +642,8 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - **Ship reveal sound:** `tools/boards/storm_ship.sh` rebuilds the storm film's whole soundtrack from its parts (picture copied) and replaces `storm_vo.sh` as the last step. Paul's two braaams are in `tools/boards/ship_sfx`: `braaam_before` peaks on the badge's white flash (21.6 s), `braaam_ship` lands on the full ship (26.0 s) after a breath of near silence.
 - **Fuse picks:** Paul chose Burn 1 (`fuse_burn1`) and Catch 2 (`fuse_catch2`). New names so no browser keeps the old ones.
 - **Pool:** going under is Paul's pick, Duck 2 (`sfx_pool_dive`). He is supplying his own surface splashes and lapping: they go in `sfx_pool_splash` and `pool_swim_loop`.
+- **Pool sounds, final:** Paul's own surfacing, lap and swim files plus his picks (Duck 2, Under 2), cut by `tools/boards/pool/cut.py`. `poolArms` plays one stroke each time her arms pull (`PULL`, phases of Swim_Forward).
+- **Captain's closing lines simplified** (`cap_thanks`, `cap_bless`, `cap_rail`; `cap_go` is gone). Take 1 of each is in for now.
+- **Ship reveal, second pass:** no sound stops at a cut; the ducking under the Captain only touches his own range; the braaam plays on into the square (`fuse_shiptail`, `shipTail`).
+- **Piano film data sounds:** `sfx_keepdata`, cut from Paul's three data files by `tools/recital/data_sounds/keep_data.py` with every event timed by rectrack.js's own maths (version 2: with the pips). `keepData` starts it on the film's first frame.
+- **Hand Grenade's skateboard:** `sfx_skate_roll`, `sfx_skate_stop`, `sfx_skate_leave` (Paul's files), `skTick`/`skHit`, heard from the board.
