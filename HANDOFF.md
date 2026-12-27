@@ -587,3 +587,9 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - Rio's lines, once a session, after the first spray of each: `spraysc`, `sprayship`, `spraykeek`; and `sprayscget` once StormCunt has been boarded (`STORM.mod`) and S.C. is on the wall, when she passes within 4.5 m or sprays it again. All `eleven_v4`, Paul's picks.
 - `tex/wall_tags.webp`: two tags by other lost people ("Does the lift go down?", "The skull cheats"; Paul cut the rest as overkill), on the same wall, seen only through the Cat's Eye; her own paint dims to 22% behind them. Marker fonts are open licence (Permanent Marker, Rock Salt).
 - `sfx_can_shake`, `sfx_can_spray` (a clean loop), ElevenLabs sound effects with a 2.4 kHz whine notched out.
+
+## 27 Dec, afternoon: how people play (`track.js`)
+- Vercel Web Analytics (Pro plan, about $0.03 per 1,000 events, no cookies). Paul has to press Enable in Vercel, project propulsion-lab, Analytics (the connector gets a 403); the `/_vercel/insights` routes only appear on the **next deployment after that**, so push something once he has.
+- Events: numbered steps `01 Finished loading` to `21 Won the flight` (the main road in order), `Side: ...`, `Still playing` at 1, 3, 5, 10... minutes with the furthest step, `Left` (best effort, on closing), `Frame rate` once, `Error` (three at most). Each once per visit, with minutes played. New milestones go in `TRACK.milestones([...])` near `window.__k`.
+- Paul's plays: `?me` marks a browser as not counted, `?me=off` undoes it, and every test cheat marks it too (`pl-me` in localStorage). Nothing is sent from localhost.
+- Read it with the Vercel connector: `aggregate_events` with `by: ["eventName"]`, project `prj_I8ZVQy4X1rO8Ross2rIa8Hni4CfZ`.
