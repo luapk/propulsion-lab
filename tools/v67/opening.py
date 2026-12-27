@@ -68,12 +68,37 @@ elif which=='B':
     ge=cv2.GaussianBlur(cv2.createCLAHE(5,(10,8)).apply(cv2.cvtColor(W,6)),(0,0),1.5); ce=cv2.Canny(ge,45,120); ce[cv2.erode(m,np.ones((7,7),np.uint8))==0]=0; cs=[c[::2,0].astype(float) for c in cv2.findContours(ce,cv2.RETR_LIST,cv2.CHAIN_APPROX_NONE)[0] if len(c)>=34]
     def pullv(Q,L):
         v=Q-G; r=np.hypot(v[:,0],v[:,1])+1e-6; r2=r*r/(r+L); a=np.arctan2(v[:,1],v[:,0]); k=np.minimum(1,r2/(r2+60)*1.12); a=.10+(a-.10)*k**.8; return G+np.stack([np.cos(a),np.sin(a)],1)*r2[:,None]
+    # the whole machine as wire (Paul, 27 Dec): case, window, shelves, keypad and every toy box, for about a second as she goes through the glass
+    clean[545:650,496:516]=cv2.GaussianBlur(clean[545:650,520:540],(0,0),1.2) # a sliver of her arm left on the empty plate
+    uz=lambda L:[(420+(x-420)/1.0485,400+(y-400)/1.0485) for x,y in L]; mp=poly(W.shape,uz([(-30,-30),(380,-30),(500,30),(501,760),(-30,760)])); mpf=cv2.GaussianBlur(mp,(0,0),1.2); KP,KT=mesh(clean,mp,27,520,40); KE=edges(KT); KM=(KP[KE[:,0]]+KP[KE[:,1]])/2; KD=np.hypot(*((KM-G)/[.62,1.]).T)
+    SL=[uz(l) for l in ([(40,-10),(40,104),(48,250),(50,470),(52,640),(54,740)],[(40,30),(478,112),(497,40),(372,-6)],[(46,44),(420,100)],[(420,100),(418,300),(414,500),(408,740)],[(478,112),(490,300),(494,740)],[(497,34),(499,740)],[(46,246),(392,252)],[(46,268),(392,272)],[(50,452),(392,430)],[(52,480),(392,450)],[(54,640),(390,576)],[(56,668),(390,600)],[(434,240),(488,246),(490,462),(436,476),(434,240)],[(444,262),(480,264),(480,298),(444,300),(444,262)],[(442,326),(474,328),(474,352),(442,354),(442,326)],[(438,480),(488,470),(488,498),(438,506),(438,480)],[(434,522),(484,512),(486,622),(436,634),(434,522)],[(8,-10),(14,740)])]
+    SL+=[uz([(446+j*12,382+i*17),(456+j*12,382+i*17),(456+j*12,394+i*17),(446+j*12,394+i*17),(446+j*12,382+i*17)]) for i in range(4) for j in range(3)]
+    BX=[(44,108,106,244),(110,130,186,244),(192,142,250,246),(252,138,316,246),(320,142,366,248),(46,304,114,452),(118,320,192,446),(200,324,257,436),(264,296,320,430),(324,330,376,424),(50,514,118,632),(122,508,194,622),(200,492,262,606),(268,478,326,592),(330,486,378,582),(54,688,128,760),(130,686,196,760),(202,656,264,760),(270,640,330,760),(334,642,380,760)]
+    for a,b,c_,d in BX: SL.append(uz([(a,b),(c_,b+2),(c_,d-3),(a,d),(a,b)])); SL.append(uz([(c_,b+2),(c_+7,b-6),(a+8,b-8),(a,b)])); SL.append(uz([(c_+7,b-6),(c_+7,d-10),(c_,d-3)]))
+    kc=cv2.Canny(cv2.GaussianBlur(cv2.createCLAHE(4,(10,8)).apply(cv2.cvtColor(clean,6)),(0,0),1.6),50,130); kc[cv2.erode(mp,np.ones((5,5),np.uint8))==0]=0; KC=[c[::2,0].astype(float) for c in cv2.findContours(kc,cv2.RETR_LIST,cv2.CHAIN_APPROX_NONE)[0] if len(c)>44]
+    gyk=np.clip(cv2.cvtColor(clean,6).astype(np.float32)/255,0,1); KB=np.clip(np.stack([gyk*92+20,gyk*56+9,gyk*18+3],2),0,255).astype(np.uint8)
+    GATE=[(.70,.78),(.84,.88),(.93,1.62),(1.67,1.71),(1.77,1.86)] # on, in seconds after the pull starts; she hits the glass at .98
+    def machine(base,t,tp):
+        on=any(a<=tp<b for a,b in GATE)
+        if not on: return base
+        L=np.zeros_like(base); wave=np.zeros(len(KE)); 
+        for j in range(9):
+            a=tp-j*.16+.05
+            if 0<a<1.15 and j*.16<1.12: r=14+190*a**.8; wave=np.maximum(wave,np.exp(-((KD-r)/20)**2)*(1-a/1.15)**.7)
+        hit=np.exp(-abs(tp-.98)*7); fk=.86+.14*np.sin(t*63); al=np.clip((.30+.7*wave+.45*hit)*fk,0,1); L=wires(base.shape,KP+np.stack([np.sin(KP[:,1]*.07+t*9),np.cos(KP[:,0]*.06+t*8)],1)*.8,KE,al,np.clip(wave+hit*.4,0,1),.75)
+        for c in KC: cv2.polylines(L,[(c*8).astype(np.int32)],False,(128*fk,96*fk,38*fk),1,cv2.LINE_AA,3)
+        for l in SL: cv2.polylines(L,[(np.array(l)*8).astype(np.int32)],False,(235*fk,200*fk,108*fk),2 if any(l is q for q in SL[:6]) else 1,cv2.LINE_AA,3)
+        L=(L*(mpf[...,None]/255.)).astype(np.uint8); o=glow(mix(base,KB,mpf),L,.5+.5*hit,.45+.6*hit)
+        r=np.random.default_rng(int(t*24)+77)
+        if tp<1.0 or tp>1.5 or r.random()<.3: # torn across for a frame, like a bad signal
+            for _ in range(r.integers(2,5)): y=int(r.integers(0,680)); h=int(r.integers(6,40)); dx=int(r.integers(-26,27)); o[y:y+h,:505]=np.roll(o[y:y+h,:505],dx,1)
+        return o
     TP=3.1; N=int(5.0*FPS); rimm=cv2.morphologyEx(m,cv2.MORPH_GRADIENT,np.ones((3,3),np.uint8)).astype(np.float32)/255; gm=cv2.GaussianBlur(poly(W.shape,[(60,95),(425,110),(425,719),(60,719)]),(0,0),2)[...,None]/255.
     Lf=lambda tp:-14*np.sin(np.pi*min(1,tp/.22))*(tp<.22)+(60*tp+5200*max(0,tp-.12)**3.1 if tp>.12 else 0)
     def frame(i):
         t=i/FPS; tp=t-TP; base=rain(clean,t,8,440,1280,80,.10); gl=np.zeros((720,1280),np.float32); kk=ss(TP-.25,TP+.5,t)*(1-ss(TP+1.0,TP+1.7,t)); fl=np.exp(-abs(tp-.98)*9)*(tp>.7)
         if kk>0 or fl>.01: cv2.ellipse(gl,(300,430),(120,150),0,0,360,float(kk+fl*1.6),-1); gl=cv2.GaussianBlur(cv2.resize(gl,(320,180)),(0,0),17); gl=cv2.resize(gl,(1280,720))[...,None]; base=np.clip(base*(1+gl*.35)+gl*np.array([120,70,10]),0,255).astype(np.uint8)
-        o=base
+        base=machine(base,t,tp); o=base
         if tp<0:
             F=lerp(545,1560,ss(-.25,2.95,t)**1.25)+(nz-.5)*150; sol=np.clip((S0-F)/9,0,1); g2=np.exp(-np.clip(S0-F,0,None)/70)[...,None]; warm=np.clip(W*(1-g2*.25)+g2*np.array([110,62,8])*(W.max(2,keepdims=True)/255*.9+.25),0,255).astype(np.uint8); o=mix(o,HW,(ms*.4*(1-sol)).astype(np.uint8)); o=mix(o,warm,(ms*sol).astype(np.uint8))
             q=lerp(545,1560,ss(-.25,2.95,t)**1.25)+(nm-.5)*150-sm; al=np.where(q>0,.78+.2*np.sin(mid[:,1]*.06-t*8),.45*np.exp(np.minimum(q,0)/45)); L=wires(o.shape,P+np.stack([np.sin(P[:,1]*.09+t*7),np.cos(P[:,0]*.08+t*6)],1)*.9,E,al,np.exp(-np.abs(q)/24)); ln=np.zeros_like(o)

@@ -44,8 +44,6 @@ body.storm-on canvas{cursor:none}#storm .ret{position:absolute;width:46px;height
 #storm .keys{position:absolute;left:50%;top:62%;transform:translateX(-50%);display:flex;gap:18px;font-size:10px;letter-spacing:.22em;opacity:0;transition:opacity .4s}#storm .keys.on{opacity:.9}#storm .keys kbd{font:900 10px Orbitron;padding:4px 8px;border-radius:6px;background:#ffffff22;border:1px solid #ffffff55;margin-right:6px}
 #storm .esc{position:absolute;left:50%;top:18px;transform:translateX(-50%);font-size:10px;letter-spacing:.2em;opacity:.65}#storm .esc kbd{font:900 9px Orbitron;padding:3px 7px;border-radius:6px;background:#fff;color:#0a0816;margin-right:6px}
 #storm .fade{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .35s}#storm .fade.blk{background:#000}#storm .fade.on{opacity:1}
-#storm .cine{position:absolute;inset:0;background:#000;display:none;align-items:center;justify-content:center;pointer-events:auto}#storm .cine.on{display:flex}#storm .cine video{width:100%;height:100%;object-fit:cover}
-#storm .cine::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0004 0 1px,transparent 1px 3px);pointer-events:none}
 @keyframes psyhue{0%{color:#ff4fd8}25%{color:#ffd400}50%{color:#2af6ff}75%{color:#7cff3a}100%{color:#ff4fd8}}@keyframes psyrot{to{filter:hue-rotate(360deg)}}
 #storm .tr b,#storm .kills b,#storm .tl b{animation:psyhue 9s linear infinite}#storm .spd svg,#storm .opt .bar{animation:psyrot 7s linear infinite}
 #storm .bridge{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);text-align:center;display:none}#storm .bridge b{display:block;font-size:22px;font-weight:900;letter-spacing:.3em}#storm .bridge span{font:400 13px DotGothic16;letter-spacing:.4em;opacity:.8}`;
@@ -66,7 +64,7 @@ export function createStorm(host) {
     <div class="big"><b></b><span></span></div><div class="locks"></div><div class="gap"></div><div class="ret"></div>
     <div class="keys"><span><kbd>← → ↑ ↓</kbd>STEER</span><span><kbd>MOUSE</kbd>AIM</span><span><kbd>CLICK / SPACE</kbd>FIRE</span></div>
     <div class="bridge"><b>STORMCUNT</b><span>ブリッジ · BRIDGE</span></div>
-    <div class="cine"><video playsinline></video></div><div class="fade"></div>`;
+    <div class="fade"></div>`;
   document.body.appendChild(d); const q = s => d.querySelector(s);
   const hudEls = ['.tl', '.tr', '.opt', '.hull', '.kills', '.spd', '.ret', '.locks'].map(q);
   const hudShow = v => hudEls.forEach(e => e.style.visibility = v ? 'visible' : 'hidden');
@@ -123,16 +121,26 @@ export function createStorm(host) {
   F.hemi = new THREE.HemisphereLight(0xb48cff, 0x14081c, 1.0); F.scene.add(F.hemi); const rim = new THREE.DirectionalLight(0xff9ae6, 3.0); rim.position.set(10, 25, -60); F.scene.add(rim);
   const key = new THREE.DirectionalLight(0xf0e0ff, 2.0); key.position.set(-30, 40, 20); F.scene.add(key); const bolt = new THREE.DirectionalLight(0xffb0ff, 0); bolt.position.set(40, 60, -80); F.scene.add(bolt);
   // rocks
-  /* microdots: the tiny tablets, blown up to boulder size in the continuum. Six turned profiles (flat, tall, domed, chipped), each its own colour, speckled and faintly lit from within */
-  const DOT_COL = [[.78, .7, .38], [.06, .95, .45], [.93, .8, .46], [.58, .85, .42], [.0, .1, .16], [.15, .95, .46]];
-  const rockGeos = DOT_COL.map((hc, k) => { const h = [.95, 1.3, .8, 1.1, .9, 1.0][k], dome = [0, 0, .22, .06, 0, .12][k], bev = .22, pts = [];
-    pts.push(new THREE.Vector2(0, -h / 2)); for (let i = 0; i <= 6; i++) { const a = -Math.PI / 2 + i / 6 * Math.PI / 2; pts.push(new THREE.Vector2(1 - bev + Math.cos(a) * bev, -h / 2 + bev + Math.sin(a) * bev)); }
-    for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI / 2; pts.push(new THREE.Vector2(1 - bev + Math.cos(a) * bev, h / 2 - bev + Math.sin(a) * bev)); } for (let i = 1; i <= 6; i++) { const u = i / 6; pts.push(new THREE.Vector2((1 - bev) * (1 - u), h / 2 + dome * Math.sin(u * Math.PI / 2))); }
-    const g = new THREE.LatheGeometry(pts, 40), p = g.attributes.position, cols = new Float32Array(p.count * 3), c = new THREE.Color(), v = new THREE.Vector3();
-    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); if (k === 3 && v.y > .1 && v.x > .35) { v.y -= (v.x - .35) * .5; p.setY(i, v.y); } /* one chipped edge */ const sp = Math.sin(v.x * 37 + v.z * 23) * Math.sin(v.y * 41 + v.x * 19) > .82 ? .55 : 1; /* speckles */
-      c.setHSL(hc[0] + (R() - .5) * .02, hc[1], hc[2] * (sp < 1 ? .7 : 1) * (.94 + R() * .1)); cols.set([c.r, c.g, c.b], i * 3); }
-    g.setAttribute('color', new THREE.BufferAttribute(cols, 3)); g.computeVertexNormals(); return g; });
-  const rockMats = DOT_COL.map(hc => new THREE.MeshStandardMaterial({ roughness: .62, metalness: .02, vertexColors: true, emissive: new THREE.Color().setHSL(hc[0], hc[1], .3), emissiveIntensity: .12 }));
+  /* microdots (Paul, 27 Dec, from his macro photo): stubby cut plugs of gelatine, a rough waxy skin that catches the light, ends sliced a little crooked. Six shapes in three colours: blue, black and gold/light brown */
+  const DOT_COL = [[.617, .9, .17], [.03, .25, .012], [.082, .72, .17], [.608, .85, .11], [.06, .2, .017], [.088, .62, .25]];
+  const dotTex = (() => { /* the pitted skin, tiled, as one bump map with a matching gloss map: small crowded lumps with pinholes between them */ const N = 512, H = new Float32Array(N * N), hs = (x, y, k) => { const v = Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
+    const cell = (u, v, n, k) => { const x = u * n, y = v * n, xi = Math.floor(x), yi = Math.floor(y); let d = 9; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const cx = (xi + i + n) % n, cy = (yi + j + n) % n, dx = xi + i + hs(cx, cy, k) - x, dy = yi + j + hs(cx, cy, k + 1) - y; d = Math.min(d, dx * dx + dy * dy); } return Math.sqrt(d); };
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x / N, v = y / N; H[y * N + x] = (1 - cell(u, v, 11, 1)) * .3 + (1 - cell(u, v, 34, 5)) * .4 + (1 - cell(u, v, 79, 9)) * .3; }
+    const mk = f => { const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), im = g.createImageData(N, N); for (let i = 0; i < N * N; i++) { const q = Math.max(0, Math.min(255, f(H[i]) * 255)); im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = q; im.data[i * 4 + 3] = 255; } g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; };
+    return { bump: mk(h => (h - .3) * 1.7), rough: mk(h => .95 - (h - .3) * 1.1) }; })();
+  const rockGeos = DOT_COL.map((hc, k) => { const h = [1.5, 1.75, 1.3, 1.85, 1.45, 1.6][k], bulge = [.05, .09, .03, .07, .1, .04][k], bev = .13, pts = [], ph = k * 7.3; let i;
+    for (i = 0; i < 7; i++) pts.push(new THREE.Vector2((1 - bev) * i / 7, -h / 2)); for (i = 0; i <= 4; i++) { const a = -Math.PI / 2 + i / 4 * Math.PI / 2; pts.push(new THREE.Vector2(1 - bev + Math.cos(a) * bev, -h / 2 + bev + Math.sin(a) * bev)); }
+    for (i = 1; i < 10; i++) pts.push(new THREE.Vector2(1, -h / 2 + bev + (h - 2 * bev) * i / 10)); for (i = 0; i <= 4; i++) { const a = i / 4 * Math.PI / 2; pts.push(new THREE.Vector2(1 - bev + Math.cos(a) * bev, h / 2 - bev + Math.sin(a) * bev)); } for (i = 6; i >= 0; i--) pts.push(new THREE.Vector2((1 - bev) * i / 7, h / 2));
+    const g = new THREE.LatheGeometry(pts, 44), p = g.attributes.position, nm = g.attributes.normal, uv = g.attributes.uv, cols = new Float32Array(p.count * 3), c = new THREE.Color(), v = new THREE.Vector3();
+    /* slices: the two cut ends lean, and a knife has taken a flat or two off the side */ const cuts = [[.2, 1, .1, .82], [-.14, -1, .16, .84], [1, .12, .3, .9], [-.55, .3, .85, .93], [.35, -.8, -.7, [1.02, 1.12, .96, 1.2, 1.04, 1.1][k]]].map(([x, y, z, d], j) => { const n = new THREE.Vector3(x + Math.sin(ph + j) * .16, y, z + Math.cos(ph * 1.3 + j) * .16).normalize(); return { n, d: j < 2 ? h / 2 * .97 : d }; });
+    for (i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const cap = Math.abs(nm.getY(i)) > .75, an = Math.atan2(v.z, v.x);
+      if (cap) uv.setXY(i, v.x * .34 + .5 + k * .17, v.z * .34 + .5); else uv.setXY(i, uv.getX(i) * 2, v.y * .34 + k * .23);
+      const r = 1 + bulge * (1 - Math.pow(v.y / (h / 2), 2)) + Math.sin(an * 2 + ph) * .04 + Math.sin(an * 3 - ph + v.y * 2) * .025; v.x *= r; v.z *= r; for (const q of cuts) { const o = v.dot(q.n) - q.d; if (o > 0) v.addScaledVector(q.n, -o * .92); }
+      const lump = Math.sin(v.x * 9 + ph) * Math.sin(v.y * 8 - ph) * Math.sin(v.z * 9 + 1) * .018; v.multiplyScalar(1 + lump); p.setXYZ(i, v.x, v.y, v.z);
+      const w = .5 + .5 * Math.sin(v.x * 3.1 + ph) * Math.sin(v.z * 2.7 + v.y * 2.3); c.setHSL(hc[0] + (w - .5) * .02, hc[1], hc[2] * (.82 + w * .36)); cols.set([c.r, c.g, c.b], i * 3); }
+    g.setAttribute('color', new THREE.BufferAttribute(cols, 3)); g.computeVertexNormals(); { const n2 = g.attributes.normal, row = pts.length, last = 44 * row; for (i = 0; i < row; i++) { v.set(n2.getX(i) + n2.getX(last + i), n2.getY(i) + n2.getY(last + i), n2.getZ(i) + n2.getZ(last + i)).normalize(); n2.setXYZ(i, v.x, v.y, v.z); n2.setXYZ(last + i, v.x, v.y, v.z); } } /* no seam down the side */ return g; });
+  const rockMats = DOT_COL.map((hc, k) => { const m = new THREE.MeshStandardMaterial({ roughness: .7, roughnessMap: dotTex.rough, bumpMap: dotTex.bump, bumpScale: 3.6, metalness: 0, vertexColors: true, emissive: new THREE.Color().setHSL(hc[0], hc[1], hc[2] * .8), emissiveIntensity: .16 });
+    m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '{ float fr = pow(1. - max(0., dot(normalize(vViewPosition), normal)), 3.); outgoingLight += fr * vec3(.62,.5,.85) * ' + (k % 3 === 1 ? '.16' : '.07') + '; }\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'dot' + (k % 3 === 1 ? 1 : 0); return m; }); /* a thin rim of the continuum's light keeps the black ones readable against the dark */
   const PER = 70, rockSets = rockGeos.map((g, k) => { const m = new THREE.InstancedMesh(g, rockMats[k], PER); m.count = 0; m.frustumCulled = false; F.scene.add(m); return m; });
   const rocks = []; const dmy = new THREE.Object3D();
   const spawnRock = (o = {}) => { if (rocks.length >= PER * 6 - 2) return null; const a = rr(0, 6.283), lane = R() < (o.lane ?? .35), rad = lane ? rr(0, 6) : Math.pow(R(), .7) * 26 + 3;
@@ -214,7 +222,7 @@ export function createStorm(host) {
   // ---------- bridge scene ----------
   const B = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(42, 1, .05, 200), crew: [] };
   { const sc = B.scene; sc.fog = new THREE.Fog(0x05070d, 8, 30); sc.add(new THREE.Mesh(new THREE.SphereGeometry(60, 32, 16), skyMat()));
-    sc.add(new THREE.HemisphereLight(0x5a70a0, 0x0a0b12, 1.7)); [[0, 1.15], [-2.6, -.55], [0, -1.35], [2.6, -.55]].forEach(([x, z]) => { const sl = new THREE.SpotLight(0xffe2c4, 26, 7, .5, .6, 1.4); sl.position.set(x, 4.6, z + .3); sl.target.position.set(x, .8, z); sc.add(sl, sl.target); }); const kl = new THREE.DirectionalLight(0x9fb8e8, 1.2); kl.position.set(-4, 8, 6); sc.add(kl);
+    sc.add(new THREE.HemisphereLight(0x5a70a0, 0x0a0b12, 1.7)); [[0, 1.15], [-2.6, -.55], [0, -1.35], [2.6, -.55]].forEach(([x, z]) => { const sl = new THREE.SpotLight(0xffe2c4, 26, 7, .5, .6, 1.4); sl.position.set(x, 4.6, z + .3); sl.target.position.set(x, .8, z); sc.add(sl, sl.target); }); const kl = new THREE.DirectionalLight(0x9fb8e8, 1.2); kl.position.set(-4, 8, 6); sc.add(kl); B.kl = kl;
     const metal = new THREE.MeshStandardMaterial({ color: 0x1a1d24, metalness: .8, roughness: .35 }), dark = new THREE.MeshStandardMaterial({ color: 0x0c0e13, metalness: .6, roughness: .5 });
     // floor with a lit grid
     const fc = document.createElement('canvas'); fc.width = fc.height = 1024; const fg = fc.getContext('2d'); fg.fillStyle = '#0d1016'; fg.fillRect(0, 0, 1024, 1024); fg.strokeStyle = 'rgba(80,200,255,.25)'; fg.lineWidth = 2;
@@ -236,7 +244,7 @@ export function createStorm(host) {
       const cons = new THREE.Group(); cons.position.set(x, 0, z); cons.rotation.y = ry; const deskG = new THREE.Mesh(new THREE.BoxGeometry(1.3, .08, .5), metal); deskG.position.set(0, .8, -.25); cons.add(deskG);
       const si = B.dna.length, sc2 = document.createElement('canvas'); sc2.width = 768; sc2.height = 384; const st2 = new THREE.CanvasTexture(sc2); st2.colorSpace = THREE.SRGBColorSpace; st2.anisotropy = 4;
       B.dna.push({ c: sc2, g: sc2.getContext('2d'), tex: st2, rgb: [[255, 52, 64], [48, 255, 120], [56, 130, 255]][si], seq: Array.from({ length: 64 }, () => 'ACGT'[(Math.random() * 4) | 0]).join(''), spin: [1, -1.2, .85][si], ph: si * 2.1 }); const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .55), new THREE.MeshBasicMaterial({ map: st2, toneMapped: false, color: new THREE.Color(1.6, 1.6, 1.6) })); scr.position.set(0, 1.15, -.45); scr.rotation.x = -.35; cons.add(scr);
-      const pl = new THREE.PointLight([0xff3440, 0x30ff78, 0x3882ff][B.dna.length - 1], 6, 3, 2); pl.position.set(0, 1.2, -.1); cons.add(pl); sc.add(cons); return { x, z: z + .55, ry }; });
+      const pl = new THREE.PointLight([0xff3440, 0x30ff78, 0x3882ff][B.dna.length - 1], 6, 3, 2); pl.position.set(0, 1.2, -.1); cons.add(pl); (B.pls ||= []).push(pl); sc.add(cons); return { x, z: z + .55, ry }; });
     // neural links: glowing arcs from the captain to each station
     B.links = B.stations.map(s => { const a = new THREE.Vector3(0, 2.2, 1.15), b = new THREE.Vector3(s.x, 1.55, s.z), m = a.clone().add(b).multiplyScalar(.5); m.y += 1.4;
       const curve = new THREE.QuadraticBezierCurve3(a, m, b), N = 220, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), sz = new Float32Array(N), ph = new Float32Array(N * 4);
@@ -244,7 +252,7 @@ export function createStorm(host) {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('sz', new THREE.BufferAttribute(sz, 1));
       const pts = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { kk: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'attribute float sz; attribute vec3 color; varying vec3 vC; void main(){ vC = color; vec4 mv = modelViewMatrix*vec4(position,1.); gl_PointSize = sz*900./-mv.z; gl_Position = projectionMatrix*mv; }',
         fragmentShader: 'uniform float kk; varying vec3 vC; void main(){ vec2 d = gl_PointCoord-.5; float k = exp(-dot(d,d)*22.); gl_FragColor = vec4(vC*k*kk, 1.); }' })); pts.frustumCulled = false; sc.add(pts);
-      const core = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(40)), new THREE.LineBasicMaterial({ color: new THREE.Color(.5, .14, .08), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); sc.add(core);
+      const core = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(40)), new THREE.LineBasicMaterial({ color: new THREE.Color(.5, .14, .08), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); sc.add(core); B.cores = (B.cores || []).concat(core);
       return { curve, pts, ph, N }; });
     B.composer = new EffectComposer(renderer); B.composer.addPass(new RenderPass(sc, B.cam)); B.composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), .7, .5, .8)); B.composer.addPass(new OutputPass()); }
   // ---------- nav screen: the Captain sets the course before launch ----------
@@ -255,7 +263,7 @@ export function createStorm(host) {
   { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; NAV.c = c; NAV.g = c.getContext('2d'); NAV.tex = new THREE.CanvasTexture(c); NAV.tex.colorSpace = THREE.SRGBColorSpace; NAV.tex.anisotropy = 4;
     NAV.mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.25), new THREE.MeshBasicMaterial({ map: NAV.tex, toneMapped: false, transparent: true, opacity: .96, color: new THREE.Color(1.25, 1.25, 1.25), side: THREE.DoubleSide, depthWrite: false }));
     NAV.mesh.position.set(0, 2.42, -1.2); NAV.mesh.rotation.x = .1; B.scene.add(NAV.mesh);
-    const fr = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(2.56, 1.31)), new THREE.LineBasicMaterial({ color: new THREE.Color(.4, 1.6, 2), toneMapped: false })); fr.position.copy(NAV.mesh.position); fr.rotation.copy(NAV.mesh.rotation); B.scene.add(fr); }
+    const fr = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(2.56, 1.31)), new THREE.LineBasicMaterial({ color: new THREE.Color(.4, 1.6, 2), toneMapped: false })); fr.position.copy(NAV.mesh.position); fr.rotation.copy(NAV.mesh.rotation); B.scene.add(fr); NAV.fr = fr; }
   const navDraw = t => { const { g, c } = NAV, W = c.width, H = c.height, rgba = (rgb, a) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
     g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(2,8,16,.86)'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(42,246,255,.07)'; g.lineWidth = 1; for (let x = 0; x < W; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for (let y = 0; y < H; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
     NAV.stars.forEach(([x, y, b]) => { g.fillStyle = `rgba(220,240,255,${.25 + b * .6 * (.7 + .3 * Math.sin(t * 2 + b * 9))})`; g.fillRect(x * W, 40 + y * H, 1.5 + b * 1.5, 1.5 + b * 1.5); });
@@ -283,9 +291,9 @@ export function createStorm(host) {
   // ---------- loading ----------
   const loadGlb = async f => { const buf = await host.loadB64(f); return await new Promise((res, rej) => host.loader.parse(buf, '', res, rej)); };
   const seat = async (file, x, z, ry, y, ht, who) => { try { const g = await loadGlb(file), m = g.scene, bb = new THREE.Box3().setFromObject(m), k = ht / (bb.max.y - bb.min.y); m.scale.setScalar(k);
-      m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; } }); const grp = new THREE.Group(); grp.add(m); grp.position.set(x, y, z); grp.rotation.y = ry; B.scene.add(grp);
+      m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; o.material.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'if (!(dot(outgoingLight, outgoingLight) < 400.)) outgoingLight = vec3(.05);\n#include <opaque_fragment>'); }; /* a few broken normals on the pilot gave NaN pixels, which the bloom spread over the whole picture in close-up */ } }); const grp = new THREE.Group(); grp.add(m); grp.position.set(x, y, z); grp.rotation.y = ry; B.scene.add(grp);
       const mixer = new THREE.AnimationMixer(m), clip = g.animations.find(a => a.name === 'sit') || g.animations.find(a => a.name === 'sitidle') || g.animations[0]; if (clip) { const a = mixer.clipAction(clip); a.play(); a.time = Math.random() * clip.duration; }
-      B.crew.push({ grp, mixer, who, m }); } catch (e) { console.warn('storm crew', file, e); } };
+      const bones = {}; m.traverse(o => { if (o.isBone) bones[o.name.replace(/^mixamorig:?/, '')] = o; }); B.crew.push({ grp, mixer, who, m, bones, clips: g.animations, act: clip ? mixer.existingAction(clip) : null }); } catch (e) { console.warn('storm crew', file, e); } };
   const init = (async () => {
     try { const g = await loadGlb('ship-model.txt'), m = g.scene, bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3()), k = 6.4 / Math.max(sz.x, sz.y, sz.z);
       m.scale.setScalar(k); m.position.copy(c).multiplyScalar(-k); shipPiv.add(m); shipPiv.rotation.y = Math.PI / 2;
@@ -315,7 +323,7 @@ export function createStorm(host) {
   // ---------- state ----------
   const G = {}; const reset = (t0 = 0) => { Object.assign(G, { t: t0, x: 0, y: 0, vx: 0, vy: 0, hull: 100, kills: G.kills || 0, opt: t0 > 40 ? 1 : 0, optT: 0, optDone: t0 > 40, fireCd: 0, gun: 0, spawn: 0, said: new Set(t0 > 0 ? ['g1', 'p1', 'c1'].concat(t0 > 40 ? ['g2'] : []) : []), shake: 0, hitT: 9, flash: 0, nextBolt: rr(3, 6), wall: null, dead: 0, cleared: false });
     rocks.length = 0; for (let i = 0; i < 90; i++) { const r = spawnRock({ lane: .15 }); if (r) r.z = rr(-RANGE, -60); } shots.forEach(s => { s.on = false; s.m.visible = false; }); };
-  const end = (won) => { if (!S.on) return; S.on = false; S.mode = 'off'; keys.clear(); sndStop(); try { voSrc && voSrc.stop(); } catch (e) {} const cv = q('.cine video'); cv.pause(); q('.cine').classList.remove('on'); d.classList.remove('on'); fade(false); window.__stormOn = false; document.body.classList.remove('storm-on'); host.onEnd && host.onEnd(won); };
+  const end = (won) => { if (!S.on) return; S.on = false; S.mode = 'off'; keys.clear(); sndStop(); try { voSrc && voSrc.stop(); } catch (e) {} cineReset(); if (B.cam.fov !== 42) { B.cam.fov = 42; B.cam.updateProjectionMatrix(); } q('.big').style.display = 'none'; d.classList.remove('on'); fade(false); window.__stormOn = false; document.body.classList.remove('storm-on'); host.onEnd && host.onEnd(won); };
   const start = async () => { if (S.on) return; S.on = true; sfxLoad(); window.__stormOn = true; document.body.classList.add('storm-on'); d.classList.add('on'); fade(true, true); hudShow(false); q('.com').classList.remove('on'); loadVo(); sndStart(); await init;
     G.kills = 0; reset(0); S.mode = 'bridge'; S.t = 0; Object.assign(NAV, { on: false, done: false, sel: 0, hov: -1, deny: 0, cz: 0 }); q('.bridge span').textContent = 'ブリッジ · BRIDGE'; q('.tl b').textContent = 'STAGE 2 · CALIBRATE THE SHIP'; q('.tl span').textContent = '船体調整 · ストームカント号'; q('.bridge').style.display = 'block'; setTimeout(() => fade(false), 200); setTimeout(() => say('g0'), 1600); };
   // ---------- sizing ----------
@@ -431,22 +439,56 @@ export function createStorm(host) {
     if (G.hull <= 0) { S.mode = 'dead'; S.t = 0; big('SIGNAL LOST', '信号途絶', 2600); fade(true, true); if (SFX.blast2) { sfx('blast2', 1, .8); sfx('blast1', .8, .7); } else boom(1.6, 600, 1.5); }
     else if (!G.cleared && ((G.wall && G.wall.passed && G.wall.z > 14 && G.t > 52) || G.t > LEN + 3)) { G.cleared = true; S.mode = 'cine'; S.t = 0; fade(true); hudShow(false); playCine(); } };
   const deadTick = dt => { S.t += dt; if (S.t > 2.4) { const t0 = G.t > 48 ? 46 : G.t > 24 ? 24 : 0; reset(t0); S.mode = 'fly'; fade(false); q('.big').style.display = 'none'; } };
-  const playCine = () => { const box = q('.cine'), v = box.querySelector('video'); v.src = (globalThis.plAsset || (x => x))('audio/storm_clear.mp4'); v.currentTime = 0; setTimeout(() => { box.classList.add('on'); fade(false); v.play().catch(() => {}); setTimeout(() => sfx('pass2', 1), 2300); say('g3'); sndStop(); }, 380); setTimeout(() => { if (S.mode === 'cine') big('STORMCUNT CALIBRATED', '船体調整完了', 3500); }, 3200);
-    v.onended = () => setTimeout(() => end(true), 900); box.onclick = () => end(true); setTimeout(() => { if (S.on && S.mode === 'cine') end(true); }, 9000); };
-  const tick = dt => { if (!S.on) return; if (S.mode === 'bridge') bridgeTick(dt); else if (S.mode === 'fly') flyTick(dt); else if (S.mode === 'dead') { deadTick(dt); F.composer.render(dt); } else if (S.mode === 'cine') { S.t += dt; } if (S.mode !== 'fly') trailHide(); };
-  // ---------- cinematic renderer (offline): StormCunt bursts out of the storm into clear sky ----------
-  const cineFrame = (t) => { size(F.cam, F.composer); U.t.value = 30 + t; const u = t / 5; U.off.value = 3000 + t * 140; U.boost.value = t < 2.6 ? 1 : Math.max(0, 1 - (t - 2.6) * 1.2);
+  /* the ending (Paul, 27 Dec): no film any more. The escape is played live in the very world she has just flown through, so it always matches, then we are back on the bridge and each of the crew lets go in turn */
+  const CINE_LEN = 5.2, HOME_READY = false /* true once Paul has picked the crew's lines (storm_h1 to h4) */, HOME = { on: false, t: 0, i: -1, list: [] };
+  const RELIEF = [{ who: 'gravity', k: 'h1' }, { who: 'psy', k: 'h2' }, { who: 'comms', k: 'h3' }, { who: 'atticus', k: 'h4' }];
+  const homeLook = on => { /* the bridge at rest: course screen and link lines away, console lights down to a tint, and the key light rides with the lens so every face reads. Nothing is added or hidden that would recompile the scene */ NAV.mesh.visible = NAV.fr.visible = !on; B.cores.forEach(o => { o.visible = !on; }); B.pls.forEach(l => { l.intensity = on ? 1.1 : 6; }); B.kl.intensity = on ? 2.6 : 1.2; B.kl.color.setHex(on ? 0xffe9d2 : 0x9fb8e8); if (!on) B.kl.position.set(-4, 8, 6); };
+  const cineReset = () => { homeLook(false); B.crew.forEach(c => { unbend(c); c.base = null; if (c.act) c.act.timeScale = 1; }); U.clear.value = 0; U.flash.value = 0; F.scene.fog.density = .0085; F.bloom.strength = .85; F.puffs.forEach(p => { p.material.opacity = .5; }); boltLine.visible = false; HOME.on = false; if (shipWire) { shipWire.visible = false; shipMeshes.forEach(o => { o.visible = true; o.material.opacity = 1; if (o.userData.sh) o.userData.sh.uniforms.band.value = 0; }); } };
+  const playCine = () => { HOME.on = false; q('.gap').style.display = 'none'; q('.locks').querySelectorAll('div').forEach(e => { e.style.display = 'none'; }); shells.forEach(m => { m.visible = false; }); shots.forEach(x => { x.on = false; x.m.visible = false; }); S.live = false;
+    setTimeout(() => { if (S.mode !== 'cine') return; S.live = true; S.t = 0; fade(false); sndStop(); say('g3'); if (!HOME_READY) setTimeout(() => { if (S.mode === 'cine') big('STORMCUNT CALIBRATED', '船体調整完了', 2000); }, 2900); setTimeout(() => { if (S.mode === 'cine') sfx('pass2', 1); }, 2300); }, 380); };
+  /* the shots on the bridge: who, where the lens sits off the face (across, up, forward), and for how long */
+  const POSE = { gravity: .4, psy: 9.7, comms: 9.8, atticus: 9.2 }; /* where in each one's sitting loop they are upright, just before it sinks */
+  const homeBegin = () => { HOME.on = true; B.crew.forEach(c => { if (c.act) { c.act.time = POSE[c.who]; c.act.timeScale = .3; } }); HOME.t = 0; HOME.i = -1; q('.com').classList.remove('on'); const D = k => vo[k] instanceof AudioBuffer ? vo[k].duration : 2.4; let t = 0; HOME.list = [{ wide: 1, a: 0, b: t += 2.6 }]; RELIEF.forEach(r => { const d = (r.who === 'atticus' ? 1.9 : .55) + D(r.k) + .6; HOME.list.push({ ...r, a: t, b: t += d }); }); HOME.list.push({ out: 1, a: t, b: t += 4.2 }); HOME.len = t;
+    homeLook(true); B.links.forEach(L => { L.pts.material.uniforms.kk.value = 0; }); q('.bridge').style.display = 'none';
+    };
+  const hq = new THREE.Quaternion(), he = new THREE.Euler(), hv = new THREE.Vector3(), hc = new THREE.Vector3(), hw = new THREE.Vector3(), ss = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+  const bend = (c, name, x, y = 0, z = 0) => { const b = c.bones[name]; if (b) b.quaternion.multiply(hq.setFromEuler(he.set(x, y, z))); };
+  /* relief, laid over each one's own sitting pose: a breath in, then everything drops */
+  const letGo = (c, t) => { const inn = ss(.0, .5, t) * (1 - ss(.55, 1.2, t)), out = ss(.55, 1.4, t), s = Math.sin(t * 1.5) * .02;
+    bend(c, 'Spine1', -.1 * inn + .07 * out + s); bend(c, 'Spine2', -.1 * inn + .06 * out);
+    if (c.who === 'gravity') { bend(c, 'Neck', -.12 * inn - .14 * out); bend(c, 'Head', -.16 * out, Math.sin(t * 1.1) * .16 * out); }
+    else if (c.who === 'psy') { bend(c, 'Neck', .1 * out); bend(c, 'Head', .16 * out, Math.sin(t * 5) * .2 * out * (1 - ss(1.6, 2.6, t)), .08 * Math.sin(t * 2.2) * out); }
+    else { bend(c, 'Neck', -.06 * inn + .12 * out); bend(c, 'Head', .1 * out, .22 * Math.sin(t * .9) * out, .1 * out); } };
+  const LAID = ['Spine1', 'Spine2', 'Neck', 'Head'], unbend = c => { if (c.base) LAID.forEach(n => { if (c.bones[n]) c.bones[n].quaternion.copy(c.base[n]); }); }, keepBase = c => { c.base ||= Object.fromEntries(LAID.map(n => [n, new THREE.Quaternion()])); LAID.forEach(n => { if (c.bones[n]) c.base[n].copy(c.bones[n].quaternion); }); }; /* the mixer skips joints whose value hasn't changed, so what we lay on top has to come off before each frame or it adds up */
+  const homeTick = dt => { HOME.t += dt; const t = HOME.t, L = HOME.list; let i = L.findIndex(x => t < x.b); if (i < 0) i = L.length - 1; const x = L[i], u = t - x.a, k = u / (x.b - x.a), cam = B.cam; U.t.value += dt; U.clear.value = 1; U.flash.value = 0;
+    if (i !== HOME.i) { HOME.i = i; B.crew.forEach(c => { if (c.act && c.who === x.who) { c.act.time = POSE[c.who]; c.act.timeScale = .75; } }); if (x.k) { HOME.sayT = x.a + (x.who === 'atticus' ? 1.9 : .55); } if (x.out) big('STORMCUNT CALIBRATED', '船体調整完了', 3400); }
+    if (HOME.sayT && t >= HOME.sayT) { HOME.sayT = 0; if (vo[x.k] instanceof AudioBuffer) homeSay(x.k); }
+    if (B.dna) B.dna.forEach(d => dnaDraw(d, S.t)); B.crew.forEach(c => { unbend(c); c.mixer.update(dt); keepBase(c); const sh = L.find(q => q.who === c.who); letGo(c, x.who === c.who ? u : x.wide ? t * .5 : sh ? Math.max(0, t - sh.a) : 0); });
+    size(cam, B.composer); let fov = 42;
+    if (x.wide) { cam.position.set(-1.5 + k * .9, 2.5 - k * .15, -6.2 + k * .5); hv.set(0, 1.25, .2); }
+    else if (x.out) { const e = k * k * (3 - 2 * k); cam.position.set(.5 - e * .4, 2.75 + e * .25, 4.6 + e * .9); hv.set(0, 1.9 + e * .4, -4); }
+    else { const c = B.crew.find(q => q.who === x.who); if (c) { c.grp.updateMatrixWorld(true); (c.bones.Head || c.grp).getWorldPosition(hc); const f = c.grp.rotation.y, A = HSHOT[x.who]; const fx = Math.sin(f), fz = Math.cos(f); if (!HOME.at || HOME.atI !== i) { HOME.at = hc.clone(); HOME.atI = i; } HOME.at.lerp(hc, Math.min(1, dt * 2));
+      const d = A[2] - k * .14; cam.position.set(HOME.at.x + fx * d + fz * A[0], HOME.at.y + A[1], HOME.at.z + fz * d - fx * A[0]); hv.copy(HOME.at); hv.y += A[3]; fov = A[4]; } }
+    if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); } cam.lookAt(hv); if (!x.out) { const g = x.who === 'gravity'; B.kl.intensity = g ? .75 : 2.6; B.pls[1].intensity = g || x.wide ? .28 : 1.1; hw.set(1.6, 1.7, 1.2).applyQuaternion(cam.quaternion); B.kl.position.copy(hw.multiplyScalar(4)); } B.composer.render(dt);
+    if (t > HOME.len - .6 && !HOME.out) { HOME.out = true; fade(true, true); } if (t > HOME.len) end(true); };
+  const HSHOT = { gravity: [-.8, .06, 1.05, .0, 34], psy: [-.4, .02, 1.62, .06, 36], comms: [-.2, .3, 1.25, .0, 34], atticus: [.4, .0, 1.6, .0, 34] };
+  const homeSay = k => { const ac = AC(); try { voSrc && voSrc.stop(); } catch (e) {} const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = vo[k]; s.connect(g).connect(ac.destination); s.start(); voSrc = s; }; /* voice only: we are looking straight at them, so no comms panel */
+  const cineTick = dt => { S.t += dt; if (!S.live) return; if (HOME.on) return homeTick(dt); cineFrame(Math.min(S.t, 5), dt); if (S.t > CINE_LEN - .45 && !S.cut) { S.cut = true; fade(true); } if (S.t > CINE_LEN) { S.cut = false; HOME.out = false; if (!HOME_READY && !HOME.test) { end(true); return; } homeBegin(); fade(false); } };
+  const tick = dt => { if (!S.on) return; if (S.mode === 'bridge') bridgeTick(dt); else if (S.mode === 'fly') flyTick(dt); else if (S.mode === 'dead') { deadTick(dt); F.composer.render(dt); } else if (S.mode === 'cine') cineTick(dt); if (S.mode !== 'fly') trailHide(); };
+  // ---------- the escape, live: StormCunt bursts out of the continuum into clear sky ----------
+  const cineBlue = new THREE.Color(.017, .053, .136);
+  const cineFrame = (t, dt = 1 / 30) => { size(F.cam, F.composer); U.t.value = 30 + t; const u = t / 5; U.off.value = 3000 + t * 140; U.boost.value = t < 2.6 ? 1 : Math.max(0, 1 - (t - 2.6) * 1.2);
     rockSets.forEach(s => s.count = 0); seed = 99; for (let i = 0; i < 90; i++) { const a = rr(0, 6.283), rad = rr(5, 30), z = ((rr(-RANGE, 0) + t * 140) % RANGE + RANGE) % RANGE - RANGE + 8, s = rr(.6, 4.5), set = rockSets[i % 6];
       if (t > 2.8 && z > -200) continue; dmy.position.set(Math.cos(a) * rad, Math.sin(a) * rad * .7, z); dmy.rotation.set(i + t * .3, i * 2, 0); dmy.scale.setScalar(s * (t > 2.4 ? Math.max(0, 1 - (t - 2.4) * .6) : 1)); dmy.updateMatrix(); set.setMatrixAt(set.count++, dmy.matrix); } rockSets.forEach(s => s.instanceMatrix.needsUpdate = true);
     // the clouds part: fog thins and the sky lifts towards a cold moonlit blue
-    const open = THREE.MathUtils.smoothstep(t, 2.4, 4.2); U.clear.value = open; F.bloom.strength = .85 + Math.max(0, 1 - Math.abs(t - 2.65) * 5) * 2.2; F.scene.fog.density = .0085 * (1 - open * .9); F.scene.fog.color.setRGB(.027 - open * .01, .043 + open * .01, .086 + open * .05); U.flash.value = (t > .6 && t < .9) || (t > 1.7 && t < 1.85) ? 1 : open * .35;
+    const open = THREE.MathUtils.smoothstep(t, 2.4, 4.2); U.clear.value = open; F.bloom.strength = .85 + Math.max(0, 1 - Math.abs(t - 2.65) * 5) * 2.2; F.scene.fog.density = .0085 * (1 - open * .9); F.scene.fog.color.setHSL((G.t * .02 + .75) % 1, .55, .06).lerp(cineBlue, open); U.flash.value = (t > .6 && t < .9) || (t > 1.7 && t < 1.85) ? 1 : open * .35;
     bolt.intensity = U.flash.value * 4.5; boltLine.visible = U.flash.value > .9; if (t > .6 && t < .62) { seed = 5; newBolt(); }
     // ship: sweeps past the camera, then streaks off towards the vanishing point
     const sx = Math.sin(u * 2.2) * 2.4 - 1, sy = .3 + Math.sin(u * 3) * .5, sz = t < 2.6 ? 10 - t * 6 : -5.6 - Math.pow(t - 2.6, 2.2) * 18; ship.position.set(sx, sy, sz); ship.rotation.set(-.05, .25 - u * .5, Math.sin(u * 4) * .35 - .2);
     const gl = t > 1.2 && t < 3.6 ? (Math.floor(t * 18) % 5) : 0; if (shipWire) { shipWire.visible = gl === 1 || gl === 3; shipMeshes.forEach(o => { o.visible = gl !== 3; if (o.userData.sh) o.userData.sh.uniforms.band.value = gl === 1 ? 1 : 0; }); }
     flares.forEach(f => f.scale.setScalar(f.userData.s * (1.4 + (t > 2.6 ? (t - 2.6) * 2 : 0))));
     const cf = F.cam; cf.fov = 58 + Math.max(0, 2.6 - t) * 6; cf.updateProjectionMatrix(); cf.position.set(3.4 - u * 2.6, 1.2 + u * .6, 9 - u * 2); cf.lookAt(t < 2.6 ? ship.position : new THREE.Vector3(sx * .4, sy * .4 + .3, -60)); cf.rotation.z += Math.sin(t * 3) * .02;
-    F.puffs.forEach(p => { p.position.z = ((p.position.z + 140 / 30 + RANGE) % RANGE) - RANGE + 20; p.material.opacity = .5 * (1 - open); }); rainMat.uniforms.boost.value = U.boost.value;
-    fx.uniforms.hit.value = 0; F.composer.render(1 / 30); };
-  return { say, B, start, tick, end, get on() { return S.on; }, init, cineFrame, reset, G, S, NAV, TR };
+    F.puffs.forEach(p => { p.position.z = ((p.position.z + 140 * dt + RANGE) % RANGE) - RANGE + 20; p.material.opacity = .5 * (1 - open); }); rainMat.uniforms.boost.value = U.boost.value;
+    fx.uniforms.hit.value = 0; F.composer.render(dt); };
+  return { say, B, F, HOME, start, tick, end, get on() { return S.on; }, init, cineFrame, reset, G, S, NAV, TR };
 }
