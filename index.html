@@ -2910,7 +2910,7 @@ const schClose = () => { if (!SCH.on) return; SCH.on = false; $('schv').classLis
 // STORM RUN: stage two lives in storm.js, loaded the first time the Captain boards
 const STORM = { mod: null, loading: null };
 const boardStorm = async () => { if (window.__stormOn || STORM.loading) return; schClose(); galFeedOff(); galMusicStop(); $('galboard').classList.remove('on');
-  if (!STORM.mod) { STORM.loading = import('./storm.js?v=27b').then(m => { STORM.mod = m.createStorm({ renderer, loadB64, loader, ac: () => ac, onEnd: won => { clock.getDelta(); if (won) { STORM.won = true; if (gal.on) closeGallery(); /* stage 3 (the Manko Arashi build) is parked for now: back to the street */ } else { $('galboard').classList.add('on'); galMusicStart(); } } }); }); await STORM.loading; STORM.loading = null; }
+  if (!STORM.mod) { STORM.loading = import('./storm.js?v=27c').then(m => { STORM.mod = m.createStorm({ renderer, loadB64, loader, ac: () => ac, onEnd: won => { clock.getDelta(); if (won) { STORM.won = true; if (gal.on) closeGallery(); /* stage 3 (the Manko Arashi build) is parked for now: back to the street */ } else { $('galboard').classList.add('on'); galMusicStart(); } } }); }); await STORM.loading; STORM.loading = null; }
   STORM.mod.start(); };
 // STAGE 3: build the Manko Arashi (puzzle.js), straight after the storm run
 const PUZ = { mod: null, loading: null };
