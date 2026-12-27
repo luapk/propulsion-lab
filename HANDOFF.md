@@ -600,9 +600,9 @@ Weller shape: a cheerful saying hung on someone in a horrible spot. Paul's call 
 - **Arcade boss:** `pain_boss` (2 s) only on the knockout. Short grunts are being auditioned.
 - **Cat:** kicking him plays `hitFx` like the Stranger; a yelp is being auditioned. In the chase the swipe is live 0.35 s after the ball (`CHASE.gotAt`), and fades Rio's ball line if it is still going.
 - **Sammy's shades:** `shades.js` `polish()` gives the red lenses a smooth curve and drawn neon reflections, the frame gloss.
-- Auditions waiting for Paul (loading/play sounds from `tools/uisound/make.py`, Rio's `strfirst` line, boss grunts, cat yelps): artifact "Sound auditions, 27 December".
 - **"Is that a giant mask?"** (`headsee`) and the first skull line wait for `headInSight()`: 90% of it in frame, a tenth of the screen high, not behind Rio, held half a second.
 - **The Stranger's last kick** (`strLastKick`): two heavy low hits under the usual one; his `ko` line waits up to 3 s for a gap instead of being lost (`strKoLine`). An oof and a groan for the dizzy spell are being auditioned.
 - **The salaryman on the move:** silent unless she walks into him (`BIZ_BUMP`, one line a bump, she has to step away first). `bizarms.js` hangs his arms at his sides for the walk and stand clips, with a small swing; the sit, shout and rant clips keep their own arms.
 - **Vending machine's Merry Christmas** (`vvoice`): played at 8.5, as the file is about 20 dB under the other voices.
 - **Inventory names:** Japanese on top (DotGothic16), English under it (Orbitron), in both the card and the side panel. Japanese comes only from `JP_ITEM`; `it.name` is English only. A new item needs a line in `JP_ITEM`.
+- **Paul's sound picks, in the game (27 Dec):** loading done and Play = Glass (`audio/ui_ready.mp3`, `ui_play.mp3`, fetched on their own by `uiSfx`); Rio's `strfirst` = take 2, starting 0.2 s into the film; the Stranger = Oof 4 then Groan 1 (`sfx_str_oof`, `sfx_str_groan`); the cat = Robot cat 3 (`sfx_cat_yelp`); the arcade boss = Oof 1 and Snarl 3 turn about (`sickride/snd_boss.js`).

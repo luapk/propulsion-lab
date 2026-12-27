@@ -20,6 +20,7 @@ const OUT = path.join(SRC, 'packs');
 
 // First match wins. Each pack follows a batch the game already loads together, so nothing loads earlier than before.
 const RULES = [
+  ['loose', /^(ui_(ready|play))$/],                                       // the start screen's own two sounds: fetched by themselves, first
   ['loose', /^(music_.*|priest_song)$/],                                   // streamed by <audio> elements: stay as their own files
   ['loose', /^(sam_joke_(1|2|3|4|5|6|8|9|11|13|14|15|16|18|19|20)|sam_hi_(3|5)|sam_bye_(2|3))$/], // retired lines (Paul, 23 Dec): never played, kept out of the packs
   ['gal', /^(sfx_holo_\d+|sfx_shiphum|game_music|pilot_radio\d*)$/],       // the Captain's hologram shooter, on opening

@@ -104,7 +104,7 @@
 </div>
 <div id="sound">SOUND: ON</div>
 
-<script src="snd.js?v=26a"></script>
+<script src="snd.js?v=26a"></script><script src="snd_boss.js?v=27a"></script>
 <script>
 (function () {
 'use strict';
@@ -2239,6 +2239,8 @@ var SFX = {
     else { SFX.n = (SFX.n || 0) + 1; ok = play(SFX.n % 2 ? 'jab3' : 'punch2', 0.85); if (type && type !== 'punk') { play('block', 0.5); } } // the big two soak a punch: a dull thud under it
     if (!ok) { if (atk && atk !== 'punch') { SFX.heavy(); } else { SFX.hit(); } }
   },
+  // Paul's two grunts, turn about, a beat apart at least so a flurry doesn't stack them
+  bossHit: function () { var t = now_(); if (t - (SFX.bossT || -9) < 0.3) { return; } SFX.bossT = t; SFX.bossN = (SFX.bossN || 0) + 1; play(SFX.bossN % 2 ? 'hit_boss1' : 'hit_boss2', 0.8, 0.1); },
   pain: function (type) { play(PAIN[type] || 'pain_punk', type === 'boss' ? 0.45 : 0.6, 0.14); },
   body: function (x) {
     var into = x != null && scene.props.some(function (q) { return (q.kind === 'bin' || q.kind === 'pallets') && Math.abs(q.x - x) < 44; });
@@ -2618,7 +2620,7 @@ function hurtEnemy(e, dmg, kb, dir) {
       e.state = 'hurt'; e.t = 0.26;
     }
     SFX.impact(player.atk, e.type);
-    if (e.type !== 'boss') { SFX.pain(e.type); }    // the boss's long cry is kept for the knockout (Paul, 27 Dec)
+    if (e.type === 'boss') { SFX.bossHit(); } else { SFX.pain(e.type); }    // the boss's long cry is kept for the knockout (Paul, 27 Dec)
   }
 }
 
