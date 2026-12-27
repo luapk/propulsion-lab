@@ -28,10 +28,10 @@ h2{font:700 15px Orbitron,sans-serif;margin:26px 0 4px}#takes div{display:flex;g
 <header><h1>MOTION LAB</h1><span>動作研究所</span></header>
 <div class="two">
 <div class="view"><div class="tag" id="tagv">CAMERA</div><video id="cam" playsinline muted></video><video id="play" playsinline muted loop hidden></video><canvas id="over"></canvas><div id="big"></div><div id="seen" hidden></div>
-<div id="start"><p>Stand where the camera can see you. Nothing leaves this computer: the video is read here and only saved if you save it.</p><button class="go" id="on">Turn the camera on</button><button id="file">Use a video file instead</button><input type="file" id="pick" accept="video/*" hidden></div></div>
+<div id="start"><p>Stand where the camera can see your head, arms and hands, in good light. Nothing leaves this computer: the video is read here and only saved if you save it.</p><button class="go" id="on">Turn the camera on</button><button id="file">Use a video file instead</button><input type="file" id="pick" accept="video/*" hidden></div></div>
 <div class="view" id="stage"><div class="tag" id="tagc">CRAIG</div></div></div>
 <div class="row"><label>Character <select id="who"></select></label>
-<label>Record <select id="part"><option value="top">Arms, head and body</option><option value="whole">Whole body, legs too</option></select></label>
+<label>Record <select id="part"><option value="top">Head, arms and hands</option><option value="whole">Whole body, legs too</option></select></label>
 <label>Count in <select id="count"><option>3</option><option selected>5</option><option>10</option></select> s</label>
 <label>Length <select id="len"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select> s</label>
 <button id="neutral" disabled>I'm standing straight</button><button class="rec" id="rec" disabled>Record</button></div>
@@ -42,5 +42,5 @@ h2{font:700 15px Orbitron,sans-serif;margin:26px 0 4px}#takes div{display:flex;g
 <h2>Your takes</h2><div id="takes"></div>
 <p class="tip">Takes are kept in this browser only. To put one on a character, press Get files and attach the motion file to our chat. Add the video too if you want the finer version made from it.</p>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js" crossorigin="anonymous"></script>
-<script type="module" src="/lab/lab.js?v=27b"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/holistic@0.5.1675471629/holistic.js" crossorigin="anonymous"></script>
+<script type="module" src="/lab/lab.js?v=27f"></script></body></html>
