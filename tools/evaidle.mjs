@@ -1,0 +1,11 @@
+// node tools/evaidle.mjs eva-model.glb out.glb look=a.glb sway=b.glb : swaps a character's clips for clips made on the same rig (names must match), 20 keys a second
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer'; import { resample, prune } from '@gltf-transform/functions';
+await MeshoptDecoder.ready; await MeshoptEncoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
+const [, , a, out, ...cl] = process.argv, d = await io.read(a), R = d.getRoot(), buf = R.listBuffers()[0], by = new Map(R.listNodes().map(n => [n.getName(), n]));
+const hip = by.get('mixamorig:Hips'); console.log('hips rest', hip.getTranslation(), 'rot', hip.getRotation().map(v => +v.toFixed(3)));
+for (const n of R.listAnimations()) { n.listChannels().forEach(c => c.dispose()); n.listSamplers().forEach(s => s.dispose()); n.dispose(); }
+for (const c of cl) { const [name, f] = c.split('='), s = await io.read(f), sn = new Map(s.getRoot().listNodes().map(n => [n.getName(), n])); console.log(name, 'source hips', sn.get('mixamorig:Hips').getTranslation(), sn.get('mixamorig:Hips').getRotation().map(v => +v.toFixed(3)));
+  const an = d.createAnimation(name); let miss = [], n = 0; for (const ch of s.getRoot().listAnimations()[0].listChannels()) { const p = ch.getTargetPath(), nm = ch.getTargetNode().getName(), t = by.get(nm); if (!t) { miss.push(nm); continue; } if (p === 'scale' || (p === 'translation' && !/Hips$/.test(nm))) continue; const q = ch.getSampler(), k = p === 'rotation' ? 4 : 3;
+    const i = d.createAccessor().setType('SCALAR').setArray(new Float32Array(q.getInput().getArray())).setBuffer(buf), o = d.createAccessor().setType(k === 4 ? 'VEC4' : 'VEC3').setArray(new Float32Array(q.getOutput().getArray())).setBuffer(buf), S = d.createAnimationSampler().setInput(i).setOutput(o).setInterpolation('LINEAR'); an.addSampler(S).addChannel(d.createAnimationChannel().setTargetNode(t).setTargetPath(p).setSampler(S)); n++; }
+  console.log(name, n, 'channels, missing', miss.join() || 'none'); }
+await d.transform(resample({ tolerance: 2e-4 }), prune()); await io.write(out, d);

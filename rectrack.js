@@ -1,0 +1,36 @@
+/* The wireframe world bleeding back into the recital film (Paul, 27 Dec). A canvas over the clip draws points really tracked on Keekeeoke (rectrack.json, made by tools/recital/):
+   0 to 1.9 s: he is still wearing the keyring's wireframe; a scan runs down him and the mesh lets go behind it. 2.9 to 5.4 s, as he turns and takes his seat: his joints and outline
+   are found, locked and dropped. Drawn from the film's own clock, so it can't drift. draw(ctx, W, H, t, data) is pure, so the preview and the game draw the same thing. */
+const h = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); }, cl = v => v < 0 ? 0 : v > 1 ? 1 : v, ss = (a, b, v) => { v = cl((v - a) / (b - a)); return v * v * (3 - 2 * v); };
+const unpack = D => { if (D.P) return D; D.P = D.pts.map(p => { let x = p[1], y = p[2]; const o = { s: p[0], v: [x, y] }; for (let i = 3; i < p.length; i += 2) { x += p[i]; y += p[i + 1]; o.v.push(x, y); } o.n = o.v.length / 2; return o; }); return D; };
+const COL = '63,196,230', HOT = '205,247,255';
+export const END = 5.6;
+export function draw(g, W, H, t, D) {
+  g.clearRect(0, 0, W, H); if (t < 0 || t > END) return; unpack(D); const k = W / 1280, f = 1 + t * D.fps; g.save(); g.scale(k, k); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+  const at = i => { const p = D.P[i], q = f - p.s; if (q < -.01 || q > p.n - 1) return null; const a = Math.max(0, Math.floor(q)), b = Math.min(p.n - 1, a + 1), u = q - a; return [p.v[a * 2] + (p.v[b * 2] - p.v[a * 2]) * u, p.v[a * 2 + 1] + (p.v[b * 2 + 1] - p.v[a * 2 + 1]) * u]; };
+  const row = (A, i0, step) => { const q = Math.max(0, Math.min(A.length - 1.001, (f - i0) / step)), a = Math.floor(q), u = q - a, r = []; for (let i = 0; i < A[a].length; i += 2) r.push([A[a][i] + (A[a + 1][i] - A[a][i]) * u, A[a][i + 1] + (A[a + 1][i + 1] - A[a][i + 1]) * u]); return r; };
+  const line = (a, b, al, c = COL, w = 1.3) => { if (al <= .01) return; g.strokeStyle = `rgba(${c},${al})`; g.lineWidth = w; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); };
+  /* the mesh. First pass: every edge on, let go as the scan passes. Second: a few loose patches while he moves */
+  const scan1 = -60 + 1060 * ss(.35, 1.9, t), scan2 = 760 - 760 * ss(3.45, 4.35, t), tick = Math.floor(t * 18);
+  const mesh = (e, w) => { for (let i = 0; i < e.length; i += 2) { const a = at(e[i]), b = at(e[i + 1]); if (!a || !b) continue; const my = (a[1] + b[1]) / 2, r = h(e[i] * 3.7 + e[i + 1]), jag = r * 150; let al = 0, c = COL;
+      if (t < 2.6) { const past = scan1 - my - jag; al = past < 0 ? .55 + .2 * h(tick + i) : .75 * Math.exp(-past / 26); if (past > -14 && past < 22) { c = HOT; al = .95; } if (past > 60 && r > .93) al = .4 * (1 - ss(1.5, 2.6, t)); }
+      else if (t > 2.9) { const near = Math.exp(-Math.pow((my - scan2) / 90, 2)), on = h(Math.floor(e[i] / 9) + Math.floor(t * 7)) > .72 ? .3 : 0; al = (near * (f > 90 ? .42 : .75) + on) * ss(2.9, 3.2, t) * (1 - ss(4.7, 5.3, t)); if (near > .85 && f < 90) c = HOT; }
+      line(a, b, al * w, c, c === HOT ? 1.7 : 1.2); if (al * w > .3) { g.fillStyle = `rgba(${HOT},${al * w * .8})`; g.fillRect(a[0] - 1.6, a[1] - 1.6, 3.2, 3.2); } } };
+  { const q = (f - 1) / D.B, b = Math.min(D.edges.length - 1, Math.floor(q)), u = ss(.72, 1, q - b); mesh(D.edges[b], 1 - (b + 1 < D.edges.length ? u : 0)); if (u > 0 && b + 1 < D.edges.length) mesh(D.edges[b + 1], u); }
+  /* his outline, traced by a running dash */
+  const O = row(D.out, 1, 3), oa = t < 2.6 ? .7 * ss(.1, .4, t) * (1 - ss(1.7, 2.5, t)) : .75 * ss(3, 3.4, t) * (1 - ss(4.9, 5.4, t));
+  if (oa > .01) { g.beginPath(); g.moveTo(O[0][0], O[0][1]); for (let i = 1; i < O.length - 1; i++) g.quadraticCurveTo(O[i][0], O[i][1], (O[i][0] + O[i + 1][0]) / 2, (O[i][1] + O[i + 1][1]) / 2); g.setLineDash([70, 26, 9, 26]); g.lineDashOffset = -t * 420; g.strokeStyle = `rgba(${COL},${oa * .35})`; g.lineWidth = 6; g.stroke(); g.strokeStyle = `rgba(${HOT},${oa})`; g.lineWidth = 1.5; g.stroke(); g.setLineDash([]); }
+  /* the scan itself: a bright line, only as wide as he is */
+  const bar = (y, al) => { if (al <= .01) return; let x0 = 1e9, x1 = -1e9; for (let i = 0; i < O.length; i++) { x0 = Math.min(x0, O[i][0]); x1 = Math.max(x1, O[i][0]); } const gr = g.createLinearGradient(x0 - 60, 0, x1 + 60, 0); gr.addColorStop(0, `rgba(${COL},0)`); gr.addColorStop(.2, `rgba(${HOT},${al})`); gr.addColorStop(.8, `rgba(${HOT},${al})`); gr.addColorStop(1, `rgba(${COL},0)`); g.fillStyle = gr; g.fillRect(x0 - 60, y - 1, x1 - x0 + 120, 2); g.globalAlpha = .16; g.fillRect(x0 - 60, y - 34, x1 - x0 + 120, 34); g.globalAlpha = 1; };
+  bar(scan1, t < 1.9 ? .8 : 0); bar(scan2, .7 * ss(3.4, 3.5, t) * (1 - ss(4.25, 4.35, t)));
+  /* his joints: each one is hunted for, overshoots, locks and is joined to the last */
+  if (t > 2.95) { const J = row(D.joints, D.j0, 3), out = 1 - ss(4.9, 5.45, t), BONE = [[0, 1], [1, 2], [2, 3], [3, 4], [1, 5], [5, 6]], lk = i => cl((t - 3 - i * .13) / .34);
+    BONE.forEach(([a, b]) => { const u = ss(0, 1, Math.min(lk(a), lk(b))); if (u <= 0) return; const A = J[a], B = J[b]; line(A, [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u], .8 * out, HOT, 1.6); line(A, B, .22 * out * u, COL, 7); });
+    g.font = '500 13px "DotGothic16", monospace'; J.forEach(([x, y], i) => { const u = lk(i); if (u <= 0 || y > 730) return; const e = 1 - u, dx = Math.sin(t * 41 + i * 2) * 26 * e, dy = Math.cos(t * 37 + i) * 20 * e, r = 11 + 46 * e * e, al = out * (u < 1 ? .6 : .95), s = r * .45; x += dx; y += dy;
+      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { line([x + sx * r, y + sy * r], [x + sx * (r - s), y + sy * r], al, HOT, 1.5); line([x + sx * r, y + sy * r], [x + sx * r, y + sy * (r - s)], al, HOT, 1.5); }
+      g.fillStyle = `rgba(${HOT},${al})`; g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); g.fillStyle = `rgba(${COL},${al * .9})`; g.fillText(u < 1 ? (h(tick + i) * 999 | 0).toString().padStart(3, '0') : (x | 0) + '.' + (y | 0), x + r + 6, y - r + 4); }); }
+  g.restore(); }
+/* over a playing film: v its video, D the data (or a promise of it), alive() false once the film is over or skipped. It draws the frame the browser is actually showing (requestVideoFrameCallback), so it sticks even if the film stutters */
+export async function overlay(v, D, alive) { D = await D; if (!D || !alive() || !v.isConnected) return; const c = document.createElement('canvas'); c.className = 'rectrack'; c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:contain'; c.width = 1280; c.height = 720; v.after(c); const g = c.getContext('2d'), rv = 'requestVideoFrameCallback' in v; let last = performance.now();
+  const step = t => { last = performance.now(); if (!alive() || t > END) { c.remove(); return false; } try { draw(g, 1280, 720, t, D); } catch (e) { console.error('rectrack', e); c.remove(); return false; } return true; };
+  if (rv) { const f = (n, m) => { if (c.isConnected && step(m.mediaTime)) v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); const w = setInterval(() => { if (!c.isConnected) return clearInterval(w); if (!alive() || performance.now() - last > 1500) { c.remove(); clearInterval(w); } }, 200); } else { const f = () => { if (step(v.currentTime)) requestAnimationFrame(f); }; f(); } }
