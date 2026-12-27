@@ -18,7 +18,7 @@ def put(txt,x,y,font,col,rot=0,blur=1.6,drips=3):
     n=rng.random((H,W)).astype(np.float32); a=np.clip(cv2.GaussianBlur(m,(0,0),blur)*(.8+.3*n)+cv2.GaussianBlur(m,(0,0),10)*.4*n,0,1); c=np.array(col,np.float32)[None,None]; A=a[...,None]; al2=al[...,None]; o=A+al2*(1-A); rgb=np.where(o>1e-4,(c*A+rgb*al2*(1-A))/np.maximum(o,1e-4),0); al=o[...,0]
 C1,C2,C3,C4=(120,235,255),(190,160,255),(150,255,200),(255,170,215)
 # Paul, 27 Dec: just these two, the others were overkill
-put('DOES THE LIFT\nGO DOWN?',130,430,f('permanent-marker',150),C1,4,2,5)
+put('DOES THE LIFT\nGO DOWN?',90,600,f('permanent-marker',128),C1,4,2,5)
 put('THE SKULL\nCHEATS',1230,110,f('rock-salt',112),C3,-4,1.8,4)
 Image.fromarray(np.dstack([rgb,al*255]).clip(0,255).astype(np.uint8)).save('tex/wall_tags.webp',quality=84,alpha_quality=85)
 a=al[...,None]; cv2.imwrite('/tmp/spray/tags.jpg',cv2.cvtColor((rgb*a+8*(1-a)).astype(np.uint8),cv2.COLOR_RGB2BGR))
