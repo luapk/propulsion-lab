@@ -78,7 +78,7 @@ export function makeCabinet({ THREE, renderer }) {
   C.key = (code, down) => { down ? keys.add(code) : keys.delete(code); };
   C.tick = dt => { if (!C.on) return; C.t += dt; try { ctx.drawImage(C.g, 0, 0, 640, 448); } catch (e) {} tex.needsUpdate = true; U.uT.value = C.t;
     const w = Math.min(1, C.t / .5); U.uOn.value = w * (1 + .012 * Math.sin(C.t * 41) * Math.sin(C.t * 7.3)); /* the tube warms up, then the faintest flicker */
-    const e = 1 - Math.min(1, C.t / 1.1), z = D + .22 * e * e * e; C.proj(z - e * e * e * .22); cam.position.set(Math.sin(C.t * .31) * .006, C.cy + Math.sin(C.t * .43) * .004, z); cam.rotation.set(0, 0, 0); cam.updateMatrixWorld(true); U.uCam.value.copy(cam.position);
+    const e = 1 - Math.min(1, C.t / 1.9), z = D + 1.15 * e * e * e; C.proj(D); /* she walks up to it */ cam.position.set(Math.sin(C.t * .31) * .006, C.cy + Math.sin(C.t * .43) * .004, z); cam.rotation.set(0, 0, 0); cam.updateMatrixWorld(true); U.uCam.value.copy(cam.position);
     const h = c => c.some(k => keys.has(k)) ? 1 : 0, r = 1 - Math.exp(-dt * 26), sx = h(['ArrowRight', 'KeyD']) - h(['ArrowLeft', 'KeyA']), sy = h(['ArrowDown', 'KeyS']) - h(['ArrowUp', 'KeyW']); stick.rotation.z += (-sx * .30 - stick.rotation.z) * r; stick.rotation.x += (sy * .26 - stick.rotation.x) * r;
     btns.forEach(b => { const u = b.userData; u.d += (h(u.k) - u.d) * r; b.position.y = u.y - u.d * .014; });
     renderer.setRenderTarget(null); const ac = renderer.autoClear; renderer.autoClear = true; renderer.render(scene, cam); renderer.autoClear = ac; };
