@@ -713,6 +713,7 @@ Billboard on the end wall opposite Found Sound (`HAWAII` in index.html). By day 
 - `surfsound.js` the live mix. Ten beds, nine kinds of hit (`audio/surf`, made with ElevenLabs sound effects, levelled by `tools/surf/sound.sh`; this folder is not packed). `tick(dt, T)` reads the ride and sets every level; the same code runs offline for tests. Lip slams follow `bump`.
 - Line-up: `lineTick()` (surfride.js) tells it in the wave's frame: she comes at the wave at C and slides along it at P. `sea.tq` = where she will meet it (metres ahead of the peak); 3 to 10.8 can be caught. Three sizes through `swell.value`, which is also the shader's `swK`. `?still` skips it; `?still&line` keeps it.
 - Music: surfmusic.js, audio/surf/mayhem.mp3 (Paul's All That Mayhem, first 156 s). The hit at 43.32 s lands as her feet do. Switch and volume share the plaza's `sickride-music` setting.
+- Rio's surf lines: `SAY` in surf.html, files audio/surf/rio_{wait,end,fall}_N.mp3 (voice `PhMfR7GeFidQPO3z2YAq`, eleven_v4, finished as `karproc.sh`). `talkTick` picks the moment; each set is shuffled and runs through before repeating. The music dips while she speaks.
 - Controls card `#ctl`: same look as the pool's `swimHelp`. H shows it again.
 - Coast: `hills`, `back`, `cliffs` in surfshore.js, after Paul's valley photo.
 - Nothing in the sound may throw inside a frame (`SND.tick` is in a try): late frames once did, and stopped the picture.
