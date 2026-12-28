@@ -1,0 +1,31 @@
+<!DOCTYPE html><meta charset="utf-8"><!-- Andy against the wall: back and one foot on the marble, hands in his pockets, listening to something. Posed here, baked to a clip by tools/ur/lean.mjs --><style>body{margin:0;background:#777}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(700, 1000); r.shadowMap.enabled = true; document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color(0x888888); s.add(new THREE.HemisphereLight(0xffffff, 0x555555, 2)); const L = new THREE.DirectionalLight(0xffffff, 3); L.position.set(2, 4, 4); L.castShadow = true; s.add(L); const cam = new THREE.PerspectiveCamera(30, .7, .1, 50);
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), new THREE.MeshStandardMaterial({ color: 0x999999 })); wall.position.set(0, 2, 0); wall.receiveShadow = true; s.add(wall); const fl = new THREE.Mesh(new THREE.PlaneGeometry(6, 6).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x777777 })); fl.receiveShadow = true; s.add(fl);
+const g = await new GLTFLoader().loadAsync('/src/andy_a.glb'), o = g.scene, B = {}; o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.frustumCulled = false; const t = m.material; t.metalness = 0; t.metalnessMap = null; } if (m.isBone) B[m.name.replace(/^mixamorig:?/, '')] = m; }); s.add(o); o.updateMatrixWorld(true);
+const REST = Object.values(B).map(b => [b, b.quaternion.clone(), b.position.clone()]); window.names = Object.values(B).map(b => b.name);
+const wp = b => b.getWorldPosition(V()), wq = b => b.getWorldQuaternion(new THREE.Quaternion());
+const turn = (b, q) => { /* turn a bone by q in world space */ const p = b.parent.getWorldQuaternion(new THREE.Quaternion()), w = wq(b).premultiply(q); b.quaternion.copy(p.invert().multiply(w)); b.updateMatrixWorld(true); };
+const aim = (b, c, dir) => turn(b, new THREE.Quaternion().setFromUnitVectors(wp(c).sub(wp(b)).normalize(), dir.clone().normalize()));
+const rot = (b, ax, a) => turn(b, new THREE.Quaternion().setFromAxisAngle(ax, a)), X = V(1), Y = V(0, 1), Z = V(0, 0, 1);
+const ik = (a, b, c, t, pole) => { const A = wp(a), l1 = A.distanceTo(wp(b)), l2 = wp(b).distanceTo(wp(c)), d = t.clone().sub(A), D = Math.min(d.length(), l1 + l2 - .002); d.normalize(); const k = (l1 * l1 + D * D - l2 * l2) / (2 * D), h = Math.sqrt(Math.max(0, l1 * l1 - k * k)), n = pole.clone().addScaledVector(d, -pole.dot(d)).normalize(), e = A.clone().addScaledVector(d, k).addScaledVector(n, h); aim(a, b, e.clone().sub(A)); aim(b, c, A.clone().addScaledVector(d, D).sub(wp(b))); };
+const F = {}; for (const n of ['Left', 'Right']) F[n] = { d: wp(B[n + 'ToeBase']).sub(wp(B[n + 'Foot'])).normalize(), y: wp(B[n + 'Foot']).y };
+const ease = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+window.P = 16; window.pose = t => { REST.forEach(([b, q, p]) => { b.quaternion.copy(q); b.position.copy(p); }); o.updateMatrixWorld(true); const w = 2 * Math.PI * t / P, br = Math.sin(w * 4), sway = Math.sin(w);
+  /* hips on the wall, a touch low, weight over the left leg */
+  const h = V(.035 + .006 * sway, .905 + .002 * br, .168); B.Hips.position.copy(B.Hips.parent.worldToLocal(h.clone())); B.Hips.updateMatrixWorld(true); rot(B.Hips, Y, .06); rot(B.Hips, Z, .035); rot(B.Hips, X, -.02);
+  rot(B.Spine, X, -.085 + .004 * br); rot(B.Spine1, X, .015 - .008 * br); rot(B.Spine2, X, .055 - .010 * br); rot(B.Spine, Z, -.05); rot(B.Spine2, Z, .015); rot(B.Spine1, Y, -.05);
+  /* head: looks out over the square, then across at Eva, and nods along to something */
+  const look = ease((t - 6) / 1.6) * (1 - ease((t - 10.6) / 1.8)), nod = Math.max(0, Math.sin(2 * Math.PI * t * 1.0)) ** 2 * .05 * (1 - look) * ease((t - .6) / 1.5) * (1 - ease((t - 14) / 1.5)); rot(B.Neck, Y, .10 - .30 * look * (window.EVA || 1)); rot(B.Neck, X, .05 + nod * .5); rot(B.Head, Y, .06 - .30 * look * (window.EVA || 1)); rot(B.Head, X, .03 + nod + .05 * look); rot(B.Head, Z, -.05 + .05 * look);
+  /* legs */ ik(B.LeftUpLeg, B.LeftLeg, B.LeftFoot, V(.115, F.Left.y, .44), V(.12, 0, 1)); ik(B.RightUpLeg, B.RightLeg, B.RightFoot, V(-.125, .43, F.Right.y + .012), V(-.22, .1, 1));
+  aim(B.LeftFoot, B.LeftToeBase, F.Left.d.clone().applyAxisAngle(Y, .16)); aim(B.RightFoot, B.RightToeBase, F.Right.d.clone().applyAxisAngle(X, Math.PI / 2).applyAxisAngle(Z, -.08));
+  /* arms: hands in trouser pockets, elbows out along the wall */
+  for (const [n, k] of [['Left', 1], ['Right', -1]]) { rot(B[n + 'Shoulder'], Z, -.05 * k + .006 * br * k); const T = wp(B.Hips).add(V(.196 * k, .012, .045)); ik(B[n + 'Arm'], B[n + 'ForeArm'], B[n + 'Hand'], T, V(1 * k, .1, -.35)); aim(B[n + 'Hand'], B[n + 'HandMiddle1'], V(-.30 * k, -1, .10)); }
+};
+window.shot = (t, a, close) => { pose(t); if (close) { cam.fov = 18; cam.position.set(Math.sin(a) * 3.4, 1.55, Math.cos(a) * 3.4); cam.lookAt(0, 1.35, .15); } else { cam.fov = 30; cam.position.set(Math.sin(a) * 4.4, 1.3, Math.cos(a) * 4.4); cam.lookAt(0, .95, .15); } cam.updateProjectionMatrix(); r.render(s, cam); return r.domElement.toDataURL('image/jpeg', .9); };
+window.bake = (NN = 160) => { const q = names.map(() => []), hip = []; for (let i = 0; i < NN; i++) { pose(i / NN * P); Object.values(B).forEach((b, j) => q[j].push(...b.quaternion.toArray().map(v => +v.toFixed(5)))); hip.push(...B.Hips.position.toArray().map(v => +v.toFixed(5))); } return { P, NN, andy: { names, q, hip } }; };
+window.ok = true;
+</script>
