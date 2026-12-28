@@ -489,7 +489,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { capInvKeekee } from './capinv.js?v=23c'; import { overlay as recTrack } from './rectrack.js?v=27a'; import { gripAxe, GRIP } from './grip.js?v=27a';
 import { pondLook } from './pond.js?v=23c'; import { createFlare, SIMTEXT } from './flare.js?v=4';
-import { makeLei } from './lei.js?v=2'; import { createStars } from './stars.js?v=1'; import { makePagoda } from './pagoda.js?v=25e';
+import { makeOrrery } from './orrery.js?v=1'; import { makeLei } from './lei.js?v=2'; import { createStars } from './stars.js?v=1'; import { makePagoda } from './pagoda.js?v=25e';
 import { makePhilomel } from './philomel.js?v=27a';
 import { makeMind } from './mind.js';
 import { makePondWall } from './pondwall.js?v=26b'; import { makeChrome } from './chrome.js?v=28c'; import { makeSpray } from './spray.js?v=28a'; import * as TRACK from './track.js?v=27c'; import { polish as polishShades } from './shades.js?v=27a'; import { makeArms } from './bizarms.js?v=27a'; TRACK.start();
@@ -4938,24 +4938,13 @@ const sculpt = (() => {
   const ringNeon = new THREE.Mesh(new THREE.TorusGeometry(1.95, .035, 8, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color(.5, 1.4, 1.8), toneMapped: false })); ringNeon.rotation.x = Math.PI / 2; ringNeon.position.y = .05; root.add(ringNeon);
   const ringNeon2 = ringNeon.clone(); ringNeon2.scale.setScalar(.73); ringNeon2.position.y = .9; root.add(ringNeon2);
   const handG = new THREE.Group(); handG.position.y = .9; root.add(handG);
-  const orbit = new THREE.Group(); orbit.position.y = 5.4; root.add(orbit);
-  const core = new THREE.Mesh(new THREE.SphereGeometry(.55, 40, 24), goldMat); orbit.add(core);
-  const ringCore = new THREE.MeshBasicMaterial({ color: new THREE.Color(.9, 1.3, 1.5), transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
-  const ringHalo = new THREE.MeshBasicMaterial({ color: new THREE.Color(.35, .75, 1.0), transparent: true, opacity: .07, blending: THREE.AdditiveBlending, depthWrite: false });
-  const rings = [[2.3, [.35, 0, .2]], [2.7, [-.5, .6, .1]], [3.1, [1.2, -.3, .4]]].map(([r, rot], i) => {
-    const fr = new THREE.Group(); fr.rotation.set(...rot); orbit.add(fr);
-    const tor = new THREE.Mesh(new THREE.TorusGeometry(r, .012, 6, 160), ringCore); tor.rotation.x = Math.PI / 2; fr.add(tor);
-    const halo = new THREE.Mesh(new THREE.TorusGeometry(r, .09, 8, 160), ringHalo); halo.rotation.x = Math.PI / 2; fr.add(halo);
-    const balls = new THREE.Group(); fr.add(balls);
-    for (let k = 0; k < 2 + (i % 2); k++) { const a = k / (2 + (i % 2)) * Math.PI * 2 + i; const b = new THREE.Mesh(new THREE.SphereGeometry(.16 + (k % 2) * .06, 24, 16), goldMat); b.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); b.castShadow = true; balls.add(b); }
-    return { balls, fr, tor, sp: (.25 + i * .12) * (i % 2 ? -1 : 1) };
-  });
+  /* the worlds, their tracks, the core and the hand's stone (orrery.js; Paul's pick B, onyx and gold, 28 Dec) */ const O = makeOrrery({ style: 'kintsugi', scale: 2 }), orbit = O.orbit, core = O.core, rings = O.rings; orbit.position.y = 5.4; root.add(orbit); O.U.uB.value.set(13.8, .6, -13.2); for (const q of [pl, pl2]) { O.dress(q.geometry); q.material = O.stone(); q.userData.wire = true; }
   const glowLight = new THREE.PointLight(0x9fe8ff, 1.6, 8, 1.6); glowLight.position.y = .3; root.add(glowLight);
-  const fn = (dt, t) => { root.rotation.y += dt * .045; /* the whole piece, hand and orbits, turns slowly on its plinth */ ringCore.opacity = .42 + .12 * Math.sin(t * 1.3); ringHalo.opacity = .06 + .03 * Math.sin(t * .9 + 1); rings.forEach(r => r.balls.rotation.y = t * r.sp); core.rotation.y = t * .3; orbit.position.y = fn.top + Math.sin(t * .7) * .06; };
-  fn.top = 5.4; Object.assign(fn, { root, core, orbit, rings, ringCore, ringHalo, glowLight, plinthMat }); /* the sun in the hand (SUN) reaches in here */
+  const fn = (dt, t) => { root.rotation.y += dt * .045; /* the whole piece, hand and orbits, turns slowly on its plinth */ orbit.position.y = fn.top + Math.sin(t * .7) * .06; O.update(dt, t); };
+  fn.top = 5.4; Object.assign(fn, { root, core, orbit, rings, O, glowLight, plinthMat }); /* the sun in the hand (SUN) reaches in here */
   fn.setHand = g => { const m = g.scene; const bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), k = 5.0 / sz.y, c = bb.getCenter(new THREE.Vector3());
     m.scale.setScalar(k); m.position.set(-c.x * k, -bb.min.y * k, -c.z * k); m.rotation.y = HAND_YAW;
-    m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.material = chromeMat; o.geometry.computeVertexNormals(); } });
+    m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.geometry.computeVertexNormals(); O.dress(o.geometry); o.material = O.handMat; o.userData.wire = true; fetch(asset('tex/hand_na.bin?v=1')).then(q => { if (!q.ok) throw new Error(q.status); return q.arrayBuffer(); }).then(b => O.dress(o.geometry, b)).catch(e => console.warn('hand creases', e)); } });
     handG.add(m); fn.handM = m; fn.top = .9 + 5.0 * .93 + .1; };
   return fn;
 })();
@@ -5095,8 +5084,7 @@ const sunIgnite = () => { if (SUN.burning || SUN.lit) return; fuseLoad(); sunFil
 /* the hand as the film leaves it: the core burning, every ball on the rings alight, rain on */
 const sunLit = () => { if (SUN.lit) return; snowOut(); SUN.phase = 'open'; SUN.lit = true; SUN.burning = false; SUN.b = 1; SUN.fuseU.burn.value = 1; if (!rainOn) { rainOn = true; applyEnv(false); }
   sculpt.orbit.add(SUN.light); SUN.light.position.set(0, 0, 0); SUN.light.color.set(0xff8a2a); SUN.light.distance = 26; SUN.light.decay = 1.3; SUN.light.intensity = 90; sculpt.core.material = SUN.fireMat; SUN.fireU.k.value = 1; sculpt.core.scale.setScalar(1.45);
-  SUN.corona.material.opacity = 1; SUN.corona.scale.setScalar(3.6); sculpt.ringCore.color.setRGB(2.4, 1, .35); sculpt.ringCore.opacity = 1;
-  sculpt.rings.forEach((r, i) => r.balls.children.forEach((b, j) => { b.material = new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(.02 + .07 * ((i + j) % 3), 1, .55).multiplyScalar(2.2), toneMapped: false }); })); };
+  SUN.corona.material.opacity = 1; SUN.corona.scale.setScalar(3.6); sculpt.O.fire.value = 1; sculpt.O.U.uF.value = 1; sculpt.O.U.uE.value = 1.9; /* every world alight, as the film leaves them, and lit by a real sun */ };
 const updateSun = dt => { sunBuild(); if (!SUN.built) return; if (!SUN.pre && INV.has('matches')) sunFilms(); SUN.fuseU.t.value += dt; SUN.fireU.t.value += dt; SUN.gateU.t.value += dt;
   if (SUN.open && SUN.hinge.rotation.y > -1.9) SUN.hinge.rotation.y = Math.max(-1.9, SUN.hinge.rotation.y - dt * 5); /* the door swings open on its hinge */
   fuseTick(dt); if (!SUN.burning) return; SUN.t += dt;
@@ -6428,7 +6416,7 @@ const hawaiiTick = dt => { const P = player.position, on = hawaiiSees(), L = HAW
   { /* and if Sammy is mid-joke when she has something to say about it, he trails off */ const on2 = m => m === 'hawaii' || m === 'hawaiifirst' || m === 'lever' || m === 'lei', say = (karSrc && on2(karNow1)) || karQ.some(q => on2(q.moment)); boardQuiet = say || (!aloft() && P.z > HAWAII.z && Math.hypot(P.x - HAWAII.x, P.z - HAWAII.z) < 5.2); if (say && samSrc && samSrc !== HAWAII.hush) { const q = HAWAII.hush = samSrc; try { sam.vg.gain.setTargetAtTime(0, ac.currentTime, .09); } catch (e) {} sam.pendHi = null; setTimeout(() => { try { q.stop(); } catch (e) {} }, 380); } }
   const see = !aloft() && P.z > HAWAII.z + .3 && Math.hypot(P.x - HAWAII.x, P.z - HAWAII.z) < 4.6 && pov.t <= 0; if (!WIRE.on && !aloft() && pov.t <= 0 && !karSession.has('hawaiifirst') && P.z > HAWAII.z + .3 && Math.hypot(P.x - HAWAII.x, P.z - HAWAII.z) < 10 && spotted(HAWAII, 2.4, .6)) { karenThink('hawaiifirst', { pri: 2, once: 'session', delay: .3, wait: 3 }); HAWAII.first = karNow(); } else if (see && !HAWAII.near && !WIRE.on && karSession.has('hawaiifirst') && karNow() - (HAWAII.first ?? -99) > 40) karenThink('hawaii', { pri: 1, delay: .7, wait: 6 }); if (see !== HAWAII.near && (see || Math.hypot(P.x - HAWAII.x, P.z - HAWAII.z) > 7)) HAWAII.near = see; };
 const setWire = on => { if (WIRE.on === on) return; whoosh(.65); if (on) catWire(false); WIRE.on = on;
-  if (on) { scene.traverse(o => { if (o.userData.noWire) return; if (o.isMesh && o.material && o.material.isShaderMaterial) { if (!o.material.uniforms.a && o.visible) { o.visible = false; WIRE.hidden.push(o); } } /* stamps stay readable, shader surfaces drop out */ else if (o.isMesh) { o.userData._wm = o.material; o.material = WIRE.mat; if (o.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender) { o.userData._obr = o.onBeforeRender; o.onBeforeRender = THREE.Object3D.prototype.onBeforeRender; } } else if ((o.isSprite || o.isPoints) && o.visible) { o.visible = false; WIRE.hidden.push(o); } });
+  if (on) { scene.traverse(o => { if (o.userData.noWire) return; if (o.isMesh && o.material && o.material.isShaderMaterial && !o.userData.wire) { if (!o.material.uniforms.a && o.visible) { o.visible = false; WIRE.hidden.push(o); } } /* stamps stay readable, shader surfaces drop out */ else if (o.isMesh) { o.userData._wm = o.material; o.material = WIRE.mat; if (o.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender) { o.userData._obr = o.onBeforeRender; o.onBeforeRender = THREE.Object3D.prototype.onBeforeRender; } } else if ((o.isSprite || o.isPoints) && o.visible) { o.visible = false; WIRE.hidden.push(o); } });
     if (!WIRE.grid) { WIRE.grid = new THREE.GridHelper(240, 240, 0x3fc4e6, 0x1d5f73); WIRE.grid.position.y = .01; WIRE.grid.userData.noWire = true; WIRE.grid.material.toneMapped = false; scene.add(WIRE.grid); } WIRE.grid.visible = true; WIRE.bg = scene.background; scene.background = new THREE.Color(0x010207); WIRE.fog = scene.fog.color.getHex(); scene.fog.color.setHex(0x010207); }
   else { scene.traverse(o => { if (o.userData._wm) { o.material = o.userData._wm; delete o.userData._wm; } if (o.userData._obr) { o.onBeforeRender = o.userData._obr; delete o.userData._obr; } }); if (WIRE.grid) WIRE.grid.visible = false; WIRE.hidden.forEach(o => o.visible = true); WIRE.hidden.length = 0; scene.background = WIRE.bg; scene.fog.color.setHex(WIRE.fog); } };
 // flashes scheduled after the Captain's run, each followed by Karen working it out

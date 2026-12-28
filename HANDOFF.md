@@ -765,3 +765,4 @@ Billboard on the end wall opposite Found Sound (`HAWAII` in index.html). By day 
 - **Bouncer, 23:00**: whatever he reflects is held down (`armourLook`: radiance is compressed), so bright walls or a pale sky can't turn him to glass.
 - **Lei** (`lei.js`, `LEI_ITEM`): given 1.5 s after the simulation ends the surf (not if she leaves with Esc), card opens, `kar_lei_1`. No use yet; Paul thinks the bar.
 - **Bouncer's lines**: Paul's second treatment (28 Dec, 23:10), sliced from one line every 5 s; played raw.
+- **Orrery Hand** (`orrery.js`, `tex/hand_na.bin`): Paul's pick B, onyx and gold (28 Dec, 23:48); the plinth is the same stone (`O.stone()`). Seven worlds (`WORLDS`), engraved tracks with a wake of light, gold lattice core. All shader-painted, no lights added. `sunLit` sets `O.fire`, `U.uF`, `U.uE`. Meshes with `userData.wire` go to wireframe although they are ShaderMaterials. Other hands: `chrome`, `jade`.
