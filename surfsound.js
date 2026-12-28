@@ -24,7 +24,7 @@ export const createSound = ({ ctx, asset = u => u, J, X }) => { const B = {}, A 
   let slowR = 1, arm = true, stroke = -1, wasIn = false, inT = 0, wasUnder = false, thr0 = 0, thr1 = 0, slamT = 0, air0 = false, gust = 0, prevLoad = 0, landed = true; const log = []; const e = { x: 0, y: 0, z: 0 };
   const ear2 = (x, y, z) => { const c = X.cam, m = c.matrixWorld.elements, dx = x - c.position.x, dy = y - c.position.y, dz = z - c.position.z, d = Math.hypot(dx, dy, dz) || 1; return [d, (dx * m[0] + dy * m[1] + dz * m[2]) / d]; };
   const tick = (dt, T, o = {}) => { const st = J.st, U = X.U.t.value, under = !!o.under, slow = o.slow ?? 1; slowR = mix(.62, 1, sm(.2, 1, slow)); for (const k in beds) feed(beds[k], T);
-    const load = Math.abs(st.side || 0), sp = st.speed, tube = st.tube || 0, wetB = st.move !== 'paddle' && st.move !== 'pop' && (st.air || 0) < .1 ? 1 : 0, g = J.grp.position, q0 = WAVE.P;
+    const load = Math.max(Math.abs(st.side || 0), st.snapL || 0), sp = st.speed, tube = st.tube || 0, wetB = st.move !== 'paddle' && st.move !== 'pop' && (st.air || 0) < .1 ? 1 : 0, g = J.grp.position, q0 = WAVE.P;
     /* where the noise is: the lip comes down along a line behind the peak; the nearest bit of that line is what you hear most */ const cz = X.cam.position.z, lz = cl(cz, 6.5, 13), [dl, pl] = ear2(5.8, .5, lz), [dw, pw] = ear2(4.5, 1, cl(cz, 12, 40)), [dr, pr] = ear2(g.x, g.y, g.z);
     /* and how hard: the lip that lands now was thrown a second ago; where it was thrown further it falls harder */ const thr = bump(-7.7 + q0 * U)[2], big = sm(-.7, .7, thr);
     gust += dt; const gu = .62 + .38 * Math.sin(gust * .7 + 2 * Math.sin(gust * .23)) * Math.sin(gust * .31 + 1);
