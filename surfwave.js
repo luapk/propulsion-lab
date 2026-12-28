@@ -24,7 +24,7 @@ export const section = q => { const { H, P, U, G } = WAVE;
   const land = (1.05 + Math.sqrt(1.05 ** 2 + 2 * G * (h + .30))) / G, a1 = Math.min(Math.max(0, age), land), up = 1.05;
   const lipAt = a => [crest[0] + U * a, crest[1] + up * a - G * a * a / 2], thick = a => mix(.62, .10, Math.min(1, a / land) ** .7) * mix(.5, 1, ss(-.1, .5, age));
   const lipDir = a => { const dx = U, dy = up - G * a, l = Math.hypot(dx, dy); return [dx / l, dy / l]; };
-  const under = t => lipAt(a1 * t), top = t => { /* tip back to the crest */ const a = a1 * (1 - t), p = lipAt(a), d = lipDir(a), e = (a1 - a) * Math.hypot(U, G * a1 * .5) /* metres back from the tip: the sheet is drawn out thin there, not cut off square */, w = thick(a) * (.035 + .965 * Math.min(1, e / 1.7) ** .85); return [p[0] - d[1] * w, p[1] + d[0] * w]; };
+  const under = t => lipAt(a1 * t), top = t => { /* tip back to the crest */ const a = a1 * (1 - t), p = lipAt(a), d = lipDir(a), e = (a1 - a) * Math.hypot(U, G * a1 * .5) /* metres back from the tip: the sheet is drawn out thin there, not cut off square */, w = thick(a) * (.035 + .965 * Math.min(1, e / Math.min(1.7, Math.max(.02, a1 * Math.hypot(U, G * a1 * .5)))) ** .85); return [p[0] - d[1] * w, p[1] + d[0] * w]; };
   /* the back: from the crest's own lean, down to the sea behind */
   const w0 = thick(0) * ss(4.5, -.5, q), root = [crest[0] - .0, crest[1] + w0], tail0 = [crest[0] - mix(h * 4.2 + 5, 15, steep), 0];
   const back = t => bez(root, [root[0] - mix(h * 1.1, 2.6, steep), root[1] + .02], [tail0[0] + mix(h * 1.6, 7, steep), 0], tail0, t);

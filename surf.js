@@ -8,10 +8,10 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { HOUR, G } from './surflight.js?v=2';
-import { createLens } from './surflens.js?v=1';
-import { createUnder } from './surfunder.js?v=6';
+import { createLens } from './surflens.js?v=2';
+import { createUnder } from './surfunder.js?v=8';
 import { createShore } from './surfshore.js?v=3';
-import { WAVE, SEG, BUMP, build, light, section } from './surfwave.js?v=4';
+import { WAVE, SEG, BUMP, build, light, section } from './surfwave.js?v=5';
 
 const SUN = new THREE.Vector3(...HOUR.sun).normalize(); /* behind the wave and down the line: it comes through the lip */
 const COMMON = `
@@ -113,7 +113,7 @@ export const createSurf = async ({ renderer: R, asset = u => u, quality = 1 }) =
     void main(){ vec3 p = position, n = normal; float q = -p.z, shut = aB.x; { vec3 bm = bump(q + P * t); p.x += bm.y * aW.x + bm.z * aW.y; p.y += p.y * bm.x * (1. - shut); } vec2 ww = vec2(q + P * t, p.x + C * t); vec3 c = chop(vec2(ww.y, ww.x)); float calm = smoothstep(.9, 3., distance(p, rid)); c.x *= calm; float flatK = 1. - smoothstep(.15, 1.6, p.y) * .75; p.y += c.x * flatK * (1. - shut * .5) * (1. - step(1.5, aA.w) * step(aA.w, 3.5)); n = normalize(n + vec3(-c.y, 0., c.z) * flatK * .8);
       vW = vec2(q + P * t, aA.z + C * t);
       if (shut > .001) { /* the heap boils: big slow lobes, smaller ones on top, all rolling forwards */ float ar = aA.z; vec2 u = vec2(q + P * t * .55, ar - t * 3.2) ; float h = fbm(u * vec2(.045, .055)) - .42, h2 = fbm(u * .13 + t * .03) - .45, m = smoothstep(.0, .8, p.y) ; p += n * (h * 2.6 + h2 * .9) * shut * m; }
-      else { float lp = aB.z; if (lp > 0.) { /* the edge never lets go in a line: it goes in fingers, some thrown well ahead of the rest */ float fe = exp(-aB.w / .75), fg = texture2D(tN, vec2(vW.x * .115, .37)).b * .62 + texture2D(tN, vec2(vW.x * .41, .71)).b * .38 - .47; p += normalize(tan) * (aA.w < 2.5 ? 1. : -1.) * fg * 2.1 * fe; p.y += fe * (texture2D(tN, vec2(vW.x * .19, .13)).b - .5) * .45; /* the sheet flutters */ p += n * (texture2D(tN, vW * vec2(.09, .03)).b - .5) * .10 * lp; } p += n * (texture2D(tN, vW * vec2(.040, .013)).b - .5) * .34 * calm * step(.5, aA.w) * step(aA.w, 1.5) * smoothstep(.3, 1.5, p.y); }
+      else { float lp = aB.z; if (lp > 0.) { /* the edge never lets go in a line: it goes in fingers, some thrown well ahead of the rest */ float fe = exp(-aB.w / .75) * smoothstep(-.4, -2.6, q), fg = texture2D(tN, vec2(vW.x * .115, .37)).b * .62 + texture2D(tN, vec2(vW.x * .41, .71)).b * .38 - .47; p += normalize(tan) * (aA.w < 2.5 ? 1. : -1.) * fg * 2.1 * fe; p.y += fe * (texture2D(tN, vec2(vW.x * .19, .13)).b - .5) * .45; /* the sheet flutters */ p += n * (texture2D(tN, vW * vec2(.09, .03)).b - .5) * .10 * lp; } p += n * (texture2D(tN, vW * vec2(.040, .013)).b - .5) * .34 * calm * step(.5, aA.w) * step(aA.w, 1.5) * smoothstep(.3, 1.5, p.y); }
       vP = p; vN = n; vT = tan; vA = aA; vB = aB; vTh = aT; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`, fragmentShader: COMMON + WATER })); wave.frustumCulled = false; S.add(wave);
   /* ---------- the open sea round it ---------- */
   const X0 = 32, X1 = B.S.map(s => s.pts.at(-1)[0]); { const g = new THREE.PlaneGeometry(1, 1, 220, 220).rotateX(-Math.PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const f = v => Math.sign(v) * (Math.abs(v) * 2) ** 3.2 * 2600; p.setXYZ(i, f(p.getX(i)) + 0, 0, f(p.getZ(i)) - 20); }
