@@ -705,6 +705,9 @@ Billboard on the end wall opposite Found Sound (`HAWAII` in index.html). By day 
 - `surfwave.js` the wave as a standing form in the frame that moves with the break. `WAVE.P` is how fast it peels.
 - `surf.js` water, spray, sky, cameras for looking round. `surfshore.js` coast, falls, clouds, palms.
 - `surfride.js` board physics (gravity, water drawn up the face, drag, rail grip), Rio's poses (`POSE`, from Paul's clips and photos), track, spray, chase cameras, `auto` (rides itself).
+- `surflight.js` the hour: dawn by default, `?day` for high sun. `surfunder.js` the view from below, once a ride when she is deep (film or chase camera).
+- Take-off: `spot(q)` in surfride.js. Near the peak it is late (arms up, board leaves the face), out on the shoulder it is early. Steering while paddling moves her along.
+- Spray: `throwIt`. The fan leaves the raised rail in the plane of the board, at a speed set by the sideways load the physics gives (`st.side`).
 - `surf.html` on its own: she rides by herself until a key is pressed. `?still` stops the loop for tests.
 - Board outline measured off Paul's photo; the signature is replaced with RIO NOVAK in our own hand, because the original is a maker's logo.
 - To do: sound, his music, wipeouts, scoring, what it means in the story.

@@ -7,25 +7,26 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createUnder } from './surfunder.js?v=2';
-import { createShore } from './surfshore.js?v=1';
+import { HOUR, G } from './surflight.js?v=2';
+import { createUnder } from './surfunder.js?v=4';
+import { createShore } from './surfshore.js?v=3';
 import { WAVE, SEG, build, light, section } from './surfwave.js?v=2';
 
-const SUN = new THREE.Vector3(-.50, .47, -.73).normalize(); /* behind the wave and down the line: it comes through the lip */
+const SUN = new THREE.Vector3(...HOUR.sun).normalize(); /* behind the wave and down the line: it comes through the lip */
 const COMMON = `
 uniform float t; uniform sampler2D tN, tF; uniform vec3 sun; uniform vec3 eye; uniform vec3 rid; /* where the rider is: the skin of the water lies smooth under her board, and she shades it */
 const float C = ${WAVE.C.toFixed(2)}, P = ${WAVE.P.toFixed(2)};
-const vec3 SUNC = vec3(1.0, .86, .66) * 5.2;
+const vec3 SUNC = ${G.sunc};
 float sat(float x){ return clamp(x, 0., 1.); }
 float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 /* wind chop: a few crossing trains, in the water's own coordinates, so the wave and the open sea join */
 vec3 chop(vec2 w){ vec3 o = vec3(0.); float k; vec2 d; float a, p;
   #define TR(DX,DY,K,A,S) d = vec2(DX,DY); k = K; a = A; p = dot(w, d) * k + t * S; o += vec3(sin(p) * a, cos(p) * a * k * d);
   TR(.94,.34,.34,.075,1.5) TR(.80,-.60,.62,.042,2.1) TR(.31,.95,.95,.028,2.7) TR(-.7,.71,1.55,.016,3.4) TR(.99,-.12,2.3,.011,4.1) return o; }
-vec3 skyCol(vec3 d){ float y = max(d.y, 0.); vec3 c = mix(vec3(.40,.58,.74), vec3(.075,.235,.56), pow(sat(y * 1.5), .6)); c = mix(c, vec3(.022,.095,.33), sat(y * 1.2 - .25));
-  float s = max(dot(d, sun), 0.); c += vec3(1., .66, .36) * (pow(s, 7.) * .20 + pow(s, 60.) * .75); c = mix(c, vec3(.74,.66,.56), exp(-y * 11.) * .38); return c; }
+vec3 skyCol(vec3 d){ float y = max(d.y, 0.); vec3 c = mix(${G.hor}, ${G.mid}, pow(sat(y * 1.9), .62)); c = mix(c, ${G.zen}, sat(y * 1.25 - .22));
+  float s = max(dot(d, sun), 0.); c += ${G.glow} * (pow(s, 6.) * .26 + pow(s, 50.) * .85); c = mix(c, ${G.band}, exp(-y * 10.) * (.22 + .5 * pow(s, 3.))); return c; }
 float clouds(vec3 d){ if (d.y < .015) return 0.; vec2 u = d.xz / (d.y + .10); u = u * .055 + vec2(t * .0012, 0.); float n = texture2D(tF, u * .32).g * .0 + texture2D(tN, u * .21).b * .62 + texture2D(tN, u * .57 + .3).b * .27 + texture2D(tN, u * 1.9).b * .13; return smoothstep(.50, .74, n) * smoothstep(.015, .10, d.y) * (1. - smoothstep(.5, .95, d.y)); }
-vec3 sky(vec3 d){ vec3 c = skyCol(d); float k = clouds(d); float s = max(dot(d, sun), 0.); vec3 cl = mix(vec3(.44,.51,.62), vec3(1.05,.90,.72), .35 + .65 * pow(s, 3.)); return mix(c, cl, k * .85); }
+vec3 sky(vec3 d){ vec3 c = skyCol(d); float k = clouds(d); float s = max(dot(d, sun), 0.); vec3 cl = mix(${G.cloud0}, ${G.cloud1}, .35 + .65 * pow(s, 2.5)); return mix(c, cl, k * .85); }
 /* everything far off sinks into salt haze */
 vec3 haze(vec3 c, float dist, vec3 dir){ float k = 1. - exp(-dist * .0013); return mix(c, skyCol(normalize(vec3(dir.x, .03, dir.z))), k); }
 `;
@@ -57,12 +58,12 @@ void main(){
   if (lipE > 0.) { float r = texture2D(tF, vec2(w.x * .16, w.y * .035)).r * .6 + texture2D(tF, vec2(w.x * .42, w.y * .07) + .3).r * .4; float tear = smoothstep(.70, 1.02, lipE); if (r < tear * .92) discard; foam = max(foam, smoothstep(.30, .95, lipE + (r - .5) * .7) * .85); }
   /* ---- light ---- */
   vec3 through = exp(-shade * vec3(.95, .20, .24)) ; float direct = exp(-shade * 1.5); { vec3 rv = rid + vec3(0., .35, 0.) - vP; float al = dot(rv, sun); vec3 sd = rv - sun * al; direct *= 1. - .75 * smoothstep(.75, .15, length(sd)) * step(0., al) * smoothstep(9., 1., al); ao *= 1. - .55 * smoothstep(1.1, .1, length(rid - vP)); } vec3 sunAt = SUNC * mix(vec3(direct), through, .55) * smoothstep(-.2, .15, dot(N0, sun) + .2);
-  vec3 skyAmb = vec3(.20,.33,.50) * (.35 + .65 * sat(N0.y * .5 + .5)) * mix(.16, 1., ao);
+  vec3 skyAmb = ${G.amb} * (.35 + .65 * sat(N0.y * .5 + .5)) * mix(.16, 1., ao);
   /* ---- water: what comes back out of it ---- */
   float ph = pow(sat(dot(-V, sun) * .5 + .5), 3.); /* looking towards the sun through the wave, it lights up */
   vec3 trans = exp(-thick * vec3(1.25, .245, .33)) * SUNC * (.05 + .62 * ph) * smoothstep(-.6, .3, -dot(N0, sun) + .45) * smoothstep(.93, .35, N0.y); /* only a wall of water lights up: looked down into, it is dark */
   vec3 deep = vec3(.004,.050,.072), turq = vec3(.018,.27,.27); float streak = .82 + .36 * n3.b + .16 * (n1.b - .5);
-  vec3 body = deep * 1.5 + turq * (skyAmb * .55 + sunAt * .055 * sat(dot(N0, sun) + .35)) * streak + trans * vec3(.42, .98, .80) * .33 * streak;
+  vec3 body = deep * 1.5 + turq * (skyAmb * .55 + sunAt * .055 * sat(dot(N0, sun) + .35)) * streak + trans * ${G.thru} * .33 * streak;
   /* shallow over the reef in front, seen where we look down into it */
   float flat0 = 1. - smoothstep(0., 1., kind); { vec3 rd = refract(-V, N, 1. / 1.33); float dep = 2.3, l = dep / max(-rd.y, .12); vec2 rw = vec2(w.x + -rd.z * l, w.y - rd.x * l); vec3 rf = reef(rw) * exp(-(l + dep) * vec3(.42, .075, .10)) * (vec3(.30,.38,.46) * ao + SUNC * .17 * direct); float sh = flat0 * smoothstep(60., 14., vP.x) * smoothstep(-.3, -8., arc); body = mix(body, rf + turq * .16 * (skyAmb + sunAt * .1), sh * .80 * sat(-rd.y * 1.35)); }
   /* ---- mirror ---- */
@@ -126,7 +127,7 @@ export const createSurf = async ({ renderer: R, asset = u => u, quality = 1 }) =
     const M = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: U, vertexShader: COMMON + `attribute vec4 a, b, c; attribute vec2 e; varying vec2 u; varying float al, k, hz; varying vec3 lc; varying vec2 sd;
       void main(){ float life = a.w, n = t / life + e.x, ag = fract(n) * life, x = ag / life, c0 = floor(n), r0 = h1(vec2(c0, e.y)), r1 = h1(vec2(e.y, c0 + 3.)), r2 = h1(vec2(c0 * .7, e.x)); vec3 v = b.xyz * (.75 + .5 * r0) + (vec3(r1, r2, r0) - .5) * 1.4, p = a.xyz + (vec3(r2, r0, r1) - .5) * vec3(.5, .2, 1.) + v * ag; p.y -= .5 * b.w * ag * ag; float under = smoothstep(-.35, .1, p.y);
         float s = mix(c.x, c.y, c.w > .5 ? x : pow(x, .6)) * (.7 + .6 * r1); k = c.w; al = c.z * under * smoothstep(0., .08, x) * (c.w > .5 ? 1. - x * x : pow(1. - x, 1.4)); vec4 q = viewMatrix * vec4(p, 1.); vec2 o = position.xy; if (k > .5) { /* drops stretch along their own fall */ vec3 vv = (viewMatrix * vec4(v - vec3(0., b.w * ag, 0.), 0.)).xyz; vec2 dv = vv.xy; float l = length(dv); dv = l > .01 ? dv / l : vec2(0., 1.); o = dv * o.y * (1. + min(l * .10, 1.6)) + vec2(dv.y, -dv.x) * o.x; } else { float an = e.y * 6.28 + x * (e.x - .5) * 2.; o = mat2(cos(an), sin(an), -sin(an), cos(an)) * o; }
-        if (k > .5) s *= smoothstep(.1, 4., -q.z); q.xy += o * s; if (q.z > -.6) al *= smoothstep(-.12, -.6, q.z); u = position.xy; sd = e; vec3 V = normalize(eye - p); float ph = pow(max(dot(-V, sun), 0.), 5.); lc = vec3(.24,.33,.44) + SUNC * (.055 + .16 * ph); hz = length(eye - p); gl_Position = projectionMatrix * q; }`,
+        if (k > .5) s *= smoothstep(.1, 4., -q.z); q.xy += o * s; if (q.z > -.6) al *= smoothstep(-.12, -.6, q.z); u = position.xy; sd = e; vec3 V = normalize(eye - p); float ph = pow(max(dot(-V, sun), 0.), 5.); lc = ${G.mist} + SUNC * (.055 + .16 * ph); hz = length(eye - p); gl_Position = projectionMatrix * q; }`,
       fragmentShader: COMMON + `varying vec2 u; varying float al, k, hz; varying vec3 lc; varying vec2 sd; void main(){ float d = dot(u, u); if (d > 1.) discard; float a; vec3 c = lc; if (k > .5) { a = al * smoothstep(1., .35, d); c *= 1.05; } else { float n = texture2D(tF, u * .11 + sd).g * .55 + texture2D(tF, u * .27 + sd.yx).g * .45; a = al * smoothstep(1., .0, d) * smoothstep(.18, .85, n + (1. - d) * .28) * 1.6; c *= .45 + .95 * n; } a = min(a, 1.); if (a < .003) discard; gl_FragColor = vec4(c * a, a); }` })); M.frustumCulled = false; M.renderOrder = 5; S.add(M); return M; })();
   const under = createUnder({ S, U, COMMON, wave, geo, dome });
   /* ---------- picture ---------- */
@@ -137,5 +138,5 @@ export const createSurf = async ({ renderer: R, asset = u => u, quality = 1 }) =
   const place = () => { const c = Math.cos(O.pitch); cam.position.set(O.tgt.x + Math.sin(O.yaw) * c * O.dist, Math.max(.35, O.tgt.y + Math.sin(O.pitch) * O.dist), O.tgt.z + Math.cos(O.yaw) * c * O.dist); cam.lookAt(O.tgt); if (O.view === 1 || O.view === 3) { cam.position.y += Math.sin(U.t.value * 1.7) * .03; cam.rotation.z += Math.sin(U.t.value * .9) * .012; } };
   look(0); const size = (w, h, pr) => { comp.setPixelRatio(pr); comp.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); };
   const dive = on => { under.set(on); print.uniforms.wet.value = on ? 1 : 0; }; /* build its shaders before it is wanted */ const warm = () => { dive(true); cam.position.set(-2, -1.2, 3); cam.lookAt(2, .5, 4); cam.updateMatrixWorld(); R.setRenderTarget(comp.renderTarget1); R.render(S, cam); R.setRenderTarget(null); dive(false); };
-  return { S, under, dive, warm, cam, U, B, O, VIEWS, wave, spray, look, size, bloom, tick: dt => { U.t.value += dt * O.slow; place(); }, render: dt => { const tm = R.toneMapping, ex = R.toneMappingExposure; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .98; comp.render(dt); R.toneMapping = tm; R.toneMappingExposure = ex; } };
+  return { S, under, dive, warm, cam, U, B, O, VIEWS, wave, spray, look, size, bloom, tick: dt => { U.t.value += dt * O.slow; place(); }, render: dt => { const tm = R.toneMapping, ex = R.toneMappingExposure; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = HOUR.exp; comp.render(dt); R.toneMapping = tm; R.toneMappingExposure = ex; } };
 };
