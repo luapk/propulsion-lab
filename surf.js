@@ -9,7 +9,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { HOUR, G } from './surflight.js?v=2';
 import { createLens } from './surflens.js?v=2';
-import { createHalf } from './surfhalf.js?v=5';
+import { createHalf } from './surfhalf.js?v=6';
 import { createUnder } from './surfunder.js?v=9';
 import { createShore } from './surfshore.js?v=7';
 import { WAVE, SEG, BUMP, build, light, section, swell } from './surfwave.js?v=6';
