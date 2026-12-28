@@ -5716,7 +5716,7 @@ const pick = async i => {
   if (right) { state.solved++; head.wins++; } updateSolved(); head.flash = right ? .4 : 1;
   if (head.wins < 3) karenThink(right ? (head.wins === 2 ? 'tworight' : 'right') : 'wrong', { pri: right && head.wins === 2 ? 2 : 1, wait: 9 });
   if (right && head.wins >= 3) { setTimeout(() => quizEl.classList.remove('on'), 700); renderer.domElement.focus(); head.qs = 'dead'; setTimeout(() => playCinematic(afterCinematic), 650); return; }
-  if (right && head.wins === 2) { const v = $('cinev'); if (!v.src) { v.src = asset('video/head_cinematic_v2.mp4'); v.preload = 'auto'; v.load(); } }
+  if (right && head.wins === 2) { const v = $('cinev'); if (!v.src) { v.src = asset('video/skull_kick.mp4'); v.preload = 'auto'; v.load(); } }
   setTimeout(() => { quizEl.classList.remove('on'); renderer.domElement.focus(); }, 750); // just long enough to see right or wrong; then the Head speaks
   await new Promise(r => setTimeout(r, 800)); /* the answers panel closes first, so his subtitle never covers the right answer (27 Dec) */
   await playVoice(right ? (head.wins === 2 ? 'two' : 'correct_' + (1 + ((Math.random() * 3) | 0))) : 'wrong_' + String(qCur + 1).padStart(2, '0'));
@@ -5789,7 +5789,7 @@ const boomSound = () => { if (!ac) return; const t = ac.currentTime;
 // ---------- the win cinematic: Karen's slow-motion roundhouse, then back to the plaza as the pieces fall ----------
 let cineOn = false;
 const playCinematic = done => {
-  const c = $('cine'), v = $('cinev'); if (!v.src) v.src = asset('video/head_cinematic_v2.mp4');
+  const c = $('cine'), v = $('cinev'); if (!v.src) v.src = asset('video/skull_kick.mp4');
   let finished = false; const end = () => { if (finished) return; finished = true; cineOn = false; v.pause(); c.classList.remove('show'); try { music.volume = Math.min(1, musicVol * musicVol); } catch (e) {} setTimeout(() => c.classList.remove('on'), 350); done(); };
   cineOn = true; c.classList.add('on'); requestAnimationFrame(() => c.classList.add('show')); try { music.volume = Math.min(1, musicVol * musicVol) * .15; } catch (e) {}
   v.currentTime = 0; v.muted = false; v.onended = end; c._end = end;

@@ -33,7 +33,7 @@ PROPULSION LAB is the 3D street playground for **SICK RIDE**, Paul's retro beat-
 | `*-model.txt` | Base64 GLB models, loaded with `loadB64(file)` then `loader.parse(...)`. |
 | `audio/` | Voice lines and sound effects. The loose MP3s are the master copies; the game reads them from `audio/packs/`. |
 | `audio/packs/` | The clips packed byte for byte into six files, plus `index.json`. Built by `tools/packaudio.mjs`; never edit by hand. |
-| `video/head_cinematic_v2.mp4` | Plays when the Head is defeated. |
+| `video/skull_kick.mp4` | Plays when the Head is defeated. |
 | `tex/`, `img/` | Textures. |
 | `sickride/` | The arcade game shown inside the in-world cabinet. |
 
@@ -283,7 +283,7 @@ The crew's shaman (`PYRO`, `pyromonk-model.txt`). He stands at the roof's front 
 
 ## Paul's notes of 21–22 Dec, late (17 items, plus the barman, three films, the piano and the loader)
 - **Start screen**: pink pulsing radial gradients behind the card, as in the shooter intro; the right-hand text rows are gone. The bar follows real bytes: each file the start screen waits for adds its Content-Length when its download begins (`grab()`), and the bar never goes backwards. The status text is screen-reader only, and shows again on a load failure.
-- **Films** (all `cutPlay`, street and shop music duck to 15% under any film). Paul's clips are graded to match the game: richer, deeper colour and sharper, with shadow detail kept. The ffmpeg filter is in `tools/film_grade.txt`; grade any new clip from its original with it. The Head film (`video/head_cinematic_v2.mp4`) and the storm-clear film (`audio/storm_clear.mp4`) have it too (CRF 24 and 27 to keep them near their old sizes; the ungraded versions are in git history before 22 Dec). The ship schematic feed is left as it was.
+- **Films** (all `cutPlay`, street and shop music duck to 15% under any film). Paul's clips are graded to match the game: richer, deeper colour and sharper, with shadow detail kept. The ffmpeg filter is in `tools/film_grade.txt`; grade any new clip from its original with it. The Head film (`video/skull_kick.mp4`) and the storm-clear film (`audio/storm_clear.mp4`) have it too (CRF 24 and 27 to keep them near their old sizes; the ungraded versions are in git history before 22 Dec). The ship schematic feed is left as it was.
   - `video/priest_meet.mp4`: the first time Karen comes within 4 m of the singer, once a session (`priestMeetTick`).
   - `video/str_meet.mp4`: the first time Karen comes within 4.5 m of the Stranger (`strMeetTick`), once a session; her Captain Crack Sparrow line (strfirst) plays over it.
   - `video/bnc_meet.mp4`: the first time she walks up to the robot guard (within 4.2 m, or at the door), once a session (`BNC.met`); after it Karen says the tin can line (bncafter).
@@ -698,3 +698,4 @@ Paul's list of realism techniques applied to the bar, the plaza at night and Rio
 - **eleven_v4 can say a line twice** when it opens with a long [direction]. Its own word timings hide it. Check by uploading the mp3 as a new file and transcribing that.
 - **Microdot tally:** `tally` [gold, blue, black] in `storm.js`. `dotsDraw` renders the real dots over the finished frame in their own scene (never add them to the flight scene: it would rebuild its shaders). Very small, top centre, both while flying and on the bridge.
 - **Schematic:** off the gun run, onto the bridge. After the crew's lines the last shot holds (`HOME.rest`) with the tally, VIEW SCHEMATIC (S / triangle) and BACK TO THE STREET (Space / X); it leaves by itself after 60 s.
+- **The skull's defeat film** is `video/skull_kick.mp4` (Paul's, 28 Dec; original in scratch `skull_kick_ORIGINAL.mp4`), graded darker with a flash on the burst by `tools/skull/finish.py`. Add `tight` for the version where the boot no longer rests on the mask.
