@@ -10,7 +10,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { HOUR, G } from './surflight.js?v=2';
 import { createLens } from './surflens.js?v=2';
 import { createUnder } from './surfunder.js?v=9';
-import { createShore } from './surfshore.js?v=3';
+import { createShore } from './surfshore.js?v=6';
 import { WAVE, SEG, BUMP, build, light, section, swell } from './surfwave.js?v=6';
 
 const SUN = new THREE.Vector3(...HOUR.sun).normalize(); /* behind the wave and down the line: it comes through the lip */

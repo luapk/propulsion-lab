@@ -711,6 +711,11 @@ Billboard on the end wall opposite Found Sound (`HAWAII` in index.html). By day 
 - `surf.html` on its own: she rides by herself until a key is pressed. `?still` stops the loop for tests.
 - Board outline measured off Paul's photo; the signature is replaced with RIO NOVAK in our own hand, because the original is a maker's logo.
 - `surfsound.js` the live mix. Ten beds, nine kinds of hit (`audio/surf`, made with ElevenLabs sound effects, levelled by `tools/surf/sound.sh`; this folder is not packed). `tick(dt, T)` reads the ride and sets every level; the same code runs offline for tests. Lip slams follow `bump`.
+- Line-up: `lineTick()` (surfride.js) tells it in the wave's frame: she comes at the wave at C and slides along it at P. `sea.tq` = where she will meet it (metres ahead of the peak); 3 to 10.8 can be caught. Three sizes through `swell.value`, which is also the shader's `swK`. `?still` skips it; `?still&line` keeps it.
+- Music: surfmusic.js, audio/surf/mayhem.mp3 (Paul's All That Mayhem, first 156 s). The hit at 43.32 s lands as her feet do. Switch and volume share the plaza's `sickride-music` setting.
+- Controls card `#ctl`: same look as the pool's `swimHelp`. H shows it again.
+- Coast: `hills`, `back`, `cliffs` in surfshore.js, after Paul's valley photo.
+- Nothing in the sound may throw inside a frame (`SND.tick` is in a try): late frames once did, and stopped the picture.
 - Wipeouts: `danger()` fills `st.risk` past 82 degrees (or head in the roof of the tube), `tumble()` starts it, `fallTick()` runs it (body shapes in `SHAPE`, from Paul's photos; board separate, sucked up and over). Self-ride peaks at 83 degrees and never falls. Test with `PLAY=1` (26 rides, random keys).
 - Pose springs (`sprung`) take steps of 8.5 ms whatever the frame rate. In one long step they blow up below about 20 fps and the figure flickers between poses. Test with `JIT=1` (uneven and slow clocks), not only at a steady 60.
 - `govern` in surf.html lowers the drawing size a step at a time (to half) when frames run under 50 a second. F shows the rate.
