@@ -1,0 +1,26 @@
+/* Rio keeping her feet on a slope (Paul, 28 Dec): she drops low, feet wide along the slide, weight back up the hill, arms out and working. Worked out on her skeleton every frame rather than played, so it fits any slope and any way she's facing.
+   brace(w, d, t, dip): w how much (0 to 1), d which way she's sliding (world, flat), t seconds, dip an extra crouch as the ground goes */
+export function makeBrace({ THREE, player, model }) {
+  const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), B = {}; model.traverse(o => { if (o.isBone) B[o.name.replace(/^mixamorig:?/, '')] = o; }); if (!B.Hips || !B.LeftFoot || !B.RightHand) return () => {};
+  const wp = b => b.getWorldPosition(V()), wq = b => b.getWorldQuaternion(Q()), X = V(1), pq = Q(), side = { L: 0 };
+  const setW = (b, w) => { b.quaternion.copy(b.parent.getWorldQuaternion(Q()).invert().multiply(w)); b.updateMatrixWorld(true); }, turn = (b, q) => setW(b, wq(b).premultiply(q)), about = (b, ax, a) => turn(b, Q().setFromAxisAngle(ax, a));
+  const aim = (b, c, dir, k = 1) => { const q = Q().setFromUnitVectors(wp(c).sub(wp(b)).normalize(), dir.clone().normalize()); turn(b, k < 1 ? Q().slerp(q, k) : q); };
+  const ik = (a, b, c, T, pole) => { const A = wp(a), l1 = A.distanceTo(wp(b)), l2 = wp(b).distanceTo(wp(c)), d = T.clone().sub(A), D = Math.min(d.length(), (l1 + l2) * .998); d.normalize(); const k = (l1 * l1 + D * D - l2 * l2) / (2 * D), h = Math.sqrt(Math.max(0, l1 * l1 - k * k)), n = pole.clone().addScaledVector(d, -pole.dot(d)).normalize(), e = A.clone().addScaledVector(d, k).addScaledVector(n, h); aim(a, b, e.sub(A)); aim(b, c, A.addScaledVector(d, D).sub(wp(b))); };
+  /* the mixer only writes a bone when its value has changed, so on a still pose last frame's bend would be bent again: anything still as we left it is put back first */
+  const USE = Object.entries(B).filter(([n]) => /^(Hips|Spine\d?|Neck|Head|(Left|Right)(UpLeg|Leg|Foot|Shoulder|Arm|ForeArm|Hand))$/.test(n)).map(([, b]) => ({ b, q: Q(), q1: null, p: V(), p1: null })); let dirty = false;
+  const undo = () => { if (dirty) for (const u of USE) { if (u.b.quaternion.equals(u.q1)) u.b.quaternion.copy(u.q); if (u.b.position.equals(u.p1)) u.b.position.copy(u.p); } dirty = false; };
+  return (w, dir, t, dip = 0) => { undo(); if (w < .01) return; for (const u of USE) { u.q.copy(u.b.quaternion); u.p.copy(u.b.position); } bend(w, dir, t, dip); for (const u of USE) { (u.q1 ||= Q()).copy(u.b.quaternion); (u.p1 ||= V()).copy(u.b.position); } dirty = true; };
+  function bend(w, dir, t, dip) { player.updateMatrixWorld(true); player.getWorldQuaternion(pq); const up = V(0, 1, 0).applyQuaternion(pq), fw = V(0, 0, 1).applyQuaternion(pq), lt = V(1, 0, 0).applyQuaternion(pq); /* her left is +x */
+    const d = dir.clone().addScaledVector(up, -dir.dot(up)).normalize(), dx = d.dot(lt), dz = d.dot(fw); if (!side.L || Math.abs(dx) > .35) side.L = dx > 0 ? 1 : -1; const s = side.L; /* which foot leads: the one nearest the way she's going */
+    const flat = { L: wq(B.LeftFoot), R: wq(B.RightFoot) }, foot = { L: wp(B.LeftFoot), R: wp(B.RightFoot) }, hip = wp(B.Hips), base = hip.clone().addScaledVector(up, -hip.clone().sub(player.getWorldPosition(V())).dot(up));
+    const teeter = Math.sin(t * 6.1) * .6 + Math.sin(t * 9.7 + 1) * .4, low = (.20 + dip * .13 + teeter * .012) * w;
+    /* hips: down, and back up the hill */ const h = hip.clone().addScaledVector(up, -low).addScaledVector(d, (-.11 - dip * .05 + teeter * .02) * w); B.Hips.position.copy(B.Hips.parent.worldToLocal(h)); B.Hips.updateMatrixWorld(true);
+    const roll = V().crossVectors(up, d).normalize(); /* turning about this takes her head down the hill; minus takes it back up */
+    about(B.Hips, roll, -.10 * w); about(B.Hips, lt, .16 * w); about(B.Spine, roll, (-.10 + teeter * .05) * w); about(B.Spine, lt, .20 * w); about(B.Spine1, roll, (-.08 - teeter * .04) * w); about(B.Spine2, lt, .06 * w); about(B.Neck, lt, -.18 * w); about(B.Head, lt, -.20 * w); about(B.Head, roll, .16 * w);
+    /* feet: wide, the downhill leg pushed out straight against it, the uphill one folded under her */
+    for (const k of ['L', 'R']) { const g = k === 'L' ? 1 : -1, n = k === 'L' ? 'Left' : 'Right', lead = g * s, T = base.clone().addScaledVector(up, foot[k].clone().sub(base).dot(up)).addScaledVector(lt, g * .13).addScaledVector(d, lead > 0 ? .40 : -.24).lerp(foot[k], 1 - w);
+      ik(B[n + 'UpLeg'], B[n + 'Leg'], B[n + 'Foot'], T, fw.clone().addScaledVector(lt, g * .45).addScaledVector(d, lead * .25)); setW(B[n + 'Foot'], flat[k].clone().premultiply(Q().setFromAxisAngle(up, g * .28 * w)));
+      /* arms: out like a tightrope walker's, the uphill one high, both chasing her balance */
+      const a = d.clone().multiplyScalar(lead * .75).addScaledVector(lt, g * .75).addScaledVector(fw, .22 + .12 * Math.sin(t * 7 + g)).addScaledVector(up, (lead > 0 ? -.18 : .22) + .22 * Math.sin(t * 6.1 + (g > 0 ? 0 : 2.2))), f = a.clone().addScaledVector(up, .30 + .16 * Math.sin(t * 8.3 + g * 1.4)).addScaledVector(fw, .30);
+      about(B[n + 'Shoulder'], fw, g * .08 * w); aim(B[n + 'Arm'], B[n + 'ForeArm'], a, w); aim(B[n + 'ForeArm'], B[n + 'Hand'], f, w); if (B[n + 'HandMiddle1']) aim(B[n + 'Hand'], B[n + 'HandMiddle1'], f.clone().addScaledVector(up, -.25), w * .8); } }
+}
