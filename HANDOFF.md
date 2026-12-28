@@ -749,3 +749,15 @@ Billboard on the end wall opposite Found Sound (`HAWAII` in index.html). By day 
 - **At the poster** (`boardQuiet`): plaza voices don't start within 5.2 m of it or while Rio has a poster or lever line to say; Sammy fades out if he is mid-line.
 - **The loading light** is a dawn (rose, coral, gold) with white type. Colours are in `full` in flare.js.
 - **Coming back from the surf**: `surfClose(hard)`. The Cat's Eye is switched off and the plaza runs seven frames behind the surf page before it goes, so it is never the wireframe you land in. After the simulation ending it is a hard cut (`sim: true`); on ESC it fades. In that ending the sea and the wireframe flicker, faster and faster (`SIM.off`), with blinks of sea while she talks (`SIM.blink`).
+
+## 28 Dec, late (22:00 to 22:40)
+- **Kicks**: J and K each have a kiai of their own (`kiai_1`, `kiai_2`); J, K, L each have a quiet swoosh (`swoosh_j/k/l`). Picking things up no longer fires a fight shout (the check tested `m.pick`, which no move has; it is `m.picking`).
+- **Data chips**: "That's mine.", "I'll take that.", "Finders keepers." in turn (`GRABS`). The old `chip` thoughts are out; `allchips` stays. The bag keeps its own lines.
+- **Dizzy stars**: `stars.js`, liquid chrome (Paul's pick; `prism`, `gold`, `neon` are still in there). `DAZE.npc` for the Stranger, `DAZE.sam` for Sammy.
+- **Bouncer**: `armourLook` in look.js: black lacquer plates, matt webbing, white stencils kept, a painted street (`street()`) for the plates to reflect plus the plaza's own cube picture (`cityEnv`).
+- **Skull**: after two right answers: "Kick me one more time... I dare you!" Voice: Higgsfield preset "Desmond" (`563f728c-e249-5a85-97ab-8461e8c09da6`), then Rubber Band pitch .749 with formants shifted, plus a layer at .375 under 900 Hz at .35, plus a 2.8 s noise reverb at .5, limiter .89. Rio's `headsee` line now needs half of him in view (was nine tenths).
+- **Float** unlocks when the bag's trip ends (`FLOATQ`), not after the globe.
+- **Footsteps** fall 28% from camera distance 3 to 12.
+- **Lines**: `hawaiifirst` (first sight of the poster by eye, once a game), `lever` now once a game and from anywhere the lever is in the picture, `samspecs` (after Sammy's second joke, until she has his glasses), `pyrosee` (first sight of Pyromonk after the Captain sends her; the hand line is off from then). `spotted(at, y, x)` = is it well inside the picture.
+- **Ship**: `ship_deny` as the light flickers to red.
+- **Sick Ride**: a happy tune (`SFX.win`) after the kick lands in the boss film.

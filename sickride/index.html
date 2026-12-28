@@ -2295,6 +2295,27 @@ var SFX = {
       bell(n[0], t + n[1], 0.55, 0.055);
     });
   },
+  win: function () {
+    // the boss goes down (Paul, 28 Dec): the stage tune's bells and triads in a
+    // skipping I - V - vi - IV, so it reads as its cheeky little sister. It
+    // stops on the way home, and the stage tune finishes the thought.
+    var t = now_() + 0.02, B = 0.15;
+    [{ b: 130.8, c: [329.6, 392.0, 523.3] }, { b: 98.0, c: [293.7, 392.0, 493.9] },
+     { b: 110.0, c: [329.6, 440.0, 523.3] }, { b: 174.6, c: [349.2, 440.0, 523.3] }
+    ].forEach(function (p, i) {
+      var t0 = t + i * B * 4;
+      [0, 2, 3].forEach(function (k) {
+        voice(p.b, t0 + k * B, B * 1.1, { type: 'triangle', gain: 0.15 });
+        chord(p.c, t0 + k * B, k === 3 ? B * 1.8 : B * 0.9, { type: 'triangle', gain: 0.045, atk: 0.008 });
+      });
+    });
+    [[784, 0], [1046.5, 1], [1318.5, 2], [1568, 3], [1318.5, 4.5], [1174.7, 5.5], [1318.5, 6], [1568, 7],
+     [1760, 8], [1568, 9], [1318.5, 10], [1046.5, 11], [1396.9, 12], [1568, 13], [1760, 14], [2093, 15]
+    ].forEach(function (n) { bell(n[0], t + n[1] * B, n[1] === 15 ? 1.4 : 0.42, 0.085); });
+    chord([523.3, 659.3, 784.0], t + 16 * B, 1.5, { type: 'triangle', gain: 0.055, atk: 0.02 });
+    voice(130.8, t + 16 * B, 1.5, { type: 'triangle', gain: 0.15 });
+    bell(2637, t + 16 * B, 1.2, 0.045);
+  },
   over: function () {
     // the same shape going the other way: a minor cadence settling down
     var t = now_(), B = 0.30;
@@ -3229,7 +3250,10 @@ function frame(ts) {
       FINALE.impacted = true;
       SFX.impact(true);
       SFX.body();
+      FINALE.sung = false;
     }
+    // let the kick ring out first, then the tune
+    if (FINALE.impacted && !FINALE.sung && FINALE.t >= FIN_IMPACT + 0.55) { FINALE.sung = true; if (!muted) { SFX.win(); } }
     drawFinale();
     var fdur = (FINALE.el && FINALE.el.duration) ? FINALE.el.duration : 5.04;
     // a clip that never decodes must not strand the player on black
