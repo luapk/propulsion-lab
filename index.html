@@ -492,8 +492,8 @@ import { makeMind } from './mind.js';
 import { makePondWall } from './pondwall.js?v=26b'; import { makeSpray } from './spray.js?v=27c'; import * as TRACK from './track.js?v=27c'; import { polish as polishShades } from './shades.js?v=27a'; import { makeArms } from './bizarms.js?v=27a'; TRACK.start();
 import { makePad } from './pad.js?v=27b';
 import { handsOn } from './grand.js?v=24a';
-import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK, POOL as RPOOL, STEAM_GEO, STEAM_VS, STEAM_FS } from './roof.js?v=28a';
-import { KEY, AIR, rioLook, folkLook, contactShadows, footShadows, lightShafts, wetStone, leafLook, roomMirror } from './look.js?v=1';
+import { buildRoof, FY as ROOF_Y, LIFT as LIFTP, DECK as RDECK, WALK as RWALK, POOL as RPOOL, STEAM_GEO, STEAM_VS, STEAM_FS } from './roof.js?v=28c';
+import { KEY, AIR, rioLook, folkLook, contactShadows, footShadows, lightShafts, wetStone, leafLook, roomMirror } from './look.js?v=3';
 {
 const $ = id => document.getElementById(id);
 /* ---------- where the heavy assets live (Paul, 23 Dec): the artifact has a 256 MiB ceiling, so models, audio and films are served from the game's own Vercel site and fetched from there.
@@ -1202,6 +1202,16 @@ const rainMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
       p.y += aEnd * (.55 + uHeavy * .25); p.x += aEnd * (.08 + uWind * .38); vA = (mix(.0, .32, aEnd) + .05) * (1.0 + uHeavy * .8); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
   fragmentShader: 'varying float vA; void main(){ gl_FragColor = vec4(.7, .85, 1.0, vA); }' });
 const rain = new THREE.LineSegments(rainGeo, rainMat); rain.frustumCulled = false; scene.add(rain);
+/* the same rain where it falls through the street lamps' light (Paul, 28 Dec: it should match the rain outside it): same speed, length, slant and wind, lit by the lamp and gone at the edge of the cone. A child of the rain, so it stops when the rain does */
+{ const L = [[-9, -10, 0x7fe6ff], [11, 10, 0xff7ada], [11, -12, 0x7fe6ff], [-10, 9, 0xa8eeff]], PER = 46, n = L.length * PER, P = [], S = [], E = [], O = [], C = [], c = new THREE.Color(); /* lamp heads: see the street lamps below */
+  for (let i = 0; i < n; i++) { const l = L[i % L.length], q = [rnd(0, 5.4), rnd(0, 5.6), rnd(-2.7, 2.7)], sp = rnd(.8, 1.2); c.set(l[2]); for (let e = 0; e < 2; e++) { P.push(...q); S.push(sp); E.push(e); O.push(l[0], l[1]); C.push(c.r, c.g, c.b); } }
+  const g = new THREE.BufferGeometry(), at = (k, a, w) => g.setAttribute(k, new THREE.Float32BufferAttribute(a, w)); at('position', P, 3); at('aSpd', S, 1); at('aEnd', E, 1); at('aL', O, 2); at('aC', C, 3);
+  const m = new THREE.LineSegments(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: rainMat.uniforms,
+    vertexShader: `uniform float time, uWind, uHeavy; attribute float aSpd, aEnd; attribute vec2 aL; attribute vec3 aC; varying float vA; varying vec3 vC;
+      void main(){ vec3 p = position; p.y = mod(p.y - time * 22.0 * aSpd * (1.0 + uHeavy * .45), 5.6); p.x = mod(p.x - time * uWind * 9.0 * aSpd, 5.4) - 2.7;
+        float t = clamp((5.12 - p.y) / 5.1, 0.0, 1.0), k = (1.0 - smoothstep(.55, 1.0, length(p.xz) / mix(.16, 2.7, t))) * step(p.y, 5.1) * (1.0 - t * .55);
+        p.xz += aL; p.y += aEnd * (.55 + uHeavy * .25); p.x += aEnd * (.08 + uWind * .38); vC = mix(vec3(.7, .85, 1.0), aC, .45) * 1.15; vA = (mix(.0, .32, aEnd) + .05) * (1.0 + uHeavy * .8) * 1.5 * k; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
+    fragmentShader: 'varying float vA; varying vec3 vC; void main(){ gl_FragColor = vec4(vC, vA); }' })); m.frustumCulled = false; rain.add(m); }
 // air traffic gliding over the plaza in three lanes
 const cars = [];
 const carBody = new THREE.MeshStandardMaterial({ color: 0x1c1f2a, metalness: .8, roughness: .3 });
@@ -1345,7 +1355,7 @@ const bulbMat = new THREE.MeshBasicMaterial({ color: 0xbdf6ff, toneMapped: false
 });
 
 /* the lamps' light made visible: a cone of lit rain under each, painted, with no lights added (look.js) */
-const plazaAir = lightShafts([[-10, -10, 0x7fe6ff], [10, 10, 0xff7ada], [10, -12, 0x7fe6ff], [-11, 9, 0xa8eeff]].map(([x, z, c]) => ({ p: [x + 1, 5.12, z], len: 5.1, r0: .16, r1: 2.7, c, k: .20 })), { rain: 1 }); scene.add(plazaAir);
+const plazaAir = lightShafts([[-10, -10, 0x7fe6ff], [10, 10, 0xff7ada], [10, -12, 0x7fe6ff], [-11, 9, 0xa8eeff]].map(([x, z, c]) => ({ p: [x + 1, 5.12, z], len: 5.1, r0: .16, r1: 2.7, c, k: .042 }))); scene.add(plazaAir);
 
 // ---------- the courtyard: faceted stone planter islands, warm light under every lip, a perforated metal path ----------
 const rockMat = new THREE.MeshStandardMaterial({ map: T('stone_c'), normalMap: T('stone_n', false), color: 0x707479, roughness: .82, metalness: 0 }); wetStone(rockMat);
@@ -3716,7 +3726,7 @@ const poolBedTick = () => { const B = poolBeds(); if (!B) return; const t = ac.c
 /* her swimwear model and the clothes she leaves on the deck */
 const loadSwim = () => { if (SWIM.asked) return; SWIM.asked = true; poolLoad(); if (!SWIM.g.parent) player.add(SWIM.g);
   loadB64('karen-swim-model.txt').then(b => loader.parse(b, '', g => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), k = 1.7 / (bb.max.y - bb.min.y); m.scale.setScalar(k); m.position.y = -bb.min.y * k - .98; /* pivot at the hips */
-    m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); SWIM.m = m; SWIM.pv.add(m); SWIM.pv.position.y = .98; SWIM.mixer = new THREE.AnimationMixer(m);
+    m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; if (!o.material.userData.rio) { o.material.userData.rio = true; rioLook(o.material, { set: 'swim', normal: false, cool: .6, wet: { value: .7 } }).catch(e => console.warn('swimsuit Rio keeps her old surface', e)); } } }); SWIM.m = m; SWIM.pv.add(m); SWIM.pv.position.y = .98; SWIM.mixer = new THREE.AnimationMixer(m);
     for (const c of g.animations) { if (c.name === 'Swim_Forward' || c.name === 'wade') c.tracks = c.tracks.filter(t => !/Hips\.position$/.test(t.name)); SWIM.acts[c.name] = SWIM.mixer.clipAction(c); }
     swimPlay('Idle', 0); SWIM.ready = true; }, e => console.error('swim', e))).catch(e => console.error('swim', e));
   loadB64('clothes-model.txt').then(b => loader.parse(b, '', g => { const m = g.scene, bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), k = 1.05 / Math.max(sz.x, sz.z); m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k);
@@ -4696,13 +4706,14 @@ const LOOSE = o => o.isSkinnedMesh || o === shardMesh || o === player || o === r
 const lookTick = (dt, t) => { AIR.t.value = t; const up = aloft(); SURF.T += dt; if (SURF.T > SURF.next) { SURF.next = SURF.T + 1.5; lookFolk(); }
   const F = SURF.feet; F.begin(); for (const f of SURF.folk) { if (!f.o.layers.isEnabled(0)) continue; f.h.getWorldPosition(_lk); const y = _lk.y > 20 ? ROOF_Y : 0; if (Math.abs(_lk.x - camera.position.x) + Math.abs(_lk.z - camera.position.z) > 34 || (y > 1) !== up || !shownIn(f.o)) continue; const h = _lk.y - y; F.add(_lk.x, y + .024, _lk.z, 1.25 - Math.min(.35, Math.max(0, 1 - h) * .3), THREE.MathUtils.clamp(1.9 - h, 0, 1) * THREE.MathUtils.clamp(h * 5, 0, 1)); } /* nothing under a swimmer */
   if (!up) { for (const b of bodies) if (b.m.visible) F.add(b.m.position.x, .023, b.m.position.z, b.r * 3.4, THREE.MathUtils.clamp(1 - (b.m.position.y - b.half) * 2.5, 0, 1)); if (SCB.ready && SCB.g.visible) F.add(SCB.g.position.x, .023, SCB.g.position.z, 1.3, .9); } F.end();
-  const wet = rainOn && !SNOW.on; plazaAir.material.uniforms.uRain.value = wet ? 1 : 0; plazaAir.material.uniforms.uK.value = golden ? .25 : wet ? 1 : .6; if (WIRE.on) return;
+  const wet = rainOn && !SNOW.on; plazaAir.material.uniforms.uK.value = golden ? .25 : wet ? 1 : .6; if (WIRE.on) return;
   if (!up && SURF.T > 6 && !SURF.plaza && !document.querySelector('#gate')) SURF.plaza = contactShadows(renderer, scene, { x: 0, z: 0, w: 46, d: 46, y: 0, skip: LOOSE });
   SURF.up = up && !LIFTS.on ? SURF.up + dt : 0; if (SURF.up > .6 && !SURF.bar) SURF.bar = contactShadows(renderer, scene, { x: 6, z: -27.4, w: 22.6, d: 13.4, y: ROOF_Y, lift: .003, k: .7, skip: LOOSE });
   if (SURF.up > .1 && SURF.barN === 0) { SURF.barN = 1; ROOF.mirror.start(scene, [player, SURF.feet.m]); } if (up) ROOF.mirror.step(renderer); };
 /* the soft lamp on Rio: under the bar's crown ring on the roof, whichever street lamp is nearest on the plaza. It lives in her shader (look.js), not in the scene */
 const KEYS = [[-9, 4.6, -10, 0x9fe9ff], [11, 4.6, 10, 0xff8ade], [11, 4.6, -12, 0x9fe9ff], [-10, 4.6, 9, 0xbdf6ff], [8.5, 3.4, 20, 0xffb070]].map(([x, y, z, c]) => ({ p: new THREE.Vector3(x, y, z), c: new THREE.Color(c) })), KBAR = { p: new THREE.Vector3(2.6, 29.2, -26), c: new THREE.Color(0xffd2ae) }, _kc = new THREE.Color();
-const keyTick = dt => { const P = player.position, up = P.y > 20; let b = KBAR, d = 1e9; if (!up) for (const k of KEYS) { const q = Math.hypot(P.x - k.p.x, P.z - k.p.z); if (q < d) { d = q; b = k; } }
+const KPOOL = { p: new THREE.Vector3(8.6, 29.0, -22.4), c: new THREE.Color(0xffc79a) }; /* in the water: warm light from the deck behind her */
+const keyTick = dt => { const P = player.position, up = P.y > 20; let b = SWIM.on ? KPOOL : KBAR, d = 1e9; if (!up) for (const k of KEYS) { const q = Math.hypot(P.x - k.p.x, P.z - k.p.z); if (q < d) { d = q; b = k; } }
   const k = Math.min(1, dt * 2.5); if (KEY.p.value.distanceTo(b.p) > 40) KEY.p.value.copy(b.p); else KEY.p.value.lerp(b.p, k); KEY.c.value.lerp(_kc.copy(b.c).multiplyScalar(up ? 4.6 : 3.2), k);
   KEY.wet.value += ((up ? .15 : rainOn ? .75 : 0) - KEY.wet.value) * k; };
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);

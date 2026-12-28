@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { buildGrand } from './grand.js?v=24a';
-import { bottles, lightShafts, roomMirror } from './look.js?v=1';
+import { bottles, lightShafts, roomMirror } from './look.js?v=3';
 
 export const FY = 26;                       // deck level: the south building is 26 m tall now, so the plaza reads from up here
 export const LIFT = { x: -6.5, z: -22.2, r: 1.45 };   // shaft centre: in the alley between the two south buildings, right behind the Head
@@ -46,7 +46,7 @@ export function buildRoof(scene, opt = {}) {
   const dw = DECK.x1 - DECK.x0 + .6, dd = DECK.z1 - DECK.z0 + .6, dcx = (DECK.x0 + DECK.x1) / 2, dcz = (DECK.z0 + DECK.z1) / 2;
   /* the deck: polished white marble slabs (tex/marble_w_*: 16 slabs of 1.2 m per 4.8 m tile, each cut from a different part of one veined block), clear-coated so the neon and the pool shine in it.
      The maps load the first time the roof lights; until then it's plain pale stone. */
-  const deckMat = new THREE.MeshPhysicalMaterial({ color: 0xc9c7c4, roughness: .18, metalness: 0, clearcoat: .8, clearcoatRoughness: .04, envMapIntensity: 1.1 }); R.deckMat = deckMat; /* glossier, and it reflects the roof's own neon environment (index.html: roofEnv) */
+  const deckMat = new THREE.MeshPhysicalMaterial({ color: 0xc9c7c4, roughness: .18, metalness: 0, clearcoat: .5, clearcoatRoughness: .17, envMapIntensity: .6 }); R.deckMat = deckMat; /* glossier, and it reflects the roof's own neon environment (index.html: roofEnv) */
   R.loadMarble = () => { if (R.marbleAsked) return; R.marbleAsked = true; const tl = new THREE.TextureLoader();
     const mk = (f, srgb) => { const t = tl.load('tex/' + f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
     Object.assign(deckMat, { map: mk('marble_w_c.jpg', true), normalMap: mk('marble_w_n.jpg'), roughnessMap: mk('marble_w_r.jpg'), roughness: 1, color: new THREE.Color(.92, .92, .92) }); deckMat.normalScale.set(.35, .35); deckMat.needsUpdate = true;
@@ -334,8 +334,8 @@ export function buildRoof(scene, opt = {}) {
     R.logoPool = flat(1.6, (POOL.x0 + POOL.x1) / 2, FY - POOL.deep + .004, (POOL.zs + POOL.z1) / 2, Math.PI, /* gold inlay on the trench's glass floor */ { metalness: .6, roughness: .35, emissiveIntensity: .9 }); R.logoPool.renderOrder = -1; /* drawn before the water so the water tints it instead of hiding it */ }; /* top toward the plaza: reads from the deck */
   R.loadLogos();
   /* light you can see (look.js): a wide warm haze under the crown ring, the statues' up-lights raking through it, and the sconces' fans on the velvet. Painted, no lights added */
-  { const L = [{ p: [2.6, FY + 3.42, -26], len: 3.3, r0: 3.3, r1: 4.5, sz: .62, c: 0xffa860, k: .10 }, { p: [2.6, FY + 3.1, -26], len: 2.0, r0: 1.2, r1: 1.7, c: 0xffa050, k: .16 }];
-    for (const st of Object.values(R.statues)) for (const ox of [-.22, .22]) { const x = st.x + Math.sin(st.ry) * .62 + Math.cos(st.ry) * ox, z = st.z + Math.cos(st.ry) * .62 - Math.sin(st.ry) * ox; L.push({ p: [x, FY + .62, z], dir: [st.x + Math.cos(st.ry) * ox * .5 - x, 1.98, st.z - Math.sin(st.ry) * ox * .5 - z], len: 4.2, r0: .05, r1: 1.0, c: 0xffb050, k: .20 }); }
+  { const L = [{ p: [2.6, FY + 3.42, -26], len: 3.3, r0: 3.3, r1: 4.5, sz: .62, c: 0xffa860, k: .04 }, { p: [2.6, FY + 3.1, -26], len: 2.0, r0: 1.2, r1: 1.7, c: 0xffa050, k: .06 }];
+    for (const st of Object.values(R.statues)) for (const ox of [-.22, .22]) { const x = st.x + Math.sin(st.ry) * .62 + Math.cos(st.ry) * ox, z = st.z + Math.cos(st.ry) * .62 - Math.sin(st.ry) * ox; L.push({ p: [x, FY + .62, z], dir: [st.x + Math.cos(st.ry) * ox * .5 - x, 1.98, st.z - Math.sin(st.ry) * ox * .5 - z], len: 4.2, r0: .05, r1: 1.0, c: 0xffb050, k: .08 }); }
     R.air = lightShafts(L); R.g.add(R.air); }
   R.mirror = roomMirror([deckMat, R.barTopMat, R.barBodyMat, chrome], { a: [DECK.x0 - .5, FY - .05, DECK.z0 - .3], b: [DECK.x1 + 6, FY + 6.5, DECK.z1 + 9], c: [2.6, FY + 1.25, -23.0] });
   R.lit = true; R.setLit = on => { if (on) R.loadMarble(); if (R.lit === on) return; R.lit = on; R.lights.forEach(l => { l.visible = on; }); };

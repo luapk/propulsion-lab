@@ -4,9 +4,10 @@ const TL = new THREE.TextureLoader();
 export const KEY = { p: { value: new THREE.Vector3(0, 4, 0) }, c: { value: new THREE.Color(0, 0, 0) }, wet: { value: 0 } }; /* one soft lamp for whoever is on screen, worked out in the skin shader: it follows the nearest real source, so she is lit by the bar or the street she stands in */
 
 const LIT = `
-uniform vec3 uKeyP, uKeyC; uniform float uWet; float gSkin = 0., gOcc = 1., gFuzz = 0.;
+uniform vec3 uKeyP, uKeyC; uniform float uWet; float gCool = 0.; float gSkin = 0., gOcc = 1., gFuzz = 0.;
 /* light gets into skin and comes out red: the edge of every shadow on it is warm, not black. Cloth keeps a pale nap at its outline. Creases stay dark under direct light too */
-void RE_Direct_Look( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
+void RE_Direct_Look( const in IncidentLight inLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
+  IncidentLight directLight = inLight; if (gCool > 0.) { float l = dot( directLight.color, vec3(.3, .55, .15) ); directLight.color = mix( directLight.color, vec3( l * 1.12, l * .92, l * .80 ), gCool * gSkin ); directLight.color *= 1.7 / (1.7 + l); } /* and the lamps sit an arm's length from her: held back so she isn't burnt out; pool light is all cyan, and cyan on skin reads as pale: let the blood show through it */
   ReflectedLight a; a.directDiffuse = vec3(0.); a.directSpecular = vec3(0.); a.indirectDiffuse = vec3(0.); a.indirectSpecular = vec3(0.);
   RE_Direct_Physical( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, a );
   float nl = dot( geometryNormal, directLight.direction ); vec3 w = vec3(.46, .17, .10) * gSkin;
@@ -24,15 +25,15 @@ const KEYFRAG = `
   RE_Direct( kl, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight ); }
 `;
 /* Rio: her own colour, normal and shine/crease pictures (tools/look/rio_maps.py) and the skin shader */
-export function rioLook(m) {
+export function rioLook(m, { set = 'rio', normal = true, cool = 0, wet = KEY.wet } = {}) {
   const get = (f, srgb) => TL.loadAsync('tex/' + f + '?v=1').then(t => { t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; });
-  return Promise.all([get('rio_c.webp', true), get('rio_n.webp'), get('rio_o.webp')]).then(([c, n, o]) => {
+  return Promise.all([get(set + '_c.webp', true), normal ? get(set + '_n.webp') : m.normalMap, get(set + '_o.webp')]).then(([c, n, o]) => {
     const old = m.map; m.map = c; m.normalMap = n; m.normalScale.set(1, 1); m.roughnessMap = o; m.aoMap = o; m.aoMapIntensity = 1; m.roughness = 1; m.metalness = 0; m.metalnessMap = null; m.envMapIntensity = .9;
-    const prev = m.onBeforeCompile; m.customProgramCacheKey = () => 'rioLook';
-    m.onBeforeCompile = (s, r) => { prev && prev.call(m, s, r); s.uniforms.uKeyP = KEY.p; s.uniforms.uKeyC = KEY.c; s.uniforms.uWet = KEY.wet;
+    const prev = m.onBeforeCompile; m.customProgramCacheKey = () => 'rioLook' + cool;
+    m.onBeforeCompile = (s, r) => { prev && prev.call(m, s, r); s.uniforms.uKeyP = KEY.p; s.uniforms.uKeyC = KEY.c; s.uniforms.uWet = wet;
       s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>\n' + LIT)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-          gSkin = smoothstep(.35, .75, texelRoughness.b); gOcc = texelRoughness.r; gFuzz = smoothstep(.72, .9, texelRoughness.g) * .05;
+          gSkin = smoothstep(.35, .75, texelRoughness.b); gOcc = texelRoughness.r; gFuzz = smoothstep(.72, .9, texelRoughness.g) * .05; gCool = ${cool.toFixed(2)};
           roughnessFactor = mix( roughnessFactor, roughnessFactor * mix(.62, .5, gSkin), uWet ); diffuseColor.rgb *= 1. - uWet * .16 * (1. - gSkin);`)
         .replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n' + KEYFRAG); };
     m.needsUpdate = true; old && old.dispose(); return m; });
