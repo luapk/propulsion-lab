@@ -4,7 +4,7 @@
 <canvas id="c"></canvas><div id="h">Drag to look round. Scroll or pinch to move in. Space for slow motion.</div><div id="s">TAP OR PRESS A KEY FOR SOUND</div><div id="b"></div><div id="v"></div><div id="w"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
-import * as THREE from 'three'; import { createSurf } from './surf.js?v=11'; import { createSound } from './surfsound.js?v=1'; import { createRide } from './surfride.js?v=15';
+import * as THREE from 'three'; import { createSurf } from './surf.js?v=12'; import { createSound } from './surfsound.js?v=1'; import { createRide } from './surfride.js?v=15';
 const cv = document.getElementById('c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' }), X = window.__s = await createSurf({ renderer: R }), O = X.O, bar = document.getElementById('v');
 const J = window.__r = await createRide({ X }); let mode = 'film', auto = true; const CAMS = [['FILM', 'film'], ['CHASE', 'chase'], ['WATER', 'water'], ['AHEAD', 'front'], ['LONG LENS', 'far']]; CAMS.forEach(([n, m]) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { mode = m; J.cut(); mark(); }; b.dataset.m = m; bar.append(b); });
 X.VIEWS.forEach(([n], i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { mode = ''; X.look(i); mark(); }; bar.append(b); }); const mark = () => [...bar.children].forEach((b, i) => b.classList.toggle('on', mode ? b.dataset.m === mode : i - CAMS.length === O.view)); mark();
