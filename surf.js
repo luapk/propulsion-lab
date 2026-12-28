@@ -9,9 +9,9 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { HOUR, G } from './surflight.js?v=2';
 import { createLens } from './surflens.js?v=2';
-import { createUnder } from './surfunder.js?v=8';
+import { createUnder } from './surfunder.js?v=9';
 import { createShore } from './surfshore.js?v=3';
-import { WAVE, SEG, BUMP, build, light, section } from './surfwave.js?v=5';
+import { WAVE, SEG, BUMP, build, light, section, swell } from './surfwave.js?v=6';
 
 const SUN = new THREE.Vector3(...HOUR.sun).normalize(); /* behind the wave and down the line: it comes through the lip */
 const COMMON = `
@@ -92,7 +92,7 @@ void main(){
 export const createSurf = async ({ renderer: R, asset = u => u, quality = 1 }) => {
   const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(52, 1, .08, 6000), TL = new THREE.TextureLoader(), tex = async u => { const t = await TL.loadAsync(asset('tex/' + u)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; return t; };
   const [tN, tF] = await Promise.all([tex('surf_n.webp'), tex('surf_foam.webp')]);
-  const U = { t: { value: 0 }, tN: { value: tN }, tF: { value: tF }, sun: { value: SUN }, eye: { value: cam.position }, rid: { value: new THREE.Vector3(0, -999, 0) }, tE: { value: null }, rOn: { value: 0 }, rJ: { value: Array.from({ length: 11 }, () => new THREE.Vector3()) }, rB: { value: [0, 1, 2].map(() => new THREE.Vector3()) } };
+  const U = { t: { value: 0 }, swK: swell, tN: { value: tN }, tF: { value: tF }, sun: { value: SUN }, eye: { value: cam.position }, rid: { value: new THREE.Vector3(0, -999, 0) }, tE: { value: null }, rOn: { value: 0 }, rJ: { value: Array.from({ length: 11 }, () => new THREE.Vector3()) }, rB: { value: [0, 1, 2].map(() => new THREE.Vector3()) } };
   /* ---------- the wave ---------- */
   const B = build(), { NU, NV, pos } = B, n = NU * NV, geo = new THREE.BufferGeometry(), idx = new Uint32Array((NU - 1) * (NV - 1) * 6); { let k = 0; for (let i = 0; i < NU - 1; i++) for (let j = 0; j < NV - 1; j++) { const a = i * NV + j, b = a + NV; idx.set([a, a + 1, b, b, a + 1, b + 1], k); k += 6; } }
   geo.setIndex(new THREE.BufferAttribute(idx, 1)); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.computeVertexNormals(); { const N = geo.attributes.normal; let s = 0; for (let i = 0; i < 40; i++) s += N.getY(((NU / 2) | 0) * NV + 2); if (s < 0) { for (let i = 0; i < N.array.length; i++) N.array[i] *= -1; for (let i = 0; i < idx.length; i += 3) { const q = idx[i]; idx[i] = idx[i + 1]; idx[i + 1] = q; } } }
