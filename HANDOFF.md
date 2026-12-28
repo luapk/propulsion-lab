@@ -699,3 +699,13 @@ Paul's list of realism techniques applied to the bar, the plaza at night and Rio
 - **Microdot tally:** `tally` [gold, blue, black] in `storm.js`. `dotsDraw` renders the real dots over the finished frame in their own scene (never add them to the flight scene: it would rebuild its shaders). Very small, top centre, both while flying and on the bridge.
 - **Schematic:** off the gun run, onto the bridge. After the crew's lines the last shot holds (`HOME.rest`) with the tally, VIEW SCHEMATIC (S / triangle) and BACK TO THE STREET (Space / X); it leaves by itself after 60 s.
 - **The skull's defeat film** is `video/skull_kick.mp4` (Paul's, 28 Dec; original in scratch `skull_kick_ORIGINAL.mp4`), graded darker with a flash on the burst by `tools/skull/finish.py`. The one in the game is `tight from=48`: it opens on the splash, 2 s in, and the mask bursts as the boot lands (Paul picked it).
+
+## The surf (28 Dec, branch `surf`)
+Billboard on the end wall opposite Found Sound (`HAWAII` in index.html). By day Rio comments (`hawaii_1..3`). In the Cat's Eye wireframe a lever shows beneath it; E runs `hawaiiPull` then `surfOpen`, which lays `surf.html?in` over the game in an iframe. `window.__surfOn` pauses the loop and the pad; ESC or circle posts `{surf:'out'}` back.
+- `surfwave.js` the wave as a standing form in the frame that moves with the break. `WAVE.P` is how fast it peels.
+- `surf.js` water, spray, sky, cameras for looking round. `surfshore.js` coast, falls, clouds, palms.
+- `surfride.js` board physics (gravity, water drawn up the face, drag, rail grip), Rio's poses (`POSE`, from Paul's clips and photos), track, spray, chase cameras, `auto` (rides itself).
+- `surf.html` on its own: she rides by herself until a key is pressed. `?still` stops the loop for tests.
+- Board outline measured off Paul's photo; the signature is replaced with RIO NOVAK in our own hand, because the original is a maker's logo.
+- To do: sound, his music, wipeouts, scoring, what it means in the story.
+
