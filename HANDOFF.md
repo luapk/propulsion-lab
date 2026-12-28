@@ -731,3 +731,13 @@ Billboard on the end wall opposite Found Sound (`HAWAII` in index.html). By day 
 - `/tmp/vt/filmride.mjs` films a ride with its real mix (OfflineAudioContext), about 1.5 s a frame here.
 - To do: his music, wipeouts, scoring, what it means in the story.
 
+### Surf, evening of 28 Dec (after 718ab37)
+- **Half-under camera** (`surfhalf.js`): while she sits waiting the picture is split at the real waterline. The above half is rendered with the camera lifted clear of the surface, the under half with it lowered, then `mix` joins them. `O.half` 0..1 turns it on (the pass is off at 0, so it costs nothing in the ride). `J.sea.lift` 0..1 raises the lens to the tracking view after about 1.1 s of paddling.
+- **Groundswell** `swellH` in the shaders, `swellAt` in surfride.js and `seaY` in surfhalf.js are the same sum. Change one, change all three. It fades by the take-off (`U.roll`).
+- **Water direction**: the texture now travels off the flats, out to sea, up the face and over. Still water moves at -C in x and +P in z in our frame.
+- **Waist**: skinning pinched her waist in the seated and prone poses. `aWst`/`uWst` push it back out, per pose.
+- **Rio's lines**: 3 waiting, 3 falling. None for the end of a good ride (Paul chose none).
+- **The simulation ending** (`SIM` in surf.html): after 2 or 3 waves (random), as one runs out, `X.wire(on)` flickers the bay into the plaza's cyan lines with `X.glitch`, she says the line, and the page posts `{surf:'out', sim:true}` to the game. On the page alone it goes back to the line-up. Test with `__sim.at = 1`.
+
+- **First sight of the lever**: `lever_1` / `lever_2` (KAR_LINES), one at random, once per player, when the Cat's Eye is on and the billboard is in view within 11 m (`leverNew`). It takes the place of `wireon` that time.
+- **Lens flare into the surf** (`flare.js`): starts at the lever's place on screen as it is pulled (`surfFlash`), covers the screen, the surf page loads behind it, `{surf:'in'}` after six drawn frames lets it go. A 9 s limit stops anyone being left in the light. Opened by itself, surf.html starts inside the same light.
