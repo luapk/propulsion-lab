@@ -741,3 +741,6 @@ Billboard on the end wall opposite Found Sound (`HAWAII` in index.html). By day 
 
 - **First sight of the lever**: `lever_1` / `lever_2` (KAR_LINES), one at random, once per player, when the Cat's Eye is on and the billboard is in view within 11 m (`leverNew`). It takes the place of `wireon` that time.
 - **Lens flare into the surf** (`flare.js`): starts at the lever's place on screen as it is pulled (`surfFlash`), covers the screen, the surf page loads behind it, `{surf:'in'}` after six drawn frames lets it go. A 9 s limit stops anyone being left in the light. Opened by itself, surf.html starts inside the same light.
+- **Words over the flare**: `SIMTEXT` in flare.js. The counter runs with the loading, reaches 100 when the sea is drawn, says SIMULATION ENABLED, then the light lets go.
+- **End of a good ride**: `end` in `SAY`, three lines at random. Only after more than 6 s up with a top turn, .8 s of tube, or 11 s. On the last wave the simulation line takes its place.
+- `hawaii_1` (the shoulders line) is out of the rotation: Paul wants a wittier one about Hawaii against the plaza.
