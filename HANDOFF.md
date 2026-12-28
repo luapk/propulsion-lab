@@ -669,7 +669,7 @@ Paul's list of realism techniques applied to the bar, the plaza at night and Rio
 - One line each from Rio, once a session, when she is at the wall and facing it for 0.4 s (`tileTick`, `kar_tile<name>_1`, first takes).
 
 ## 28 Dec, branch `tiles`: chrome WM and the spray nozzles
-- `chrome.js`: W over M in mirror chrome, sticking straight out of the wall above the robot (x -19, y 4.95, z -2). One mesh, no lights. Its reflection is one 512 cube shot at Play (`CHROME.shoot`) with a banded sky and light cards added for that picture only. Outlines: `tools/chrome/letters.py`.
+- `chrome.js`: a joined-up, angular cursive WM in show-car chrome, 3.7 m wide, sticking straight out of the wall above the robot (`?wmflat` puts it flat on the wall instead). One mesh, no lights, three star glints. It reflects its own painted sky (`CHROME.shoot`, at Play). Outline written with a virtual broad nib: `tools/chrome/letters.py`, then paste letters.json into `LET`.
 - `spray.js` aim: no arm weight, no camera lean, no clamping at the edges (the paint canvas runs 15 cm past the view); every pointer event, coalesced ones included, is queued and painted along exactly. The can hangs on the eye-to-spot line; a ring sight shows the true width. Measured with real mouse strokes: within about 0.6 cm everywhere.
 - Five nozzles (`CAPS`), named as on Paul's chart. These are real brands (Montana, Rust-Oleum, Fadebomb): revisit before going public. F / triangle cycles them; stencils keep Large/Small (`S.small`). Controller: L2 is a steady hand, thin nozzles move slower, no glide after the stick is let go.
 - The snail tile moved to z 9.95, clear of the paint wall.
