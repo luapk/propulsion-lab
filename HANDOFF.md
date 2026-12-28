@@ -711,6 +711,7 @@ Billboard on the end wall opposite Found Sound (`HAWAII` in index.html). By day 
 - `surf.html` on its own: she rides by herself until a key is pressed. `?still` stops the loop for tests.
 - Board outline measured off Paul's photo; the signature is replaced with RIO NOVAK in our own hand, because the original is a maker's logo.
 - `surfsound.js` the live mix. Ten beds, nine kinds of hit (`audio/surf`, made with ElevenLabs sound effects, levelled by `tools/surf/sound.sh`; this folder is not packed). `tick(dt, T)` reads the ride and sets every level; the same code runs offline for tests. Lip slams follow `bump`.
+- `surflens.js` water on the lens. `onLens` fires only if the fan's flight passes within 2.6 m of the camera, then a coin toss and a 13 s rest. A sheet runs off once after the underwater shot.
 - `bump` in surfwave.js: the wave's irregularities, fixed to the reef, same sums in JS and GLSL so the board feels them.
 - `chatter`, `cur.sus`, `cur.arm`, `cur.knee` in surfride.js: ripples move the board, her body hangs on it.
 - `/tmp/vt/filmride.mjs` films a ride with its real mix (OfflineAudioContext), about 1.5 s a frame here.
