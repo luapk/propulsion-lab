@@ -5,6 +5,9 @@
 export const WAVE = { H: 5.0, C: 7.4 /* the wave's speed towards the beach */, P: 6.8 /* the speed of the break along the reef */, U: 5.5 /* how hard the lip is thrown ahead of the wave */, G: 9.81, NV: 210, q0: -95, q1: 150 };
 const ss = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); }, mix = (a, b, k) => a + (b - a) * k;
 const bez = (p0, p1, p2, p3, t) => { const u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t; return [a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]]; };
+/* No wave is perfect (Paul, 28 Dec). The reef isn't even, so the wave isn't: along g, the ground it is passing over, it stands a little taller or lower, leans a little further out or back, and throws its lip further or drops it short. Small, slow, never the same mix twice. The same sums are done in the shader (bump), so the board feels what you see. */
+export const bump = g => [.045 * (.62 * Math.sin(g * .173 + 1.3) + .38 * Math.sin(g * .437 + 4.1)), .40 * (.60 * Math.sin(g * .211 + 2.6) + .40 * Math.sin(g * .519 + .4)), .85 * (.58 * Math.sin(g * .149 + 5.2) + .42 * Math.sin(g * .391 + 2.2))];
+export const BUMP = `vec3 bump(float g){ return vec3(.045 * (.62 * sin(g * .173 + 1.3) + .38 * sin(g * .437 + 4.1)), .40 * (.60 * sin(g * .211 + 2.6) + .40 * sin(g * .519 + .4)), .85 * (.58 * sin(g * .149 + 5.2) + .42 * sin(g * .391 + 2.2))); }`;
 /* how the points are shared out across the wave, front to back: flat water, the face, the underside of the lip, its top, the back */
 export const SEG = { front: 34, face: 72, under: 34, top: 30, back: 40 };
 export const section = q => { const { H, P, U, G } = WAVE;

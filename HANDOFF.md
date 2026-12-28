@@ -710,5 +710,9 @@ Billboard on the end wall opposite Found Sound (`HAWAII` in index.html). By day 
 - Spray: `throwIt`. The fan leaves the raised rail in the plane of the board, at a speed set by the sideways load the physics gives (`st.side`).
 - `surf.html` on its own: she rides by herself until a key is pressed. `?still` stops the loop for tests.
 - Board outline measured off Paul's photo; the signature is replaced with RIO NOVAK in our own hand, because the original is a maker's logo.
-- To do: sound, his music, wipeouts, scoring, what it means in the story.
+- `surfsound.js` the live mix. Ten beds, nine kinds of hit (`audio/surf`, made with ElevenLabs sound effects, levelled by `tools/surf/sound.sh`; this folder is not packed). `tick(dt, T)` reads the ride and sets every level; the same code runs offline for tests. Lip slams follow `bump`.
+- `bump` in surfwave.js: the wave's irregularities, fixed to the reef, same sums in JS and GLSL so the board feels them.
+- `chatter`, `cur.sus`, `cur.arm`, `cur.knee` in surfride.js: ripples move the board, her body hangs on it.
+- `/tmp/vt/filmride.mjs` films a ride with its real mix (OfflineAudioContext), about 1.5 s a frame here.
+- To do: his music, wipeouts, scoring, what it means in the story.
 
