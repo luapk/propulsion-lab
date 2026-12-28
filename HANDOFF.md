@@ -763,3 +763,5 @@ Billboard on the end wall opposite Found Sound (`HAWAII` in index.html). By day 
 - **Sick Ride**: a happy tune (`SFX.win`) after the kick lands in the boss film.
 - **Surf, 23:00**: going for a wave always catches it if down is pressed before the wave has been under her for about a second (`LATE`), whatever her position (the run in stretches to fit). Down paddles in at 2.6 m/s with a faster stroke, up paddles out at 3 m/s and takes her over the top. A key held over from the last wave is ignored until let go (`sea.arm`). J asked too early is kept (`st.next`); from the face it drops in first (`dive`) and then turns, laid over to 56 degrees. With no input at the top she rolls back down. The simulation ends on wave 3.
 - **Bouncer, 23:00**: whatever he reflects is held down (`armourLook`: radiance is compressed), so bright walls or a pale sky can't turn him to glass.
+- **Lei** (`lei.js`, `LEI_ITEM`): given 1.5 s after the simulation ends the surf (not if she leaves with Esc), card opens, `kar_lei_1`. No use yet; Paul thinks the bar.
+- **Bouncer's lines**: Paul's second treatment (28 Dec, 23:10), sliced from one line every 5 s; played raw.
