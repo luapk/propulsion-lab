@@ -1,17 +1,18 @@
 """The skull kick (Paul's film, 28 Dec): darker grade, a flash as the mask bursts, a jolt of the camera. python3 finish.py in.mp4 out.mp4 [tight]
 tight: the boot no longer rests on the mask for a second and a half; the cut hides inside the flash."""
 import subprocess, sys, numpy as np, cv2
-src, out, tight = sys.argv[1], sys.argv[2], len(sys.argv) > 3
+src, out, tight = sys.argv[1], sys.argv[2], 'tight' in sys.argv
+HEAD = next((int(a[5:]) for a in sys.argv if a.startswith('from=')), 0)  # first frame used: from=48 drops the odd step at the start
 W, H, FPS, BURST, TOUCH, CUT = 1280, 720, 24, 149, 117, (110, 147)
 G = "curves=master='0/0 0.07/0.018 0.2/0.125 0.45/0.375 0.75/0.735 1/1',eq=saturation=1.1,colorbalance=bs=0.03:bm=0.01,vignette=angle=PI/5.2:x0=w*0.55,unsharp=5:5:0.6:5:5:0"
 raw = subprocess.Popen(['ffmpeg','-v','error','-i',src,'-vf',G,'-f','rawvideo','-pix_fmt','rgb24','-'], stdout=subprocess.PIPE).stdout.read()
 F = np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3)
-idx = [i for i in range(len(F)) if not (tight and CUT[0] <= i < CUT[1])]
-at = idx.index(CUT[1]) if tight else BURST
-af = [] if not tight else ['-filter_complex', f"[1:a]atrim=0:{CUT[0]/FPS+.02},asetpts=N/SR/TB[a];[1:a]atrim={CUT[1]/FPS-.02},asetpts=N/SR/TB[b];[a][b]acrossfade=d=0.04[x]"]
+idx = [i for i in range(len(F)) if i >= HEAD and not (tight and CUT[0] <= i < CUT[1])]
+at = idx.index(CUT[1] if tight else BURST)
+af = [] if not tight else ['-filter_complex', f"[1:a]atrim={HEAD/FPS}:{CUT[0]/FPS+.02},asetpts=N/SR/TB,afade=t=in:d=0.15[a];[1:a]atrim={CUT[1]/FPS-.02},asetpts=N/SR/TB[b];[a][b]acrossfade=d=0.04[x]"]
 snd = "[x]" if tight else "1:a"
 boom = f"[2:a]adelay={int(at/FPS*1000)}:all=1,volume=.8[c];[3:a]adelay={int(at/FPS*1000)}:all=1,volume=.7[d];"
-base = (af[1] + ";" if tight else "") + boom + f"[{snd.strip('[]')}][c][d]amix=inputs=3:normalize=0:duration=first,alimiter=limit=.93[m]"
+base = (af[1] + ";" if tight else "") + boom + f"[{snd.strip('[]')}][c][d]amix=inputs=3:normalize=0:duration=first,alimiter=limit=.93,volume=-3dB[m]"
 enc = subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',src,'-i','audio/sfx_blast1.mp3','-i','audio/sfx_mask_clang.mp3','-filter_complex',base,'-map','0:v','-map','[m]','-c:v','libx264','-preset','slow','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart',out], stdin=subprocess.PIPE)
 y, x = np.mgrid[0:H, 0:W].astype(np.float32); R = np.hypot((x - W*.655), (y - H*.44)); wide = 1/(1+(R/330)**2)
 A = np.arctan2(y-H*.44, x-W*.655); ray = sum(np.sin(A*n+p)*a for n,p,a in ((5,.4,.5),(9,2.1,.45),(14,4,.4),(23,1,.3),(37,5,.2))); ray = np.clip(.55+ray*.42, .12, 1.5)**1.6  # light thrown out between the pieces, never a clean ball
