@@ -3,7 +3,7 @@
    start({ THREE, scene, renderer, camera, skip(o), basin, glows: [[x, z, radius, '#colour', strength, squashX, squashZ]], walkers: [() => ({ x, y, z, yaw }) or null] }) returns { prep(), adopt(n), set(k), trail(...), paw(...), tick(dt) }.
    prep() compiles every snowy shader on stand-ins, a few at a time, long before the snow; adopt(n) then switches the real surfaces over, n a frame, with nothing to compile. snA at 0 looks exactly like no snow */
 export function start(o) {
-  const { THREE, scene, renderer, camera } = o, X0 = -26, X1 = 30, Z0 = -26, Z1 = 60, TOP = 25, U = { snH: { value: null }, snL: { value: null }, snF: { value: null }, snA: { value: 0 }, snT: { value: 0 }, snB: { value: new THREE.Vector3(o.basin.x, o.basin.z, o.basin.r) } };
+  const { THREE, scene, renderer, camera } = o, X0 = -26, X1 = 30, Z0 = -26, Z1 = 60, TOP = 25, U = { snH: { value: null }, snL: { value: null }, snF: { value: null }, snA: { value: 0 }, snT: { value: 0 }, snO: { value: 1 }, snB: { value: new THREE.Vector3(o.basin.x, o.basin.z, o.basin.r) } };
   /* the height picture */
   const rt = new THREE.WebGLRenderTarget(1120, 1720, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false }); U.snH.value = rt.texture;
   /* the colour that lanterns, signs and shopfronts throw on the snow: a small painted map, laid out like the height picture */
@@ -27,7 +27,7 @@ export function start(o) {
   const heights = () => { const hid = []; scene.updateMatrixWorld(true); scene.traverse(q => { if (!q.visible || !(q.isMesh || q.isLine || q.isPoints || q.isSprite)) return; const m = Array.isArray(q.material) ? q.material[0] : q.material; if (!q.isMesh || q.isSkinnedMesh || !lit(m) || m.alphaTest > 0 || o.skip(q) || o.moves(q)) /* nothing that moves: a car overhead left its shape in the snow */ { q.visible = false; hid.push(q); } });
     const bg = scene.background, ov = scene.overrideMaterial, t = renderer.getRenderTarget(), sh = renderer.shadowMap.autoUpdate; scene.background = null; scene.overrideMaterial = hm; renderer.shadowMap.autoUpdate = false; const cc = new THREE.Color(); renderer.getClearColor(cc); const ca = renderer.getClearAlpha();
     renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, top); renderer.setRenderTarget(t); renderer.setClearColor(cc, ca); scene.background = bg; scene.overrideMaterial = ov; renderer.shadowMap.autoUpdate = sh; hid.forEach(q => { q.visible = true; }); };
-  const FN = `uniform sampler2D snH, snL, snF; uniform float snA, snT; uniform vec3 snB; varying vec3 vSn;
+  const FN = `uniform sampler2D snH, snL, snF; uniform float snA, snT, snO; uniform vec3 snB; varying vec3 vSn;
     float snHash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
     float snN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(snHash(i), snHash(i + vec2(1., 0.)), f.x), mix(snHash(i + vec2(0., 1.)), snHash(i + vec2(1.)), f.x), f.y); }
     float snDrift(vec2 p){ return snN(p * .55) * .55 + snN(p * 1.7 + 7.) * .28 + snN(p * 5.1 + 3.) * .12 + snN(p * 19.) * .05; }
@@ -40,7 +40,7 @@ export function start(o) {
 #ifdef DOUBLE_SIDED
       snK *= mix(.25, .85, smoothstep(.45, .6, snD)); /* leaves: dusted, so the maples stay red */
 #endif
-      if (vSn.y < .06) { float wet = smoothstep(snB.z + 1.7, snB.z + .5, distance(vSn.xz, snB.xy) + (snD - .5) * 1.6), worn = smoothstep(.60, .73, snN(vSn.xz * .23 + 11.) * .5 + snD * .3 + snN(vSn.xz * 2.6 + 5.) * .2); snK *= 1. - max(wet * .92, worn * .85); }
+      if (vSn.y < .06) { float wet = smoothstep(snB.z + 1.7, snB.z + .5, distance(vSn.xz, snB.xy) + (snD - .5) * 1.6), worn = smoothstep(.60, .73, snN(vSn.xz * .23 + 11.) * .5 + snD * .3 + snN(vSn.xz * 2.6 + 5.) * .2); snK *= 1. - max(wet * .92, worn * .85 * snO); }
       snK *= snK > .001 ? snOpen(vSn) : 0.; snK = smoothstep(.1, .75, snK); }
     if (snK > .001) { float e = .06; vec2 g = vec2(snDrift(vSn.xz + vec2(e, 0.)) - snD, snDrift(vSn.xz + vec2(0., e)) - snD) / e; float ft = 0., lay = snN(vSn.xz * .16 + 4.);
       if (vSn.y < .06) { vec2 fu = vec2((vSn.x + 21.) / 42., 1. - (vSn.z + 21.) / 42.); float px = 1.2 / 2048.; if (fu.x > 0. && fu.x < 1. && fu.y > 0. && fu.y < 1.) { ft = texture2D(snF, fu).r; g -= vec2(texture2D(snF, fu + vec2(px, 0.)).r - texture2D(snF, fu - vec2(px, 0.)).r, -(texture2D(snF, fu + vec2(0., px)).r - texture2D(snF, fu - vec2(0., px)).r)) * 3.4; } }
@@ -67,8 +67,8 @@ export function start(o) {
   /* the flakes: slow, swaying, the near ones soft and large. They stop at the first roof below them */
   const N = 13000, P = new Float32Array(N * 3), S = new Float32Array(N * 2); for (let i = 0; i < N; i++) { P.set([Math.random() * 34, Math.random() * 16, Math.random() * 34], i * 3); S.set([Math.random(), Math.pow(Math.random(), 2.2)], i * 2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aS', new THREE.BufferAttribute(S, 2));
-  const fm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...U, cam: { value: new THREE.Vector3() }, uPx: { value: 1 }, uA: { value: 0 } },
-    vertexShader: `uniform sampler2D snH; uniform float snT, uPx; uniform vec3 cam; attribute vec2 aS; varying float vA, vB; void main(){ float sp = mix(.75, 1.5, aS.x); vec3 p = position; p.y = mod(p.y - snT * sp, 16.) + cam.y - 6.; p.x += sin(snT * .55 + aS.x * 40.) * .5 + sin(snT * 1.3 + aS.x * 90.) * .14 + snT * .28; p.z += cos(snT * .45 + aS.x * 70.) * .45 + snT * .1;
+  const fm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...U, cam: { value: new THREE.Vector3() }, uPx: { value: 1 }, uA: { value: 0 }, uL: { value: new THREE.Vector2() } },
+    vertexShader: `uniform sampler2D snH; uniform float snT, uPx; uniform vec2 uL; uniform vec3 cam; attribute vec2 aS; varying float vA, vB; void main(){ float sp = mix(.75, 1.5, aS.x); vec3 p = position; p.y = mod(p.y - snT * sp, 16.) + cam.y - 6.; p.x += sin(snT * .55 + aS.x * 40.) * .5 + sin(snT * 1.3 + aS.x * 90.) * .14 + snT * .28; p.z += cos(snT * .45 + aS.x * 70.) * .45 + snT * .1; p.xz -= uL * p.y; /* it falls towards true down when the globe is tipped */
       p.x = cam.x + mod(p.x - cam.x + 17., 34.) - 17.; p.z = cam.z + mod(p.z - cam.z + 17., 34.) - 17.; vec2 uv = vec2((p.x - ${X0.toFixed(1)}) / ${(X1 - X0).toFixed(1)}, 1. - (p.z - ${Z0.toFixed(1)}) / ${(Z1 - Z0).toFixed(1)});
       float h = uv.x > 0. && uv.x < 1. && uv.y > 0. && uv.y < 1. ? texture2D(snH, uv).r : 0.; vec4 v = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * v; float d = max(.35, -v.z), sz = mix(.026, .068, aS.y); float px = sz * uPx / d; vB = smoothstep(1.8, .6, d); gl_PointSize = clamp(px * (1. + vB * 1.2), 1.2, 46.);
       vA = (p.y > h - .02 ? 1. : 0.) * smoothstep(.35, .9, d) * mix(.95, .16, vB) * smoothstep(17., 11., d) * min(1., px / 1.1 + .4); }`,
@@ -87,6 +87,6 @@ export function start(o) {
   const clear = () => { pi = 0; pm.count = 0; const t = renderer.getRenderTarget(), cc = new THREE.Color(), ca = renderer.getClearAlpha(); renderer.getClearColor(cc); renderer.setRenderTarget(ft); renderer.setClearColor(0, 1); renderer.clear(); renderer.setClearColor(cc, ca); renderer.setRenderTarget(t); W.fill(null); };
   const flakes = new THREE.Points(g, fm); flakes.frustumCulled = false; flakes.renderOrder = 5; scene.add(flakes); flakes.visible = false; let k = 0;
   const set = v => { if (v > 0 && k <= 0) heights(); k = v; U.snA.value = v; fm.uniforms.uA.value = Math.min(1, v * 1.6); pm.material.opacity = Math.max(0, v * 2 - 1) * .62; pm.visible = v > .5; };
-  return { U, flakes, paws: pm, prep, adopt, rescan, heights, set, trail, layPaws, paw, clear, stamp, get k() { return k; }, get count() { return count; }, get steps() { return steps; }, get prints() { return pi; },
+  return { U, flakes, lean: fm.uniforms.uL.value, paws: pm, prep, adopt, rescan, heights, set, trail, layPaws, paw, clear, stamp, get k() { return k; }, get count() { return count; }, get steps() { return steps; }, get prints() { return pi; },
     tick(dt) { if (k <= 0) return; U.snT.value += dt; if (k > .6) walk(dt); fm.uniforms.cam.value.copy(camera.position); fm.uniforms.uPx.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360)); } };
 }

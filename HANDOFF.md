@@ -663,3 +663,4 @@ Paul's list of realism techniques applied to the bar, the plaza at night and Rio
 - **Cost, headless:** about 12 more shaders and 9 more textures than main on the plaza; same light count. Frame rate on a real GPU not measured.
 - Will conflict lightly with `globe` in index.html and HANDOFF.md.
 - **Second pass (Paul, 28 Dec, 09:39):** lamp haze down by about four fifths and no painted streaks; the same rain now falls through the cones, lit by the lamp (child of `rain`). Bar haze and statue rays more than halved. Deck: softer, dimmer reflection (`deckMat` clearcoat .5 / .17, envMapIntensity .6); counter and chrome unchanged because he likes the furniture. Swimsuit Rio: `tools/look/swim_maps.py` makes `swim_c/o.webp`, `rioLook(m, { set: 'swim', cool })` takes the cyan out of her skin and holds back the pool lamps, which stood a metre from her and burnt her out.
+
