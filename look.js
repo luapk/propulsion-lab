@@ -86,7 +86,7 @@ export function lightShafts(list, { rain = 0 } = {}) { const P = [], C = [], U =
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uT: AIR.t, uK: { value: 1 }, uRain: { value: rain } },
     vertexShader: 'attribute vec3 color; varying vec3 c, n, w; varying vec2 u; void main(){ c = color; n = normal; u = uv; vec4 q = modelMatrix * vec4(position, 1.); w = q.xyz; gl_Position = projectionMatrix * viewMatrix * q; }',
     fragmentShader: `varying vec3 c, n, w; varying vec2 u; uniform float uT, uK, uRain; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.), f.x), f.y); }
-      void main(){ vec3 v = cameraPosition - w; float d = length(v); float f = abs(dot(normalize(n), v / d)); f = f * f * f * (1.6 - .6 * f); float t = u.y;
+      void main(){ vec3 v = cameraPosition - w; float d = length(v); float f = min(1., abs(dot(normalize(n), v / d))); f = f * f * f * (1.6 - .6 * f); float t = clamp(u.y, 0., 1.); /* past 1 at the rim the power below went bad and left black specks, plain to see on snow */
         float a = f * pow(1. - t, 1.35) * smoothstep(0., .05, t) * smoothstep(.4, 2.6, d); vec2 p = vec2(w.x + w.z, w.y);
         a *= .62 + .55 * ns(p * vec2(1.3, .9) + vec2(uT * .13, -uT * .1)) + uRain * .7 * smoothstep(.62, 1., ns(vec2(u.x * 58., t * 7. - uT * 7.)));
         gl_FragColor = vec4(c * a * uK, 1.); }` })); m.frustumCulled = false; m.renderOrder = 6; return m; }
