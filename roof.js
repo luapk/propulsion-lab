@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { buildGrand } from './grand.js?v=24a';
+import { bottles, lightShafts, roomMirror } from './look.js?v=1';
 
 export const FY = 26;                       // deck level: the south building is 26 m tall now, so the plaza reads from up here
 export const LIFT = { x: -6.5, z: -22.2, r: 1.45 };   // shaft centre: in the alley between the two south buildings, right behind the Head
@@ -142,12 +143,9 @@ export function buildRoof(scene, opt = {}) {
     g.add(new THREE.Mesh(new THREE.TubeGeometry(lipC, 240, .007, 5, true), neon(0xff4fd8, 1.25))); /* a fine line round the rim, magenta as in the films (Paul, 23 Dec): still subtle, not a tube of neon */
     /* the column and its tiers of lit bottles */
     const col = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, 4.2, 32), new THREE.MeshStandardMaterial({ color: 0x23252c, metalness: .9, roughness: .3 })); col.position.y = 2.1; g.add(col);
-    const bottleGeo = new THREE.CylinderGeometry(.035, .04, .26, 8); bottleGeo.translate(0, .13, 0);
-    [.95, 1.35, 1.75].forEach((y, k) => { const shelf = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, .04, 48), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .4, roughness: .05 })); shelf.position.y = y; g.add(shelf);
-      const glow = new THREE.Mesh(new THREE.TorusGeometry(1.05, .015, 6, 64), neon(k === 1 ? 0xff5fd0 : 0x40f4ff, 2.2)); glow.rotation.x = Math.PI / 2; glow.position.y = y - .02; g.add(glow);
-      const N = 26, inst = new THREE.InstancedMesh(bottleGeo, new THREE.MeshPhysicalMaterial({ roughness: .1, transmission: 0, transparent: true, opacity: .85, emissiveIntensity: .7 }), N), m = new THREE.Matrix4(), c = new THREE.Color();
-      for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2 + k * .3, rad = .62 + (i % 2) * .22; m.makeScale(1, .8 + Math.random() * .7, 1).setPosition(Math.cos(a) * rad, y + .02, Math.sin(a) * rad); inst.setMatrixAt(i, m); inst.setColorAt(i, c.setHSL([.08, .55, .92, .3, .14][i % 5], .85, .5)); }
-      inst.instanceColor.needsUpdate = true; inst.material.emissive = new THREE.Color(.15, .08, .05); g.add(inst); });
+    const TIERS = [.95, 1.35, 1.75]; R.bottles = bottles(g, TIERS); /* look.js: turned glass with spirit in it */
+    TIERS.forEach((y, k) => { const shelf = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, .04, 48), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .4, roughness: .05 })); shelf.position.y = y; g.add(shelf);
+      const glow = new THREE.Mesh(new THREE.TorusGeometry(1.05, .015, 6, 64), neon(k === 1 ? 0xff5fd0 : 0x40f4ff, 2.2)); glow.rotation.x = Math.PI / 2; glow.position.y = y - .02; g.add(glow); });
     const halo = new THREE.Mesh(new THREE.TorusGeometry(1.25, .05, 8, 72), neon(0xff9a3a, 2)); halo.rotation.x = Math.PI / 2; halo.position.y = 3.15; g.add(halo);
     const crown = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, .22, 64, 1, true), new THREE.MeshStandardMaterial({ color: 0x2a2c33, metalness: .9, roughness: .3, side: THREE.DoubleSide })); crown.scale.set(1, 1, .62); crown.position.y = 3.55; g.add(crown);
     const crownL = new THREE.Mesh(new THREE.TorusGeometry(3.4, .03, 6, 96), neon(0xffb060, 2.4)); crownL.rotation.x = Math.PI / 2; crownL.scale.set(1, .62, 1); crownL.position.y = 3.44; g.add(crownL);
@@ -335,6 +333,11 @@ export function buildRoof(scene, opt = {}) {
     R.logoFloor = flat(1.6, LIFT.x + LIFT.r + 1.7, FY + .004, LIFT.z, -Math.PI / 2, { metalness: 1, roughness: .22, emissiveIntensity: .06 }); /* reads upright as she walks out east */
     R.logoPool = flat(1.6, (POOL.x0 + POOL.x1) / 2, FY - POOL.deep + .004, (POOL.zs + POOL.z1) / 2, Math.PI, /* gold inlay on the trench's glass floor */ { metalness: .6, roughness: .35, emissiveIntensity: .9 }); R.logoPool.renderOrder = -1; /* drawn before the water so the water tints it instead of hiding it */ }; /* top toward the plaza: reads from the deck */
   R.loadLogos();
+  /* light you can see (look.js): a wide warm haze under the crown ring, the statues' up-lights raking through it, and the sconces' fans on the velvet. Painted, no lights added */
+  { const L = [{ p: [2.6, FY + 3.42, -26], len: 3.3, r0: 3.3, r1: 4.5, sz: .62, c: 0xffa860, k: .10 }, { p: [2.6, FY + 3.1, -26], len: 2.0, r0: 1.2, r1: 1.7, c: 0xffa050, k: .16 }];
+    for (const st of Object.values(R.statues)) for (const ox of [-.22, .22]) { const x = st.x + Math.sin(st.ry) * .62 + Math.cos(st.ry) * ox, z = st.z + Math.cos(st.ry) * .62 - Math.sin(st.ry) * ox; L.push({ p: [x, FY + .62, z], dir: [st.x + Math.cos(st.ry) * ox * .5 - x, 1.98, st.z - Math.sin(st.ry) * ox * .5 - z], len: 4.2, r0: .05, r1: 1.0, c: 0xffb050, k: .20 }); }
+    R.air = lightShafts(L); R.g.add(R.air); }
+  R.mirror = roomMirror([deckMat, R.barTopMat, R.barBodyMat, chrome], { a: [DECK.x0 - .5, FY - .05, DECK.z0 - .3], b: [DECK.x1 + 6, FY + 6.5, DECK.z1 + 9], c: [2.6, FY + 1.25, -23.0] });
   R.lit = true; R.setLit = on => { if (on) R.loadMarble(); if (R.lit === on) return; R.lit = on; R.lights.forEach(l => { l.visible = on; }); };
   R.update = (dt, t) => { R.t = t; R.doorTick(t, dt); if (R.lit) R.tick.forEach(f => f(t, dt)); };
   return R;
