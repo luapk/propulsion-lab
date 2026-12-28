@@ -696,3 +696,5 @@ Paul's list of realism techniques applied to the bar, the plaza at night and Rio
 - **Cat:** `catGo()` when the Cat's Eye is picked up: he flickers into wire and is gone (`cat.ready` false, parked at y -60).
 - **Gun run score:** `galReact` / `galScore`, limits in `GSC` (.35 s = 100, 3.5 s = 0, missed or knocked back = 0). 70% reaction, 30% course time against flat out. Best kept in `wm-gunrun`.
 - **eleven_v4 can say a line twice** when it opens with a long [direction]. Its own word timings hide it. Check by uploading the mp3 as a new file and transcribing that.
+- **Microdot tally:** `tally` [gold, blue, black] in `storm.js`. `dotsDraw` renders the real dots over the finished frame in their own scene (never add them to the flight scene: it would rebuild its shaders). In the corner while flying, across the bridge at the end.
+- **Schematic:** off the gun run, onto the bridge. After the crew's lines the last shot holds (`HOME.rest`) with the tally, VIEW SCHEMATIC (S / triangle) and BACK TO THE STREET (Space / X); it leaves by itself after 60 s.
