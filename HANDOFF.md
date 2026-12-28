@@ -687,3 +687,12 @@ Paul's list of realism techniques applied to the bar, the plaza at night and Rio
 - The snail tile moved to z 9.95, clear of the paint wall.
 - **Pool ledge (28 Dec):** she walks on the ledge (`wade`) and stands with her palms on the water (`Ledge`), both built in `ledgeClips()`. The old `wade` clip was for a model the other way up, so she did it lying down. Swimming starts only past the ledge.
 - **Eva and Andy (28 Dec):** against the east wall by the fishbowl tile (`ULTRA` 20.42, 7.7). Andy leans, one foot up, hands in pockets: posed in `tools/ur/lean.html`, baked by `lean.mjs` + `bakeclip.mjs`; his zero is the wall. Meshes at 51k triangles from the full-size originals, pictures from `tools/look/folk_maps.py` through `rioLook`.
+
+## 28 Dec, afternoon (branch `shake`)
+- **Record bin close-up is `bin.js`** (`makeBin`): ply crate, card sleeves, grooved vinyl (anisotropic, `anisotropyMap` runs outwards), neighbours, counter, depth of field in one pass (`kit.draw`). index.html keeps the logic (`FLIP`), the covers (`flCoverC`, 1024 px, drawn in 512 units) and the label (`flDiscDraw`). Sleeves are printed one a frame (`flDress`). Textures baked by `tools/bin/ply.py` and `tools/bin/sleeve.py <shop still>`. NOW PLAYING records press in their own colour (`al.vinyl`).
+- **Freeze after the lift, act 3:** `act3Light` was switched visible as she stepped out, so 43 shader programs were rebuilt. It's gone; lightning now borrows the sun (`ACT3.fv`, applied where the camera sets the light levels). 0 rebuilt.
+- **Arcade:** no push into the old cabinet. `openArcade` blinks to black (`#recfade`), then straight into `arccab.js`, which does its own walk up.
+- **Bag:** `bagGet()` only adds the item. Float unlocks 7 s after the snow globe.
+- **Cat:** `catGo()` when the Cat's Eye is picked up: he flickers into wire and is gone (`cat.ready` false, parked at y -60).
+- **Gun run score:** `galReact` / `galScore`, limits in `GSC` (.35 s = 100, 3.5 s = 0, missed or knocked back = 0). 70% reaction, 30% course time against flat out. Best kept in `wm-gunrun`.
+- **eleven_v4 can say a line twice** when it opens with a long [direction]. Its own word timings hide it. Check by uploading the mp3 as a new file and transcribing that.
