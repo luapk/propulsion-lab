@@ -711,6 +711,12 @@ Billboard on the end wall opposite Found Sound (`HAWAII` in index.html). By day 
 - `surf.html` on its own: she rides by herself until a key is pressed. `?still` stops the loop for tests.
 - Board outline measured off Paul's photo; the signature is replaced with RIO NOVAK in our own hand, because the original is a maker's logo.
 - `surfsound.js` the live mix. Ten beds, nine kinds of hit (`audio/surf`, made with ElevenLabs sound effects, levelled by `tools/surf/sound.sh`; this folder is not packed). `tick(dt, T)` reads the ride and sets every level; the same code runs offline for tests. Lip slams follow `bump`.
+- Pose springs (`sprung`) take steps of 8.5 ms whatever the frame rate. In one long step they blow up below about 20 fps and the figure flickers between poses. Test with `JIT=1` (uneven and slow clocks), not only at a steady 60.
+- `govern` in surf.html lowers the drawing size a step at a time (to half) when frames run under 50 a second. F shows the rate.
+- `sit()` lifts and levels the board so nose, tail and rails are only as deep as they should be on a curved face.
+- Lip: `section().top` thins it to an edge over 1.7 m; `aB.w` = metres from the tip, which drives the fingers (vertex) and the feathers (fragment).
+- Underwater: `capture()` takes one cube picture of the wave from inside, which every facet of the skin mirrors.
+- Turn sound in layers: rail (hiss), then `heft` (lower, thicker), then `sheet` (water in the air). Underwater: `rush` + `pass`; the sound is NOT slowed with the picture.
 - Top turn plume: the climb lost against the lip in `phys` becomes `st.snap` (34% is swung into the new line, so she keeps speed), and `throwIt` turns it into `st.snapL`, an equivalent rail load, which drives the fan, the spray and the slash sound.
 - `surflens.js` water on the lens. `onLens` fires only if the fan's flight passes within 2.6 m of the camera, then a coin toss and a 13 s rest. A sheet runs off once after the underwater shot.
 - `bump` in surfwave.js: the wave's irregularities, fixed to the reef, same sums in JS and GLSL so the board feels them.
