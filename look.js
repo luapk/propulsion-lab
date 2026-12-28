@@ -153,7 +153,7 @@ export function bottles(g, tiers) { const geos = BOT.map(p => { const q = new TH
   return out; }
 
 /* the bouncer (Paul, 28 Dec: "a deeper black with more reflection on his armour and his suit"): black lacquer over gunmetal plates, matt black webbing between them, his white stencils and barcodes kept. The plates take the plaza's own reflection */
-export function armourLook(s, { env = null, city = 3.2 } = {}) {
+export function armourLook(s, { env = null, city = 1.0 } = {}) {
   const m = new THREE.MeshPhysicalMaterial({ map: s.map, normalMap: s.normalMap, roughnessMap: s.roughnessMap, metalnessMap: s.metalnessMap, roughness: 1, metalness: 1, clearcoat: 1, clearcoatRoughness: .09, side: s.side, envMap: env, envMapIntensity: city });
   m.name = s.name; m.userData.armour = true; m.customProgramCacheKey = () => 'armourLook';
   m.onBeforeCompile = q => { q.uniforms.uKeyP = KEY.p; q.uniforms.uKeyC = KEY.c; q.uniforms.uWet = KEY.wet;
@@ -167,5 +167,16 @@ export function armourLook(s, { env = null, city = 3.2 } = {}) {
       /* the lit street as polished plates would show it: a long soft sky light over the shoulders, the lift's amber, a cyan and a pink sign, a glow off the wet floor. The city picture alone is nearly all night, and left him a hole in the screen */
       .replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n' + KEYFRAG + `
         { vec3 vw = inverseTransformDirection( reflect( -geometryViewDir, geometryClearcoatNormal ), viewMatrix ), pw = inverseTransformDirection( reflect( -geometryViewDir, geometryNormal ), viewMatrix ); float nv = clamp( dot( geometryNormal, geometryViewDir ), 0., 1. ), F = .10 + .90 * pow( 1. - nv, 4. ), on = 1. - gCloth;
-          reflectedLight.indirectSpecular += on * ( street( pw, .10 + roughnessFactor * .5 ) * (.16 + .30 * F) + street( vw, .015 ) * F * .85 ) * mix( 1., .3, gInk ); reflectedLight.indirectDiffuse += diffuseColor.rgb * ( gCloth * .12 + gInk * .16 ); }`); };
+          reflectedLight.indirectSpecular += on * ( street( pw, .10 + roughnessFactor * .5 ) * (.16 + .30 * F) + street( vw, .015 ) * F * .85 ) * mix( 1., .3, gInk ); reflectedLight.indirectDiffuse += diffuseColor.rgb * ( gCloth * .12 + gInk * .16 ); }`)
+      /* black stays black whatever is round him: the walls by the lift are lit bright orange when it opens and the sky goes pale at dawn, and polished plates took all of that and looked like glass (Paul, 28 Dec). What they mirror is held well under what they are lit by */
+      .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+        #if defined( RE_IndirectSpecular )
+        radiance /= 1. + dot( radiance, vec3(.3, .55, .15) ) * 2.6; iblIrradiance /= 1. + dot( iblIrradiance, vec3(.3, .55, .15) ) * 3.;
+        #ifdef USE_CLEARCOAT
+        clearcoatRadiance /= 1. + dot( clearcoatRadiance, vec3(.3, .55, .15) ) * 1.6;
+        #endif
+        #endif`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        { vec3 e = reflectedLight.indirectSpecular; float l = dot( e, vec3(.3, .55, .15) ); reflectedLight.indirectSpecular = e / (1. + l * 7.) * 1.05; e = clearcoatSpecularIndirect; l = dot( e, vec3(.3, .55, .15) ); clearcoatSpecularIndirect = e / (1. + l * 11.) * .75;
+          reflectedLight.indirectDiffuse *= mix( .35, 1., max( gInk, gCloth ) ); e = reflectedLight.directSpecular; l = dot( e, vec3(.3, .55, .15) ); reflectedLight.directSpecular = e / (1. + l * .5); }`); };
   return m; }
