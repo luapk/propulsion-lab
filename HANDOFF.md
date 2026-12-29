@@ -780,3 +780,5 @@ Fourth record in the shop's NOW PLAYING crate: "That's the One", light blue viny
 - **Any new story state must go in `saveSnap` and `saveApply`**, and in `saveSig` if it is a step. If it changes the format so old saves can't be read, raise `V` in save.js.
 - New game leaves the old save alone until it reaches a step of its own. Pad: X continues, triangle is New game.
 - Analytics: `TRACK.hold` ticks off finished steps unsent while a save is put back; `02b Carried on from a save` is sent instead.
+
+**Moving gig poster (29 Dec 2026)**: `video/gig_flyer.mp4` (540x964, silent, loops frames 5 to 337 of Paul's film) on the framed poster in the shop, `gigFilm`. Fetched only when Rio is near, paused when she leaves; `tex/frame_poster.jpg` stays as the still until it plays.
