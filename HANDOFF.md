@@ -794,3 +794,8 @@ Fourth record in the shop's NOW PLAYING crate: "That's the One", light blue viny
 - **Third pass (22:35 to 22:55):** crowd = `nazcrowd-1..6.glb` (Meshy, 180 credits, refine tasks 01a2c3f4-174b / -202a / -2ab0 / -3302 / -3daa / -47f2), instanced in nazland.js with coat tints and sway. The sea's drift past us is `WAVE.gO`/`WAVE.xO` (added up in `step`, from `DR`), nearly still from the lighthouse; never use P*t or C*t at Nazare. `line(T)` is the demo ride: drop, bottom turn, shoulder. Board: 2.6" thick, quad fins, straps over the instep (`strap()`). Braced stances are written over `POSE` in nazare.html (Paul's sheet: tow, drop, bottom turn, tuck; tow and tuck still to do).
 - **Open:** Rio needs a real wetsuit model (hers is the bikini model recoloured; ties and tattoo relief show close up). Offered: a picture to approve, then model and rig, about 47 Meshy credits.
 - **Stances (22:50):** `J.footF/footB/LEG` (surfride.js) set stance width, knee and toe direction and how far she may lean off the board; nazare.html overrides them and `POSE` for Nazare. Torso yaw stays near 42 to 50: any more and the front arm crosses her chest. `/tmp/vt/pose.mjs` photographs each stance. The set: `SET` in nazare.html (vn: 0 clean, 1 veined).
+
+### Nazaré: lighthouse frames being auditioned (29 Dec, nothing chosen yet)
+Positions are relative to the headland group: [vertical fov, camera, look at].
+A 7.6, (235,108,40), (-40,46.2,-36.5). B 11, (190,84,34), (-40,43,-32). C 21, (27,44.5,17), (-60,27,-30). D 27, (13.5,41.6,-4.5), (-60,20,-38). E 34, (7.5,40.3,-3.2), (-40,28,-40).
+Rendered with `tools/surf/lighthouse_stills.mjs` (reads /tmp/nz/cams.json). The raincoat hood is repainted in the crowd shader (figure 1 only, own program key).

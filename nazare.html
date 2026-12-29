@@ -4,7 +4,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","./surfwave.js?v=6":"./nazwave.js?v=4","./surflight.js?v=2":"./nazlight.js?v=2"}}</script></head>
 <body><canvas id="c"></canvas><div id="hud"></div><div id="fps"></div><div id="dip"></div>
 <script type="module">
-import * as THREE from 'three'; import { createSurf } from './nazare.js?v=21'; import { WAVE, chopAt, high } from './nazwave.js?v=4'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; import { createRide, POSE } from './surfride.js?v=40';
+import * as THREE from 'three'; import { createSurf } from './nazare.js?v=22'; import { WAVE, chopAt, high } from './nazwave.js?v=4'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; import { createRide, POSE } from './surfride.js?v=40';
 /* how you stand on a wave like this (Paul's sheet, 29 Dec): lower and wider than at Pipeline, braced, feet locked in the straps, arms out for the wind that comes up the face */
 Object.assign(POSE, {
   /* chest at forty odd degrees, between the wave and where she is going, so that the front arm opens forward and the back arm opens behind and neither has to cross her */
