@@ -802,3 +802,10 @@ Rendered with `tools/surf/lighthouse_stills.mjs` (reads /tmp/nz/cams.json). The 
 
 ### Rio's likeness: the one reference (Paul, 29 Dec)
 Always use the opening shot of the intro film (`video/opening.mp4` at 1.05 s) for her face and style. It is saved upright as `tools/ref/rio_open.jpg`. Later shots in that film and elsewhere drift; do not use them.
+
+### Nazaré: the tow-in (29 Dec, on the `surf` preview, view 5 or `?v=4`)
+`naztow.js` is the ski, the rope and her on the end of it; `nazare.html` (`playStep`, `letGo`, `begin`) runs the sequence. 0 to 10 s: they hold station while `WAVE.grow` / uniform `uG` brings the wave up from 13% (sea, spray, height sums and her footing all share it). At 10 s he turns (`turn`): 90 degrees by 1.7 s, 180 by 2.9, 270 by 4.6, over the back. X (✕) lets go: before `ok0` too soon, `ok0` to `ok1` (1.0 to 2.0 s into the turn, played at 55% speed) away, after that he takes her over the top. She joins `line()` at the height she let go at, carrying his speed (`off.qv`); left and right then move her up and down the face. 2.6 to 6 s after release it cuts to one of Paul's land shots, then back.
+Rope 12.5 m (forty foot). Not done yet: the pick-up afterwards, wipeout, sound, the driver's own model, Rio's lines.
+**Land shots** (`SHOT`, `CUT`): Paul's frames B, C and D, a new order each wave.
+**Rio is never re-generated** (Paul, 29 Dec): her head is the one in the model. The wetsuit, vest and boots go on her own body.
+**One bad pixel**: slivers in the cliff had no normal and blacked out the whole picture through the bloom. Guarded in `nazland.js`.
