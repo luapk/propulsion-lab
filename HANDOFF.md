@@ -771,3 +771,5 @@ Billboard on the end wall opposite Found Sound (`HAWAII` in index.html). By day 
 Fourth record in the shop's NOW PLAYING crate: "That's the One", light blue vinyl (`AKWA_AL`, `audio/music_akwafunk.mp3`, `tex/label_akwafunk.jpg`). Rio's line is take 3 (`kar_rec_akwafunk.mp3`, key `recakwafunk_1`), fired when she flips to it.
 
 **Base glow (29 Dec 2026)**: the two neon rings on the plinth are thinner and kept under the bloom, foot light 1.6 to 0.5, at Paul's request. The new hand is approved and live.
+
+**Turntable crate (29 Dec 2026)**: `recHush()` in `nowFlip`: each flick fades her out in 70 ms and drops any waiting `rec*` line. A line cut under 70% through can play again on that record.
