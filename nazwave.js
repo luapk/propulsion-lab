@@ -1,7 +1,7 @@
 /* NAZARE (Paul, 29 Dec): the wave as a shape. It stands in for surfwave.js (see the import map in nazare.html), so surfride.js can put Rio on it without knowing the difference.
    Same frame: we move with the breaking point. x towards the beach, y up, q along the wave the way she rides (z = -q), metres, seconds.
    Not a tube: a hill. Thirty metres of it, steepest at the top, bumpy all the way down, highest at one peak and falling away along the shoulder. Behind her (q < 0) the crest has let go and an avalanche is coming down the face. */
-export const WAVE = { H: 30, C: 25, P: 13, U: 6, G: 9.81, NV: 0, q0: -260, q1: 330, K: 1000, drag: .0062, big: true };
+export const WAVE = { H: 30, C: 25, P: 13, U: 6, G: 9.81, NV: 0, q0: -260, q1: 330, K: 1000, drag: .0062, big: true, gO: 0, xO: 0 /* the sea's drift past us, added up */ };
 export const SEG = { front: 44, face: 130, under: 2, top: 10, back: 56 };
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { const u = cl((x - a) / (b - a)); return u * u * (3 - 2 * u); }, mix = (a, b, k) => a + (b - a) * k;
 export const swell = { value: 0 };
@@ -13,7 +13,7 @@ export const TR = [[.35, .94, 41, .95, .3], [-.62, .78, 27, .62, 1.9], [.80, .60
 export const chopAt = (g, w, t) => { let y = 0; for (const [kx, ky, A, p, o] of TR) { const s = Math.sin(g * kx + w * ky + p + t * o); y += A * s; } return y; };
 export const CHOP = `vec3 chopN(vec2 w){ vec3 o = vec3(0.); float p; ${TR.map(([x, y, A, p, o]) => `p = w.x * ${x.toFixed(5)} + w.y * ${y.toFixed(5)} + ${p.toFixed(2)} + t * ${o.toFixed(3)}; o += ${A.toFixed(3)} * vec3(sin(p), cos(p) * vec2(${x.toFixed(5)}, ${y.toFixed(5)}));`).join(' ')} return o; }`;
 /* the hook surfride.js calls: puts the chop under her board as well as in the picture */
-WAVE.at = (o, q, s, t) => { o.y += chopAt(q + WAVE.P * t, o.x + WAVE.C * t, t) * calm(q, o.y); };
+WAVE.at = (o, q, s, t) => { o.y += chopAt(q + WAVE.gO, o.x + WAVE.xO, t) * calm(q, o.y); };
 export const calm = (q, y) => .35 + .65 * ss(0, 6, y);
 /* an A-frame (Paul's photographs, 29 Dec): one high peak, falling away both ways */
 export const tall = q => { const d = q + 6; return WAVE.H * (d > 0 ? .13 + .87 * Math.exp(-((d / 112) ** 1.45)) : .20 + .80 * Math.exp(-((-d / 125) ** 1.6))); };
