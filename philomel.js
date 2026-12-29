@@ -45,6 +45,8 @@ export function makePhilomel(K) { /* K: PAG, scene, camera, player, state, cam, 
   /* E only here: at her own spot on the rim, looking at it */
   H.marbleNear = () => { if (!M.on || H.talk) return false; const P = K.player.position; if (Math.hypot(P.x - M.rim.x, P.z - M.rim.z) > 1.0) return false; tmp.copy(M.at).sub(K.camera.position).normalize(); K.camera.getWorldDirection(tmp2); return tmp.dot(tmp2) > .86; };
   H.takeMarble = () => { if (!M.on) return; M.on = false; M.m.visible = false; if (M.hum) M.hum.g.gain.value = 0; K.giveMind(); };
+  /* back from a saved game: whether she has asked for her mind, and whether she has it. If she has asked and Rio hasn't got it yet, it's in the fountain */
+  H.restore = (met, whole) => { H.met = met; H.sniff = met || H.sniff; H.whole = whole; if (met && !whole && !K.hasMind()) marbleShow(); H.build(); const go = () => { if (!H.ready) { setTimeout(go, 200); return; } if (whole) { H.cage.children.forEach(q => { if (q !== H.head && q !== H.collar) q.visible = false; }); H.head.visible = H.collar.visible = true; H.perch.visible = false; } }; go(); };
   /* ---- talking to her ---- */
   H.near = () => { if (!H.ready || H.talk || !K.flags.on) return false; const d = Math.hypot(PAG.s - SPOT.s, PAG.z - SPOT.z); return d < 2.3; };
   H.label = () => PAG.world(SPOT.s, SPOT.z, 2.35, tmp);

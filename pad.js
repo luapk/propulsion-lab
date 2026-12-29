@@ -77,7 +77,7 @@ body.pad #keys .k[data-k=r],body.pad #keys .k[data-k=m],body.pad #keys .k[data-k
     const look = () => { const ax = Math.abs(rx), ay = Math.abs(ry), cx = ax < ay * .35 ? 0 : rx, cy = ay < ax * .35 ? 0 : ry, tx = -cx * Math.abs(cx) ** .8 * LOOK.yaw, ty = cy * Math.abs(cy) ** .8 * LOOK.pitch;
       P.vx += (tx - P.vx) * (1 - Math.exp(-dt / (Math.abs(tx) > Math.abs(P.vx) ? .13 : .08))); P.vy += (ty - P.vy) * (1 - Math.exp(-dt / (Math.abs(ty) > Math.abs(P.vy) ? .13 : .08))); if (!tx && Math.abs(P.vx) < .004) P.vx = 0; if (!ty && Math.abs(P.vy) < .004) P.vy = 0;
       const dy = P.vx * dt, p0 = K.cam.pitch; if (dy) { K.cam.yaw += dy; K.orbit(dy); } if (P.vy) K.cam.pitch = Math.max(.05, Math.min(1.1, p0 + P.vy * dt)); };
-    if (c === 'gate') { if (hit.x || hit.opt) { const go = $('#go'), ua = navigator.userActivation; if (go && !go.disabled) { if (ua && !ua.hasBeenActive) say('ONE CLICK WITH THE MOUSE TO START · THEN PUT YOUR FEET UP', 6000); else go.click(); } } return; }
+    if (c === 'gate') { if (hit.x || hit.opt || hit.tri && $('#gonew') && !$('#gonew').hidden) { const go = hit.tri ? $('#gonew') : $('#go'), ua = navigator.userActivation; if (go && !go.disabled) { if (ua && !ua.hasBeenActive) say('ONE CLICK WITH THE MOUSE TO START · THEN PUT YOUR FEET UP', 6000); else go.click(); } } return; }
     if (c === 'none') return;
     if (c === 'film') { if (hit.o || hit.opt) tap('escape'); return; }
     if (c === 'space') { if (hit.x || hit.o) tap(' '); return; }

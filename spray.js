@@ -1,4 +1,4 @@
-/* The spray can (Paul, 27 Dec): it stands by the boombox; pick it up and the bare stretch of marble behind the frozen dancer can be sprayed. The paint stays until the page is closed or refreshed and nobody else sees it.
+/* The spray can (Paul, 27 Dec): it stands by the boombox; pick it up and the bare stretch of marble behind the frozen dancer can be sprayed. The paint stays, and is saved with the game (save.js: keep and back); nobody else sees it.
    Freehand from the start; three stencils are found out in the world (S.C. off the barrel, StormCunt through the Cat's Eye, Keekeeoke once she has had his keyring). Tags left by other lost people show only through the Cat's Eye.
    No lights are added: the paint is fluorescent, so it is drawn unlit.
    H: THREE, scene, camera, renderer, ac(), muted(), buf(name), sfx(name, rate, vol), asset(path), think(moment, o), fade(fn), hide(v), lens() the Cat's Eye is up, knows() she has heard the ship's name, leave() */
@@ -120,5 +120,8 @@ body.spraying canvas{cursor:none!important}@media(prefers-reduced-motion:reduce)
     up -= dt; if (dirty && up <= 0) { tex.needsUpdate = true; dirty = false; up = S.on ? 1 / 70 : .05; } };
   /* walking past the wall later, once she knows what the letters are */
   const pass = d => { if (d < 4.5 && !S.known && S.painted.has('sc') && H.knows()) get(); };
-  Object.assign(S, { setCap, CAPS, onWall, take, enter, leave, key, tick, found, makeCan, pass, TOOLS, cv, press, cur, pick, setCol, P, B, wipe, back, undo, drips }); return S;
+  /* for the saved game: what is known and used, and the wall put back as it was left, with no sound and no word said */
+  const keep = () => ({ open: [...S.open], painted: [...S.painted], known: S.known, count: S.count }), restore = (o, pic) => { S.has = true; prop.visible = false; wall.visible = true; TOOLS.forEach(T => T.src && load(T)); build(); o.open.forEach(id => S.open.add(id)); setCol(0); S.painted = new Set(o.painted); S.known = o.known; S.count = o.count;
+    if (pic) { const im = new Image(); im.onload = () => { g.drawImage(im, 0, 0, CW, CH); dirty = true; }; im.src = pic; } };
+  Object.assign(S, { keep, putBack: restore, setCap, CAPS, onWall, take, enter, leave, key, tick, found, makeCan, pass, TOOLS, cv, press, cur, pick, setCol, P, B, wipe, back, undo, drips }); return S;
 }

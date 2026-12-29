@@ -773,3 +773,10 @@ Fourth record in the shop's NOW PLAYING crate: "That's the One", light blue viny
 **Base glow (29 Dec 2026)**: the two neon rings on the plinth are thinner and kept under the bloom, foot light 1.6 to 0.5, at Paul's request. The new hand is approved and live.
 
 **Turntable crate (29 Dec 2026)**: `recHush()` in `nowFlip`: each flick fades her out in 70 ms and drops any waiting `rec*` line. A line cut under 70% through can play again on that record.
+
+## Saved games (29 Dec 2026, on `surf` for Paul to try)
+- `save.js` (storage, timing, the SAVED tag) + the block above `window.__k` in index.html: `saveSnap` (everything as plain data), `saveSig` (what counts as a step), `saveCalm` (never mid-film, talk, riddle, trip, fuse, run or flight), `saveApply` (puts it all back with no film, line or sound), `saveResume` (chapter title over it). localStorage `wm-save`, the wall's paint in `wm-wall`, the save a new game replaces in `wm-save-prev`.
+- It saves at each step and quietly every 20 s and on leaving the page, if calm. She comes back at `SAFE.p`, the last place she stood in the open (roof, shop, lift and pagoda wall bring her back to the way in). A save in chapter 2 (`VEND.rio`, flight not won) starts at the Captain's run.
+- **Any new story state must go in `saveSnap` and `saveApply`**, and in `saveSig` if it is a step. If it changes the format so old saves can't be read, raise `V` in save.js.
+- New game leaves the old save alone until it reaches a step of its own. Pad: X continues, triangle is New game.
+- Analytics: `TRACK.hold` ticks off finished steps unsent while a save is put back; `02b Carried on from a save` is sent instead.

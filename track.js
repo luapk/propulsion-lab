@@ -11,7 +11,7 @@ export const once = (name, data) => { if (sent.has(name)) return; sent.add(name)
 export const isMe = () => me; export const markMe = () => { if (!me) mark(true); };
 export const milestones = (l, f) => { list = l; if (f) info = f; };
 const BEATS = [1, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120];
-export const tick = () => { if (document.hidden || !t0) return; active++; for (let i = list.length - 1; i >= 0; i--) { let ok = false; try { ok = list[i][1](); } catch (e) {} if (ok) { const n = list[i][0]; list.splice(i, 1); once(n); } } for (const b of BEATS) if (active === b * 60) send('Still playing', { minute: b, furthest: last }); };
+export const tick = () => { if (document.hidden || !t0) return; active++; if (held) { skip(); return; } for (let i = list.length - 1; i >= 0; i--) { let ok = false; try { ok = list[i][1](); } catch (e) {} if (ok) { const n = list[i][0]; list.splice(i, 1); once(n); } } for (const b of BEATS) if (active === b * 60) send('Still playing', { minute: b, furthest: last }); };
 export const played = () => { if (t0) return; t0 = performance.now(); const n = document.getElementById('trackNote'); if (n) n.remove(); };
 /* how smoothly it runs, measured once over ten seconds, two minutes in: helps decide what to optimise */
 export const frame = dt => { if (fpsDone || !t0 || active < 120 || document.hidden) return; frames++; fpsT += dt; if (fpsT >= 10) { fpsDone = true; const f = Math.round(frames / fpsT); send('Frame rate', { fps: f, band: f >= 55 ? '55 and up' : f >= 40 ? '40 to 54' : f >= 25 ? '25 to 39' : 'under 25', ...info() }); } };
@@ -22,3 +22,7 @@ export const start = () => {
   addEventListener('pagehide', () => { if (left) return; left = true; send('Left', { furthest: last, played: t0 ? 'yes' : 'no', ...info() }); });
   const bad = m => { if (errs++ < 3) send('Error', { what: String(m || 'unknown').slice(0, 180) }); }; addEventListener('error', e => { if (e.message) bad(e.message); }); addEventListener('unhandledrejection', e => bad(e.reason && e.reason.message || e.reason)); };
 export const debug = () => ({ me, live, log, last, active });
+
+/* back from a saved game: while it is being put back (hold) the steps she had already done are ticked off without being sent, but the furthest one still counts */
+let held = false; const skip = () => { for (let i = list.length - 1; i >= 0; i--) { let ok = false; try { ok = list[i][1](); } catch (e) {} if (!ok) continue; const n = list[i][0]; list.splice(i, 1); sent.add(n); if (/^\d/.test(n) && (!/^\d/.test(last) || n > last)) last = n; } };
+export const hold = on => { if (held && !on) skip(); held = on; };
