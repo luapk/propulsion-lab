@@ -782,3 +782,10 @@ Fourth record in the shop's NOW PLAYING crate: "That's the One", light blue viny
 - Analytics: `TRACK.hold` ticks off finished steps unsent while a save is put back; `02b Carried on from a save` is sent instead.
 
 **Moving gig poster (29 Dec 2026)**: `video/gig_flyer.mp4` (540x964, silent, loops frames 5 to 337 of Paul's film) on the framed poster in the shop, `gigFilm`. Fetched only when Rio is near, paused when she leaves; `tex/frame_poster.jpg` stays as the still until it plays.
+
+## Nazare (29 Dec, on branch `surf`, preview only until Paul approves)
+- `nazare.html` (page, four views, keys 1 to 4 or L1/R1, ?in when opened from the game, Esc or circle to leave), `nazare.js` (water, white water, spray, sky, picture), `nazwave.js` (shape, stands in for surfwave.js through the import map), `nazlight.js` (overcast), `nazland.js` (headland, lighthouse, crowd). `surfride.js` is shared with Hawaii: three small hooks (`WAVE.K`, `WAVE.drag`, `WAVE.at`), all absent on Hawaii's wave.
+- `tex/surf_vein.webp` from `tools/surf/veins.py`: the foam veins on the face. `jetski-model.glb`: Meshy, tasks 01a2c3cd-4f53 (shape) and 01a2c3cf-cbe8 (colour), 30 credits.
+- Rio's wetsuit is a recolour of her swim model in the shader (nazare.html), her tow board the Hawaii board narrowed and pointed, with straps.
+- The billboard: `HAWAII.show('portugal'|'hawaii')`, Portugal while `CAP.gave && !SUN.lit`; the lever then opens nazare.html. Rio has no Portugal lines yet, and her Hawaii lines are held back while it is up.
+- The tow, from Paul's notes: build speed outside the peak; a wide 180 arc down the face slings her in; she lets go on the upper third; the driver carries on round (270) over the back; he shadows the ride and picks her up.

@@ -1,0 +1,4 @@
+/* The hour at Nazare: no hour at all. A heavy overcast day in winter (Paul, 29 Dec: darker and angrier than Pipeline, nothing bright in it). The light comes from the whole sky; the sun is only the side of it that is less grey. Linear light. */
+const v = a => `vec3(${a.map(x => x.toFixed(3)).join(',')})`;
+const D = { sun: [-.66, .52, .54], sunc: [1.15, 1.17, 1.16], hor: [.300, .330, .350], mid: [.170, .192, .215], zen: [.085, .098, .115], glow: [.10, .10, .095], band: [.36, .385, .395], cloud0: [.050, .059, .071], cloud1: [.200, .220, .240], amb: [.215, .250, .285], thru: [.34, .78, .62], mist: [.215, .243, .265], air: [.22, .25, .27], airs: [.3, .3, .3], key: 0xdfe8ee, keyI: 1.5, hemi: [0xb4c2ce, 0x34464a], hemiI: 2.0, fill: 0xb8c6d0, fillI: .7, exp: 1.18 };
+export const HOUR = D, G = Object.fromEntries(['sunc', 'hor', 'mid', 'zen', 'glow', 'band', 'cloud0', 'cloud1', 'amb', 'thru', 'mist', 'air', 'airs'].map(k => [k, v(D[k])]));
