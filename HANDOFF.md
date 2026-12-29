@@ -799,3 +799,6 @@ Fourth record in the shop's NOW PLAYING crate: "That's the One", light blue viny
 Positions are relative to the headland group: [vertical fov, camera, look at].
 A 7.6, (235,108,40), (-40,46.2,-36.5). B 11, (190,84,34), (-40,43,-32). C 21, (27,44.5,17), (-60,27,-30). D 27, (13.5,41.6,-4.5), (-60,20,-38). E 34, (7.5,40.3,-3.2), (-40,28,-40).
 Rendered with `tools/surf/lighthouse_stills.mjs` (reads /tmp/nz/cams.json). The raincoat hood is repainted in the crowd shader (figure 1 only, own program key).
+
+### Rio's likeness: the one reference (Paul, 29 Dec)
+Always use the opening shot of the intro film (`video/opening.mp4` at 1.05 s) for her face and style. It is saved upright as `tools/ref/rio_open.jpg`. Later shots in that film and elsewhere drift; do not use them.
