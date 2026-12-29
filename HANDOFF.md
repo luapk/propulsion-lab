@@ -765,3 +765,6 @@ Billboard on the end wall opposite Found Sound (`HAWAII` in index.html). By day 
 - **Bouncer, 23:00**: whatever he reflects is held down (`armourLook`: radiance is compressed), so bright walls or a pale sky can't turn him to glass.
 - **Lei** (`lei.js`, `LEI_ITEM`): given 1.5 s after the simulation ends the surf (not if she leaves with Esc), card opens, `kar_lei_1`. No use yet; Paul thinks the bar.
 - **Bouncer's lines**: Paul's second treatment (28 Dec, 23:10), sliced from one line every 5 s; played raw.
+
+### Akwafunk record (29 Dec 2026)
+Fourth record in the shop's NOW PLAYING crate: "That's the One", light blue vinyl (`AKWA_AL`, `audio/music_akwafunk.mp3`, `tex/label_akwafunk.jpg`). Rio's line is take 3 (`kar_rec_akwafunk.mp3`, key `recakwafunk_1`), fired when she flips to it.
