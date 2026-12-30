@@ -823,3 +823,5 @@ Rope 12.5 m (forty foot). Not done yet: the pick-up afterwards, wipeout, sound, 
 - `nazare.html`: `begin(0)` the first time plays the opening (`intro`, headland wide + `com_1`, cut to the rope at `OPEN` 10.35 s on "Not this one"). X skips. Retries go straight to the rope.
 - The ride is `RD` + `rideStep`: down the face is speed, up spends it; caught if q < 3.5, over the top if f > .965, made it at 22 s. `pushNow` maps the stick to the screen and latches it. `playCam` is one unbroken camera: behind, round in front and low, crane up and away, home.
 - Commentator options B and C are `audio/naz/com_2`, `com_3`: change the name in `introStep` and in `nazsound.js`, and `OPEN` to suit.
+- `WAVE.lip` / `uL` (set by `lipNow` in `nazare.html`): no thrown lip in any view from the headland, only the crumbling wave (Paul, 30 Dec: two effects on top of each other up there). During the ride it fades out as the crane rises (9.2 to 10.9 s) and back in as it returns (18.8 to 20.6 s).
+- Commentator A is approved.

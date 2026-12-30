@@ -7,11 +7,11 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { HOUR, G } from './nazlight.js?v=2';
-import { WAVE, SEG, BUMP, CHOP, THROW, build, swell, high, tall, section } from './nazwave.js?v=6';
+import { WAVE, SEG, BUMP, CHOP, THROW, build, swell, high, tall, section } from './nazwave.js?v=7';
 import { createHeadland } from './nazland.js?v=15';
 const SUN = new THREE.Vector3(...HOUR.sun).normalize(), ss = THREE.MathUtils.smoothstep;
 const COMMON = `
-uniform float uG; /* how much of the wave has stood up yet */ uniform float t; uniform sampler2D tN, tF, tV; uniform vec3 sun; uniform vec3 eye; uniform vec3 rid; uniform float gO, xO; /* how far the sea has gone past us, along the wave and up it: not simply time, because from the land it hardly moves at all */ uniform float vn; /* how much old foam this wave has caught: 0 clean, 1 veined all the way up (Paul, 29 Dec: no two in the set the same) */ uniform float qS; /* where the other side of the peak is breaking: it runs away from her */
+uniform float uG, uL; /* how much of the wave has stood up yet */ uniform float t; uniform sampler2D tN, tF, tV; uniform vec3 sun; uniform vec3 eye; uniform vec3 rid; uniform float gO, xO; /* how far the sea has gone past us, along the wave and up it: not simply time, because from the land it hardly moves at all */ uniform float vn; /* how much old foam this wave has caught: 0 clean, 1 veined all the way up (Paul, 29 Dec: no two in the set the same) */ uniform float qS; /* where the other side of the peak is breaking: it runs away from her */
 const float C = ${WAVE.C.toFixed(2)}, P = ${WAVE.P.toFixed(2)};
 const vec3 SUNC = ${G.sunc};
 float sat(float x){ return clamp(x, 0., 1.); }
@@ -72,7 +72,7 @@ void main(){ vec3 V = normalize(eye - vP), N0 = normalize(vN); if (dot(N0, V) < 
 export const createSurf = async ({ renderer: R, asset = u => u }) => {
   const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, .15, 9000), TL = new THREE.TextureLoader(), tex = async u => { const x = await TL.loadAsync(asset('tex/' + u)); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = 16; return x; };
   const [tN, tF, tV] = await Promise.all([tex('surf_n.webp'), tex('surf_foam.webp'), tex('surf_vein.webp')]);
-  const U = { t: { value: 0 }, roll: { value: 0 }, seaAt: { value: new THREE.Vector2() }, swK: swell, tN: { value: tN }, tF: { value: tF }, tV: { value: tV }, sun: { value: SUN }, eye: { value: cam.position }, rid: { value: new THREE.Vector3(0, -999, 0) }, qS: { value: -260 }, vn: { value: 1 }, uG: { value: 1 }, gO: { value: 0 }, xO: { value: 0 }, off: { value: new THREE.Vector3() }, yaw: { value: 0 }, tE: { value: null }, rOn: { value: 0 }, rJ: { value: Array.from({ length: 11 }, () => new THREE.Vector3()) }, rB: { value: [0, 1, 2].map(() => new THREE.Vector3()) } };
+  const U = { uL: { value: 1 }, t: { value: 0 }, roll: { value: 0 }, seaAt: { value: new THREE.Vector2() }, swK: swell, tN: { value: tN }, tF: { value: tF }, tV: { value: tV }, sun: { value: SUN }, eye: { value: cam.position }, rid: { value: new THREE.Vector3(0, -999, 0) }, qS: { value: -260 }, vn: { value: 1 }, uG: { value: 1 }, gO: { value: 0 }, xO: { value: 0 }, off: { value: new THREE.Vector3() }, yaw: { value: 0 }, tE: { value: null }, rOn: { value: 0 }, rJ: { value: Array.from({ length: 11 }, () => new THREE.Vector3()) }, rB: { value: [0, 1, 2].map(() => new THREE.Vector3()) } };
   /* ---------- the wave ---------- */
   const B = build(), { NU, NV, pos, arc, kind, Q } = B, n = NU * NV, geo = new THREE.BufferGeometry(), idx = new Uint32Array((NU - 1) * (NV - 1) * 6); { let k = 0; for (let i = 0; i < NU - 1; i++) for (let j = 0; j < NV - 1; j++) { const a = i * NV + j, b = a + NV; idx.set([a, a + 1, b, b, a + 1, b + 1], k); k += 6; } }
   geo.setIndex(new THREE.BufferAttribute(idx, 1)); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.computeVertexNormals(); { const N = geo.attributes.normal; if (N.getY(((NU / 2) | 0) * NV + 5) < 0) for (let i = 0; i < N.array.length; i++) N.array[i] *= -1; } B.nrm = geo.attributes.normal.array;
