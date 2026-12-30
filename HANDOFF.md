@@ -825,3 +825,9 @@ Rope 12.5 m (forty foot). Not done yet: the pick-up afterwards, wipeout, sound, 
 - Commentator options B and C are `audio/naz/com_2`, `com_3`: change the name in `introStep` and in `nazsound.js`, and `OPEN` to suit.
 - `WAVE.lip` / `uL` (set by `lipNow` in `nazare.html`): no thrown lip in any view from the headland, only the crumbling wave (Paul, 30 Dec: two effects on top of each other up there). During the ride it fades out as the crane rises (9.2 to 10.9 s) and back in as it returns (18.8 to 20.6 s).
 - Commentator A is approved.
+
+## Nazare wipeout, 30 Dec (evening)
+- `nazwipe.js` `createWipe`: thrown, swallowed, held under, up. Uses Pipeline's `J.tumble` with `fall.free` on (then this file places her and the board). `wipeStep` in `nazare.html` runs it; camera is shot 6. X skips after 1.2 s; left alone it goes back to the rope after about 7 s on the surface.
+- Under water everything else in the scene is hidden and put back after (`hide`). `SND.lid(true)` shuts the sound out. Sounds: `engulf`, `under`, `upsplash`, `rio_gasp` in `audio/naz`.
+- `hard(q)` in `nazwave.js` is what the ride's difficulty goes by. `throwA` is the same times `WAVE.lip`, for the picture only: do not mix them up.
+- Not done: the ski coming to fetch her, and anything for her to say when she comes up.
