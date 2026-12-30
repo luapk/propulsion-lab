@@ -2,7 +2,7 @@
    Same frame: we move with the breaking point. x towards the beach, y up, q along the wave the way she rides (z = -q), metres, seconds.
    Not a tube: a hill. Thirty metres of it, steepest at the top, bumpy all the way down, highest at one peak and falling away along the shoulder. Behind her (q < 0) the crest has let go and an avalanche is coming down the face. */
 export const WAVE = { H: 30, C: 25, P: 13, U: 6, G: 9.81, NV: 0, q0: -260, q1: 330, K: 1000, drag: .0062, big: true, grow: 1 /* how much of it has stood up yet: the tow-in brings it up from nearly nothing */, gO: 0, xO: 0 /* the sea's drift past us, added up */ };
-export const SEG = { front: 44, face: 130, under: 2, top: 10, back: 56 };
+export const SEG = { front: 44, face: 130, under: 3, top: 26, back: 56 };
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { const u = cl((x - a) / (b - a)); return u * u * (3 - 2 * u); }, mix = (a, b, k) => a + (b - a) * k;
 export const swell = { value: 0 };
 /* the crest isn't level and the face doesn't stand evenly: long, slow differences fixed to the ground it is passing over. Same sums in the shader */
@@ -13,7 +13,12 @@ export const TR = [[.35, .94, 41, .95, .3], [-.62, .78, 27, .62, 1.9], [.80, .60
 export const chopAt = (g, w, t) => { let y = 0; for (const [kx, ky, A, p, o] of TR) { const s = Math.sin(g * kx + w * ky + p + t * o); y += A * s; } return y; };
 export const CHOP = `vec3 chopN(vec2 w){ vec3 o = vec3(0.); float p; ${TR.map(([x, y, A, p, o]) => `p = w.x * ${x.toFixed(5)} + w.y * ${y.toFixed(5)} + ${p.toFixed(2)} + t * ${o.toFixed(3)}; o += ${A.toFixed(3)} * vec3(sin(p), cos(p) * vec2(${x.toFixed(5)}, ${y.toFixed(5)}));`).join(' ')} return o; }`;
 /* the hook surfride.js calls: puts the chop under her board as well as in the picture */
-WAVE.at = (o, q, s, t) => { o.y *= WAVE.grow; o.y += chopAt(q + WAVE.gO, o.x + WAVE.xO, t) * calm(q, o.y); };
+/* THE LIP (Paul, 30 Dec: it has to be hollow in places, a cavern, erratic). Most of this wave crumbles. Now and then a harder bit of the bottom passes under the peak and the top is thrown: the face is drawn back into a hollow and the crest goes out fourteen metres and starts to fall. Where, is fixed to the ground, so it comes to her as she rides. Same sums in the shader (THROW).
+   throwA: how hard, 0 to 1. thrown: what that does to a point dn metres below the crest (behind it, less than nothing). */
+export const throwA = (q, g = q + WAVE.gO) => { const n = .62 * Math.sin(g * .058 + .7) + .52 * Math.sin(g * .0233 + 2.1) + .16 * Math.sin(g * .171 + 1.); return ss(84, 30, q) * ss(-30, -12, q) * (.10 + .90 * ss(-.12, .70, n)) * ss(.72, 1, WAVE.grow); };
+export const thrown = dn => { const l = dn >= 0 ? ss(13, 0, dn) : ss(9, 0, -dn), b = Math.exp(-(((dn - 14) / 8.5) ** 2)); return [16 * l ** 2.4 - 7 * b, 2.4 * l - 8.6 * l ** 5]; };
+export const THROW = `float throwA(float q, float g){ float n = .62 * sin(g * .058 + .7) + .52 * sin(g * .0233 + 2.1) + .16 * sin(g * .171 + 1.); return smoothstep(84., 30., q) * smoothstep(-30., -12., q) * (.10 + .90 * smoothstep(-.12, .70, n)) * smoothstep(.72, 1., uG); } vec2 thrown(float dn){ float l = dn >= 0. ? smoothstep(13., 0., dn) : smoothstep(9., 0., -dn), b = (dn - 14.) / 8.5; return vec2(16. * pow(l, 2.4) - 7. * exp(-b * b), 2.4 * l - 8.6 * l * l * l * l * l); }`;
+WAVE.at = (o, q, s, t, tp) => { o.y *= WAVE.grow; if (tp !== undefined) { const A = throwA(q); if (A > .001) { const [x, y] = thrown(tp - s); o.x += A * x; o.y += A * y; } } o.y += chopAt(q + WAVE.gO, o.x + WAVE.xO, t) * calm(q, o.y); };
 export const calm = (q, y) => .35 + .65 * ss(0, 6, y);
 /* an A-frame (Paul's photographs, 29 Dec): one high peak, falling away both ways */
 export const tall = q => { const d = q + 6; return WAVE.H * (d > 0 ? .13 + .87 * Math.exp(-((d / 112) ** 1.45)) : .20 + .80 * Math.exp(-((-d / 125) ** 1.6))); };
