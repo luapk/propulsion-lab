@@ -810,3 +810,4 @@ Rope 12.5 m (forty foot). Not done yet: the pick-up afterwards, wipeout, sound, 
 **Rio is never re-generated** (Paul, 29 Dec): her head is the one in the model. The wetsuit, vest and boots go on her own body.
 **One bad pixel**: slivers in the cliff had no normal and blacked out the whole picture through the bloom. Guarded in `nazland.js`.
 - **Touch** (30 Dec, for the iPad): slide a finger to steer, tap to let go. `/t` goes to the tow-in. `set(view)` now runs last, because opening on `?v=4` failed when it ran before `off` existed.
+- **Film** (30 Dec): `nazare.html?film` plays the tow and the ride by itself, cut like a film (`REEL`, `auto`), and loops. `__n.cuts({tow, ride})` takes any other edit. The water itself is what costs the time in a frame, about half of it.
