@@ -817,3 +817,9 @@ Rope 12.5 m (forty foot). Not done yet: the pick-up afterwards, wipeout, sound, 
 - **Coast** `nazcoast.js`: beach to the north, cliff and town to the south, off his aerial photo. Child of the headland group, never closer than a few hundred metres.
 - **Crowd**: `FACE` in nazland.js is which way each figure really faces (the photographer was 57 degrees out). Shader sway, turning to follow her (`turn`), hopping (`thrill`). Hands to heads and pointing need new rigged figures (Meshy, not bought yet).
 - **Sound** `nazsound.js`, files in `audio/naz` (ElevenLabs, flow h9KG...). Everything placed: dulls and arrives late with distance, long echo off the cliff. Driver: voice Mike Silva `c7y45Q0Rjg0z9ZdaeIuH`, seven shouts, on audition. M mutes. `/tmp/nz/rec.js` renders the soundtrack offline (OfflineAudioContext, stepped); ffmpeg's log spectrogram draws a false band at 1.4 kHz.
+
+## Nazare, 30 Dec (late morning): lip, steering, opening
+- `nazwave.js` `throwA`/`thrown`/`THROW`: where and how hard the lip throws. Fixed to the ground, so it comes to her. Same sums in JS (under the board) and the shader. The falling sheet, landing spray and torn drops are in `nazare.js`.
+- `nazare.html`: `begin(0)` the first time plays the opening (`intro`, headland wide + `com_1`, cut to the rope at `OPEN` 10.35 s on "Not this one"). X skips. Retries go straight to the rope.
+- The ride is `RD` + `rideStep`: down the face is speed, up spends it; caught if q < 3.5, over the top if f > .965, made it at 22 s. `pushNow` maps the stick to the screen and latches it. `playCam` is one unbroken camera: behind, round in front and low, crane up and away, home.
+- Commentator options B and C are `audio/naz/com_2`, `com_3`: change the name in `introStep` and in `nazsound.js`, and `OPEN` to suit.
