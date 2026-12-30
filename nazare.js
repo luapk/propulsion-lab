@@ -8,7 +8,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { HOUR, G } from './nazlight.js?v=2';
 import { WAVE, SEG, BUMP, CHOP, build, swell, high, tall } from './nazwave.js?v=5';
-import { createHeadland } from './nazland.js?v=12';
+import { createHeadland } from './nazland.js?v=14';
 const SUN = new THREE.Vector3(...HOUR.sun).normalize(), ss = THREE.MathUtils.smoothstep;
 const COMMON = `
 uniform float uG; /* how much of the wave has stood up yet */ uniform float t; uniform sampler2D tN, tF, tV; uniform vec3 sun; uniform vec3 eye; uniform vec3 rid; uniform float gO, xO; /* how far the sea has gone past us, along the wave and up it: not simply time, because from the land it hardly moves at all */ uniform float vn; /* how much old foam this wave has caught: 0 clean, 1 veined all the way up (Paul, 29 Dec: no two in the set the same) */ uniform float qS; /* where the other side of the peak is breaking: it runs away from her */

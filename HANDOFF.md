@@ -811,3 +811,9 @@ Rope 12.5 m (forty foot). Not done yet: the pick-up afterwards, wipeout, sound, 
 **One bad pixel**: slivers in the cliff had no normal and blacked out the whole picture through the bloom. Guarded in `nazland.js`.
 - **Touch** (30 Dec, for the iPad): slide a finger to steer, tap to let go. `/t` goes to the tow-in. `set(view)` now runs last, because opening on `?v=4` failed when it ran before `off` existed.
 - **Film** (30 Dec): `nazare.html?film` plays the tow and the ride by itself, cut like a film (`REEL`, `auto`), and loops. `__n.cuts({tow, ride})` takes any other edit. The water itself is what costs the time in a frame, about half of it.
+
+### Nazaré, Paul's second round (30 Dec)
+- **Rope** 36.5 m (he read forty yards), a finger thick. **Let-go** is earlier: the turn starts at 7 s with the swell at about half height, the window is 0.45 to 1.9 s into it, and the wave finishes standing up at 10.6 s under her (`TOW.stands`, `TOW.breaks`).
+- **Coast** `nazcoast.js`: beach to the north, cliff and town to the south, off his aerial photo. Child of the headland group, never closer than a few hundred metres.
+- **Crowd**: `FACE` in nazland.js is which way each figure really faces (the photographer was 57 degrees out). Shader sway, turning to follow her (`turn`), hopping (`thrill`). Hands to heads and pointing need new rigged figures (Meshy, not bought yet).
+- **Sound** `nazsound.js`, files in `audio/naz` (ElevenLabs, flow h9KG...). Everything placed: dulls and arrives late with distance, long echo off the cliff. Driver: voice Mike Silva `c7y45Q0Rjg0z9ZdaeIuH`, seven shouts, on audition. M mutes. `/tmp/nz/rec.js` renders the soundtrack offline (OfflineAudioContext, stepped); ffmpeg's log spectrogram draws a false band at 1.4 kHz.
