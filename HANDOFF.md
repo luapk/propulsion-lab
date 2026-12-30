@@ -809,3 +809,4 @@ Rope 12.5 m (forty foot). Not done yet: the pick-up afterwards, wipeout, sound, 
 **Land shots** (`SHOT`, `CUT`): Paul's frames B, C and D, a new order each wave.
 **Rio is never re-generated** (Paul, 29 Dec): her head is the one in the model. The wetsuit, vest and boots go on her own body.
 **One bad pixel**: slivers in the cliff had no normal and blacked out the whole picture through the bloom. Guarded in `nazland.js`.
+- **Touch** (30 Dec, for the iPad): slide a finger to steer, tap to let go. `/t` goes to the tow-in. `set(view)` now runs last, because opening on `?v=4` failed when it ran before `off` existed.

@@ -49,5 +49,12 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/t",
+      "destination": "/nazare.html?v=4",
+      "permanent": false
+    }
   ]
 }
