@@ -851,3 +851,10 @@ Rope 12.5 m (forty foot). Not done yet: the pick-up afterwards, wipeout, sound, 
 ## Teahupo'o (31 Dec, 21:45, started)
 - `teahupoo.js` (`surf.html?spot=teahupoo`, not in the picker yet). A left, no mirror. `SPOT.slab` switches surfwave.js to `slab()`: lip top 3.9 m above the sea, trough 3.5 m below it, lip 2.3 m thick, tube 1 : 1.5. Only the shape has been looked at; riding it has not been tuned.
 - Paul wants: boats in the channel in the foreground with surfers and photographers whooping as she goes; a tow-in, but far shorter than Nazaré's (rope gone almost at once). He is sending images. Backdrop is still Hawaii's.
+
+
+## Teahupo'o, second pass (31 Dec, on `surf`)
+- `tepass.js`: boats, crews, surfers sat on boards, jet ski and rope, crowd voices (Nazaré's gasps and cheers: the drop, the tube, coming out, a fall). BOATS holds two places for each boat: the ride and the opening shot. In the ride three lie on the unbroken shoulder and three just wide of her, so from the pit she looks up at them. Paul had the reef heads taken out: no rocks.
+- `WAVE.tow` replaces paddling (2.4 s on the rope). `slab()` in surfwave.js is the cross-section; `slab.trough` is how far below the sea it goes, `slab.shoulder` how high the swell stands under the boats.
+- `U.still` (surf.js, 0 in the game, 1 in the picker films) quietens the water near the beach so it only runs out as it nears the wave.
+- J-Bay `sets`: a bigger second number is further back up the point. The front wave must have peeled furthest.

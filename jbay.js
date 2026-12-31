@@ -34,7 +34,7 @@ window.SPOT = {
     /* halfway round: sat in it, a hand at the front knee, the back arm straight up */ carve: { hip: [-.42, .44, -.06], yaw: 56, fold: 34, hf: [.04, .60, .38], hb: [-.62, 1.58, -.34], look: [120, -16] },
     /* coming off the end of it: folded over the front knee, back leg long, the back hand reaching for the tail */ through: { hip: [-.16, .53, .04], yaw: 50, fold: 54, hf: [-.02, .50, .42], hb: [.20, .62, -.80], look: [112, -14] } },
   /* line after line: where the ones behind are [towards the beach, along] */
-  sets: [[-96, -26], [-194, 18]] /* fifteen seconds apart at the speed it comes in */,
+  sets: [[-96, 76], [-194, 134]] /* fifteen seconds apart at the speed it comes in. The front one has peeled furthest, and each one behind is further back up the point (Paul, 31 Dec) */,
   /* white all the way in to the rocks behind the break; clear ahead of it */
   foam: '.05 * smoothstep(400., 60., d) + (.50 + .26 * sin((p.x - land.x) * .16 - q * .05) * sin(q * .11 + (p.x - land.x) * .05)) * smoothstep(24. + max(q, -10.) * .42, 44. + max(q, -10.) * .46, p.x - land.x) * smoothstep(300., 120., q) * smoothstep(-900., -500., q)',
   /* low hills across the bay, two ranges, in the glow */

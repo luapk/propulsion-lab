@@ -2,7 +2,7 @@
    The wave stays where it is and the land goes by, at the pace the break runs down the point. It repeats every L metres. s: along the shore, the way the water counts it. d: metres in from the outer edge of the rock */
 import * as THREE from 'three';
 import { G as LT } from './surflight.js?v=3';
-import { WAVE } from './surfwave.js?v=8';
+import { WAVE } from './surfwave.js?v=9';
 const L = 1440, X0 = 78, cl = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const u = cl((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); }, mix = (a, b, k) => a + (b - a) * k;
 const h1 = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); }, H = (a, b) => h1(a * 1.7 + b * 57.3);
 /* noise that comes round again after L metres along */ const n2 = (s, d, m, k = m) => { const N = Math.round(L / m), x = s / L * N, y = d / k, i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), w = a => ((a % N) + N) % N; return mix(mix(H(w(i), j), H(w(i + 1), j), u), mix(H(w(i), j + 1), H(w(i + 1), j + 1), u), v); };

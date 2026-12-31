@@ -1,9 +1,14 @@
-/* Teahupo'o (Paul, 31 Dec, from his spec sheet): a slab. The same engine told to be somewhere else, as jbay.js does it. It is a left, so nothing is mirrored */
+/* Teahupo'o (Paul, 31 Dec, from his spec sheet and photographs): a slab. The same engine told to be somewhere else, as jbay.js does it. It is a left, so nothing is mirrored */
 window.SPOT = {
-  id: 'teahupoo', name: "TEAHUPO'O", fish: false, half: false, even: .35,
-  /* C and P put the break itself at 40 km/h. H is the top of the lip above the sea; the foot of the face is slab.trough below it, so the face is H + trough: 7.4 m, twice the back */
-  wave: { H: 3.9, C: 8.6, P: 7.0, U: 6.9, far: 40, wall: 30 }, slab: { trough: 3.5, lip: 2.3, drain: 19, shut: 2.1 },
-  /* a clear winter morning in the trades: high sun over the pass, deep blue outside, turquoise on the shelf */
-  light: { sun: [-.42, .52, -.74], sunc: [5.2, 4.55, 3.6], hor: [.42, .60, .74], mid: [.075, .235, .54], zen: [.022, .090, .31], glow: [1, .70, .42], band: [.70, .66, .60], cloud0: [.42, .49, .58], cloud1: [1.08, .98, .86], amb: [.19, .32, .46], thru: [.40, 1.0, .88], mist: [.28, .37, .46], air: [.27, .43, .60], airs: [.92, .82, .66], key: 0xffe2bd, keyI: 4.3, hemi: [0x86b4dc, 0x2f8f8c], hemiI: 1.5, fill: 0xb4e2e8, fillI: .75, exp: .98 },
-  sea: { deep: 'vec3(.003,.040,.075)', turq: 'vec3(.016,.30,.30)', reef: .85, chop: .8 },
+  id: 'teahupoo', name: "TEAHUPO'O", fish: false, half: false, pass: true, even: .30, smoke: .5,
+  /* C and P put the break itself at 40 km/h. H is the top of the lip above the sea; the foot of the face is slab.trough below it, so the face is H + trough: 9.2 m, thirty feet, and six or seven of her crouching */
+  wave: { H: 5.0, C: 8.6, P: 7.0, U: 8.0, far: 40, wall: 30, drag: .0140, tow: { t: 2.4, run: 15 } }, slab: { trough: 4.2, lip: 3.2, drain: 21, shoulder: 2.9, shut: 2.2 },
+  /* short: the ledge, the bowl where the reef sticks out and it doubles up, and then the deep water of the pass, where it stops */
+  reach: 165, sections: [{ name: '', at: 0, P: 7.0 }, { name: 'WEST BOWL', at: 62, P: 7.6, thr: .8 }, { name: 'THE CHANNEL', at: 112, P: 6.6, h: -.46, thr: -3.0, lean: -.3 }],
+  /* the light of Paul's own photograph from the boat: slate cloud, slate sea, and the one bright thing is the teal where the light comes through the wave */
+  cloud: [.26, .62],
+  light: { sun: [.52, .74, -.42], sunc: [1.75, 1.80, 1.86], hor: [.52, .58, .67], mid: [.34, .41, .53], zen: [.24, .30, .42], glow: [.34, .34, .34], band: [.60, .64, .70], cloud0: [.27, .32, .42], cloud1: [.80, .84, .90], amb: [.22, .29, .37], thru: [.17, .80, .84], mist: [.60, .65, .72], air: [.42, .49, .59], airs: [.22, .22, .22], key: 0xeef2f8, keyI: 2.5, hemi: [0xb4c2d6, 0x1c4a56], hemiI: 1.9, fill: 0xc8d6e4, fillI: .9, exp: 1.0 },
+  /* no reef to be seen: the shelf is under foam and shadow, and the water over it is drawn out smooth */
+  sea: { deep: 'vec3(.003,.022,.033)', turq: 'vec3(.008,.110,.132)', soak: 'vec3(1.0,.28,.27)', glass: ['vec3(.003,.024,.034)', 'vec3(.012,.13,.16)'], reef: .04, chop: .16, skin: .40, haze: .0012, far: .45 },
+  foam: '.05 * smoothstep(400., 60., d)',
 };
