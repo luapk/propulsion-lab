@@ -861,3 +861,11 @@ Rope 12.5 m (forty foot). Not done yet: the pick-up afterwards, wipeout, sound, 
 - Boats: `FLOAT` is how high each hull's middle sits over the water (metres); they must sit deep, propellers always under. `lie()` may not bob more than the drawn sea does. An unseen lid at each rail (renderOrder -3, after boats at -4, before the water) keeps the sea out of the hulls.
 - Colour and size are from Paul's four storm-green photographs (31 Dec): black at the foot, bottle green wall, emerald at the top. `slab.stand` is how many metres of wall are already stood up ahead of her; H + trough is the face, about 11 m.
 - Teahupo'o stances (`pose` in teahupoo.js) are from Paul's photographs: low, flat-backed, feet wide, never upright. A cutback or floater before 118 m throws her 93 times in 100 (`danger` in surfride.js); after that, in the channel, it holds. Riding herself she does one turn, at the end.
+
+## Shared furniture, the spit, cutaways and the menu (31 Dec, late)
+- `surfspit.js`: the tube blowing out. Always from the deepest point behind her, past her and out of the mouth. `blow()` in surf.html decides when: every tube at Pipeline and Teahupo'o, about one in four and softer at J-Bay, never at Nazaré.
+- `surfscore.js`: the counter (top right) and Back (top left), used by surf.html and nazare.html. Tube time is per wave; cutbacks and floaters are for the session, and only ones she rode away from. Bests are kept in the browser. Nazaré counts seconds on the wave, top speed and waves made.
+- Cutaways, once a wave, about two seconds, slowed, and she cannot fall in them: Pipeline from under water (`dv`), J-Bay through the aloes and Teahupo'o from the boats (`CV` in surf.html), Nazaré from behind the lighthouse (`cuts.ride` in nazare.html, shot 0).
+- Paddling: no edge out there now. Past the catchable stretch the sea slides by (`WAVE.gx`) and the peak comes with her. She turns first, then goes.
+- `spots.html` rebuilt: gradient per spot, four panes, all films running.
+- Waiting on Paul: a music track for each spot.
