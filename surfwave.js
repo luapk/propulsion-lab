@@ -17,7 +17,28 @@ export const bump = g => [swell.value + sec.value.x + EV * .045 * (.62 * Math.si
 export const BUMP = `uniform float swK; ${SECS ? 'uniform vec3 secK;' : 'const vec3 secK = vec3(0.);'} vec3 bump(float g){ return secK + vec3(swK + ${EV.toFixed(2)} * .045 * (.62 * sin(g * .173 + 1.3) + .38 * sin(g * .437 + 4.1)), ${EV.toFixed(2)} * .40 * (.60 * sin(g * .211 + 2.6) + .40 * sin(g * .519 + .4)), 1.5 * swK + ${EV.toFixed(2)} * .85 * (.58 * sin(g * .149 + 5.2) + .42 * sin(g * .391 + 2.2))); }`;
 /* how the points are shared out across the wave, front to back: flat water, the face, the underside of the lip, its top, the back */
 export const SEG = { front: 34, face: 72, under: 34, top: 30, back: 40 };
-export const section = q => { const { H, P, U, G } = WAVE;
+/* A slab (Teahupo'o, Paul's spec sheet, 31 Dec). Not a wall that stands up out of the sea but a step in it: the water goes off the reef into the wave, so the foot of it is well below the level of the sea, the back of it hardly rises at all, and what comes over is not a sheet but a block, half as thick as the wave is high. H is the top of the lip above the sea, slab.trough how far the foot is below it, slab.lip how thick it is where it leaves */
+const SLAB = SPOT.slab || null; if (SLAB) WAVE.low = SLAB.trough;
+const slab = q => { const { H, P, U, G } = WAVE, LT = SLAB.lip;
+  const age = -q / P, shut = ss(SLAB.shut || 1.9, (SLAB.shut || 1.9) + 1.0, age), tail = ss(-95, -34, q), ends = ss(150, 118, q) * ss(-95, -80, q);
+  /* it comes out of deep water as a plain swell and does all of its growing in the last few boat lengths */
+  const grow = ss(44, 0, q), hs = mix(1.5, H, grow ** 1.2) * ss(150, 60, q), steep = ss(30, 0, q), over = ss(5.5, -1.4, q), tr = SLAB.trough * ss(40, -1, q), hb = H * .95 * mix(.12, 1, tail);
+  /* it thickens as it goes: a sheet where it first lets go, a block two boat lengths on */ const thk = LT * ss(-.45, 1.05, age), w00 = thk, crest = [mix(-2.6, 0, steep), hs - w00], foot = [mix(hs * 2.8 + 4, 4.7, steep ** .8), -tr], tall = crest[1] - foot[1];
+  const phi = Math.PI * mix(1, 0, over * .5 + .5 * ss(1.5, -2.5, q)), k1 = mix((foot[0] - crest[0]) * .55, 5.4, steep), k2 = mix(tall * .7, 3.1, steep), P1 = [foot[0] - k1, foot[1]], P2 = [crest[0] - Math.cos(phi) * k2, crest[1] - Math.sin(phi) * k2 * .8], face = t => bez(foot, P1, P2, crest, t);
+  const up = 1.05, land = (up + Math.sqrt(up ** 2 + 2 * G * (tall + .30))) / G, a1 = Math.min(Math.max(0, age), land);
+  const lipAt = a => [crest[0] + U * a, crest[1] + up * a - G * a * a / 2], thick = a => thk * mix(1, .74, Math.min(1, a / land) ** .8), lipDir = a => { const dx = U, dy = up - G * a, l = Math.hypot(dx, dy); return [dx / l, dy / l]; };
+  const under = t => lipAt(a1 * t), top = t => { const a = a1 * (1 - t), p = lipAt(a), d = lipDir(a), e = (a1 - a) * Math.hypot(U, G * a1 * .5), w = thick(a) * (.06 + .94 * Math.min(1, e / Math.min(1.5, Math.max(.02, a1 * Math.hypot(U, G * a1 * .5)))) ** .5) /* a blunt nose: it is a block */; return [p[0] - d[1] * w, p[1] + d[0] * w]; };
+  const w0 = Math.max(thick(0), .02), root = [crest[0], crest[1] + w0], tail0 = [crest[0] - mix(hs * 4.2 + 8, 30, steep), 0], back = t => bez(root, [root[0] - mix(hs * 1.1, 5, steep), root[1] + .05], [tail0[0] + mix(hs * 1.6, 14, steep), 0], tail0, t), born = ss(4.2, -.8, q);
+  const pts = [], F0 = 32, push = (p, kind, t) => pts.push([p[0], p[1], kind, t]);
+  for (let i = 0; i < SEG.front; i++) { const t = i / SEG.front, e = 1 - (1 - t) ** 1.5, x = mix(F0, foot[0], e); push([x, foot[1] * ss(foot[0] + SLAB.drain, foot[0], x) ** 1.3], 0, t); }
+  for (let i = 0; i < SEG.face; i++) { const t = i / SEG.face; push(face(t), 1, t); }
+  const nb = SEG.under + SEG.top, bk = .34; for (let i = 0; i < SEG.under; i++) { const t = i / SEG.under, b = back(bk * (i / nb)), l = under(t); push([mix(b[0], l[0], born), mix(b[1], l[1], born)], 2, t); }
+  for (let i = 0; i < SEG.top; i++) { const t = i / SEG.top, b = back(bk * ((SEG.under + i) / nb)), l = top(t); push([mix(b[0], l[0], born), mix(b[1], l[1], born)], 3, t); }
+  for (let i = 0; i < SEG.back; i++) { const t = i / (SEG.back - 1), t0 = mix(bk, 0, born), u = mix(t0, 1, t ** mix(1, 1.35, born)); push(back(u), 4, t); }
+  if (shut > 0) { const N = pts.length, i0 = 16, x0 = pts[i0][0], front = 9.5 + ss(-24, -70, q) * 6, bx = tail0[0]; for (let i = i0; i < N; i++) { const u = (i - i0) / (N - 1 - i0), x = mix(x0, bx, u ** .8), s = (front - x) / (front - bx), y = s <= 0 ? 0 : hb * Math.min(1, s / .14) ** .55 * (1 - ss(.14, 1, s)); pts[i][0] = mix(pts[i][0], x, shut); pts[i][1] = mix(pts[i][1], y, shut); } for (let i = 0; i < i0; i++) pts[i][1] *= 1 - shut; }
+  for (const p of pts) p[1] *= ends;
+  return { pts, age, shut, h: hs, steep, over, born, foot, crest, a1, land }; };
+export const section = q => { if (SLAB) return slab(q); const { H, P, U, G } = WAVE;
   const age = -q / P /* seconds since the lip let go here */, shut = ss(1.9, 3.0, age) /* the tube has shut and gone to white water */, far = ss(150, WAVE.far, q), tail = ss(-95, -34, q);
   /* height: rears up as it reaches the reef, tapers into the channel, spends itself behind */
   const h = H * mix(.10, 1, far ** 1.25) * mix(1, .93, ss(0, -9, q)) * far ** .35, hb = H * .47 * mix(.12, 1, tail);
