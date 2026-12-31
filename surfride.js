@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { HOUR, G as L_ } from './surflight.js?v=3';
-import { WAVE, SEG, bump, swell } from './surfwave.js?v=9';
+import { WAVE, SEG, bump, swell } from './surfwave.js?v=10';
 const V3 = THREE.Vector3, v3 = (x = 0, y = 0, z = 0) => new V3(x, y, z), cl = (x, a, b) => Math.min(b, Math.max(a, x)), mix2 = (a, b, k) => a + (b - a) * k, sm = (a, b, x) => { const u = cl((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); }, D2R = Math.PI / 180, { C, P, G } = WAVE;
 
 /* ---------- the surface, as somewhere to stand: (q along the wave, s up the face from its foot) ---------- */

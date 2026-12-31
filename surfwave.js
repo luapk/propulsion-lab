@@ -22,7 +22,7 @@ const SLAB = SPOT.slab || null; if (SLAB) WAVE.low = SLAB.trough;
 const slab = q => { const { H, P, U, G } = WAVE, LT = SLAB.lip;
   const age = -q / P, shut = ss(SLAB.shut || 1.9, (SLAB.shut || 1.9) + 1.0, age), tail = ss(-95, -34, q), ends = ss(150, 118, q) * ss(-95, -80, q);
   /* it comes out of deep water as a plain swell and does all of its growing in the last few boat lengths */
-  const grow = ss(44, 0, q), hs = mix(SLAB.shoulder || 1.5, H, grow ** 1.2) * ss(150, 105, q), steep = ss(30, 0, q), over = ss(5.5, -1.4, q), tr = SLAB.trough * ss(40, -1, q), hb = H * .95 * mix(.12, 1, tail);
+  const W = SLAB.stand || 0 /* metres of it already stood right up ahead of her */, grow = ss(44 + W, W * .6, q), hs = mix(SLAB.shoulder || 1.5, H, grow ** 1.2) * ss(150, 105, q), steep = ss(30 + W, W * .25, q), over = ss(5.5 + W * .4, -1.4, q), tr = SLAB.trough * ss(40 + W, W * .4 - 1, q), hb = H * .95 * mix(.12, 1, tail);
   /* it thickens as it goes: a sheet where it first lets go, a block two boat lengths on */ const thk = LT * ss(-.45, 1.05, age), w00 = thk, crest = [mix(-2.6, 0, steep), hs - w00], foot = [mix(hs * 2.8 + 4, 4.7, steep ** .8), -tr], tall = crest[1] - foot[1];
   const phi = Math.PI * mix(1, 0, over * .5 + .5 * ss(1.5, -2.5, q)), k1 = mix((foot[0] - crest[0]) * .55, 5.4, steep), k2 = mix(tall * .7, 3.1, steep), P1 = [foot[0] - k1, foot[1]], P2 = [crest[0] - Math.cos(phi) * k2, crest[1] - Math.sin(phi) * k2 * .8], face = t => bez(foot, P1, P2, crest, t);
   const up = 1.05, land = (up + Math.sqrt(up ** 2 + 2 * G * (tall + .30))) / G, a1 = Math.min(Math.max(0, age), land);

@@ -859,3 +859,4 @@ Rope 12.5 m (forty foot). Not done yet: the pick-up afterwards, wipeout, sound, 
 - `U.still` (surf.js, 0 in the game, 1 in the picker films) quietens the water near the beach so it only runs out as it nears the wave.
 - J-Bay `sets`: a bigger second number is further back up the point. The front wave must have peeled furthest.
 - Boats: `FLOAT` is how high each hull's middle sits over the water (metres); they must sit deep, propellers always under. `lie()` may not bob more than the drawn sea does. An unseen lid at each rail (renderOrder -3, after boats at -4, before the water) keeps the sea out of the hulls.
+- Colour and size are from Paul's four storm-green photographs (31 Dec): black at the foot, bottle green wall, emerald at the top. `slab.stand` is how many metres of wall are already stood up ahead of her; H + trough is the face, about 11 m.
