@@ -2,7 +2,7 @@
      beds: the far roar, the white water, the lip pouring, the hollow of the tube, the board's hiss, the rail's tearing, wind in the spray, the morning, the rumble from below, bubbles.
      Each bed is cut into overlapping pieces from anywhere in its takes, two voices wide, so it has no loop to notice.
    What drives them is the same arithmetic that moves the picture: speed, the push on the rail, how far under the lip she is, where the camera is, and how far the wave is throwing just now. */
-import { WAVE, bump } from './surfwave.js?v=7';
+import { WAVE, bump } from './surfwave.js?v=8';
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const u = cl((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); }, rnd = (a, b) => a + Math.random() * (b - a), mix = (a, b, k) => a + (b - a) * k;
 const BED = { far: 2, near: 2, lip: 2, tube: 3, glide: 2, rail: 2, wind: 2, dawn: 2, under: 2, bubbles: 2, heft: 2, sheet: 3, rush: 3 }, HIT = { pass: 3, stroke: 4, bottom: 4, slash: 4, rain: 3, slam: 4, spit: 3, land: 3, dive: 3, surface: 3, ...(globalThis.SPOT?.dolphins ? { breath: 4, roll: 4, leap: 3, calm: 3, podtalk: 2 } : {}) };
 const XF = 1.3, CUR = 33, UP = Float32Array.from({ length: CUR }, (_, i) => Math.sin(i / (CUR - 1) * Math.PI / 2)), DN = UP.slice().reverse();
@@ -26,7 +26,7 @@ export const createSound = ({ ctx, dest, asset = u => u, J, X }) => { const B = 
   const tick = (dt, T, o = {}) => { const st = J.st, U = X.U.t.value, under = !!o.under, slow = o.slow ?? 1; slowR = under ? 1 : mix(.62, 1, sm(.2, 1, slow)); /* the picture slows under water; the sea doesn't */ for (const k in beds) feed(beds[k], T);
     const load = Math.max(Math.abs(st.side || 0), st.snapL || 0), sp = st.speed, tube = st.tube || 0, wetB = st.move !== 'paddle' && st.move !== 'pop' && st.move !== 'lineup' && (st.air || 0) < .1 ? 1 : 0, g = J.grp.position, q0 = WAVE.P;
     /* where the noise is: the lip comes down along a line behind the peak; the nearest bit of that line is what you hear most */ const cz = X.cam.position.z, lz = cl(cz, 6.5, 13), [dl, pl] = ear2(5.8, .5, lz), [dw, pw] = ear2(4.5, 1, cl(cz, 12, 40)), [dr, pr] = ear2(g.x, g.y, g.z);
-    /* and how hard: the lip that lands now was thrown a second ago; where it was thrown further it falls harder */ const thr = bump(-7.7 + q0 * U)[2], big = sm(-.7, .7, thr);
+    /* and how hard: the lip that lands now was thrown a second ago; where it was thrown further it falls harder */ const thr = bump(-7.7 + q0 * U + (WAVE.gx?.value || 0))[2], big = sm(-.7, .7, thr);
     gust += dt; const gu = .62 + .38 * Math.sin(gust * .7 + 2 * Math.sin(gust * .23)) * Math.sin(gust * .31 + 1);
     const nearV = 1 / (1 + (dw / 11) ** 1.7), lipV = 1 / (1 + (dl / 7) ** 1.7), me = 1 / (1 + (dr / 9) ** 1.6), crest = sm(1.8, 4.8, g.y);
     set(beds.far, .34 + .10 * gu, T, { t: .3, r: slowR }); set(beds.dawn, (st.move === 'lineup' ? .60 : st.move === 'paddle' ? .30 : .08) * (1 - tube), T, { t: .4 }); set(beds.near, (.16 + 1.0 * nearV) * (1 - .25 * tube), T, { p: pw * .6, r: slowR * .96, f: mix(3500, 15000, nearV) }); set(beds.lip, lipV * mix(.55, 1.15, big) * (1 + .35 * tube), T, { p: pl * mix(.8, .35, tube), r: slowR * mix(1.05, .92, big), f: mix(6000, 15000, lipV) });
