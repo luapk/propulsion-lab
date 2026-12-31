@@ -11,12 +11,15 @@ window.SPOT = {
   /* her stance. The chest was turned a long way past the hips; they go together now, and the arms open out from the shoulders instead of crossing her */
   legs: { hip: .80, arm: .935, neck: 1.12 }, feet: [.20, -.52],
   pose: {
+    /* Paul's black and white photo: stood right up in it as if waiting for a bus, arms down, back heel up */ easy: { hip: [.0, 1.02, -.02], yaw: 38, fold: 2, hf: [.14, .74, .28], hb: [.10, .74, -.36], look: [88, 0] },
+    float: { hip: [-.12, .56, -.18], yaw: 50, fold: 38, hf: [.20, .74, .58], hb: [.12, 1.06, -.68], look: [84, -10] },
+    bottom: { hip: [-.05, .52, -.17], yaw: 58, fold: 62, hf: [.62, .30, .56], hb: [.14, 1.00, -.82], look: [66, 24] },
     trim: { hip: [-.12, .60, -.17], yaw: 46, fold: 34, hf: [.14, .72, .56], hb: [.26, .76, -.58], look: [80, -4] },
     tall: { hip: [-.10, .69, -.15], yaw: 46, fold: 24, hf: [.12, .82, .54], hb: [.28, .84, -.56], look: [80, -4] },
-    stall: { hip: [-.14, .57, -.42], yaw: 46, fold: 30, hf: [.18, .80, .30], hb: [.46, .66, -.74], look: [84, 0] },
+    stall: { hip: [.00, .52, -.30], yaw: 24, fold: 58, hf: [.42, .44, .22], hb: [.86, .72, -.46], look: [84, 0] },
     lean: { hip: [-.10, .53, -.04], yaw: 54, fold: 50, hf: [.12, .60, .66], hb: [.26, .72, -.50], look: [88, 0] },
     /* Paul's J-Bay photos, 31 Dec. In the tube: hips back, chest over the knees, leading hand out in front, the other hanging by the thigh */ tube: { hip: [-.20, .50, -.24], yaw: 58, fold: 50, hf: [.22, .74, .56], hb: [-.06, .44, -.12], look: [88, 4] },
-    /* standing up in it: feet wide, arms wide, one hand high on the wall behind */ touch: { hip: [-.08, .66, -.17], yaw: 40, fold: 20, hf: [-.06, .92, .74], hb: [.70, 1.18, -.60], look: [88, 2] },
+    /* standing up in it: feet wide, arms wide, one hand high on the wall behind */ touch: { hip: [-.01, .56, -.22], yaw: 26, fold: 50, hf: [.22, .66, .66], hb: [.90, .78, -.42], look: [88, 2] },
     drive: { hip: [.02, .62, -.12], yaw: 60, fold: 30, hf: [.30, .88, .46], hb: [.16, .84, -.62], look: [70, 18] },
     wind: { hip: [0, .52, -.18], yaw: 48, fold: 36, hf: [.36, .84, .48], hb: [.26, .92, -.72], look: [80, 4] },
     /* the top of the cutback: hung right off the inside, knees at right angles, leading hand down to the water, the other flung back over the spray */ slash: { hip: [-.52, .42, -.14], yaw: 66, fold: 22, hf: [-.86, .16, .22], hb: [.10, 1.16, -.86], look: [126, -20] },

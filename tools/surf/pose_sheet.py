@@ -8,4 +8,4 @@ def sheet(ids,out,cols=2):
         for k in (0,1): m=ImageOps.mirror(Image.open(f'/tmp/sh/pose/{n:02d}_{k}.jpg')); s.paste(m.resize((w,h)),(x+k*w,y+38))
     s.save(out,quality=90)
 import sys
-sheet(list(range(0,8)),sys.argv[1]); sheet(list(range(8,15)),sys.argv[2])
+sheet(list(range(0,8)),sys.argv[1]); sheet(list(range(8,16)),sys.argv[2])
