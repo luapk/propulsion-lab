@@ -839,3 +839,9 @@ Rope 12.5 m (forty foot). Not done yet: the pick-up afterwards, wipeout, sound, 
 - **`jbayshore.js`**: rock ledge, beach, scrub dune, aloes (built in code after Aloe africana), town. The wave stays still and the land slides by at `WAVE.P`, repeating every 1440 m. `LOOK` is the lookout; `userData.stand(z)` brings it level with the wave. `U.land.x` holds the shore off while she waits out the back.
 - `DUNE` in surf.html is the opening shot from the lookout. `wetsuit.js` is the Nazare suit as a module.
 - Tests: jstill.mjs (stills by time and camera), jsteer.mjs (left and right on both waves), spots.mjs (in and out of all three).
+
+### J-Bay, evening of 31 Dec
+- **Cutback** replaces slash at J-Bay (`SPOT.cutback`): a full roundhouse back to the curl, plume by `gust()`, lines her up for the tube.
+- **Her figure**: hips follow the chest (`legs.hip`), elbows never lock (`legs.arm` .935), neck turns 64 degrees at most (`legs.neck`), hands lie flat while she pushes up, suit all black (`wetsuit(J, true)`). These are J-Bay only except the flat hands. `tools/surf/pose_sheet.mjs` + `.py` draw 15 labelled poses and print how far each joint is turned. Paul reviews by number.
+- **Dolphins** (`jbaydolphin.js`, `dolphin-model.glb` from Meshy, 30 credits): six far off, then a mother and calf and one more close by. Rings, foam and flukeprints go through `RIPPLE` in surf.js. Sounds are keyed off `POD.ev` in surfsound.js (breath, roll, leap, faint whistles and clicks).
+- **Picker** (`spots.html`): each spot is a 6 s loop filmed from the shore with no Rio (`tools/surf/picker_films.mjs`, `picker_encode.sh`). Data sits in the subtitle glass. Swell, wind and water are what each place works best on, not live; face is the height of the wave in the game; the clock is real local time.

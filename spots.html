@@ -5,34 +5,49 @@ html,body{margin:0;height:100%;background:#0b1014;overflow:hidden;color:#fff;fon
 main{display:flex;height:100%}
 .s{all:unset;position:relative;flex:1;min-width:0;min-height:0;overflow:hidden;cursor:pointer;transition:flex .55s cubic-bezier(.2,.8,.2,1)}
 .s+.s{border-left:3px solid #0b1014}
-.s img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--at,50% 50%);filter:brightness(.62) saturate(.8);transition:filter .4s}
-.s.on{flex:1.75}.s.on img{filter:none}
+.s img,.s video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--at,50% 50%);filter:brightness(.62) saturate(.8);transition:filter .4s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.s.on{flex:1.75}.s img,.s video{transform-origin:50% 100%}.s.on img,.s.on video{filter:none;transform:scale(1.2)/* lifts the wave clear of the glass */}.s video{opacity:0;transition:opacity .5s,filter .4s,transform .7s cubic-bezier(.2,.8,.2,1)}.s video.go{opacity:1}
 .s::after{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(#0000,#060b0fd9);pointer-events:none}
-.t{position:absolute;z-index:1;left:clamp(16px,2.2vw,44px);right:12px;bottom:clamp(22px,4.5vh,60px)}
-.t b{display:block;font:900 clamp(24px,3.5vw,72px)/1 Orbitron,sans-serif;letter-spacing:.02em}
-.t span{display:block;margin-top:.7em;font:500 clamp(12px,1.05vw,20px)/1.45 Orbitron,sans-serif;letter-spacing:.04em;color:#e6eef2}
+/* the glass is the same pane as Wrong Midnight's subtitles: shut to a name plate until you are on it, then it opens */
+.p{position:absolute;z-index:1;left:clamp(12px,1.6vw,34px);bottom:clamp(14px,3.4vh,44px);width:min(560px,calc(100% - 2*clamp(12px,1.6vw,34px)));box-sizing:border-box;padding:1.05em 1.5em 1.15em;font:500 clamp(11px,.86vw,17px)/1.3 Orbitron,sans-serif;color:#eaf6ff;border-radius:18px;background:linear-gradient(135deg,#ffffff2e,#ffffff0a 42%,#ffffff12),#0a081673;backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%)}
+.p i{position:absolute;width:20px;height:20px;border:2px solid #eaf6ffd9;opacity:0;transition:opacity .25s .15s}.p i:nth-of-type(1){left:7px;top:7px;border-right:0;border-bottom:0}.p i:nth-of-type(2){right:7px;top:7px;border-left:0;border-bottom:0}.p i:nth-of-type(3){left:7px;bottom:7px;border-right:0;border-top:0}.p i:nth-of-type(4){right:7px;bottom:7px;border-left:0;border-top:0}
+.hd{display:flex;justify-content:space-between;gap:1em;padding:.15em .5em .7em;border-bottom:1px solid #eaf6ff55;font-size:.84em;letter-spacing:.16em;color:#eaf6ffd0;white-space:nowrap}.hd em{font-style:normal;color:#ffe14d}.hd time{font-variant-numeric:tabular-nums}
+.n{display:block;font:900 clamp(22px,2.9vw,60px)/1 Orbitron,sans-serif;letter-spacing:.03em;text-shadow:0 0 14px #8fd4ff60,0 1px 2px #000c}.w{display:block;margin-top:.55em;letter-spacing:.05em}
+.x{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .34s cubic-bezier(.2,.9,.25,1),opacity .2s}.x>div{overflow:hidden;min-height:0}
+.s.on .x{grid-template-rows:1fr;opacity:1}.s.on .p i{opacity:1}.x .n1{padding-top:1em}
+.d{display:grid;grid-template-columns:auto 1fr;gap:1.3em;align-items:center;margin-top:1em;padding-top:1em;border-top:1px solid #eaf6ff33}
+.d svg{width:8.6em;height:8.6em;display:block}.q{display:grid;grid-template-columns:1fr 1fr;gap:.75em 1.1em;margin:0}.q div{min-width:0}.q dt{font-size:.74em;letter-spacing:.16em;color:#eaf6ffb8}.q dd{margin:.2em 0 0;font-weight:700;letter-spacing:.03em}.q dd.u{text-transform:uppercase}
+.q .sw dd{color:#8fe3ff}.q .wi dd{color:#ffe14d}
+.tr{display:block;width:100%;height:2.6em;margin-top:.9em}.tr path{fill:none;stroke:#8fe3ff;stroke-width:1.6;vector-effect:non-scaling-stroke;animation:roll var(--t) linear infinite;animation-play-state:paused}.s.on .tr path{animation-play-state:running}@keyframes roll{to{transform:translateX(-100px)}}
+.ll{display:flex;flex-wrap:wrap;gap:.2em 1.6em;margin-top:.8em;font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums}
 .s:focus-visible{outline:none}
-.s.on .t b{color:#d8f000}
-@media (orientation:portrait){main{flex-direction:column}.s+.s{border-left:0;border-top:3px solid #0b1014}.t b{font-size:clamp(26px,8vw,64px)}.t{bottom:18px}.t span{margin-top:.45em}}
+@media (orientation:portrait){.s.on img,.s.on video{transform:scale(1.4)}main{flex-direction:column}.s+.s{border-left:0;border-top:3px solid #0b1014}.s.on{flex:3.1}.p{font-size:clamp(10.5px,2.75vw,18px);left:10px;bottom:10px;width:calc(100% - 20px);padding:.9em 1.3em}.n{font-size:clamp(20px,6.4vw,52px)}.d{gap:1em}.d svg{width:7.4em;height:7.4em}.q{gap:.5em .9em}.tr{display:none}}
+@media (orientation:landscape) and (max-height:480px){.s:not(.on) .hd span{display:none}.p{font-size:10px;padding:.7em 1.2em}.tr{display:none}.n{font-size:20px}.d{margin-top:.6em;padding-top:.6em}.d svg{width:7em;height:7em}.q{gap:.4em .9em}.x .n1{padding-top:.6em}}
 #g{position:fixed;inset:0;display:none;background:#0b1014;z-index:5}#g.on{display:block}#g iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #g img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s;pointer-events:none}#g.up img{opacity:0}
-@media (prefers-reduced-motion:reduce){.s,.s img,#g img{transition:none}}
+@media (prefers-reduced-motion:reduce){.s,.s img,.x,.p i,#g img{transition:none}.tr path{animation:none!important}}
 </style></head><body>
 <main></main><div id="g"></div>
 <script>
 /* The surf spots, on a page of their own (Paul, 31 Dec). Each opens over the top, and leaving it brings you back here */
 const SPOTS = [
-  { id: 'nazare', name: 'NAZARÉ', where: 'Praia do Norte, Portugal', url: 'nazare.html?v=4&in', at: '44% 50%' },
-  { id: 'pipeline', name: 'PIPELINE', where: 'North Shore, Hawaii. A left', url: 'surf.html?in&spot=pipe', at: '32% 50%' },
-  { id: 'jbay', name: 'J-BAY', where: 'Supertubes, South Africa. A right', url: 'surf.html?in&spot=jbay', at: '68% 50%' }];
-const M = document.querySelector('main'), G = document.getElementById('g'); let at = 0, open_ = null, held = true;
-SPOTS.forEach((s, i) => { const b = document.createElement('button'); b.className = 's'; b.style.setProperty('--at', s.at); b.innerHTML = `<img src="img/spots/${s.id}.webp" alt=""><div class="t"><b>${s.name}</b><span>${s.where}</span></div>`; b.onpointerenter = e => { if (e.pointerType === 'mouse') pick(i); }; b.onfocus = () => pick(i); b.onclick = () => go(i); M.append(b); });
-const B = [...M.children], pick = i => { at = (i + B.length) % B.length; B.forEach((b, k) => b.classList.toggle('on', k === at)); };
-const go = i => { if (open_) return; pick(i); const s = SPOTS[i], f = document.createElement('iframe'), im = new Image(); f.allow = 'gamepad; autoplay; fullscreen'; f.title = s.name; f.src = s.url; im.src = `img/spots/${s.id}.webp`; im.alt = ''; G.className = 'on'; G.replaceChildren(f, im); open_ = f; f.onload = () => f.focus(); };
-const back = () => { if (!open_) return; G.className = ''; G.replaceChildren(); open_ = null; held = true; B[at].focus({ preventScroll: true }); };
+  { id: 'nazare', name: 'NAZARÉ', where: 'Praia do Norte, Portugal', ll: [39.6096, -9.0844], tz: 'Europe/Lisbon', way: 'Tow-in', sw: ['WNW', 292, 14], wi: ['E', 90], face: 30, sea: 15, bed: 'Sand, by a canyon', url: 'nazare.html?v=4&in', at: '42% 50%' },
+  { id: 'pipeline', name: 'PIPELINE', where: 'North Shore, Hawaii', ll: [21.6647, -158.0520], tz: 'Pacific/Honolulu', way: 'Left-hander', sw: ['NW', 310, 13], wi: ['ESE', 112], face: 5, sea: 25, bed: 'Lava reef', url: 'surf.html?in&spot=pipe', at: '50% 50%' },
+  { id: 'jbay', name: 'J-BAY', where: 'Supertubes, South Africa', ll: [-34.0282, 24.9308], tz: 'Africa/Johannesburg', way: 'Right-hander', sw: ['SSW', 202, 12], wi: ['WSW', 247], face: 4, sea: 17, bed: 'Rock reef', url: 'surf.html?in&spot=jbay', at: '58% 50%' }];
+/* what the glass says. Swell and wind are the ones each place works best on, face is the height of the wave in this game, and the clock is the real time there now */
+const dms = (v, a, b) => { const s = Math.round(Math.abs(v) * 3600), p = n => String(n).padStart(2, '0'); return `${p(s / 3600 | 0)}° ${p((s / 60 | 0) % 60)}′ ${p(s % 60)}″ ${v < 0 ? b : a}`; };
+const dial = s => { let k = ''; for (let d = 0; d < 360; d += 15) k += `<line x1="50" y1="${d % 90 ? 7 : 4}" x2="50" y2="11" transform="rotate(${d} 50 50)" stroke="#eaf6ff" stroke-opacity="${d % 90 ? .5 : 1}" stroke-width="${d % 90 ? 1 : 2}"/>`; const ar = (d, c, w) => `<g transform="rotate(${d} 50 50)" fill="none" stroke="${c}" stroke-width="${w}"><path d="M50 13V43M44 35l6 8 6-8"/></g>`; return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#0a081655" stroke="#eaf6ff66"/>${k}<text x="50" y="22" text-anchor="middle" font-size="9" font-weight="700" fill="#eaf6ff">N</text>${ar(s.sw[1], '#8fe3ff', 3.4)}${ar(s.wi[1], '#ffe14d', 2)}<circle cx="50" cy="50" r="2.6" fill="#eaf6ff"/></svg>`; };
+const trace = s => { const h = 3 + 8 * Math.min(1, s.face / 12); let d = ''; for (let x = 0; x <= 500; x += 4) { const a = x / 100 * Math.PI * 2; d += (x ? 'L' : 'M') + x + ' ' + (13 - h * (Math.cos(a) + .28 * Math.cos(2 * a)) / 1.28).toFixed(2); } return `<svg class="tr" viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true" style="--t:${s.sw[2] / 4}s"><path d="${d}"/></svg>`; };
+const glass = (s, i) => `<div class="p"><i></i><i></i><i></i><i></i><div class="hd"><em>SPOT 0${i + 1}</em><span>${s.way.toUpperCase()}</span><time data-tz="${s.tz}"></time></div><div style="padding:.9em .5em 0"><b class="n">${s.name}</b><span class="w">${s.where}</span><div class="x"><div><div class="ll"><span>${dms(s.ll[0], 'N', 'S')}</span><span>${dms(s.ll[1], 'E', 'W')}</span></div><div class="d">${dial(s)}<dl class="q"><div class="sw"><dt>SWELL</dt><dd>${s.sw[0]} ${s.sw[1]}°</dd></div><div class="wi"><dt>WIND</dt><dd>${s.wi[0]} ${String(s.wi[1]).padStart(3, '0')}°</dd></div><div><dt>PERIOD</dt><dd>${s.sw[2]} s +</dd></div><div><dt>FACE</dt><dd>${s.face} m</dd></div><div><dt>WATER</dt><dd>${s.sea}°C</dd></div><div><dt>BOTTOM</dt><dd class="u">${s.bed}</dd></div></dl></div>${trace(s)}</div></div></div></div>`;
+const clock = () => document.querySelectorAll('time[data-tz]').forEach(t => t.textContent = new Intl.DateTimeFormat('en-GB', { timeZone: t.dataset.tz, hour: '2-digit', minute: '2-digit', second: '2-digit' }).format());
+const M = document.querySelector('main'), G = document.getElementById('g'); let at = 0, open_ = null, held = true; const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+SPOTS.forEach((s, i) => { const b = document.createElement('button'); b.className = 's'; b.style.setProperty('--at', s.at); b.innerHTML = `<img src="img/spots/${s.id}.webp" alt=""><video muted loop playsinline preload="auto" src="video/spots/${s.id}.mp4"></video>${glass(s, i)}`; b.onpointerenter = e => { if (e.pointerType === 'mouse') pick(i); }; b.onfocus = () => pick(i); b.onclick = () => go(i); const v = b.querySelector('video'); v.muted = true; v.onplaying = () => v.classList.add('go'); M.append(b); });
+const B = [...M.children], pick = i => { at = (i + B.length) % B.length; B.forEach((b, k) => { b.classList.toggle('on', k === at); const v = b.querySelector('video'); /* the one you are on breaks; the others hold where they were */ if (k === at && !open_ && !still) v.play().catch(() => {}); else v.pause(); }); };
+const go = i => { if (open_) return; pick(i); const s = SPOTS[i], f = document.createElement('iframe'), im = new Image(); f.allow = 'gamepad; autoplay; fullscreen'; f.title = s.name; f.src = s.url; im.src = `img/spots/${s.id}.webp`; im.alt = ''; G.className = 'on'; G.replaceChildren(f, im); open_ = f; pick(i); f.onload = () => f.focus(); };
+const back = () => { if (!open_) return; G.className = ''; G.replaceChildren(); open_ = null; held = true; pick(at); B[at].focus({ preventScroll: true }); };
 addEventListener('message', e => { if (!open_ || e.source !== open_.contentWindow) return; if (e.data?.surf === 'in') { G.classList.add('up'); open_.contentWindow.focus(); } if (e.data?.surf === 'out') back(); });
 addEventListener('keydown', e => { if (open_) { if (e.key === 'Escape') back(); return; } const k = e.key; if (k === 'ArrowRight' || k === 'ArrowDown') B[(at + 1) % B.length].focus(); else if (k === 'ArrowLeft' || k === 'ArrowUp') B[(at + B.length - 1) % B.length].focus(); else return; e.preventDefault(); });
 /* the pad: stick or d-pad to choose, X to go in. A button still down from the last screen counts for nothing until it is let go */
 const pad = () => { requestAnimationFrame(pad); if (open_) return; const g = [...(navigator.getGamepads?.() || [])].find(Boolean); if (!g) return; const b = g.buttons, x = g.axes[0] || 0, y = g.axes[1] || 0, d = b[15]?.pressed || b[13]?.pressed || x > .55 || y > .55 ? 1 : b[14]?.pressed || b[12]?.pressed || x < -.55 || y < -.55 ? -1 : 0, a = b[0]?.pressed || b[9]?.pressed; if (held) { held = !!(d || a || b[1]?.pressed); return; } if (d) { held = true; pick(at + d); } else if (a) { held = true; go(at); } };
-pick(0); pad();
+clock(); setInterval(clock, 1000); pick(0); pad();
 </script></body></html>
