@@ -858,3 +858,4 @@ Rope 12.5 m (forty foot). Not done yet: the pick-up afterwards, wipeout, sound, 
 - `WAVE.tow` replaces paddling (2.4 s on the rope). `slab()` in surfwave.js is the cross-section; `slab.trough` is how far below the sea it goes, `slab.shoulder` how high the swell stands under the boats.
 - `U.still` (surf.js, 0 in the game, 1 in the picker films) quietens the water near the beach so it only runs out as it nears the wave.
 - J-Bay `sets`: a bigger second number is further back up the point. The front wave must have peeled furthest.
+- Boats: `FLOAT` is how high each hull's middle sits over the water (metres); they must sit deep, propellers always under. `lie()` may not bob more than the drawn sea does. An unseen lid at each rail (renderOrder -3, after boats at -4, before the water) keeps the sea out of the hulls.
