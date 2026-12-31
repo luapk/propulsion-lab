@@ -2,18 +2,19 @@
    It breaks along the reef at a steady rate, so seen from beside the breaking point it hardly changes: the water runs through a standing form. So the form is built once, in that moving frame, and everything that moves is water.
      x  towards the beach      y  up      q  down the line, the way she rides (q = 0 is where the lip starts to throw; behind her, q < 0, is the tube and then the white water)
    Metres. The lip is thrown forwards from the crest and falls freely: its curve is plain ballistics, so tube width and depth follow from the height. */
-export const WAVE = { H: 5.0, C: 7.4 /* the wave's speed towards the beach */, P: 6.8 /* the speed of the break along the reef */, U: 5.5 /* how hard the lip is thrown ahead of the wave */, G: 9.81, NV: 210, q0: -95, q1: 150 };
+export const WAVE = { H: 5.0, C: 7.4 /* the wave's speed towards the beach */, P: 6.8 /* the speed of the break along the reef */, U: 5.5 /* how hard the lip is thrown ahead of the wave */, G: 9.81, NV: 210, q0: -95, q1: 150, far: 26 /* how far ahead the wall already stands */ };
+/* somewhere else? (jbay.js) */ const SPOT = globalThis.SPOT || {}, EV = SPOT.even ?? 1 /* how uneven the reef makes it */; Object.assign(WAVE, SPOT.wave);
 const ss = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); }, mix = (a, b, k) => a + (b - a) * k;
 const bez = (p0, p1, p2, p3, t) => { const u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t; return [a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1]]; };
 /* No wave is perfect (Paul, 28 Dec). The reef isn't even, so the wave isn't: along g, the ground it is passing over, it stands a little taller or lower, leans a little further out or back, and throws its lip further or drops it short. Small, slow, never the same mix twice. The same sums are done in the shader (bump), so the board feels what you see. */
 /* and no two are the same size: swell.value is how much taller than usual this one is (-.26 a small one, .12 a big one). It is the shader's uniform too */
 export const swell = { value: 0 };
-export const bump = g => [swell.value + .045 * (.62 * Math.sin(g * .173 + 1.3) + .38 * Math.sin(g * .437 + 4.1)), .40 * (.60 * Math.sin(g * .211 + 2.6) + .40 * Math.sin(g * .519 + .4)), 1.5 * swell.value + .85 * (.58 * Math.sin(g * .149 + 5.2) + .42 * Math.sin(g * .391 + 2.2))];
-export const BUMP = `uniform float swK; vec3 bump(float g){ return vec3(swK + .045 * (.62 * sin(g * .173 + 1.3) + .38 * sin(g * .437 + 4.1)), .40 * (.60 * sin(g * .211 + 2.6) + .40 * sin(g * .519 + .4)), 1.5 * swK + .85 * (.58 * sin(g * .149 + 5.2) + .42 * sin(g * .391 + 2.2))); }`;
+export const bump = g => [swell.value + EV * .045 * (.62 * Math.sin(g * .173 + 1.3) + .38 * Math.sin(g * .437 + 4.1)), EV * .40 * (.60 * Math.sin(g * .211 + 2.6) + .40 * Math.sin(g * .519 + .4)), 1.5 * swell.value + EV * .85 * (.58 * Math.sin(g * .149 + 5.2) + .42 * Math.sin(g * .391 + 2.2))];
+export const BUMP = `uniform float swK; vec3 bump(float g){ return vec3(swK + ${EV.toFixed(2)} * .045 * (.62 * sin(g * .173 + 1.3) + .38 * sin(g * .437 + 4.1)), ${EV.toFixed(2)} * .40 * (.60 * sin(g * .211 + 2.6) + .40 * sin(g * .519 + .4)), 1.5 * swK + ${EV.toFixed(2)} * .85 * (.58 * sin(g * .149 + 5.2) + .42 * sin(g * .391 + 2.2))); }`;
 /* how the points are shared out across the wave, front to back: flat water, the face, the underside of the lip, its top, the back */
 export const SEG = { front: 34, face: 72, under: 34, top: 30, back: 40 };
 export const section = q => { const { H, P, U, G } = WAVE;
-  const age = -q / P /* seconds since the lip let go here */, shut = ss(1.9, 3.0, age) /* the tube has shut and gone to white water */, far = ss(150, 26, q), tail = ss(-95, -34, q);
+  const age = -q / P /* seconds since the lip let go here */, shut = ss(1.9, 3.0, age) /* the tube has shut and gone to white water */, far = ss(150, WAVE.far, q), tail = ss(-95, -34, q);
   /* height: rears up as it reaches the reef, tapers into the channel, spends itself behind */
   const h = H * mix(.10, 1, far ** 1.25) * mix(1, .93, ss(0, -9, q)) * far ** .35, hb = H * .47 * mix(.12, 1, tail);
   const steep = ss(34, 0, q) /* 0 a rolling swell, 1 vertical */, over = ss(5.5, -1.2, q) /* the crest swings from leaning back to leaning out */;

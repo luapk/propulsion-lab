@@ -1,7 +1,7 @@
 /* The shore (Paul, 28 Dec: palms, Hawaiian mountains, a waterfall). A coast that runs beside the wave and then curves round to close the bay, so the cliffs stand straight ahead of anyone looking out of the tube.
    One mesh: (along the shore, inland). Fluted like the Na Pali: rain has cut the cliffs into blades. */
 import * as THREE from 'three';
-import { G as LT } from './surflight.js?v=2';
+import { G as LT } from './surflight.js?v=3';
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const u = cl((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); }, mix = (a, b, k) => a + (b - a) * k;
 const h1 = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); }, n1 = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return mix(h1(i), h1(i + 1), u); }, n2 = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), H = (a, b) => h1(a * 1.7 + b * 57.3); return mix(mix(H(i, j), H(i + 1, j), u), mix(H(i, j + 1), H(i + 1, j + 1), u), v); };
 const X0 = 262, Z0 = -800, R = 2300, RAD = Math.PI / 180;

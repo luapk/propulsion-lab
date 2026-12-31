@@ -2,16 +2,16 @@
      beds: the far roar, the white water, the lip pouring, the hollow of the tube, the board's hiss, the rail's tearing, wind in the spray, the morning, the rumble from below, bubbles.
      Each bed is cut into overlapping pieces from anywhere in its takes, two voices wide, so it has no loop to notice.
    What drives them is the same arithmetic that moves the picture: speed, the push on the rail, how far under the lip she is, where the camera is, and how far the wave is throwing just now. */
-import { WAVE, bump } from './surfwave.js?v=6';
+import { WAVE, bump } from './surfwave.js?v=7';
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const u = cl((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); }, rnd = (a, b) => a + Math.random() * (b - a), mix = (a, b, k) => a + (b - a) * k;
 const BED = { far: 2, near: 2, lip: 2, tube: 3, glide: 2, rail: 2, wind: 2, dawn: 2, under: 2, bubbles: 2, heft: 2, sheet: 3, rush: 3 }, HIT = { pass: 3, stroke: 4, bottom: 4, slash: 4, rain: 3, slam: 4, spit: 3, land: 3, dive: 3, surface: 3 };
 const XF = 1.3, CUR = 33, UP = Float32Array.from({ length: CUR }, (_, i) => Math.sin(i / (CUR - 1) * Math.PI / 2)), DN = UP.slice().reverse();
 
-export const createSound = ({ ctx, asset = u => u, J, X }) => { const B = {}, A = ctx; const get = async n => { try { const r = await fetch(asset('audio/surf/' + n + '.mp3')); B[n] = await A.decodeAudioData(await r.arrayBuffer()); } catch (e) {} };
+export const createSound = ({ ctx, dest, asset = u => u, J, X }) => { const B = {}, A = ctx; const get = async n => { try { const r = await fetch(asset('audio/surf/' + n + '.mp3')); B[n] = await A.decodeAudioData(await r.arrayBuffer()); } catch (e) {} };
   const names = [...Object.entries(BED), ...Object.entries(HIT)].flatMap(([k, n]) => Array.from({ length: n }, (_, i) => k + '_' + (i + 1))), ready = Promise.all(names.map(get));
   const G = (v = 1) => { const g = A.createGain(); g.gain.value = v; return g; }, LP = (f, t = 'lowpass', q = .5) => { const b = A.createBiquadFilter(); b.type = t; b.frequency.value = f; b.Q.value = q; return b; };
   /* the desk: everything in the air goes through one ear (it closes in the tube and shuts under water); what belongs under water has its own way out */
-  const out = G(.9), squash = A.createDynamicsCompressor(); squash.threshold.value = -14; squash.ratio.value = 3.2; squash.attack.value = .006; squash.release.value = .22; squash.connect(out).connect(A.destination);
+  const out = G(.9), squash = A.createDynamicsCompressor(); squash.threshold.value = -14; squash.ratio.value = 3.2; squash.attack.value = .006; squash.release.value = .22; squash.connect(out).connect((dest || A.destination));
   const ear = LP(19000), air = G(1), deep = G(0); ear.connect(air).connect(squash); deep.connect(squash);
   /* the tube as a room: short, wet, ringing low. A made-up echo, not a sampled one */ const room = A.createConvolver(); { const n = A.sampleRate * .9 | 0, b = A.createBuffer(2, n, A.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { const t = i / A.sampleRate; y += ((Math.random() * 2 - 1) - y) * (.42 - .3 * Math.min(1, t * 2)); d[i] = y * Math.exp(-t * 5.2) * (1 + .7 * Math.sin(t * 2 * Math.PI * (92 + c * 5)) + .4 * Math.sin(t * 2 * Math.PI * 214)); } } room.buffer = b; } const wet = G(0); room.connect(wet).connect(squash); ear.connect(room);
   /* ---- a bed ---- */

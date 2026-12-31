@@ -831,3 +831,11 @@ Rope 12.5 m (forty foot). Not done yet: the pick-up afterwards, wipeout, sound, 
 - Under water everything else in the scene is hidden and put back after (`hide`). `SND.lid(true)` shuts the sound out. Sounds: `engulf`, `under`, `upsplash`, `rio_gasp` in `audio/naz`.
 - `hard(q)` in `nazwave.js` is what the ride's difficulty goes by. `throwA` is the same times `WAVE.lip`, for the picture only: do not mix them up.
 - Not done: the ski coming to fetch her, and anything for her to say when she comes up.
+
+## Surf spots, and J-Bay (31 Dec, branch `surf`)
+- **`spots.html`, served at `/surf`** (rewrite in vercel.json): freeze frames of each wave (`img/spots/*.webp`), arrows / stick / tap to choose. Opens the wave in a same-origin iframe with `?in`, keeps the freeze frame over it until `{surf:'in'}`, comes back on `{surf:'out'}`. Wrong Midnight itself is untouched. `&spot=` on surf.html (`ALONE`) switches off the simulation ending and the billboard line.
+- **J-Bay is Pipeline's engine told to be somewhere else.** `jbay.js` sets `window.SPOT` before the modules load (`surf.html?spot=jbay`): wave size and pace, evenness, light, water colour, sets of waves behind, foam, hills. surfwave.js, surflight.js and surf.js read it; without it they are Hawaii exactly as before.
+- **It is a right.** The wave is still built as a left and the canvas is mirrored (CSS `scaleX(-1)`), which also makes goofy Rio regular, facing it. `FLIP` turns round the steering, the drag, the stereo and the board (so its lettering reads). Anything written into the 3D scene must be mirrored to read.
+- **`jbayshore.js`**: rock ledge, beach, scrub dune, aloes (built in code after Aloe africana), town. The wave stays still and the land slides by at `WAVE.P`, repeating every 1440 m. `LOOK` is the lookout; `userData.stand(z)` brings it level with the wave. `U.land.x` holds the shore off while she waits out the back.
+- `DUNE` in surf.html is the opening shot from the lookout. `wetsuit.js` is the Nazare suit as a module.
+- Tests: jstill.mjs (stills by time and camera), jsteer.mjs (left and right on both waves), spots.mjs (in and out of all three).

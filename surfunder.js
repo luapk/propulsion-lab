@@ -1,7 +1,7 @@
 /* Under the wave (Paul, 28 Dec). When she is deep in the tube the camera lets the wave run over it: from below, through the wall, you see her, the lip coming over, the sun through all of it, and behind her the white water rolling down like cloud.
    The wave's own skin is drawn again from the inside: past the critical angle it is a mirror of the deep, inside it a window on the air. Nothing here is a real light. */
 import * as THREE from 'three';
-import { WAVE } from './surfwave.js?v=6';
+import { WAVE } from './surfwave.js?v=7';
 const FLOOR = -3.4; const none = new THREE.CubeTexture();
 const SEA = `
 uniform samplerCube tU; uniform float uOn;

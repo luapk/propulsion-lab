@@ -50,6 +50,12 @@
       ]
     }
   ],
+  "rewrites": [
+    {
+      "source": "/surf",
+      "destination": "/spots.html"
+    }
+  ],
   "redirects": [
     {
       "source": "/t",

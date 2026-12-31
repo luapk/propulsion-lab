@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><base href="/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Surf spots</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#0b1014;overflow:hidden;color:#fff;font-family:Orbitron,sans-serif;-webkit-user-select:none;user-select:none}
+main{display:flex;height:100%}
+.s{all:unset;position:relative;flex:1;min-width:0;min-height:0;overflow:hidden;cursor:pointer;transition:flex .55s cubic-bezier(.2,.8,.2,1)}
+.s+.s{border-left:3px solid #0b1014}
+.s img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--at,50% 50%);filter:brightness(.62) saturate(.8);transition:filter .4s}
+.s.on{flex:1.75}.s.on img{filter:none}
+.s::after{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(#0000,#060b0fd9);pointer-events:none}
+.t{position:absolute;z-index:1;left:clamp(16px,2.2vw,44px);right:12px;bottom:clamp(22px,4.5vh,60px)}
+.t b{display:block;font:900 clamp(24px,3.5vw,72px)/1 Orbitron,sans-serif;letter-spacing:.02em}
+.t span{display:block;margin-top:.7em;font:500 clamp(12px,1.05vw,20px)/1.45 Orbitron,sans-serif;letter-spacing:.04em;color:#e6eef2}
+.s:focus-visible{outline:none}
+.s.on .t b{color:#d8f000}
+@media (orientation:portrait){main{flex-direction:column}.s+.s{border-left:0;border-top:3px solid #0b1014}.t b{font-size:clamp(26px,8vw,64px)}.t{bottom:18px}.t span{margin-top:.45em}}
+#g{position:fixed;inset:0;display:none;background:#0b1014;z-index:5}#g.on{display:block}#g iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#g img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s;pointer-events:none}#g.up img{opacity:0}
+@media (prefers-reduced-motion:reduce){.s,.s img,#g img{transition:none}}
+</style></head><body>
+<main></main><div id="g"></div>
+<script>
+/* The surf spots, on a page of their own (Paul, 31 Dec). Each opens over the top, and leaving it brings you back here */
+const SPOTS = [
+  { id: 'nazare', name: 'NAZARÉ', where: 'Praia do Norte, Portugal', url: 'nazare.html?v=4&in', at: '44% 50%' },
+  { id: 'pipeline', name: 'PIPELINE', where: 'North Shore, Hawaii. A left', url: 'surf.html?in&spot=pipe', at: '32% 50%' },
+  { id: 'jbay', name: 'J-BAY', where: 'Supertubes, South Africa. A right', url: 'surf.html?in&spot=jbay', at: '68% 50%' }];
+const M = document.querySelector('main'), G = document.getElementById('g'); let at = 0, open_ = null, held = true;
+SPOTS.forEach((s, i) => { const b = document.createElement('button'); b.className = 's'; b.style.setProperty('--at', s.at); b.innerHTML = `<img src="img/spots/${s.id}.webp" alt=""><div class="t"><b>${s.name}</b><span>${s.where}</span></div>`; b.onpointerenter = e => { if (e.pointerType === 'mouse') pick(i); }; b.onfocus = () => pick(i); b.onclick = () => go(i); M.append(b); });
+const B = [...M.children], pick = i => { at = (i + B.length) % B.length; B.forEach((b, k) => b.classList.toggle('on', k === at)); };
+const go = i => { if (open_) return; pick(i); const s = SPOTS[i], f = document.createElement('iframe'), im = new Image(); f.allow = 'gamepad; autoplay; fullscreen'; f.title = s.name; f.src = s.url; im.src = `img/spots/${s.id}.webp`; im.alt = ''; G.className = 'on'; G.replaceChildren(f, im); open_ = f; f.onload = () => f.focus(); };
+const back = () => { if (!open_) return; G.className = ''; G.replaceChildren(); open_ = null; held = true; B[at].focus({ preventScroll: true }); };
+addEventListener('message', e => { if (!open_ || e.source !== open_.contentWindow) return; if (e.data?.surf === 'in') { G.classList.add('up'); open_.contentWindow.focus(); } if (e.data?.surf === 'out') back(); });
+addEventListener('keydown', e => { if (open_) { if (e.key === 'Escape') back(); return; } const k = e.key; if (k === 'ArrowRight' || k === 'ArrowDown') B[(at + 1) % B.length].focus(); else if (k === 'ArrowLeft' || k === 'ArrowUp') B[(at + B.length - 1) % B.length].focus(); else return; e.preventDefault(); });
+/* the pad: stick or d-pad to choose, X to go in. A button still down from the last screen counts for nothing until it is let go */
+const pad = () => { requestAnimationFrame(pad); if (open_) return; const g = [...(navigator.getGamepads?.() || [])].find(Boolean); if (!g) return; const b = g.buttons, x = g.axes[0] || 0, y = g.axes[1] || 0, d = b[15]?.pressed || b[13]?.pressed || x > .55 || y > .55 ? 1 : b[14]?.pressed || b[12]?.pressed || x < -.55 || y < -.55 ? -1 : 0, a = b[0]?.pressed || b[9]?.pressed; if (held) { held = !!(d || a || b[1]?.pressed); return; } if (d) { held = true; pick(at + d); } else if (a) { held = true; go(at); } };
+pick(0); pad();
+</script></body></html>
