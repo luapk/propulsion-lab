@@ -893,3 +893,5 @@ Blender runs here as a Python module (`pip install bpy`). Nazare's own view numb
 - **Pull-out**: `kick()` in surfride.js, from Paul's four photographs. Every wave that is ridden out ends with it, at Pipeline, J-Bay and Teahupo'o. The leash exists only then.
 - Teahupo'o is 142 m now (was 92), boats moved along to match. She lands on the drawn-down water there, not at sea level.
 - surf.html ignores `__still`: to photograph an instant, step and copy the canvas inside one evaluate (see notes in the chat's test scripts).
+
+- **Music by place** (`SONGS` in surfmusic.js): J-Bay has Paul's It Has To Have Meaning (premix, file dated 27 Oct 2026), 140 BPM, two drops 64 bars each (`meaning_1`, `meaning_2`), alternate waves. Pipeline (and the story's surf) has his Mayhem cover, two drops. Teahupo'o has Photon Reaper. `PLACE` says which. All That Mayhem is no longer played. To swap a mix: same length means just replace the two files; otherwise re-measure `drop`.
