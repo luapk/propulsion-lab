@@ -1,7 +1,7 @@
 /* J-Bay (Paul, 31 Dec): Supertubes at first light. The same engine as Pipeline, told to be somewhere else. Everything the scene is different by is in here; surf.js, surfwave.js and surflight.js read it if it is there and are Hawaii if it isn't.
    flip: the wave is built as a left and shown in a mirror, so it is a right, and Rio, who rides goofy to face a left, faces this one too. */
 window.SPOT = {
-  id: 'jbay', name: 'J-BAY', flip: true, shore: './jbayshore.js?v=2', fish: false, smoke: .75, half: false,
+  id: 'jbay', name: 'J-BAY', flip: true, shore: './jbayshore.js?v=3', fish: false, smoke: .75, half: false,
   /* overhead and a half, a long wall, and quick: it has a third of a kilometre to get through */
   /* Paul's spec sheet, 31 Dec. The crest comes in at C and the break runs along it at P, so the angle it peels at is atan(C / P): 36 degrees here, where Pipeline is 47, and the break itself covers the ground at 40 km/h. The lip is thrown less far than Pipeline's for its height (a rounder, narrower tube: about 1 to 1.1), and the wall is already standing up most of the length of a football pitch ahead of her */
   wave: { H: 4.1, C: 6.6, P: 9.0, U: 4.6, far: 100, wall: 92, drag: .0142 }, even: .45,

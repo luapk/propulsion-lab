@@ -1,8 +1,8 @@
 /* Teahupo'o (Paul, 31 Dec, from his spec sheet and photographs): a slab. The same engine told to be somewhere else, as jbay.js does it. It is a left, so nothing is mirrored */
 window.SPOT = {
   id: 'teahupoo', name: "TEAHUPO'O", fish: false, half: false, pass: true, even: .30, smoke: .5,
-  /* C and P put the break itself at 40 km/h. H is the top of the lip above the sea; the foot of the face is slab.trough below it, so the face is H + trough: near enough 11 m, thirty five feet. Paul's four photographs of the green one (31 Dec) are the check for it: the lip a fifth of the whole thing, the wall ahead stood up as tall as where it breaks, almost black at the foot */
-  wave: { H: 6.2, C: 9.2, P: 7.6, U: 8.4, far: 40, wall: 30, drag: .0140 }, slab: { trough: 4.6, lip: 3.9, drain: 21, shoulder: 3.3, stand: 22, shut: 2.2 },
+  /* C and P put the break itself at 40 km/h. H is the top of the lip above the sea; the foot of the face is slab.trough below it, so the face is H + trough: near enough 13 m, a fifth bigger than it was (Paul, 1 Jan: "bigger and heavier"). Paul's four photographs of the green one (31 Dec) are the check for it: the lip a fifth of the whole thing, the wall ahead stood up as tall as where it breaks, almost black at the foot */
+  wave: { H: 7.5, C: 9.2, P: 7.6, U: 9.2, far: 40, wall: 30, drag: .0140 }, slab: { trough: 5.5, lip: 4.7, drain: 21, shoulder: 3.9, stand: 22, shut: 2.2 },
   /* very short, and all of it the tube: the ledge, the bowl, and then the deep water of the pass, where it stops dead, well before the boats (Paul, 1 Jan). She paddles into it, nearly in already: the ski and the rope belong to Nazaré */
   reach: 142, sections: [{ name: '', at: 0, P: 7.4 }, { name: 'WEST BOWL', at: 16, P: 7.9, thr: .9 }, { name: 'THE CHANNEL', at: 114, P: 6.8, h: -.52, thr: -3.0, lean: -.3 }],
   /* the light of Paul's own photograph from the boat: pale storm cloud, grey sea, and the wave a storm green: black at the foot, bottle green up the wall, emerald where the light comes through the top */

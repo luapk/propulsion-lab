@@ -19,6 +19,17 @@ CAT = {  # first words of the take: (who, [moments])
  'Oh you': ('t', 'out out out out out fall fall fall fall fall back back back'),
  'Took the': ('t', 'low low low mid mid mid high high high need stillon'),
 
+ # second session (1 Jan, evening): Buck is John, brash; Snakes rewritten; the ten exchanges (x1 Buck starts, x1 Tez, y1 Buck again)
+ 'Letting that': ('b', 'skip wait wait spot wait go up up up up up up up'),
+ 'Way off': ('b', 'bottom bottom bottom bottom bottom cut cut cut cut cut cut float float float float float'),
+ 'Hitting the': ('b', 'in in in in in in in still still still still still'),
+ "And she's": ('b', 'out out out out out out out fall fall fall fall fall back back back'),
+ 'Judges hated': ('b', 'low low mid mid mid high high high minute hooter bye ask ask ask asknum'),
+ 'So close': ('b', 'pipeline pipeline jbay_st jbay_dol jbay teahupoo teahupoo teahupoo naz_go naz naz naz_made naz_made'),
+ 'I taught': ('b', 'xa xb xc xd xe xf xg xh xi xj'), "That's exactly": ('b', 'ya yb yc yd ye yf yg yh yi yj'), 'And then': ('t', 'xa xb xc xd xe xf xg xh xi xj'),
+ 'Roll it': ('b', 'repbad repbad repbad repgood repgood repgood'), 'Watch the': ('t', 'repbad repbad repbad repgood repgood repgood'),
+ 'Howzit Day': ('s', 'sand sand sand sand sand sand sand'), 'Three days': ('s', 'sand sand sand sand sand pipeline pipeline pipeline jbay jbay jbay'),
+ "Right I've": ('s', 'res res res poor poor poor good good good great'), 'That woke': ('s', 'great great best best none none bye bye bye'),
  'Warm sand': ('s', 'sand sand sand sand sand sand jbay jbay pipeline pipeline'),
  'Right Pencils': ('s', 'res res res poor poor poor good good good great great great best best none none bye bye bye'),
  'Ag nought': ('s', 'n0 n1 n2 n3 n4 n5 n6'), "Ja it's": ('s', 'n7 n8 n9 n10 n11 n12 n13'), 'Lekker hey': ('s', 'n14 n15 n16 n17 n18 n19 n20'),

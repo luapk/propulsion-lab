@@ -1,7 +1,7 @@
 /* NAZARE, THE TOW-IN (Paul, 29 Dec, from his step by step): the ski holds its place while the swell builds, she edges about behind it on the rope, then he swings a hundred and eighty degrees and slings her on to the wave.
    X lets go. Too soon and the wave goes under her; too late and she is taken over the top with him; in between she drops from the upper third. He carries on round, over the back.
    Frame: the wave's (nazwave.js). x towards the beach, z = -q, and the water goes past at (-DR.x, +DR.z). World speed is what a hull feels, so everything here points along world speed. */
-import * as THREE from 'three'; import { WAVE, high, chopAt } from './nazwave.js?v=8';
+import * as THREE from 'three'; import { WAVE, high, chopAt } from './nazwave.js?v=9';
 const V = THREE.Vector3, sm = THREE.MathUtils.smoothstep, cl = THREE.MathUtils.clamp, rad = Math.PI / 180;
 export const TOW = { L: 36.5 /* forty yards of rope (Paul, 30 Dec) */, whip: 7, ok0: .45, ok1: 1.9, last: 2.5, stands: 10.6 /* she is let go while it is still a slope, already at its speed; it stands up under her */, breaks: 8.9 };
 export const createTow = ({ X, J, POSE, SKI, look, wake: { P: wkP, A: wkA, G: wkG, N: WK, M: wkM }, JET, DR, seaH, cam }) => {

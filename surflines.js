@@ -1,308 +1,308 @@
 /* written by tools/surf/cutvoices.py: every line the commentators have, how long it runs and what it says. b = Buck, t = Tez, s = Snakes */
 export const LINES = {
 "b_pipeline_open_1": [
-4.52,
-"Good morning from Pipeline, where the reef is about as deep as a bath."
+5.38,
+"Good morning PIPELINE! Where the reef is about as deep as my hot tub!"
 ],
 "b_pipeline_open_2": [
-5.3,
-"Northwest swell, trade wind blowing straight up the face. This is what it's meant to look like."
+7.39,
+"Northwest swell, offshore wind, big beautiful walls. It does NOT get better than this, baby!"
 ],
 "b_pipeline_open_3": [
-2.74,
-"Eight minutes on the clock. Best two waves count."
+4.1,
+"Eight minutes on the clock! Best two waves count! Let's GO!"
 ],
 "b_jbay_open_1": [
-4.26,
-"First light at Jeffreys Bay, and there are lines all the way to the point."
+4.88,
+"Jeffreys Bay, baby! Sun's coming up, and it is FIRING!"
 ],
 "b_jbay_open_2": [
-3.84,
-"It's a right, it's fast, and it goes on for ever."
+4.47,
+"It's a right, it's fast, and it lasts longer than my second marriage!"
 ],
 "b_jbay_open_3": [
-1.31,
-"Best two waves count."
+4.02,
+"Two waves! That's all you need! I once won a heat with one!"
 ],
 "b_teahupoo_open_1": [
-4.13,
-"This is Teahupo'o, and that is not a normal colour for water."
+6.77,
+"This is Teahupo'o! Look at the COLOUR of that! That ain't water, that's a monster!"
 ],
 "b_teahupoo_open_2": [
-2.27,
-"No scores today. Nobody's judging."
+2.9,
+"No scores today, folks! Nobody's judging!"
 ],
 "b_teahupoo_open_3": [
-3.53,
-"The boats are in the channel, which is the only safe place to watch from."
+3.68,
+"The boats are in the channel, which is the ONLY safe place to be!"
 ],
 "b_skip_1": [
-1.46,
-"She's letting that one go."
+4.41,
+"Letting that one go. I'd have gone. I ALWAYS go."
 ],
 "b_wait_1": [
-1.85,
-"Something darker out the back."
+3.53,
+"Whoa, whoa, whoa. Something dark out the back."
 ],
 "b_wait_2": [
 3.94,
-"There's a set coming. There is definitely a set coming."
+"There's a set coming! Oh, there is DEFINITELY a set coming!"
 ],
 "b_spot_1": [
-1.36,
-"She's in the right spot."
+2.85,
+"She's in the spot! She's in the SPOT!"
 ],
 "b_wait_3": [
-1.23,
-"This could be the one."
+2.95,
+"This is it. I can feel it in my fillings."
 ],
 "b_go_1": [
-1.96,
-"Here it comes. Turn and go."
+2.77,
+"Here it comes! Turn and GO, baby!"
 ],
 "b_up_1": [
-0.78,
-"She's up."
+1.15,
+"She's UP!"
 ],
 "b_up_2": [
-2.85,
-"Late. Very late. Made it."
+2.77,
+"Late! So late! MADE it!"
 ],
 "b_up_3": [
-1.41,
-"Straight over the ledge."
+2.4,
+"Straight over the ledge! Whoo!"
 ],
 "b_up_4": [
-1.07,
-"And she's away."
+1.85,
+"And we are OFF!"
 ],
 "b_up_5": [
-1.75,
-"In early, loads of time."
+2.61,
+"In early! All day long!"
 ],
 "b_up_6": [
-1.41,
-"That stood up fast."
+1.67,
+"That thing stood UP!"
 ],
 "b_up_7": [
-1.1,
-"Down she goes."
+2.72,
+"Down she goes! Hold onto your hats!"
 ],
 "b_bottom_1": [
-1.46,
-"Deep off the bottom."
+3.16,
+"Way off the bottom! Oh, mama!"
 ],
 "b_bottom_2": [
-1.23,
-"Hand in the water."
+2.69,
+"Hand in the water! Stylish!"
 ],
 "b_bottom_3": [
-1.2,
-"Round she comes."
+1.49,
+"Around she comes!"
 ],
 "b_bottom_4": [
-2.4,
-"Big, drawn out bottom turn."
+3.13,
+"BIG bottom turn. I invented that turn."
 ],
 "b_bottom_5": [
-2.01,
-"Leaning right over on that rail."
+3.68,
+"Look at that lean! She's practically lying down!"
 ],
 "b_cut_1": [
-1.59,
-"And back to the source."
+1.99,
+"And back to the source, baby!"
 ],
 "b_cut_2": [
-2.17,
-"Look at the spray off that."
+3.24,
+"Look at the SPRAY on that! I'm wet from here!"
 ],
 "b_cut_3": [
-0.97,
-"Full rail."
+2.38,
+"Full rail! FULL rail!"
 ],
 "b_cut_4": [
-1.49,
-"Carved it in half."
+2.32,
+"Carved it like a Thanksgiving turkey!"
 ],
 "b_cut_5": [
-0.84,
-"Big arc."
+1.99,
+"Big arc! Huge!"
 ],
 "b_cut_6": [
-2.01,
-"Wraps it all the way round."
+2.04,
+"Wraps it ALL the way around!"
 ],
 "b_float_1": [
-1.2,
-"Up on the roof."
+1.54,
+"She's on the ROOF!"
 ],
 "b_float_2": [
-1.72,
-"She's riding the foam."
+2.66,
+"Riding the foam! Who does that?"
 ],
 "b_float_3": [
-3.32,
-"Floats it, floats it... and down."
+2.87,
+"Floats it, floats it, and DOWN!"
 ],
 "b_float_4": [
-1.2,
-"Right along the lip."
+2.95,
+"Right along the lip, like a cat on a fence!"
 ],
 "b_float_5": [
-2.17,
-"That's a long way to be off the wave."
+3.06,
+"She's way off the wave there! Way off!"
 ],
 "b_in_1": [
-2.48,
-"She's stalling. She wants it."
+3.0,
+"Hitting the brakes. Oh, she WANTS it."
 ],
 "b_in_2": [
-1.1,
-"And she's gone."
+1.59,
+"And she's GONE!"
 ],
 "b_in_3": [
-0.94,
+0.99,
 "Under the lip!"
 ],
 "b_in_4": [
-0.91,
-"Can't see her."
+2.06,
+"Can't see her! Where'd she go?"
 ],
 "b_in_5": [
-1.02,
-"In she goes."
+2.3,
+"In she goes! Get IN there!"
 ],
 "b_in_6": [
-1.2,
-"The curtain's down."
+2.22,
+"Curtain's down! Show's on!"
 ],
 "b_in_7": [
-1.2,
-"Tucked in behind it."
+2.14,
+"Tucked in there like a burrito!"
 ],
 "b_still_1": [
-0.94,
+1.04,
 "Still in there."
 ],
 "b_still_2": [
-1.12,
-"Still in there!"
+1.46,
+"STILL in there!"
 ],
 "b_still_3": [
-1.59,
-"How is she still in there?"
+2.09,
+"How is she still IN there?"
 ],
 "b_still_4": [
-2.61,
-"I'm counting, and I've run out of fingers."
+2.35,
+"I'm counting, and I'm out of fingers!"
 ],
 "b_still_5": [
-1.31,
-"Oh, this is long."
+3.34,
+"Oh, this is long. This is LONG!"
 ],
 "b_out_1": [
-1.2,
-"She's out!"
+1.65,
+"And she's OUT!"
 ],
 "b_out_2": [
-3.34,
-"Spat out. Like a cork."
+2.77,
+"Spat out like a watermelon seed!"
 ],
 "b_out_3": [
-1.36,
-"Out with the spit!"
+2.19,
+"Out with the spit! Whoo!"
 ],
 "b_out_4": [
-2.09,
-"I don't believe what I just saw."
+3.03,
+"I do NOT believe what I just saw!"
 ],
 "b_out_5": [
-1.57,
-"Clean out the front door."
+1.83,
+"Right out the front door!"
 ],
 "b_out_6": [
-1.72,
-"Arms up. Quite right."
+2.69,
+"Arms up! Take a bow, Novak!"
 ],
 "b_out_7": [
-1.67,
-"Somebody hold my headset."
+2.74,
+"Somebody hold my headset! I'm going in!"
 ],
 "b_fall_1": [
-1.72,
-"Oh, she's down."
+1.7,
+"Oh! She's DOWN!"
 ],
 "b_fall_2": [
 1.18,
 "Over with the lip!"
 ],
 "b_fall_3": [
-1.41,
-"That is a heavy one."
+3.11,
+"That is a HEAVY one. Ouch."
 ],
 "b_fall_4": [
-2.43,
-"Board's gone one way, she's gone the other."
+2.61,
+"Board's gone one way, she's gone the other!"
 ],
 "b_fall_5": [
-1.52,
-"The lip caught her square."
+2.56,
+"That lip just flat out punched her!"
 ],
 "b_back_1": [
-1.57,
-"There she is. She's up."
+1.8,
+"There she is! She's UP!"
 ],
 "b_back_2": [
-2.66,
-"Head count, one. Good."
+2.14,
+"Head count, one! We're good!"
 ],
 "b_back_3": [
-2.95,
-"You can breathe again. I'm talking to myself."
+2.69,
+"You can breathe again, folks. I forgot to."
 ],
 "b_low_1": [
-1.83,
-"The judges weren't moved."
+2.69,
+"Judges hated it. I kinda liked it."
 ],
 "b_low_2": [
-1.72,
-"She'll want to lose that one."
+1.75,
+"She's gonna want that one back."
 ],
 "b_mid_1": [
-1.38,
-"That's a solid score."
+2.35,
+"Solid score! Solid!"
 ],
 "b_mid_2": [
-1.23,
-"She can build on that."
+3.45,
+"She can build on that. I built a whole career on less."
 ],
 "b_mid_3": [
-0.91,
-"That'll count."
+2.12,
+"That'll count! That'll count!"
 ],
 "b_high_1": [
-3.27,
-"That's an excellent ride, and it says so on the board!"
+3.76,
+"That is an EXCELLENT ride, and it says so on the board!"
 ],
 "b_high_2": [
-1.83,
-"Listen to that beach."
+3.0,
+"Listen to that BEACH! They're losing it!"
 ],
 "b_high_3": [
-1.83,
-"That changes the whole heat."
+2.25,
+"That changes EVERYTHING!"
 ],
 "b_minute_1": [
-1.12,
-"One minute left."
+2.04,
+"ONE minute left! One minute!"
 ],
 "b_hooter_1": [
-2.14,
-"There's the hooter. That's the heat."
+2.66,
+"There's the hooter! That's the heat!"
 ],
 "b_bye_1": [
-3.27,
-"Two waves, one total. That's your lot from us."
+5.36,
+"Two waves, one total, one Buck. Thank you, you've been beautiful!"
 ],
 "t_pipeline_open_1": [
 1.33,
@@ -609,56 +609,56 @@ export const LINES = {
 "Get the ski in. Now. Get the ski in."
 ],
 "b_pipeline_1": [
-2.61,
-"Close enough to the beach to hear them shouting."
+3.97,
+"So close to the beach, I can hear them screaming my name."
 ],
 "b_pipeline_2": [
-2.56,
-"Wind's holding that lip up beautifully."
+3.74,
+"Wind's holding that lip up like my hair. Perfect."
 ],
 "b_jbay_st_1": [
-1.46,
-"Into Supertubes now."
+2.4,
+"Supertubes! Here we GO!"
 ],
 "b_jbay_dol_1": [
-2.72,
-"Dolphins on the inside. They don't get scored."
+3.63,
+"Dolphins on the inside! They know who I am."
 ],
 "b_jbay_1": [
-2.72,
-"Wind's straight offshore, and it's cold."
+4.88,
+"It is COLD out here, and I am in shorts. By choice."
 ],
 "b_teahupoo_1": [
-2.27,
-"The water's drawing right off the reef."
+3.0,
+"Look at the water sucking off that reef!"
 ],
 "b_teahupoo_2": [
-1.52,
-"Listen to the boats."
+3.0,
+"Listen to those boats! They're going NUTS!"
 ],
 "b_teahupoo_3": [
-2.64,
-"Nobody in the channel is holding a drink any more."
+4.02,
+"Nobody in that channel is holding a drink anymore. Except me."
 ],
 "b_naz_go_1": [
-1.36,
-"She's let go of the rope."
+3.55,
+"She's let go of the rope! She is on her OWN!"
 ],
 "b_naz_1": [
-3.11,
-"That's a ten storey building, and it's moving."
+3.24,
+"That's a ten storey building, and it's CHASING her!"
 ],
 "b_naz_2": [
-1.25,
-"She's so small."
+3.27,
+"She's so tiny! She looks like a crumb!"
 ],
 "b_naz_made_1": [
 2.95,
-"She's outrun it! She has outrun it!"
+"She outran it! She OUTRAN it!"
 ],
 "b_naz_made_2": [
-2.17,
-"The whole headland's shouting."
+2.53,
+"The whole headland's going bananas!"
 ],
 "t_low_1": [
 2.09,
@@ -705,136 +705,136 @@ export const LINES = {
 "Still on a wave, so it counts. Keep going!"
 ],
 "s_sand_1": [
-3.5,
-"Warm sand, cold pasty. Can't complain."
+5.64,
+"Howzit! Day three on the beach. I have not been home. I don't know where home is."
 ],
 "s_sand_2": [
-2.74,
-"Tide's turned, hey. Watch the inside now."
+4.99,
+"I'm lekker, thanks. Bit sunburnt. This side's medium. This side's well done."
 ],
 "s_sand_3": [
-2.06,
-"I can feel that one in my feet, Buck."
+4.47,
+"I slept two hours last night. In a canoe. Somebody else's canoe."
 ],
 "s_sand_4": [
-3.03,
-"Judges have gone quiet. That's usually good."
+6.48,
+"Some oke hit me in the car park this morning. No idea why, I don't speak the language. Still clocked in at six."
 ],
 "s_sand_5": [
-3.19,
-"Wind's dropped right off down here. It's going glassy."
+4.44,
+"Big party last night. Lovely people. One of them has my shoes."
 ],
 "s_sand_6": [
-3.27,
-"Somebody's dog has got my clipboard. Carry on without me."
+6.09,
+"I ordered breakfast in the local language. They brought me a goat. So, ja. I've got a goat now."
 ],
 "s_jbay_1": [
-3.66,
-"This is home, this. It doesn't get old. I did."
+3.81,
+"This is my own country, hey. I STILL don't know what anybody's saying."
 ],
 "s_jbay_2": [
-4.36,
-"I learned to surf right here. Well. I fell off right here."
+4.08,
+"It's six degrees out here, and I'm sunburnt. Explain that to me."
 ],
 "s_pipeline_1": [
-3.06,
-"It's a short walk from here to a very bad day."
+4.6,
+"You know aloha means hello AND goodbye? That's why they keep throwing me out."
 ],
 "s_pipeline_2": [
-3.63,
-"You feel it in your chest when that reef breaks. Every time."
+4.7,
+"They told me, respect the locals. So I hugged one. That was a mistake."
 ],
 "s_res_1": [
-3.13,
-"Right. Pencils down. Rio Novak."
+4.57,
+"Right! I've got the scores. I wrote them on my arm, and then it peeled."
 ],
 "s_res_2": [
-2.98,
-"Okay, I've got the numbers. Rio Novak."
+2.69,
+"Okay, okay, I'm awake. Here we go."
 ],
 "s_res_3": [
-2.8,
-"The judges have stopped arguing. Rio Novak."
+3.06,
+"Scores are in, and I was only asleep for some of it."
 ],
 "s_poor_1": [
-3.55,
-"Ag, shame. The sea was busy with somebody else."
+4.34,
+"Ag, shame. I've had better mornings, and I woke up in a bin."
 ],
 "s_poor_2": [
-2.59,
-"Not her day. It happens to the good ones."
+5.77,
+"Not great, hey. But you turned up. Turning up is ninety percent. Ask me how I know."
 ],
 "s_poor_3": [
-1.31,
-"She'll want that one back."
+3.55,
+"Tough day. Come and sit with me. I've got half a sandwich."
 ],
 "s_good_1": [
-2.61,
-"Solid. I'd buy her a pasty for that."
+4.39,
+"That's solid, hey! That's a proper day's work. I respect that."
 ],
 "s_good_2": [
-1.8,
-"That's a good honest heat, that."
+3.42,
+"Lekker! I clapped so hard, my hand peeled."
 ],
 "s_good_3": [
-1.7,
-"I've seen people frame worse."
+3.19,
+"Nice one! I'd high five you, but I'm raw."
 ],
 "s_great_1": [
-2.8,
-"That's lekker surfing, that. Properly lekker."
+4.75,
+"Jislaaik! I'm crying, and it stings, because of the sunburn!"
 ],
 "s_great_2": [
-2.64,
-"Jislaaik! I don't say that often."
+3.24,
+"That woke me up, hey! NOTHING wakes me up!"
 ],
 "s_great_3": [
-3.5,
-"I've stood on this beach thirty years. That was something."
+4.65,
+"Yoh! Tonight, we celebrate! Well. I was going to anyway."
 ],
 "s_best_1": [
-3.08,
-"Best she's ever done here. I've written it on my hand."
+5.36,
+"Best score of the day! I'm getting it tattooed! Not there. That bit's peeling."
 ],
 "s_best_2": [
-2.06,
-"That's her best one yet, by the way!"
+3.81,
+"New record, my bru! Best three days of my LIFE!"
 ],
 "s_none_1": [
-2.61,
-"Nought. But a very tidy nought."
+3.29,
+"She didn't catch one. It's fine. I only caught a cold."
 ],
 "s_none_2": [
-2.4,
-"No waves. She had a nice sit down."
+3.42,
+"Nought waves. Same as me, and I've been here three days."
 ],
 "s_bye_1": [
-1.91,
-"Back to you two, in the shade."
+3.5,
+"That's me done. See you at six. I'm always here at six."
 ],
 "s_bye_2": [
-1.93,
-"That's me. I'm going for a swim."
+2.93,
+"Right, I'm off to bed. Anybody know where I live?"
 ],
 "s_bye_3": [
-1.91,
-"Buck, Tez. All yours."
+3.16,
+"From Snakes on the beach, good night! Is it night?"
 ],
 "b_ask_1": [
-2.46,
-"Snakes, what's it like down there?"
+2.87,
+"Snakes, my man! What's it like down there?"
 ],
 "b_ask_2": [
-2.69,
-"Let's go down to the sand. Snakes?"
+3.0,
+"Let's go down to the sand! Snakes! Talk to me!"
 ],
 "b_ask_3": [
-1.8,
-"Snakes, are you awake?"
+2.04,
+"Snakes! Wake up, buddy!"
 ],
 "b_asknum_1": [
-1.67,
-"Snakes has the numbers."
+2.85,
+"Snakes has the numbers. Hit us, Snakes!"
 ],
 "t_ask_1": [
 2.4,
@@ -935,5 +935,205 @@ export const LINES = {
 "s_n20_1": [
 3.53,
 "Jislaaik, it's a twenty! It's a flippen twenty, hey!"
+],
+"b_xa_1": [
+2.59,
+"I taught Kelly everything he knows."
+],
+"b_xb_1": [
+2.48,
+"People say I've got a face for television."
+],
+"b_xc_1": [
+2.19,
+"You know what the ocean and I have in common?"
+],
+"b_xd_1": [
+2.38,
+"They named a wave after me back home."
+],
+"b_xe_1": [
+1.83,
+"I did my own stunts in that movie."
+],
+"b_xf_1": [
+3.29,
+"My doctor says I've got the heart of a twenty year old."
+],
+"b_xg_1": [
+2.72,
+"I don't read the notes. I go on instinct."
+],
+"b_xh_1": [
+2.38,
+"What's the plural of hang loose?"
+],
+"b_xi_1": [
+2.85,
+"If I was out there right now, you know what they'd be saying?"
+],
+"b_xj_1": [
+3.16,
+"I've forgotten more about surfing than most people know."
+],
+"b_ya_1": [
+2.14,
+"That's exactly what HE said!"
+],
+"b_yb_1": [
+2.64,
+"Thank you. I've never even trained."
+],
+"b_yc_1": [
+2.8,
+"And DEEP, Tez. Deep."
+],
+"b_yd_1": [
+3.16,
+"Total exclusive. Never a soul on it."
+],
+"b_ye_1": [
+2.74,
+"Standing. For NINE hours."
+],
+"b_yf_1": [
+1.46,
+"He can't have it!"
+],
+"b_yg_1": [
+2.87,
+"See, that means a lot, coming from you."
+],
+"b_yh_1": [
+2.12,
+"Huh. Beautiful language."
+],
+"b_yi_1": [
+1.44,
+"Like a HERO!"
+],
+"b_yj_1": [
+1.62,
+"She believes in me, folks."
+],
+"t_xa_1": [
+2.66,
+"And then he had to start again from scratch."
+],
+"t_xb_1": [
+1.96,
+"You've certainly got a voice for mime."
+],
+"t_xc_1": [
+1.44,
+"Shallow in places."
+],
+"t_xd_1": [
+1.7,
+"Was it the one nobody wants?"
+],
+"t_xe_1": [
+1.75,
+"You were in the crowd, Buck."
+],
+"t_xf_1": [
+1.02,
+"Does he want it back?"
+],
+"t_xg_1": [
+1.02,
+"We can all tell."
+],
+"t_xh_1": [
+1.04,
+"Silence, Buck."
+],
+"t_xi_1": [
+1.07,
+"Somebody fetch him."
+],
+"t_xj_1": [
+1.25,
+"That, I believe."
+],
+"s_sand_7": [
+4.6,
+"Sun cream? No, man, I'm using butter. The dogs won't leave me alone."
+],
+"s_sand_8": [
+6.22,
+"Three days, no sleep, one black eye, and I have never been late for work. Not once."
+],
+"s_sand_9": [
+5.04,
+"Somebody threw me off a balcony last night. Into a pool! So, no complaints."
+],
+"s_sand_10": [
+5.67,
+"If I close this eye, I can see the surf. If I close the other one, I can see Tuesday."
+],
+"s_sand_11": [
+4.02,
+"My nose came off this morning. Just the top one. There's another one underneath."
+],
+"s_sand_12": [
+3.29,
+"Ag, I'm just happy to be here. Where is here?"
+],
+"s_pipeline_3": [
+4.7,
+"This sand is boiling, hey. I can't feel my feet. Best they've been all week."
+],
+"s_jbay_3": [
+3.29,
+"My ma lives just up the road. Nobody tell her I'm here."
+],
+"b_repbad_1": [
+3.24,
+"Roll it back! Oh, that is NASTY!"
+],
+"b_repbad_2": [
+2.77,
+"I can't watch. Play it again."
+],
+"b_repbad_3": [
+3.5,
+"See, what I'd have done there is not fall off."
+],
+"b_repgood_1": [
+5.15,
+"Let's see that again, in slow motion! I look GREAT in slow motion."
+],
+"b_repgood_2": [
+4.0,
+"Look at that! It's like poetry, but good!"
+],
+"b_repgood_3": [
+3.55,
+"Run it again. I'm not crying. It's salt."
+],
+"t_repbad_1": [
+3.03,
+"Watch the nose of the board. There. Gone."
+],
+"t_repbad_2": [
+3.06,
+"And that's the reef saying hello."
+],
+"t_repbad_3": [
+2.3,
+"She knows already. Look at her face."
+],
+"t_repgood_1": [
+2.64,
+"There. Look how long she waits."
+],
+"t_repgood_2": [
+2.77,
+"No wasted movement. You could learn from that, Buck."
+],
+"t_repgood_3": [
+4.23,
+"See her eyes? Straight at the exit. Never looked anywhere else."
 ]
 };

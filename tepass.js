@@ -3,7 +3,7 @@
 import * as THREE from 'three'; import { createSnapper } from './surfsnap.js?v=1';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { WAVE } from './surfwave.js?v=10';
+import { WAVE } from './surfwave.js?v=11';
 const TOWED = !!window.SPOT?.wave?.tow;
 const sm = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); }, mix = (a, b, k) => a + (b - a) * k;
 /* [metres along the reef from where she takes off, how far in front of the crest (less than nothing is on its back), which way the bow points (0 out to sea), which boat, its colour; and the same two for the opening shot]. Three lie up on the shoulder, where the swell is still whole, and three just wide of her line on water that is not drawn down: from the pit she looks up at all of them (Paul, 31 Dec) */
