@@ -895,3 +895,10 @@ Blender runs here as a Python module (`pip install bpy`). Nazare's own view numb
 - surf.html ignores `__still`: to photograph an instant, step and copy the canvas inside one evaluate (see notes in the chat's test scripts).
 
 - **Music by place** (`SONGS` in surfmusic.js): J-Bay has Paul's It Has To Have Meaning (premix, file dated 27 Oct 2026), 140 BPM, two drops 64 bars each (`meaning_1`, `meaning_2`), alternate waves. Pipeline (and the story's surf) has his Mayhem cover, two drops. Teahupo'o has Photon Reaper. `PLACE` says which. All That Mayhem is no longer played. To swap a mix: same length means just replace the two files; otherwise re-measure `drop`.
+
+## 1 Jan 2027, evening (surf preview)
+- The surf game is called AZIMUTH (menu title). Wrong Midnight, on main, is untouched.
+- Teahupo'o: bigger slab with a thick lip (surfwave `slab()`), new boats (tools/surf/boats.py, boat_maps.py). Buck's voice is ElevenLabs "John". Banter, Snakes' 37 lines and replay lines are cut by tools/surf/cutvoices.py.
+- surfreplay.js: replays in the commentary window. surfveil.js: boom and spray from waves she lets go.
+- surfplace.js + surfplants.js: the beach the commentary tent stands in, one per spot; pictures from tools/surf/place_maps.py. surfbooth.js builds a different tent for each.
+- Menu films: tools/surf/picker_films.mjs, then for J-Bay tools/surf/godrays.py (strength .55), then picker_encode.sh. J-Bay's film has its own dawn light, which the ride does not use.
