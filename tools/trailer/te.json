@@ -1,0 +1,1 @@
+[{"when": "mv==='pop'", "max": 120, "cams": []}, {"id": "chop1", "when": "st.tube>.6", "n": 40, "cams": [{}]}, {"id": "chop2", "when": "true", "n": 26, "cams": [{"o": [0.9, 0.9, -7.5], "o2": [0.8, 0.9, -5.8], "t": [0, 1, 0], "f": 46}]}, {"id": "boat", "when": "true", "n": 34, "cams": [{"boat": 1.0}]}]

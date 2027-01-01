@@ -1,0 +1,1 @@
+[{"id": "fish", "when": "mv==='lineup'&&__X.half?.fish?.t>1.0&&__X.O.half>.3", "n": 98, "every": 1, "cams": [{}]}]
