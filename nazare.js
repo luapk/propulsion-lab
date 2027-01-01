@@ -7,7 +7,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { HOUR, G } from './nazlight.js?v=2';
-import { WAVE, SEG, BUMP, CHOP, THROW, build, swell, high, tall, section } from './nazwave.js?v=9';
+import { WAVE, SEG, BUMP, CHOP, THROW, build, swell, high, tall, section } from './nazwave.js?v=10';
 import { createHeadland } from './nazland.js?v=17';
 const SUN = new THREE.Vector3(...HOUR.sun).normalize(), ss = THREE.MathUtils.smoothstep;
 const COMMON = `

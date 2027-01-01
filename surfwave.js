@@ -37,7 +37,7 @@ const slab = q => { const { H, P, U, G } = WAVE, LT = SLAB.lip, Z = (H + SLAB.tr
   for (let i = 0; i < SEG.back; i++) { const t = i / (SEG.back - 1), t0 = mix(bk, 0, born), u = mix(t0, 1, t ** mix(1, 1.35, born)); push(back(u), 4, t); }
   if (shut > 0) { const N = pts.length, i0 = 16, x0 = pts[i0][0], front = 9.5 + ss(-24, -70, q) * 6, bx = tail0[0]; for (let i = i0; i < N; i++) { const u = (i - i0) / (N - 1 - i0), x = mix(x0, bx, u ** .8), s = (front - x) / (front - bx), y = s <= 0 ? 0 : hb * Math.min(1, s / .14) ** .55 * (1 - ss(.14, 1, s)); pts[i][0] = mix(pts[i][0], x, shut); pts[i][1] = mix(pts[i][1], y, shut); } for (let i = 0; i < i0; i++) pts[i][1] *= 1 - shut; }
   for (const p of pts) p[1] *= ends;
-  return { pts, age, shut, h: hs, steep, over, born, foot, crest, a1, land }; };
+  return { pts, age, shut, h: hs, steep, over, born, foot, crest, a1, land, top: root[1] /* the crest is under the block; this is the top of it */ }; };
 export const section = q => { if (SLAB) return slab(q); const { H, P, U, G } = WAVE;
   const age = -q / P /* seconds since the lip let go here */, shut = ss(1.9, 3.0, age) /* the tube has shut and gone to white water */, far = ss(150, WAVE.far, q), tail = ss(-95, -34, q);
   /* height: rears up as it reaches the reef, tapers into the channel, spends itself behind */

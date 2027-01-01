@@ -2,7 +2,7 @@
 /* The spit (Paul, 31 Dec: "a burst of white vapour that explodes out of the tube"). The tube shuts deep behind her with the air still in it, and the air has one way out: along the tube and through the mouth, white, flat and fast, for two or three seconds. The front of it is a wall of mist; after that it thins to a tail and hangs, and the wave leaves it behind.
    Everything is a function of the seconds since it went (spT) and how hard it blew (spK), so there is nothing to simulate. */
 import * as THREE from 'three';
-import { G } from './surflight.js?v=3'; import { WAVE, section } from './surfwave.js?v=11';
+import { G } from './surflight.js?v=3'; import { WAVE, section } from './surfwave.js?v=12';
 export const createSpit = ({ S, U, COMMON }) => {
   U.spT = { value: 99 }; U.spK = { value: 1 };
   /* the middle of the tube, and how wide it is, from deep in it to the mouth */

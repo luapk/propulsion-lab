@@ -2,7 +2,7 @@
      beds: the far roar, the white water, the lip pouring, the hollow of the tube, the board's hiss, the rail's tearing, wind in the spray, the morning, the rumble from below, bubbles.
      Each bed is cut into overlapping pieces from anywhere in its takes, two voices wide, so it has no loop to notice.
    What drives them is the same arithmetic that moves the picture: speed, the push on the rail, how far under the lip she is, where the camera is, and how far the wave is throwing just now. */
-import { WAVE, bump } from './surfwave.js?v=11';
+import { WAVE, bump } from './surfwave.js?v=12';
 const cl = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { const u = cl((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); }, rnd = (a, b) => a + Math.random() * (b - a), mix = (a, b, k) => a + (b - a) * k;
 const BED = { far: 2, near: 2, lip: 2, tube: 3, glide: 2, rail: 2, wind: 2, dawn: 2, under: 2, bubbles: 2, heft: 2, sheet: 3, rush: 3 }, HIT = { pass: 3, stroke: 4, bottom: 4, slash: 4, rain: 3, slam: 4, spit: 3, land: 3, dive: 3, surface: 3, ...(globalThis.SPOT?.dolphins ? { breath: 4, roll: 4, leap: 3, calm: 3, podtalk: 2 } : {}) };
 const XF = 1.3, CUR = 33, UP = Float32Array.from({ length: CUR }, (_, i) => Math.sin(i / (CUR - 1) * Math.PI / 2)), DN = UP.slice().reverse();
