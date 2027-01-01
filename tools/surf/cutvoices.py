@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""The commentators' recordings (1 Jan 2027): cuts each ElevenLabs take into single lines at its real pauses, levels them by how they were meant to be said, and writes audio/com/*.mp3 and surflines.js
+  python3 tools/surf/cutvoices.py STATUS.json      (STATUS = creative_get_flow_run_status, which carries the word times)"""
+import json, re, subprocess, sys, os
+R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); W = '/tmp/vo'; out = R + '/audio/com'; os.makedirs(out, exist_ok=True); os.makedirs(W, exist_ok=True)
+# what each take holds, in order. Same name twice = two versions of the same moment
+CAT = {  # first words of the take: (who, [moments])
+ 'Good morning': ('b', 'pipeline_open pipeline_open pipeline_open jbay_open jbay_open jbay_open teahupoo_open teahupoo_open teahupoo_open'),
+ "She's letting": ('b', 'skip wait wait spot wait go up up up up up up up'),
+ 'Deep off': ('b', 'bottom bottom bottom bottom bottom cut cut cut cut cut cut float float float float float'),
+ "She's stalling": ('b', 'in in in in in in in still still still still still'),
+ "She's OUT": ('b', 'out out out out out out out fall fall fall fall fall back back back'),
+ 'The judges': ('b', 'low low mid mid mid high high high minute hooter bye'),
+ 'Close enough': ('b', 'pipeline pipeline jbay_st jbay_dol jbay teahupoo teahupoo teahupoo naz_go naz naz naz_made naz_made'),
+ 'And less': ('t', 'pipeline_open pipeline_open pipeline_open jbay_open jbay_open jbay_open teahupoo_open teahupoo_open teahupoo_open naz_open naz_open naz_open'),
+ 'Good That': ('t', 'skip deep wait wait far wait up up up up up'),
+ "There's the": ('t', 'bottom bottom bottom bottom bottom cut cut cut cut cut cut float float float float float'),
+ 'Hand in': ('t', 'in in in in in still still still still still'),
+ 'Oh you': ('t', 'out out out out out fall fall fall fall fall back back back'),
+ 'Took the': ('t', 'low low low mid mid mid high high high need stillon'),
+ "That's lava": ('t', 'pipeline pipeline pipeline jbay_imp jbay jbay teahupoo teahupoo teahupoo naz_go naz naz naz naz_fall')}
+LOUD = {'shouting': -14.5, 'excited': -15.5, 'alarmed': -16, 'urgently': -17, 'delighted': -17.5, 'whispers': -22.5, 'quietly': -21, 'softly': -20, 'low voice': -19.5}
+d = json.load(open(sys.argv[1])); lines, n = [], {}
+run = lambda *a: subprocess.run(a, capture_output=True, text=True)
+for m in d['media']:
+    src = f"{W}/{m['generation_id']}.mp3"
+    if not os.path.exists(src): run('curl', '-fsSL', '-o', src, m['url'])
+    parts = [p.strip() for p in m['prompt'].split('[long pause]')]; words = [w for w in m['words'] if w['type'] == 'word']
+    key = re.sub(r'\[[^\]]*\]', '', parts[0]); key = ' '.join(re.sub(r'[^\w\' ]', '', key).split()[:2]); who, cats = CAT[key]; cats = cats.split(); assert len(cats) == len(parts), (key, len(cats), len(parts))
+    err = run('ffmpeg', '-hide_banner', '-i', src, '-af', 'silencedetect=-40dB:d=0.22', '-f', 'null', '-').stderr
+    sil = list(zip(map(float, re.findall(r'silence_start: ([\d.-]+)', err)), map(float, re.findall(r'silence_end: ([\d.-]+)', err)))); total = m['duration_secs']
+    # spoken words only, matched in order
+    clean = lambda s: re.sub(r'\[[^\]]*\]', ' ', s).split(); W_, buf = [], ''
+    for w in words:
+        t = w['text']
+        if buf or t.startswith('['):
+            buf += t
+            if ']' in t: buf = ''
+            continue
+        W_.append(w)
+    i, spans = 0, []
+    for p in parts:
+        c = clean(p); a, b = W_[i], W_[i + len(c) - 1]; assert a['text'] == c[0] and b['text'] == c[-1], (key, c, a['text'], b['text']); spans.append((a['start'], b['end'])); i += len(c)
+    cuts = [0.0]
+    for (a, b), (a2, b2) in zip(spans, spans[1:]):
+        mid = (b + a2) / 2; s = max((s for s in sil if s[1] > b - .35 and s[0] < a2 + .35), key=lambda s: min(s[1], a2 + .3) - max(s[0], b - .3), default=None); assert s, (key, b, a2); cuts.append((s[0] + s[1]) / 2)
+    cuts.append(total)
+    for p, c, a, b in zip(parts, cats, cuts, cuts[1:]):
+        tags = re.findall(r'\[([^\]]*)\]', p); text = ' '.join(clean(p)).replace("She's OUT!", "She's out!"); k = f'{who}_{c}'; n[k] = n.get(k, 0) + 1; f = f'{k}_{n[k]}'
+        target = LOUD.get(tags[0] if tags else '', -18.5); trim = 'areverse,silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.10,areverse,silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.02'
+        e = run('ffmpeg', '-hide_banner', '-ss', f'{a:.3f}', '-t', f'{b - a:.3f}', '-i', src, '-af', trim + ',apad=pad_dur=1,loudnorm=print_format=json', '-f', 'null', '-').stderr; q = json.loads(e[e.rindex('{'):e.rindex('}') + 1]); g = min(target - float(q['input_i']), -1.2 - float(q['input_tp']))
+        run('ffmpeg', '-loglevel', 'error', '-y', '-ss', f'{a:.3f}', '-t', f'{b - a:.3f}', '-i', src, '-af', f'{trim},volume={g:.2f}dB,afade=t=in:d=0.006', '-ac', '1', '-ar', '44100', '-c:a', 'libmp3lame', '-b:a', '112k', f'{out}/{f}.mp3')
+        dur = float(run('ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f'{out}/{f}.mp3').stdout); lines.append((f, round(dur, 2), text, round(g, 1)))
+for f, t, s, g in lines:
+    r = len(s) / max(t, .1); flag = ' <<<' if r > 24 or r < 6 else ''
+    print(f'{f:20s}{t:5.2f}s {g:+5.1f}dB {r:4.1f}  {s}{flag}')
+L = {}
+for f, t, s, g in lines: L[f] = [t, s]
+open(R + '/surflines.js', 'w').write('/* written by tools/surf/cutvoices.py: every line the two commentators have, how long it runs and what it says. b = Buck, t = Tez */\nexport const LINES = ' + json.dumps(L, ensure_ascii=False, indent=0) + ';\n'); print(len(lines), 'lines', round(sum(x[1] for x in lines)), 's')

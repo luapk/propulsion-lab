@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""Blender (pip install bpy): turns a rigged Meshy character into a commentator who can talk. 1 Jan 2027.
+   python3 tools/surf/commentator.py buck|tez IN.glb OUT.glb
+   Cuts the lips apart and puts a dark mouth behind them, adds eyelids and the shape keys open / blink / brow, puts the real logo on the hoodie, trims what the desk hides, and bakes the seated animations. Front is -Y, as Blender has it."""
+import bpy, bmesh, sys, math, random
+from mathutils import Vector, Matrix, Euler, Quaternion
+from mathutils.bvhtree import BVHTree
+who, src, dst = sys.argv[1:4]; R = '/home/claude/propulsion-lab'
+P = dict(
+  buck=dict(lip=lambda x: 1.6632 + .0180 * (x / .0365) ** 2, mx=(-.0375, .036), jaw=.017, chin=(1.588, 1.560), depth=(-.055, -.088), skip=lambda v: v.x > .040 and v.z > 1.640 or v.y < -.1345, jx=.062, eyes=[(-.034, 1.7735, .0185, .0105), (.0293, 1.7735, .0175, .0105)], brow=(1.782, 1.820, .008), lid=(-.034, 1.7595), sway=1.0),
+  tez=dict(lip=lambda x: 1.6812 + .03 * x + .0012 * (x / .036) ** 2, mx=(-.0355, .0395), jaw=.0135, chin=(1.628, 1.606), depth=(-.045, -.078), skip=lambda v: v.y < -.1235 and v.x < .004 and v.z < 1.676, jx=.060, eyes=[(-.0355, 1.7515, .0175, .0100), (.0455, 1.7515, .0195, .0105)], brow=(1.766, 1.806, .0065), lid=(.045, 1.7655), sway=.75))[who]
+bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; bpy.ops.import_scene.gltf(filepath=src)
+for o in list(bpy.data.objects):
+    if o.name.startswith('Icosphere'): bpy.data.objects.remove(o)
+me = next(o for o in bpy.data.objects if o.type == 'MESH'); arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE'); arm.animation_data_clear()
+for a in list(bpy.data.actions): bpy.data.actions.remove(a)
+MW = me.matrix_world.copy(); MI = MW.inverted(); sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(max(0, min(1, (x - a) / (b - a))))
+# ---- lighter: the head keeps all it has, the rest doesn't need it, and the desk hides everything under the hem
+bm = bmesh.new(); bm.from_mesh(me.data); n0 = len(bm.verts); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-5); print('welded', n0, len(bm.verts)) # it comes split along every seam in the picture, and would open up there
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if (MW @ v.co).z < .80 and abs((MW @ v.co).x) < .30], context='VERTS'); bm.to_mesh(me.data); bm.free()
+bpy.context.view_layer.objects.active = me; me.select_set(True)  # (thinning it smears the picture along the seams: left alone)
+if me.data.has_custom_normals: bpy.ops.mesh.customdata_custom_splitnormals_clear()
+for p in me.data.polygons: p.use_smooth = True
+# ---- the lips, cut apart along the line between them
+bm = bmesh.new(); bm.from_mesh(me.data); bm.verts.ensure_lookup_table(); lip, (x0, x1) = P['lip'], P['mx']
+def near(p): return x0 - .006 < p.x < x1 + .006 and p.y < P['depth'][1] and abs(p.z - lip(p.x)) < .030 and not P['skip'](p)
+W = lambda v: MW @ v.co
+for e in list(bm.edges):
+    a, b = e.verts; pa, pb = W(a), W(b)
+    if not (near(pa) and near(pb)): continue
+    fa, fb = pa.z - lip(pa.x), pb.z - lip(pb.x)
+    if fa * fb < 0:
+        t = fa / (fa - fb); q = pa.lerp(pb, t)
+        if x0 <= q.x <= x1: nv = bmesh.utils.edge_split(e, a, min(.97, max(.03, t)))[1]; nv.tag = True
+on = lambda v: v.tag
+for f in list(bm.faces):
+    t = [v for v in f.verts if v.tag]
+    if len(t) == 2 and not any(set(e.verts) == set(t) for e in f.edges): bmesh.utils.face_split(f, t[0], t[1])
+cut = [e for e in bm.edges if e.verts[0].tag and e.verts[1].tag]; print(who, 'lip edges', len(cut)); bmesh.ops.split_edges(bm, edges=cut)
+bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3]); low = bm.verts.layers.int.new('low')
+cl = lambda x: max(x0, min(x1, x))
+for v in bm.verts:
+    p = W(v); v[low] = 1 if p.z < lip(cl(p.x)) else 0
+    if abs(p.z - lip(cl(p.x))) < 2e-4 and p.y < P['depth'][1] and v.link_faces:  # on the cut: it belongs to whichever side its faces are
+        q = sum(((MW @ f.calc_center_median()).z - lip(cl((MW @ f.calc_center_median()).x)) for f in v.link_faces)); v[low] = 1 if q < 0 else 0
+# anything still tying the two lips together in the middle is a thread of stretched tooth: out
+th = [f for f in bm.faces if len({v[low] for v in f.verts}) == 2 and all(near(W(v)) for v in f.verts) and x0 + .003 < (MW @ f.calc_center_median()).x < x1 - .003]; print('threads', len(th)); bmesh.ops.delete(bm, geom=th, context='FACES')
+bm.to_mesh(me.data); bm.free(); lowa = [d.value for d in me.data.attributes['low'].data]
+# ---- what is behind them, the eyelids, and the logo: little sheets laid on the face
+dep = bpy.context.evaluated_depsgraph_get(); tree = BVHTree.FromPolygons([MW @ v.co for v in me.data.vertices], [tuple(p.vertices) for p in me.data.polygons])
+def hit(x, z, y=-.6): h = tree.ray_cast(Vector((x, y, z)), Vector((0, 1, 0))); return h[0]
+def mat(n, col, rough=.6, img=None):
+    m = bpy.data.materials.new(n); m.use_nodes = True; b = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (*col, 1); b.inputs['Roughness'].default_value = rough
+    if img: t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; m.node_tree.links.new(t.outputs['Color'], b.inputs['Base Color']); m.node_tree.links.new(t.outputs['Alpha'], b.inputs['Alpha']); m.surface_render_method = 'BLENDED'
+    return m
+def sheet(name, pts, nx, ny, m, uv=True):
+    d = bpy.data.meshes.new(name); d.from_pydata([tuple(p) for p in pts], [], [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(ny) for i in range(nx)]); o = bpy.data.objects.new(name, d); S.collection.objects.link(o); d.materials.append(m); u = d.uv_layers.new()
+    for l in d.loops: k = l.vertex_index; u.data[l.index].uv = ((k % (nx + 1)) / nx, (k // (nx + 1)) / ny)
+    for p in d.polygons: p.use_smooth = True
+    return o
+def skin(o, near=False):
+    if near:
+        from mathutils.kdtree import KDTree
+        kd = KDTree(len(me.data.vertices)); [kd.insert(MW @ v.co, v.index) for v in me.data.vertices]; kd.balance()
+        for v in o.data.vertices:
+            for g in me.data.vertices[kd.find(v.co)[1]].groups: n = me.vertex_groups[g.group].name; (o.vertex_groups.get(n) or o.vertex_groups.new(name=n)).add([v.index], g.weight, 'REPLACE')
+    else: o.vertex_groups.new(name='mixamorig:Head').add(range(len(o.data.vertices)), 1, 'REPLACE')
+    o.parent = arm; o.modifiers.new('a', 'ARMATURE').object = arm
+img = next(n.image for n in me.data.materials[0].node_tree.nodes if n.type == 'TEX_IMAGE' and n.image); iw, ih = img.size; px = list(img.pixels); uvl = me.data.uv_layers.active.data
+def colour(x, z):
+    h = tree.ray_cast(Vector((x, -.6, z)), Vector((0, 1, 0))); f = me.data.polygons[h[2]]; from mathutils.interpolate import poly_3d_calc; w = poly_3d_calc([MW @ me.data.vertices[i].co for i in f.vertices], h[0]); u = sum((uvl[l].uv * k for l, k in zip(f.loop_indices, w)), Vector((0, 0))); i = (int((u.y % 1) * ih) * iw + int((u.x % 1) * iw)) * 4; return tuple((c / 12.92 if c < .04045 else ((c + .055) / 1.055) ** 2.4) for c in px[i:i + 3])
+extra = []
+# the inside of the mouth: a dark bowl a few millimetres back, wide as the lips, with a tongue
+nx, ny = 14, 8; pts = []
+for j in range(ny + 1):
+    for i in range(nx + 1):
+        u, v = i / nx * 2 - 1, j / ny; x = (x0 + x1) / 2 + u * (x1 - x0) / 2 * 1.02; r = math.sqrt(max(0, 1 - u * u)); z = lip(x) + .0045 - v * (P['jaw'] * 1.5 + .006) * (.35 + .65 * r); b = hit(x, lip(x) - .0035) or hit(x, lip(x)); pts.append((x, b.y + .0045 + .017 * r * math.sin(math.pi * (.15 + .7 * v)), z))
+o = sheet('mouth', pts, nx, ny, mat('mouth', (.035, .006, .007), .5)); skin(o); extra.append(o)
+t = mat('tongue', (.36, .07, .07), .45); nx, ny = 10, 5; pts = []
+for j in range(ny + 1):
+    for i in range(nx + 1): u, v = i / nx * 2 - 1, j / ny; x = (x0 + x1) / 2 + u * (x1 - x0) * .30; b = hit((x0 + x1) / 2, lip(0) - .004); pts.append((x, b.y + .0055 + .012 * v, lip(x) - P['jaw'] * .62 - .004 * u * u + .0035 * math.sin(v * 2.4)))
+tong = sheet('tongue', pts, nx, ny, t); skin(tong); extra.append(tong)
+if who == 'tez':  # an upper row, just showing
+    nx, ny = 12, 2; pts = []
+    for j in range(ny + 1):
+        for i in range(nx + 1): u = i / nx * 2 - 1; x = (x0 + x1) / 2 + u * (x1 - x0) * .36; b = hit(x, lip(x) + .003); pts.append((x, b.y + .0045 + .002 * u * u, lip(x) + .003 - j / ny * .0068 * (1 - .25 * u * u)))
+    o = sheet('teeth', pts, nx, ny, mat('teeth', (.78, .74, .68), .3)); skin(o); extra.append(o)
+lids = []
+for k, (ex, ez, rx, rz) in enumerate(P['eyes']):
+    nx, ny = 14, 9; pts = []
+    for j in range(ny + 1):
+        for i in range(nx + 1): u, v = i / nx * 2 - 1, 1 - 2 * j / ny; x, z = ex + u * rx * 1.06, ez + v * rz * 1.12 * math.sqrt(max(.02, 1 - u * u * .92)); ys = [h.y for h in (hit(x + a, z + b) for a in (-.002, 0, .002) for b in (-.002, 0, .002)) if h]; pts.append((x, sum(ys) / len(ys), z))
+    o = sheet(f'lid{k}', pts, nx, ny, mat(f'lid{k}', colour(*P['lid']), .6)); skin(o); lids.append(o)
+if who == 'tez':
+    im = bpy.data.images.load(R + '/tex/fs_logo.png'); q = list(im.pixels)
+    for i in range(0, len(q), 4): q[i], q[i + 1], q[i + 2] = .949, .886, .02
+    im2 = bpy.data.images.new('fs_yellow', im.size[0], im.size[1], alpha=True); im2.pixels = q; im2.pack(); W_, H_ = .250, .250 * im.size[1] / im.size[0]; nx, ny = 26, 20; cx, cz = .0, 1.262
+    pts = [(h.x, h.y - .0022, h.z) for h in (hit(cx + (i / nx - .5) * W_, cz + (j / ny - .5) * H_) for j in range(ny + 1) for i in range(nx + 1))]
+    o = sheet('logo', pts, nx, ny, mat('logo', (1, 1, 1), .75, im2)); skin(o, True); extra.append(o)
+# ---- shape keys
+def keys(o, fn):
+    o.shape_key_add(name='Basis'); M = o.matrix_world.inverted(); w = o.matrix_world
+    for n in ('open', 'blink', 'brow'):
+        k = o.shape_key_add(name=n); k.slider_max = 1.5
+        for i, v in enumerate(o.data.vertices): p = w @ v.co; d = fn(n, p, i); k.data[i].co = M @ (p + d)
+cz0, cz1 = P['chin']; y0, y1 = P['depth']; xc = (x0 + x1) / 2
+def face(n, p, i):
+    if n == 'open' and p.z < 1.72 and lowa[i] and not P['skip'](p):
+        k = sm(cz1, cz0, p.z) * sm(y0, y1, p.y) * (1 - sm(P['jx'] * .55, P['jx'], abs(p.x - xc))); e = abs(p.x - xc) / ((x1 - x0) / 2); k *= 1 - .8 * sm(.72, 1.0, e) * sm(.018, .0, lip(max(x0, min(x1, p.x))) - p.z); return Vector((0, .22, -1)) * P['jaw'] * k
+    if n == 'open' and not lowa[i] and p.y < y1 and abs(p.x - xc) < (x1 - x0) / 2 and 0 <= p.z - lip(p.x) < .010 and who == 'tez': return Vector((0, 0, .0022 * (1 - sm(0, .010, p.z - lip(p.x))) * (1 - (abs(p.x - xc) / ((x1 - x0) / 2)) ** 2)))
+    if n == 'brow': b0, b1, h = P['brow']; return Vector((0, 0, h * sm(b0 - .012, b0 + .004, p.z) * (1 - sm(b1, b1 + .022, p.z)) * sm(-.02, -.07, p.y) * (1 - sm(.055, .075, abs(p.x)))))
+    return Vector((0, 0, 0))
+keys(me, face); keys(tong, lambda n, p, i: Vector((0, .003, -P['jaw'] * .42)) if n == 'open' else Vector((0, 0, 0)))
+for o in extra:
+    if o is not tong: keys(o, lambda n, p, i: Vector((0, 0, 0)))
+for o in lids:
+    for v in o.data.vertices: v.co.y += .010  # asleep inside the head until they are wanted
+    keys(o, lambda n, p, i: Vector((0, -.0122, 0)) if n == 'blink' else Vector((0, 0, 0)))
+# ---- at the desk: its top is 1.10 up from where their feet would be. Hands are held by targets, and everything is baked down to bones
+B = lambda n: arm.pose.bones['mixamorig:' + n]; DESK = 1.10; tg = {}
+bpy.context.view_layer.objects.active = arm
+for s, k in (('Left', 1), ('Right', -1)):
+    e = bpy.data.objects.new('h' + s, None); S.collection.objects.link(e); p = bpy.data.objects.new('p' + s, None); S.collection.objects.link(p); p.location = (k * .62, .30, 1.12); c = B(s + 'ForeArm').constraints.new('IK'); c.target = e; c.pole_target = p; c.chain_count = 2; c.use_stretch = False; tg[s] = (e, p, c)
+def polefix():
+    best = {}
+    for s, (e, p, c) in tg.items():
+        r = []
+        for a in range(-180, 180, 15): c.pole_angle = math.radians(a); bpy.context.view_layer.update(); el = (arm.matrix_world @ B(s + 'ForeArm').head); r.append(((el - p.location).length, a))
+        c.pole_angle = math.radians(min(r)[1])
+def hands(L, R_):
+    for s, v in (('Left', L), ('Right', R_)): tg[s][0].location = v
+REST = {'buck': ((.17, -.33, DESK + .035), (-.20, -.30, DESK + .035)), 'tez': ((.13, -.30, DESK + .03), (-.13, -.33, DESK + .03))}[who]
+hands(*REST); polefix(); bpy.context.view_layer.update()
+def rot(n, x=0, y=0, z=0):
+    """turn a bone in world axes: x nods, y tilts, z turns"""
+    b = B(n); q = Euler((x, y, z)).to_quaternion(); m = (arm.matrix_world @ b.bone.matrix_local).to_quaternion(); b.rotation_mode = 'QUATERNION'; b.rotation_quaternion = m.inverted() @ q @ m
+FPS = 15; S.render.fps = FPS; sway = P['sway']; random.seed(7)
+ease = lambda t: t * t * (3 - 2 * t)
+def track(ks, t):
+    for (a, va), (b, vb) in zip(ks, ks[1:]):
+        if a <= t <= b: u = ease((t - a) / (b - a)); return tuple(x + (y - x) * u for x, y in zip(va, vb))
+    return ks[-1][1] if t > ks[-1][0] else ks[0][1]
+r0, r1 = REST; up = lambda p, *d: tuple(a + b for a, b in zip(p, d)); Z = (0, 0, 0)
+# name: length, left hand, right hand, head (nod, tilt, turn), chest (nod, tilt, turn). Degrees. Everything starts and ends where it began, so any one can follow any other
+A = dict(
+  idle=(6.0, [(0, r0), (6, r0)], [(0, r1), (6, r1)], [(0, Z), (1.6, (2, 1, -7)), (3.2, (-1, 0, 5)), (4.6, (3, -2, 2)), (6, Z)], [(0, Z), (3, (1.2, .6, -1.5)), (6, Z)]),
+  talk1=(3.2, [(0, r0), (3.2, r0)], [(0, r1), (.5, up(r1, .03, -.02, .13)), (1.1, up(r1, -.05, -.05, .09)), (1.7, up(r1, .03, -.03, .15)), (2.3, up(r1, -.03, -.02, .07)), (3.2, r1)], [(0, Z), (.5, (-5, 0, 4)), (1.1, (4, 2, -3)), (1.7, (-4, -2, 5)), (2.4, (5, 0, 0)), (3.2, Z)], [(0, Z), (1, (3, 0, 3)), (2.2, (1, 0, -2)), (3.2, Z)]),
+  talk2=(3.6, [(0, r0), (.6, up(r0, .05, -.03, .15)), (1.4, up(r0, .10, .0, .12)), (2.2, up(r0, .02, -.05, .17)), (3.6, r0)], [(0, r1), (.7, up(r1, -.05, -.03, .14)), (1.5, up(r1, -.10, .0, .11)), (2.3, up(r1, -.02, -.05, .16)), (3.6, r1)], [(0, Z), (.6, (-6, 3, -5)), (1.5, (3, -3, 6)), (2.4, (-3, 2, 0)), (3.6, Z)], [(0, Z), (1.2, (-2, 1, -3)), (2.4, (3, -1, 3)), (3.6, Z)]),
+  talk3=(2.8, [(0, r0), (2.8, r0)], [(0, r1), (2.8, r1)], [(0, Z), (.5, (4, 4, 10)), (1.2, (-3, 5, 14)), (1.9, (4, 2, 10)), (2.8, Z)], [(0, Z), (1.2, (2, 2, 6)), (2.8, Z)]),
+  lean=(3.6, [(0, r0), (.7, up(r0, .0, -.10, .01)), (2.9, up(r0, .0, -.10, .01)), (3.6, r0)], [(0, r1), (.7, up(r1, .0, -.09, .01)), (2.9, up(r1, .0, -.09, .01)), (3.6, r1)], [(0, Z), (.7, (-9, 0, 2)), (1.7, (-7, 2, -3)), (2.8, (-10, 0, 2)), (3.6, Z)], [(0, Z), (.7, (11, 0, 0)), (2.8, (12, 0, 1)), (3.6, Z)]),
+  joy=(3.0, [(0, r0), (.16, up(r0, .02, .02, .02)), (.45, (.36, -.20, 1.78)), (.9, (.33, -.24, 1.70)), (1.3, (.38, -.18, 1.80)), (1.8, (.34, -.22, 1.68)), (3.0, r0)], [(0, r1), (.16, up(r1, -.02, .02, .02)), (.45, (-.36, -.20, 1.80)), (.9, (-.33, -.24, 1.70)), (1.3, (-.38, -.18, 1.79)), (1.8, (-.34, -.22, 1.67)), (3.0, r1)], [(0, Z), (.4, (-14, 0, 0)), (1.0, (-6, 3, 8)), (1.6, (-11, -3, -6)), (3.0, Z)], [(0, Z), (.4, (-7, 0, 0)), (1.5, (-4, 0, 2)), (3.0, Z)]),
+  wince=(2.8, [(0, r0), (.3, (.11, -.17, 1.62)), (1.7, (.11, -.16, 1.63)), (2.8, r0)], [(0, r1), (.3, (-.12, -.17, 1.61)), (1.7, (-.12, -.16, 1.62)), (2.8, r1)], [(0, Z), (.28, (10, 8, -18)), (1.0, (12, 9, -20)), (1.8, (8, 4, -10)), (2.8, Z)], [(0, Z), (.28, (-6, 2, -6)), (1.6, (-4, 2, -5)), (2.8, Z)]),
+  shrug=(2.4, [(0, r0), (.5, up(r0, .15, .02, .17)), (1.4, up(r0, .15, .02, .16)), (2.4, r0)], [(0, r1), (.5, up(r1, -.13, .02, .17)), (1.4, up(r1, -.13, .02, .16)), (2.4, r1)], [(0, Z), (.5, (2, 9, 5)), (1.4, (2, 8, 4)), (2.4, Z)], [(0, Z), (.5, (-2, 1, 0)), (2.4, Z)]),
+  nod=(2.0, [(0, r0), (2, r0)], [(0, r1), (2, r1)], [(0, Z), (.35, (8, 0, 4)), (.7, (-3, 0, 4)), (1.05, (7, 0, 3)), (1.4, (-2, 0, 2)), (2, Z)], [(0, Z), (1, (1.5, 0, 1)), (2, Z)]),
+)
+vl = bpy.context.view_layer; names = [b.name for b in arm.pose.bones]; baked = {}
+for n, (L, hl, hr, hd, ch) in A.items():
+    fr = []
+    for f in range(round(L * FPS) + 1):
+        t = f / FPS; br = math.sin(t / L * math.tau * max(1, round(L / 3))) ; hands(track(hl, t), track(hr, t)); k = math.pi / 180; c = [x * k * sway for x in track(ch, t)]; h = [x * k for x in track(hd, t)]
+        for b, w in (('Spine', .3), ('Spine1', .35), ('Spine2', .35)): rot(b, c[0] * w + .006 * br, c[1] * w, c[2] * w)
+        rot('Neck', h[0] * .35, h[1] * .35, h[2] * .35); rot('Head', h[0] * .65, h[1] * .65, h[2] * .65)
+        # the wrist lies flat on the desk, and turns its palm in when it leaves it
+        for s, sg in (('Left', 1), ('Right', -1)):
+            z = tg[s][0].location.z; lift = sm(DESK + .05, DESK + .45, z); vl.update(); b = B(s + 'Hand'); m = (arm.matrix_world @ b.matrix).to_quaternion(); rest = (arm.matrix_world @ b.bone.matrix_local).to_quaternion(); flat = Euler((0, math.radians(sg * -52), 0)).to_quaternion() ; wantq = Euler((math.radians(-82 + 140 * lift), 0, math.radians(sg * (8 - 20 * lift)))).to_quaternion() @ Euler((0, math.radians(sg * 50), 0)).to_quaternion() @ rest; b.rotation_mode = 'QUATERNION'; par = b.parent; base = (arm.matrix_world @ par.matrix @ par.bone.matrix_local.inverted() @ b.bone.matrix_local).to_quaternion(); b.rotation_quaternion = base.inverted() @ wantq
+        for s in ('Left', 'Right'):
+            for fn in ('Index', 'Middle', 'Ring', 'Pinky'):
+                for j, a in ((1, 14), (2, 18), (3, 12)):
+                    if 'mixamorig:%sHand%s%d' % (s, fn, j) in arm.pose.bones: b = B('%sHand%s%d' % (s, fn, j)); b.rotation_mode = 'QUATERNION'; b.rotation_quaternion = Quaternion((1, 0, 0), math.radians(a))
+        vl.update(); fr.append({b.name: (arm.convert_space(pose_bone=b, matrix=b.matrix, from_space='POSE', to_space='LOCAL')).to_quaternion() for b in arm.pose.bones})
+    baked[n] = fr
+for s in tg: B(s + 'ForeArm').constraints.remove(tg[s][2]); bpy.data.objects.remove(tg[s][0]); bpy.data.objects.remove(tg[s][1])
+arm.animation_data_create(); moving = [b for b in names if any(abs(fr[i][b].dot(fr[0][b])) < .99999 or abs(fr[0][b].dot(Quaternion())) < .99999 for fr in baked.values() for i in range(len(fr)))]
+for n, fr in baked.items():
+    ac = bpy.data.actions.new(n); arm.animation_data.action = ac; prev = {}
+    for f, d in enumerate(fr):
+        for b in moving:
+            q = d[b].copy()
+            if b in prev and prev[b].dot(q) < 0: q.negate()
+            prev[b] = q; pb = arm.pose.bones[b]; pb.rotation_mode = 'QUATERNION'; pb.rotation_quaternion = q; pb.keyframe_insert('rotation_quaternion', frame=f)
+    tr = arm.animation_data.nla_tracks.new(); tr.name = n; tr.strips.new(n, 0, ac); arm.animation_data.action = None
+print(who, 'faces', sum(len(o.data.polygons) for o in bpy.data.objects if o.type == 'MESH'), 'moving bones', len(moving))
+bpy.ops.wm.save_as_mainfile(filepath=dst.replace('.glb', '.blend'))
+bpy.ops.export_scene.gltf(filepath=dst, export_animation_mode='NLA_TRACKS', export_morph=True, export_morph_normal=False, export_apply=False, export_image_format='AUTO', export_optimize_animation_size=True, export_force_sampling=False, export_frame_range=False)
