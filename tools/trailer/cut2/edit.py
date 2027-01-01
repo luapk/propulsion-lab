@@ -12,12 +12,12 @@ def title(im,t):
     for s,i,o in T:
         a,z=t-i*B,o*B-t
         if a<0 or z<0: continue
-        L=Image.new('L',(W,H)); d=ImageDraw.Draw(L); n=sum(len(x) for x in s.split('\n')); k=a/.55*n; c=0; nl=s.count(chr(10))+1; y=int(H*.5-(nl*84-26)*q/2-8*q); rnd=random.Random(int(t*FPS)//2)
+        L=Image.new('L',(W,H)); d=ImageDraw.Draw(L); n=sum(len(x) for x in s.split('\n')); k=a/.55*n; c=0; nl=s.count(chr(10))+1; y=int(H*.5-(nl*66-20)*q/2-8*q); rnd=random.Random(int(t*FPS)//2)
         for ln in s.split('\n'):
             sp=int(6*q); w=sum(d.textlength(ch,font=FT)+sp for ch in ln)-sp; x=(W-w)/2
             for ch in ln:
                 g=ch if c<k-4 else (rnd.choice(GL) if c<k and ch!=' ' else ' '); d.text((x+(d.textlength(ch,font=FT)-d.textlength(g,font=FT))/2,y),g,font=FT,fill=255); x+=d.textlength(ch,font=FT)+sp; c+=1
-            y+=int(84*q)
+            y+=int(66*q)
         m=np.array(L).astype(np.float32)/255*min(1,z/.18); sh=np.clip(cv2.GaussianBlur(m,(0,0),14*q)*1.4,0,1)*.55; im=im*(1-sh[...,None])*(1-m[...,None])+m[...,None]
     return im
 F={}
@@ -27,7 +27,7 @@ def src(n):
     return F[n]
 LGF=sorted(glob.glob('/tmp/l3/film/f*.png')); LT=38*B
 def logo(im,t):
-    a=cv2.imread(LGF[min(len(LGF)-1,int(round(t*FPS)))],-1); k=W/a.shape[1]; a=cv2.resize(a,(W,int(a.shape[0]*k)),interpolation=cv2.INTER_AREA if k<1 else cv2.INTER_LANCZOS4).astype(np.float32)/255; h=a.shape[0]; cy=.5; y=int(H*cy-h/2); al=np.zeros((H,W),np.float32); co=np.zeros((H,W,3),np.float32); al[y:y+h]=a[...,3]; co[y:y+h]=a[...,2::-1]
+    a=cv2.imread(LGF[min(len(LGF)-1,int(round(t*FPS)))],-1); k=W/a.shape[1]; a=cv2.resize(a,(W,int(a.shape[0]*k)),interpolation=cv2.INTER_AREA if k<1 else cv2.INTER_LANCZOS4).astype(np.float32)/255; h=a.shape[0]; cy=.224; y=int(H*cy-h/2); al=np.zeros((H,W),np.float32); co=np.zeros((H,W,3),np.float32); al[y:y+h]=a[...,3]; co[y:y+h]=a[...,2::-1]
     yy=np.arange(H,dtype=np.float32)[:,None]; v=min(1,t/.5); im=im*(1-.34*v*np.exp(-((yy-H*cy)/(H*.15))**2)[...,None]*np.array([1.,.95,.72],np.float32))
     sh=np.maximum(cv2.GaussianBlur(al,(0,0),8*q)*.6,cv2.GaussianBlur(al,(0,0),34*q)*.6); sh=np.roll(sh,int(9*q),0); im=im*(1-sh[...,None]*np.array([.9,.9,.72],np.float32)); return im*(1-al[...,None])+co*al[...,None]
 def frame(i):
