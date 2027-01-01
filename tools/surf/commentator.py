@@ -86,7 +86,7 @@ if who == 'tez':  # an upper row, just showing
     for j in range(ny + 1):
         for i in range(nx + 1): u = i / nx * 2 - 1; x = (x0 + x1) / 2 + u * (x1 - x0) * .36; b = hit(x, lip(x) + .003); pts.append((x, b.y + .0045 + .002 * u * u, lip(x) + .003 - j / ny * .0068 * (1 - .25 * u * u)))
     o = sheet('teeth', pts, nx, ny, mat('teeth', (.78, .74, .68), .3)); skin(o); extra.append(o)
-lids = []; MIC = []
+lids = []
 for k, (ex, ez, rx, rz) in enumerate(P['eyes']):
     nx, ny = 14, 9; pts = []
     for j in range(ny + 1):
@@ -145,10 +145,10 @@ if who == 'snakes':
     for p in d.polygons: p.use_smooth = True
     for lk in [x for x in dm.node_tree.links if x.to_socket.name == 'Alpha']: dm.node_tree.links.remove(lk)
     skin(o); dreads = o
-    for nme, r0_, r1_, L0, L1, col in (('micb', .0135, .0165, -.105, .055, (.02, .02, .022)), ('mich', .024, .024, .055, .105, (.16, .16, .17))):
-        bm = bmesh.new(); bmesh.ops.create_cone(bm, segments=20, radius1=r0_, radius2=r1_, depth=L1 - L0, cap_ends=True) if nme == 'micb' else bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=.0265)
-        d = bpy.data.meshes.new(nme); bm.to_mesh(d); bm.free(); o = bpy.data.objects.new(nme, d); S.collection.objects.link(o); d.materials.append(mat(nme, col, .45 if nme == 'micb' else .8)); d.uv_layers.new(); MIC.append((o, (L0 + L1) / 2))
-        for p in d.polygons: p.use_smooth = True
+    bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=8, radius=1); hp = hit(.040, 1.400) or Vector((.04, -.09, 1.40))
+    for v in bm.verts: v.co = Vector((v.co.x * .0085, v.co.y * .0075, v.co.z * .0150)) + hp + Vector((0, -.006, 0))
+    d = bpy.data.meshes.new('lapel'); bm.to_mesh(d); bm.free(); o = bpy.data.objects.new('lapel', d); S.collection.objects.link(o); d.materials.append(mat('lapel', (.015, .015, .018), .5)); d.uv_layers.new(); skin(o, True)
+    for p in d.polygons: p.use_smooth = True
 # ---- shape keys
 def keys(o, fn):
     o.shape_key_add(name='Basis'); M = o.matrix_world.inverted(); w = o.matrix_world
@@ -181,7 +181,7 @@ def polefix():
         c.pole_angle = math.radians(min(r)[1])
 def hands(L, R_):
     for s, v in (('Left', L), ('Right', R_)): tg[s][0].location = v
-REST = {'snakes': ((.235, -.02, .86), (-.105, -.235, 1.425)), 'buck': ((.17, -.33, DESK + .035), (-.20, -.30, DESK + .035)), 'tez': ((.13, -.30, DESK + .03), (-.13, -.33, DESK + .03))}[who]
+REST = {'snakes': ((.235, -.02, .86), (-.240, -.025, .87)), 'buck': ((.17, -.33, DESK + .035), (-.20, -.30, DESK + .035)), 'tez': ((.13, -.30, DESK + .03), (-.13, -.33, DESK + .03))}[who]
 hands(*REST); polefix(); bpy.context.view_layer.update()
 def rot(n, x=0, y=0, z=0):
     """turn a bone in world axes: x nods, y tilts, z turns"""
@@ -218,26 +218,16 @@ if who == 'tez':  # she has her own way of going about it: still, dry, one hand 
       shrug=(2.6, [(0, r0), (.55, up(r0, .15, -.03, .09)), (1.5, up(r0, .16, -.03, .08)), (2.6, r0)], [(0, r1), (2.6, r1)], [(0, Z), (.55, (-3, -10, -7)), (1.5, (-2, -11, -8)), (2.6, Z)], [(0, Z), (.6, (-3, -1, -3)), (2.6, Z)]),
       nod=(2.6, [(0, r0), (2.6, r0)], [(0, r1), (2.6, r1)], [(0, Z), (.6, (9, 3, 6)), (1.2, (1, 4, 8)), (1.8, (7, 3, 6)), (2.6, Z)], [(0, Z), (1.3, (2, 0, 2)), (2.6, Z)]))
 if who == 'snakes':  # on his feet, microphone in one hand, the other doing the talking. He sways, and he can't stop looking at the sea
-    sk, sea = (.345, -.155, 1.60), (.43, -.10, 1.44)
+    sk, sea = (.345, -.155, 1.60), (.43, -.10, 1.44); belly = (.085, -.175, 1.13); hip = (-.205, -.045, 1.015)
     A.update(
-      idle=(8.0, [(0, r0), (4, up(r0, .015, .01, .005)), (8, r0)], [(0, r1), (4, up(r1, -.03, -.01, -.07)), (8, r1)], [(0, Z), (1.6, (1, 3, 16)), (3.6, (-1, 4, 20)), (4.8, (2, -2, -3)), (6.4, (0, -3, -5)), (8, Z)], [(0, Z), (2, (0, 2.2, 3)), (4, (1, 0, 0)), (6, (0, -2.2, -3)), (8, Z)]),
-      talk1=(3.6, [(0, r0), (.6, (.30, -.24, 1.20)), (1.1, (.35, -.20, 1.12)), (1.6, (.29, -.25, 1.22)), (2.2, (.36, -.19, 1.13)), (3.6, r0)], [(0, r1), (3.6, r1)], [(0, Z), (.6, (-4, 4, 5)), (1.4, (4, -2, -5)), (2.3, (-3, 4, 3)), (3.6, Z)], [(0, Z), (.9, (2, 2.5, 3)), (2.2, (1, -2.5, -3)), (3.6, Z)]),
-      talk2=(4.0, [(0, r0), (.8, sea), (1.6, up(sea, .02, -.03, .02)), (2.6, up(sea, .0, .0, -.02)), (4.0, r0)], [(0, r1), (4.0, r1)], [(0, Z), (.7, (-3, 2, 24)), (1.7, (-4, 3, 27)), (2.5, (1, 0, 3)), (4.0, Z)], [(0, Z), (.8, (-1, 1, 9)), (2.4, (0, 1, 5)), (4.0, Z)]),
-      talk3=(4.0, [(0, r0), (.9, (.11, -.17, 1.20)), (3.0, (.11, -.17, 1.205)), (4.0, r0)], [(0, r1), (4.0, r1)], [(0, Z), (.8, (5, -6, -5)), (1.8, (-2, -7, -7)), (2.9, (5, -4, -3)), (4.0, Z)], [(0, Z), (1, (1, -2.5, -2)), (3, (2, -2, -1)), (4.0, Z)]),
-      joy=(3.4, [(0, r0), (.45, sk), (.75, up(sk, .03, .0, .03)), (1.0, up(sk, -.02, .0, -.01)), (1.3, up(sk, .03, .0, .03)), (1.6, up(sk, -.02, .0, -.01)), (2.3, up(sk, .0, .0, .01)), (3.4, r0)], [(0, r1), (3.4, r1)], [(0, Z), (.45, (-8, 6, 5)), (1.2, (-3, -5, 0)), (2.0, (-7, 5, 4)), (3.4, Z)], [(0, Z), (.5, (-4, 3, 2)), (1.4, (-2, -3, -2)), (3.4, Z)]),
-      shrug=(2.8, [(0, r0), (.6, (.36, -.17, 1.24)), (1.7, (.37, -.17, 1.23)), (2.8, r0)], [(0, r1), (2.8, r1)], [(0, Z), (.6, (1, 11, 5)), (1.6, (2, 10, 4)), (2.8, Z)], [(0, Z), (.6, (-2, 2, 0)), (2.8, Z)]),
+      idle=(8.0, [(0, r0), (4, up(r0, .015, .01, .005)), (8, r0)], [(0, r1), (1.2, hip), (5.6, up(hip, -.004, .0, .004)), (6.8, r1), (8, r1)], [(0, Z), (1.6, (1, 3, 16)), (3.6, (-1, 4, 20)), (4.8, (2, -2, -3)), (6.4, (0, -3, -5)), (8, Z)], [(0, Z), (2, (0, 2.2, 3)), (4, (1, 0, 0)), (6, (0, -2.2, -3)), (8, Z)]),
+      talk1=(3.6, [(0, r0), (.6, (.27, -.25, 1.20)), (1.1, (.34, -.22, 1.12)), (1.6, (.26, -.26, 1.23)), (2.2, (.34, -.20, 1.12)), (3.6, r0)], [(0, r1), (.75, (-.28, -.24, 1.16)), (1.25, (-.34, -.20, 1.10)), (1.75, (-.27, -.25, 1.20)), (2.35, (-.33, -.18, 1.08)), (3.6, r1)], [(0, Z), (.6, (-4, 4, 5)), (1.4, (4, -2, -5)), (2.3, (-3, 4, 3)), (3.6, Z)], [(0, Z), (.9, (2, 2.5, 3)), (2.2, (1, -2.5, -3)), (3.6, Z)]),
+      talk2=(4.0, [(0, r0), (.8, sea), (1.6, up(sea, .02, -.03, .02)), (2.6, up(sea, .0, .0, -.02)), (4.0, r0)], [(0, r1), (.9, hip), (2.9, hip), (4.0, r1)], [(0, Z), (.7, (-3, 2, 24)), (1.7, (-4, 3, 27)), (2.5, (1, 0, 3)), (4.0, Z)], [(0, Z), (.8, (-1, 1, 9)), (2.4, (0, 1, 5)), (4.0, Z)]),
+      talk3=(4.0, [(0, r0), (.9, belly), (3.0, up(belly, .0, .0, .005)), (4.0, r0)], [(0, r1), (.8, (-.27, -.27, 1.24)), (1.3, (-.24, -.30, 1.16)), (1.8, (-.28, -.27, 1.26)), (2.6, (-.25, -.28, 1.15)), (4.0, r1)], [(0, Z), (.8, (5, -6, -5)), (1.8, (-2, -7, -7)), (2.9, (5, -4, -3)), (4.0, Z)], [(0, Z), (1, (1, -2.5, -2)), (3, (2, -2, -1)), (4.0, Z)]),
+      joy=(3.4, [(0, r0), (.45, sk), (.75, up(sk, .03, .0, .03)), (1.0, up(sk, -.02, .0, -.01)), (1.3, up(sk, .03, .0, .03)), (1.6, up(sk, -.02, .0, -.01)), (2.3, up(sk, .0, .0, .01)), (3.4, r0)], [(0, r1), (.7, (-.33, -.19, 1.22)), (1.4, (-.36, -.17, 1.27)), (2.2, (-.33, -.19, 1.20)), (3.4, r1)], [(0, Z), (.45, (-8, 6, 5)), (1.2, (-3, -5, 0)), (2.0, (-7, 5, 4)), (3.4, Z)], [(0, Z), (.5, (-4, 3, 2)), (1.4, (-2, -3, -2)), (3.4, Z)]),
+      shrug=(2.8, [(0, r0), (.6, (.36, -.19, 1.22)), (1.7, (.37, -.19, 1.21)), (2.8, r0)], [(0, r1), (.6, (-.36, -.19, 1.23)), (1.7, (-.37, -.19, 1.22)), (2.8, r1)], [(0, Z), (.6, (1, 11, 5)), (1.6, (2, 10, 4)), (2.8, Z)], [(0, Z), (.6, (-2, 2, 0)), (2.8, Z)]),
       nod=(2.4, [(0, r0), (2.4, r0)], [(0, r1), (2.4, r1)], [(0, Z), (.5, (9, 2, 3)), (1.0, (-4, 2, 3)), (1.5, (7, 1, 2)), (2.4, Z)], [(0, Z), (1.2, (1, 1.5, 1)), (2.4, Z)]))
     for k in ('lean', 'wince'): A.pop(k)
-if who == 'snakes':
-    hands(*REST)
-    for f_ in ('Index', 'Middle', 'Ring', 'Pinky'):
-        for j in (1, 2, 3): b = B('RightHand%s%d' % (f_, j)); b.rotation_mode = 'QUATERNION'; b.rotation_quaternion = Quaternion((1, 0, 0), math.radians((62, 78, 48)[j - 1]))
-    bpy.context.view_layer.update(); W_ = lambda n: (arm.matrix_world @ B(n).matrix).translation
-    fist = (W_('RightHandMiddle1') + W_('RightHandMiddle3') + W_('RightHandMiddle2')) / 3; tip_ = Vector((-.020, -.165, 1.590)); ax = (tip_ - fist).normalized(); print('fist', fist, 'reach', (tip_ - fist).length); hb = B('RightHand'); deform = (arm.matrix_world @ hb.matrix @ hb.bone.matrix_local.inverted()).inverted()
-    for o, c_ in MIC:
-        M_ = Matrix.Translation(fist + ax * c_) @ ax.to_track_quat('Z', 'Y').to_matrix().to_4x4()
-        for v in o.data.vertices: v.co = deform @ M_ @ v.co
-        o.vertex_groups.new(name='mixamorig:RightHand').add(range(len(o.data.vertices)), 1, 'REPLACE'); o.parent = arm; o.modifiers.new('a', 'ARMATURE').object = arm
 vl = bpy.context.view_layer; names = [b.name for b in arm.pose.bones]; baked = {}
 for n, (L, hl, hr, hd, ch) in A.items():
     fr = []
@@ -251,7 +241,7 @@ for n, (L, hl, hr, hd, ch) in A.items():
             sh = n == 'joy' and .35 < t < 2.5; pt = n == 'talk2' and .5 < t < 2.9
             for fn in ('Index', 'Middle', 'Ring', 'Pinky'):
                 for j in (1, 2, 3):
-                    for s, a in (('Right', (62, 78, 48)[j - 1]), ('Left', 3 if sh and fn == 'Pinky' or pt and fn == 'Index' else (70, 84, 50)[j - 1] if sh or pt else (16, 20, 12)[j - 1])):
+                    for s, a in (('Right', (20, 26, 16)[j - 1]), ('Left', 3 if sh and fn == 'Pinky' or pt and fn == 'Index' else (70, 84, 50)[j - 1] if sh or pt else (16, 20, 12)[j - 1])):
                         if 'mixamorig:%sHand%s%d' % (s, fn, j) in arm.pose.bones: rot_(B('%sHand%s%d' % (s, fn, j)), (1, 0, 0), a)
             vl.update(); fr.append({b.name: (arm.convert_space(pose_bone=b, matrix=b.matrix, from_space='POSE', to_space='LOCAL')).to_quaternion() for b in arm.pose.bones}); continue
         for s, sg in (('Left', 1), ('Right', -1)):

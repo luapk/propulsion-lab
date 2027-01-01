@@ -885,3 +885,11 @@ Rope 12.5 m (forty foot). Not done yet: the pick-up afterwards, wipeout, sound, 
 Done and wired. `surfcom.js`: Buck and Tez, own small renderer; `say(moment, {p, who, chance, wait, late, then})`, `open()` full screen, then the corner. Only from the spots list (`?spot=`), never in the story. What triggers what: `comTick` in surf.html and nazare.html. Lines: `surflines.js` and `audio/com/`, cut by `tools/surf/cutvoices.py`. Characters built by `tools/surf/commentator.py`. V or a click turns them off.
 Photographer: `surfsnap.js`, posed by `tools/surf/photographer.py`; lower roof at Nazare, first boat at Teahupo'o. `who` in createPhoto gives him a two second close-up the first time photo mode opens.
 Blender runs here as a Python module (`pip install bpy`). Nazare's own view number is 4, not 5: the menu once said 5 and nobody could ride.
+
+## Snakes, cutting cameras, impact, pull-out (1 Jan, afternoon)
+- **Snakes** (Marcel `Kbmk5ZFvBwyoQIcE8k3j`; say "[thick Afrikaans accent]" on anything he says or he loses it on lists). Body Meshy `01a2d1d3-393f-7331-aa9e-221317e5c4bf`, rig `01a2d1d4-2963-70e8-8a87-3ed975c42267`, made from `tools/surf/ref/m_snakes.jpg` with no hair on purpose; 248 dreads grown in `commentator.py snakes`, swung in the shader. Lapel mic, nothing in his hands (Paul). Only at Pipeline and J-Bay. `COM.beach()`, `COM.result(total, kind)`, `COM.scoreOn()`.
+- **Commentary camera**: `goTo('two'|0|1|'s')`, `direct()` decides. Tez has her own clips; Buck the original ones.
+- **surfhit.js**: the moment she hits the water, all four spots. `slow()` multiplies the clock.
+- **Pull-out**: `kick()` in surfride.js, from Paul's four photographs. Every wave that is ridden out ends with it, at Pipeline, J-Bay and Teahupo'o. The leash exists only then.
+- Teahupo'o is 142 m now (was 92), boats moved along to match. She lands on the drawn-down water there, not at sea level.
+- surf.html ignores `__still`: to photograph an instant, step and copy the canvas inside one evaluate (see notes in the chat's test scripts).
