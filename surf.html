@@ -11,7 +11,7 @@
 <script>/* which wave: ?spot=jbay. Without it, Hawaii */ { const m = /[?&]spot=(jbay|teahupoo|pipeline)\b/.exec(location.search); if (m) document.write('<script src="' + m[1] + '.js?v=15"><\/script>'); }</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
-import { createHit } from './surfhit.js?v=4'; import { createCom } from './surfcom.js?v=4'; import { createPhoto } from './surfphoto.js?v=2'; import { createContest } from './surfcontest.js?v=2'; import { createScore, createHome } from './surfscore.js?v=1';
+import { createHit } from './surfhit.js?v=4'; import { createCom } from './surfcom.js?v=5'; import { createPhoto } from './surfphoto.js?v=2'; import { createContest } from './surfcontest.js?v=2'; import { createScore, createHome } from './surfscore.js?v=1';
 import * as THREE from 'three'; import { createSurf } from './surf.js?v=32'; import { createSound } from './surfsound.js?v=13'; import { createMusic, SONGS, PLACE } from './surfmusic.js?v=4'; import { createFlare, SIMTEXT } from './flare.js?v=4'; import { createRide } from './surfride.js?v=62'; import { wetsuit } from './wetsuit.js?v=2';
 const SPOT = window.SPOT || {}, FLIP = SPOT.flip ? -1 : 1, ALONE = /[?&]spot=/.test(location.search) /* opened from the list of surf spots, not from the game: the story stays out of it */;
 const cv = document.getElementById('c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance' }), X = window.__s = await createSurf({ renderer: R }), O = X.O, bar = document.getElementById('v');

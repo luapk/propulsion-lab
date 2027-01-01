@@ -1,11 +1,11 @@
-<!doctype html><html lang="en"><head><base href="/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Surf spots</title>
+<!doctype html><html lang="en"><head><base href="/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Azimuth</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap">
 <style>
 html,body{margin:0;height:100%;background:#0c1230;overflow:hidden;color:#fff;font-family:Orbitron,sans-serif;-webkit-user-select:none;user-select:none}
 /* behind it all, a plain gradient in the light of whichever spot you are on */
 #bg i{position:fixed;inset:0;opacity:0;transition:opacity .9s;background:var(--g)}#bg i.on{opacity:1}
 main{position:relative;box-sizing:border-box;height:100%;display:grid;grid-template-rows:auto 1fr;gap:clamp(16px,3.6vh,42px);padding:max(clamp(16px,3.6vh,44px),env(safe-area-inset-top)) clamp(18px,3.2vw,64px) max(clamp(18px,4vh,48px),env(safe-area-inset-bottom))}
-header{display:flex;justify-content:space-between;align-items:center;gap:2em;font-size:clamp(11px,.95vw,19px);letter-spacing:.14em;white-space:nowrap}header h1{margin:0;font:900 clamp(20px,2.1vw,44px)/1 Orbitron,sans-serif;letter-spacing:.04em}
+header{display:flex;justify-content:space-between;align-items:center;gap:2em;font-size:clamp(11px,.95vw,19px);letter-spacing:.14em;white-space:nowrap}header h1{margin:0;font:900 clamp(20px,2.1vw,44px)/1 Orbitron,sans-serif;letter-spacing:.04em}.nm{display:flex;align-items:baseline;gap:1.5em}header h1{font-size:clamp(26px,3.1vw,66px);letter-spacing:.1em}.nm b{font-weight:700;color:#ffe14d}body.boot .nm b{animation:bStat .4s .9s cubic-bezier(.16,1,.3,1) both}
 .k{display:flex;align-items:center;gap:.7em;font-weight:500;color:#ffffffd9}.k kbd{font:900 .92em/1 Orbitron,sans-serif;letter-spacing:0;color:#1a1030;background:#ffe14d;border-radius:99px;padding:.42em .72em}.k kbd+kbd{margin-left:-.4em}.k span+kbd{margin-left:1em}
 #row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.35vw,28px);min-height:0}
 /* each spot is one pane of glass: its film, running all the time, and what you need to know under it. Nothing changes shape when you move; the one you are on comes forward */
@@ -37,7 +37,7 @@ body.boot h1{visibility:hidden}body.boot h1.in{visibility:visible}body.boot head
 #lk{position:fixed;z-index:3;pointer-events:none;opacity:0;--c:#ffe14d}#lk.go{animation:bLock .5s cubic-bezier(.16,1,.3,1) both}@keyframes bLock{0%{opacity:0;transform:scale(1.22)}45%{opacity:1}80%{opacity:1;transform:none}100%{opacity:0;transform:none}}#lk i{position:absolute;width:3.4vw;height:3.4vw;border:3px solid var(--c)}#lk i:nth-child(1){left:-9px;top:-9px;border-right:0;border-bottom:0}#lk i:nth-child(2){right:-9px;top:-9px;border-left:0;border-bottom:0}#lk i:nth-child(3){left:-9px;bottom:-9px;border-right:0;border-top:0}#lk i:nth-child(4){right:-9px;bottom:-9px;border-left:0;border-top:0}
 @media (prefers-reduced-motion:reduce){.s,#bg i,.wait,#cta i{transition:none}}
 </style></head><body class="boot">
-<div id="bg"></div><main><header><h1>WHERE TO?</h1><div class="k"><kbd>◀</kbd><kbd>▶</kbd><span>CHOOSE</span><kbd id="ok">ENTER</kbd><span>PADDLE OUT</span></div></header><div id="row"></div></main><div id="g"></div><div id="lk"><i></i><i></i><i></i><i></i></div>
+<div id="bg"></div><main><header><div class="nm"><h1>AZIMUTH</h1><b>WHERE TO?</b></div><div class="k"><kbd>◀</kbd><kbd>▶</kbd><span>CHOOSE</span><kbd id="ok">ENTER</kbd><span>PADDLE OUT</span></div></header><div id="row"></div></main><div id="g"></div><div id="lk"><i></i><i></i><i></i><i></i></div>
 <script>
 /* The surf spots, on a page of their own (Paul, 31 Dec). Rebuilt that night: a gradient, four panes, every film running, nothing that opens or shuts. Each opens over the top, and leaving it brings you back here */
 const SPOTS = [
