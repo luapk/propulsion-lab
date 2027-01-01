@@ -880,3 +880,8 @@ Rope 12.5 m (forty foot). Not done yet: the pick-up afterwards, wipeout, sound, 
 - **Paddling**: slow strokes until 2.7 s before the wave, sprint by 1 s.
 - **Photo mode** (`surfphoto.js`, 1 Jan): Nazaré and Teahupo'o from the spots list. `rec(dt, riding)` is called after each step and tapes the ride at 20 frames a second (every object, bone and uniform, plus changed attributes: big ones as differences, small ones packed to 16 bits), about 26 MB a Teahupo'o ride, 62 MB a Nazaré run. `open()` holds the live state, `to(n)` puts any frame back, `close()` hands the live state back. `places` in each page say where the camera stands. P or the pad's Create button opens it. The photographer character is not in yet.
 - **Commentators** (agreed 1 Jan): Buck = Nathaniel, Tez = Terri `3F0Z2rlB8b72i7fhQVJ1`. Script in Claude Docs "Wrong Midnight: surf commentary script", awaiting Paul's edits. Designs `commentators_and_photographer.jpg`, awaiting his pick.
+
+## Commentators and photographer (1 Jan, evening)
+Done and wired. `surfcom.js`: Buck and Tez, own small renderer; `say(moment, {p, who, chance, wait, late, then})`, `open()` full screen, then the corner. Only from the spots list (`?spot=`), never in the story. What triggers what: `comTick` in surf.html and nazare.html. Lines: `surflines.js` and `audio/com/`, cut by `tools/surf/cutvoices.py`. Characters built by `tools/surf/commentator.py`. V or a click turns them off.
+Photographer: `surfsnap.js`, posed by `tools/surf/photographer.py`; lower roof at Nazare, first boat at Teahupo'o. `who` in createPhoto gives him a two second close-up the first time photo mode opens.
+Blender runs here as a Python module (`pip install bpy`). Nazare's own view number is 4, not 5: the menu once said 5 and nobody could ride.
