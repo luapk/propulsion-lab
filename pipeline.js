@@ -1,0 +1,2 @@
+/* Pipeline, when you come to it from the list of surf spots (?spot=pipeline): the same wave as in the game, but it ends. In the story she rides it for as long as she likes; in a heat a wave has to run out into the channel, or one of them would last the whole eight minutes (Paul, 1 Jan: contest mode) */
+window.SPOT = { reach: 190, sections: [{ name: '', at: 0, P: 6.8 }, { name: 'THE CHANNEL', at: 150, P: 6.32, h: -.32, thr: -2.1, lean: -.28 }] };

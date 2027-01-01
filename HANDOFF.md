@@ -869,3 +869,12 @@ Rope 12.5 m (forty foot). Not done yet: the pick-up afterwards, wipeout, sound, 
 - Paddling: no edge out there now. Past the catchable stretch the sea slides by (`WAVE.gx`) and the peak comes with her. She turns first, then goes.
 - `spots.html` rebuilt: gradient per spot, four panes, all films running.
 - Waiting on Paul: a music track for each spot.
+
+## Surf spots, 1 Jan 2027
+- **Choosing a spot** (`spots.html`): the spot's film goes full screen and keeps running with a glass panel of how to ride it (`HOW`), while the game loads in an iframe opened with `&hold`. The game posts `{surf:'in'}` when warm, the button lights, and `{surf:'go'}` starts it. With `hold`, J-Bay's opening view from the aloes and Nazaré's "press to start" are skipped.
+- **Prompts** (`#cue`, `cueTick` in surf.html): big glass pill with key or pad glyphs, yellow when it is time. Every wave out the back; on the face for the first three rides, only from the spots list. `s.tube` is depth 0 to 1, not seconds.
+- **Contest** (`surfcontest.js`): Pipeline and J-Bay from the spots list only. Five judges, top and bottom dropped, best two waves out of 20, 8 minute heat. J-Bay is marked harder because its waves are three times as long.
+- **`pipeline.js`**: only for `?spot=pipeline`, gives the wave an end (190 m). The story's Pipeline is still endless.
+- **Teahupo'o**: paddle in, no ski, 92 m. Nothing but a cutback can throw her in the last 42 m.
+- **Wipeouts**: `nazwipe.js` does both Nazaré and Teahupo'o (`slab`), white water is `surfboil.js`.
+- **Paddling**: slow strokes until 2.7 s before the wave, sprint by 1 s.
