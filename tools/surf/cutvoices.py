@@ -18,6 +18,11 @@ CAT = {  # first words of the take: (who, [moments])
  'Hand in': ('t', 'in in in in in still still still still still'),
  'Oh you': ('t', 'out out out out out fall fall fall fall fall back back back'),
  'Took the': ('t', 'low low low mid mid mid high high high need stillon'),
+
+ 'Warm sand': ('s', 'sand sand sand sand sand sand jbay jbay pipeline pipeline'),
+ 'Right Pencils': ('s', 'res res res poor poor poor good good good great great great best best none none bye bye bye'),
+ 'Ag nought': ('s', 'n0 n1 n2 n3 n4 n5 n6'), "Ja it's": ('s', 'n7 n8 n9 n10 n11 n12 n13'), 'Lekker hey': ('s', 'n14 n15 n16 n17 n18 n19 n20'),
+ "Snakes what's": ('b', 'ask ask ask asknum'), "Snakes you're": ('t', 'ask ask ask asknum'),
  "That's lava": ('t', 'pipeline pipeline pipeline jbay_imp jbay jbay teahupoo teahupoo teahupoo naz_go naz naz naz naz_fall')}
 LOUD = {'shouting': -14.5, 'excited': -15.5, 'alarmed': -16, 'urgently': -17, 'delighted': -17.5, 'whispers': -22.5, 'quietly': -21, 'softly': -20, 'low voice': -19.5}
 d = json.load(open(sys.argv[1])); lines, n = [], {}
@@ -55,5 +60,6 @@ for f, t, s, g in lines:
     r = len(s) / max(t, .1); flag = ' <<<' if r > 24 or r < 6 else ''
     print(f'{f:20s}{t:5.2f}s {g:+5.1f}dB {r:4.1f}  {s}{flag}')
 L = {}
+if '--add' in sys.argv: L = json.loads(open(R + '/surflines.js').read().split('LINES = ', 1)[1].rstrip().rstrip(';'))
 for f, t, s, g in lines: L[f] = [t, s]
-open(R + '/surflines.js', 'w').write('/* written by tools/surf/cutvoices.py: every line the two commentators have, how long it runs and what it says. b = Buck, t = Tez */\nexport const LINES = ' + json.dumps(L, ensure_ascii=False, indent=0) + ';\n'); print(len(lines), 'lines', round(sum(x[1] for x in lines)), 's')
+open(R + '/surflines.js', 'w').write('/* written by tools/surf/cutvoices.py: every line the commentators have, how long it runs and what it says. b = Buck, t = Tez, s = Snakes */\nexport const LINES = ' + json.dumps(L, ensure_ascii=False, indent=0) + ';\n'); print(len(lines), 'lines', round(sum(x[1] for x in lines)), 's')

@@ -1,4 +1,4 @@
-/* written by tools/surf/cutvoices.py: every line the two commentators have, how long it runs and what it says. b = Buck, t = Tez */
+/* written by tools/surf/cutvoices.py: every line the commentators have, how long it runs and what it says. b = Buck, t = Tez, s = Snakes */
 export const LINES = {
 "b_pipeline_open_1": [
 4.52,
@@ -703,5 +703,237 @@ export const LINES = {
 "t_stillon_1": [
 2.53,
 "Still on a wave, so it counts. Keep going!"
+],
+"s_sand_1": [
+3.5,
+"Warm sand, cold pasty. Can't complain."
+],
+"s_sand_2": [
+2.74,
+"Tide's turned, hey. Watch the inside now."
+],
+"s_sand_3": [
+2.06,
+"I can feel that one in my feet, Buck."
+],
+"s_sand_4": [
+3.03,
+"Judges have gone quiet. That's usually good."
+],
+"s_sand_5": [
+3.19,
+"Wind's dropped right off down here. It's going glassy."
+],
+"s_sand_6": [
+3.27,
+"Somebody's dog has got my clipboard. Carry on without me."
+],
+"s_jbay_1": [
+3.66,
+"This is home, this. It doesn't get old. I did."
+],
+"s_jbay_2": [
+4.36,
+"I learned to surf right here. Well. I fell off right here."
+],
+"s_pipeline_1": [
+3.06,
+"It's a short walk from here to a very bad day."
+],
+"s_pipeline_2": [
+3.63,
+"You feel it in your chest when that reef breaks. Every time."
+],
+"s_res_1": [
+3.13,
+"Right. Pencils down. Rio Novak."
+],
+"s_res_2": [
+2.98,
+"Okay, I've got the numbers. Rio Novak."
+],
+"s_res_3": [
+2.8,
+"The judges have stopped arguing. Rio Novak."
+],
+"s_poor_1": [
+3.55,
+"Ag, shame. The sea was busy with somebody else."
+],
+"s_poor_2": [
+2.59,
+"Not her day. It happens to the good ones."
+],
+"s_poor_3": [
+1.31,
+"She'll want that one back."
+],
+"s_good_1": [
+2.61,
+"Solid. I'd buy her a pasty for that."
+],
+"s_good_2": [
+1.8,
+"That's a good honest heat, that."
+],
+"s_good_3": [
+1.7,
+"I've seen people frame worse."
+],
+"s_great_1": [
+2.8,
+"That's lekker surfing, that. Properly lekker."
+],
+"s_great_2": [
+2.64,
+"Jislaaik! I don't say that often."
+],
+"s_great_3": [
+3.5,
+"I've stood on this beach thirty years. That was something."
+],
+"s_best_1": [
+3.08,
+"Best she's ever done here. I've written it on my hand."
+],
+"s_best_2": [
+2.06,
+"That's her best one yet, by the way!"
+],
+"s_none_1": [
+2.61,
+"Nought. But a very tidy nought."
+],
+"s_none_2": [
+2.4,
+"No waves. She had a nice sit down."
+],
+"s_bye_1": [
+1.91,
+"Back to you two, in the shade."
+],
+"s_bye_2": [
+1.93,
+"That's me. I'm going for a swim."
+],
+"s_bye_3": [
+1.91,
+"Buck, Tez. All yours."
+],
+"b_ask_1": [
+2.46,
+"Snakes, what's it like down there?"
+],
+"b_ask_2": [
+2.69,
+"Let's go down to the sand. Snakes?"
+],
+"b_ask_3": [
+1.8,
+"Snakes, are you awake?"
+],
+"b_asknum_1": [
+1.67,
+"Snakes has the numbers."
+],
+"t_ask_1": [
+2.4,
+"Snakes, you're closer than we are."
+],
+"t_ask_2": [
+1.67,
+"Snakes. Anything?"
+],
+"t_ask_3": [
+1.88,
+"Over to Snakes, on the beach."
+],
+"t_asknum_1": [
+1.85,
+"Down to Snakes, for the scores."
+],
+"s_n0_1": [
+3.13,
+"Ag, nought and a bit, hey. Nought and a bit."
+],
+"s_n1_1": [
+2.72,
+"Ja, that's a one, my bru. One and change."
+],
+"s_n2_1": [
+3.24,
+"Ag, no man, it's a two. Two and change, hey."
+],
+"s_n3_1": [
+2.98,
+"Ja, nee, it's a three, hey. Three and change."
+],
+"s_n4_1": [
+2.9,
+"Okay, ja, four, my bru. Four and change."
+],
+"s_n5_1": [
+2.4,
+"That's a five, hey. Five and change, ja."
+],
+"s_n6_1": [
+2.64,
+"Ja, six, hey. Six and change, my bru."
+],
+"s_n7_1": [
+2.82,
+"Ja, it's a seven, hey. Seven and change."
+],
+"s_n8_1": [
+3.5,
+"Not bad, hey. It's an eight, my bru. Eight and change."
+],
+"s_n9_1": [
+2.69,
+"Ja, that's a nine. Nine and change, hey."
+],
+"s_n10_1": [
+3.03,
+"Lekker, man. It's a ten. Ten and change, ja."
+],
+"s_n11_1": [
+2.9,
+"Ja, eleven, hey. Eleven and change, my bru."
+],
+"s_n12_1": [
+2.46,
+"That's a twelve, hey. Twelve and change, ja."
+],
+"s_n13_1": [
+3.68,
+"Ja, no, that's good, hey. Thirteen. Thirteen and change."
+],
+"s_n14_1": [
+3.87,
+"Lekker, hey. Fourteen, my bru. Fourteen and change."
+],
+"s_n15_1": [
+3.42,
+"Ja, that's a fifteen, hey. Fifteen and change, man."
+],
+"s_n16_1": [
+3.45,
+"Yoh, sixteen, hey. Sixteen and change, my bru."
+],
+"s_n17_1": [
+3.94,
+"Yoh, yoh, yoh. Seventeen, hey. Seventeen and change."
+],
+"s_n18_1": [
+3.45,
+"Jislaaik, man, it's an eighteen! Eighteen and change, hey!"
+],
+"s_n19_1": [
+4.18,
+"No, man, serious? Nineteen, my bru! Nineteen and change!"
+],
+"s_n20_1": [
+3.53,
+"Jislaaik, it's a twenty! It's a flippen twenty, hey!"
 ]
 };
