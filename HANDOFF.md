@@ -878,3 +878,5 @@ Rope 12.5 m (forty foot). Not done yet: the pick-up afterwards, wipeout, sound, 
 - **Teahupo'o**: paddle in, no ski, 92 m. Nothing but a cutback can throw her in the last 42 m.
 - **Wipeouts**: `nazwipe.js` does both Nazaré and Teahupo'o (`slab`), white water is `surfboil.js`.
 - **Paddling**: slow strokes until 2.7 s before the wave, sprint by 1 s.
+- **Photo mode** (`surfphoto.js`, 1 Jan): Nazaré and Teahupo'o from the spots list. `rec(dt, riding)` is called after each step and tapes the ride at 20 frames a second (every object, bone and uniform, plus changed attributes: big ones as differences, small ones packed to 16 bits), about 26 MB a Teahupo'o ride, 62 MB a Nazaré run. `open()` holds the live state, `to(n)` puts any frame back, `close()` hands the live state back. `places` in each page say where the camera stands. P or the pad's Create button opens it. The photographer character is not in yet.
+- **Commentators** (agreed 1 Jan): Buck = Nathaniel, Tez = Terri `3F0Z2rlB8b72i7fhQVJ1`. Script in Claude Docs "Wrong Midnight: surf commentary script", awaiting Paul's edits. Designs `commentators_and_photographer.jpg`, awaiting his pick.
