@@ -1,0 +1,1 @@
+[{"when": "__X.under.g.visible", "max": 150, "cams": []}, {"when": "(window.__k=(window.__k||0)+1)>109", "cams": []}, {"id": "tail", "when": "true", "n": 38, "every": 1, "cams": [{"eye": "(()=>{const c=__X.cam.position,w=__who();return [c.x+(w.x-c.x)*.35,c.y+.1,c.z+(w.z-c.z)*.35]})()", "t": [-0.2, 1.45, 0.3], "f": 58}], "rng": [0, 34]}]

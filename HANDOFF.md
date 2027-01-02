@@ -906,4 +906,5 @@ Blender runs here as a Python module (`pip install bpy`). Nazare's own view numb
 ## Small hours of 2 Jan (trailer and waterline sound)
 - Waterline sound (`surfsound.js`, `dipK`): while she waits with the lens half in and half out (Pipeline), the lens height over the real surface (`X.half.seaY`) shuts the air, opens the deep, fades `lap` and fires `glug` / `drip`. New files `lap_1,2`, `glug_1,2`, `drip_1,2`.
 - Trailer: `tools/trailer/cut2/` (edit.py picture, sound.py mix, reel2.mjs films shots, f_*.json the shots). Ending filmed by `tools/surf/picker_films.mjs` with `PAN` and `SLOW`. Logo: `tools/logo/build.py` (white), `sheen.py` (PASS=gold, the passing light; PASS=refl, the beach mirrored).
-- Still to do: the film again at 1080 x 1920 once approved; Buck to re-record Nazaré's opening (`com_1` is still the old British voice).
+- Approved and filmed at 1080 x 1920 (J-Bay turn). `job.sh` / `run.sh` film every shot to /tmp/hd (about an hour, two at a time), `hd/*.json` are the shots, `RD=/tmp/hd edit_final.py 1080 1920 out.mp4` cuts it, `sound_final.py final` mixes it. The opening (`fish2.json`, `reel_hd_f.mjs`) sets the sea's clock so the swell always falls the same way.
+- Still to do: Buck to re-record Nazaré's opening (`com_1` is still the old British voice).
