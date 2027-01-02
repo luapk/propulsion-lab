@@ -908,3 +908,8 @@ Blender runs here as a Python module (`pip install bpy`). Nazare's own view numb
 - Trailer: `tools/trailer/cut2/` (edit.py picture, sound.py mix, reel2.mjs films shots, f_*.json the shots). Ending filmed by `tools/surf/picker_films.mjs` with `PAN` and `SLOW`. Logo: `tools/logo/build.py` (white), `sheen.py` (PASS=gold, the passing light; PASS=refl, the beach mirrored).
 - Approved and filmed at 1080 x 1920 (J-Bay turn). `job.sh` / `run.sh` film every shot to /tmp/hd (about an hour, two at a time), `hd/*.json` are the shots, `RD=/tmp/hd edit_final.py 1080 1920 out.mp4` cuts it, `sound_final.py final` mixes it. The opening (`fish2.json`, `reel_hd_f.mjs`) sets the sea's clock so the swell always falls the same way.
 - Still to do: Buck to re-record Nazaré's opening (`com_1` is still the old British voice).
+
+## Morning of 2 Jan (trailer titles, and the wake in the game)
+- **Wake** (`surfride.js`, `trail` / `wake`): it used to fade in by TIME (0.1 s), which at tube speed left two metres of bare water behind the board. It is now white from the fins: a live record (`tip`) sits at the tail every frame, `s.z` in the shader is metres behind the tail, the first three metres are torn foam over aerated turquoise, then the old lace takes over.
+- **Trailer titles** are real 3D sea glass: `tools/logo/titles3d.py` (`PASS=white` for shape and mask, `PASS=glass` with `RGH=0.20 COAT=1 TCOL=[0.66,0.97,0.90]`, refracting plates made by `edit_final.py ... PLATE`), put in by `tools/trailer/cut2/edit_final.py` with `LIFT=[0.80,1,0.95,0.30]`. The logo and the four spot names keep the gold light.
+- Her dive in the trailer opens sooner than in the game (`reel_hd_d.mjs`, `OPEN=.30,.60`). Not in the game yet: offered to Paul.

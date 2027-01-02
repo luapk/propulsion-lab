@@ -1,25 +1,34 @@
 import cv2,numpy as np,glob,sys,subprocess,math,random
 from PIL import Image,ImageDraw,ImageFont
 from fontTools.ttLib import TTFont
-W,H=int(sys.argv[1]),int(sys.argv[2]); OUT=sys.argv[3]; ONLY=[float(x) for x in sys.argv[4].split(',')] if len(sys.argv)>4 else None; FPS=24; B=.6671; q=W/720; import os; RD=os.environ.get('RD','/tmp/r2')
+W,H=int(sys.argv[1]),int(sys.argv[2]); OUT=sys.argv[3]; ONLY=[float(x) for x in sys.argv[4].split(',')] if len(sys.argv)>4 else None; FPS=24; B=.6671; q=W/720; import os,json; RD=os.environ.get('RD','/tmp/r2')
 f=TTFont('/tmp/fnt/node_modules/@fontsource/orbitron/files/orbitron-latin-700-normal.woff2'); f.flavor=None; f.save('/tmp/r2/orb.ttf')
 CUT=[(0,6,'fish',0),(6,2,'nlight',0),(8,2,'jsun',0),(10,2,'tboat',0),(12,2,'ncrowd',0),(14,2,'ntow',2),(16,2,'nscale',1),(18,2,'tail',0),(20,2,'jturn',0),(22,1.6,'jcut',0),(23.6,2.9,'dolph',15),(26.5,2,'ptube',0),(28.5,2,'jtube',0),(30.5,1.5,'nface_b',4),(32,1.6,'tfront',0),(33.6,2,'tpov',4),(35.6,2.4,'air',6),(38,9.75,'ploc4',0)]
 END=47.75
 T=[("UNLOCK\nTHE WORLD'S\nBEST SPOTS",6.25,10.0),("RIDE LIKE\nNEVER BEFORE",18.15,21.5),("FIND\nYOUR FLOW",30.6,35.4)]
 FT=ImageFont.truetype('/tmp/r2/orb.ttf',round(43.5*q)); GL='ABCDEFGHJKLMNPRSTUVXYZ0123456789/+=<>'
-def letters(im,i,cy,fade):
+# the light on each title, in the picture's own tones, and warming all the way to the gold of the logo (Paul, 2 Jan): violet, magenta, rose, gold. Shadow, body, highlight, as red green blue
+GDIR=os.environ.get('GDIR','/tmp/l3/ttl/glass')
+TINT=[((.20,.10,.56),(.54,.34,.96),(.88,.76,1.)),((.48,.08,.42),(.96,.36,.74),(1.,.80,.94)),((.62,.06,.26),(1.,.34,.52),(1.,.82,.80))]
+def tinted(G,t3):
+    """the gold light's own brightness, in another colour"""
+    v=np.clip(G[...,1]*.55+G[...,2]*.45,0,1)/.96; X=[0,.34,.70,1.]; return np.stack([np.interp(v,X,[0]+[c[k]*(.75 if j==0 else 1) for j,c in enumerate(t3)]) for k in(2,1,0)],-1).astype(np.float32)
+def letters(im,i,cy,fade,tint=None):
     """the titles in three dimensions (Paul, 2 Jan, morning), made by tools/logo/titles3d.py: white, and gold where the light is"""
     a=rd_(f'/tmp/l3/ttl/white/f{i:03d}.png',W,int(420*q/1.5))
     if a is None or fade<=0: return im
+    gp=rd_(f'{GDIR}/f{i:03d}.png',W,a.shape[0]) if tint is not None else None
+    if gp is not None: # glass: nothing of its own but what it bends and what it catches
+        h=a.shape[0]; y=int(round(cy-h/2)); al=np.zeros((H,W),np.float32); co=np.zeros((H,W,3),np.float32); al[y:y+h]=a[...,3]*fade; g_=gp[...,2::-1]; LF=json.loads(os.environ.get('LIFT','[1,1,1,0.1]')); g_=g_*(1-LF[3])+np.array(LF[:3],np.float32)*LF[3]; fc=ss(a[...,:3].mean(2,keepdims=True),.52,.80)*a[...,3:]; g_=g_+(1-g_)*fc*np.array([.25,.33,.31],np.float32); co[y:y+h]=g_; sh=np.maximum(np.clip(cv2.GaussianBlur(al,(0,0),14*q)*1.4,0,1)*.46,cv2.GaussianBlur(al,(0,0),4*q)*.50); sh=np.roll(sh,int(5*q),0); im=im*(1-sh[...,None]); hi=np.clip(co.mean(2)-.86,0,1)*al; im=im*(1-al[...,None])+co*al[...,None]; return im+cv2.GaussianBlur(hi,(0,0),8*q)[...,None]*.9
     h=a.shape[0]; gd=rd_(f'/tmp/l3/ttl/gold/f{i:03d}.png',W,h); c=a[...,:3]; l=c.mean(2,keepdims=True); c=c+(1-c)*ss(l,.50,.80)*.80; gl=None # the faces up to a clean white, the sides left alone
-    if gd is not None: G=gd[...,:3]*gd[...,3:]; m=ss(G.max(2,keepdims=True),.06,.62)*.95; deep=np.array([.10,.43,.86],np.float32); c=c*(1-m)+(deep*.55*l+G*.95)*m; hot=ss(G[...,1:2],.62,1.0); c=c+hot*np.array([.55,.85,1.],np.float32)*.30; gl=G*ss(G[...,1:2],.35,.9)
+    if gd is not None: G=gd[...,:3]*gd[...,3:]; m=ss(G.max(2,keepdims=True),.06,.62)*.95; deep=np.array([.10,.43,.86],np.float32) if tint is None else np.array(tint[1][::-1],np.float32)*.8; hot=ss(G[...,1:2],.62,1.0); hc=np.array([.55,.85,1.] if tint is None else tint[2][::-1],np.float32); k_=ss(G[...,1:2],.35,.9); G=G if tint is None else tinted(G,tint); c=c*(1-m)+(deep*.55*l+G*.95)*m; c=c+hot*hc*(.30 if tint is None else .16); gl=G*k_
     y=int(round(cy-h/2)); al=np.zeros((H,W),np.float32); co=np.zeros((H,W,3),np.float32); al[y:y+h]=a[...,3]*fade; co[y:y+h]=c[...,::-1]
     sh=np.maximum(np.clip(cv2.GaussianBlur(al,(0,0),14*q)*1.4,0,1)*.55,cv2.GaussianBlur(al,(0,0),4*q)*.5); sh=np.roll(sh,int(4*q),0); im=im*(1-sh[...,None]); im=im*(1-al[...,None])+co*al[...,None]
     if gl is not None: g_=np.zeros((H,W,3),np.float32); g_[y:y+h]=gl[...,::-1]*fade; im=im+cv2.GaussianBlur(g_,(0,0),9*q)*.42+cv2.GaussianBlur(g_,(0,0),sigmaX=42*q,sigmaY=1.1*q)*.28
     return im
 def title(im,t):
-    for s,i,o in T:
-        if t-i*B>=0 and o*B-t>0: im=letters(im,int(round(t*FPS)),H*.5-8*q,min(1,(o*B-t)/.15))
+    for j,(s,i,o) in enumerate(T):
+        if t-i*B>=0 and o*B-t>0: im=letters(im,int(round(t*FPS)),H*.5-8*q,min(1,(o*B-t)/.15),TINT[j])
     return im
 import re
 OFF={}
@@ -78,8 +87,12 @@ def frame(i):
     g=cv2.GaussianBlur(im,(0,0),1.3*q); im=np.clip(im.astype(np.float32)*1.25-g*.25,0,255)/255; im=im+math.exp(-a*24)*(.20 if c[0] in(6,38) else .04 if c[0] else 0)
     if c[2]=='ploc4': im=logo(np.clip(im,0,1),t-LT)
     im=button(spots(title(im,t),b),b) if b>=39 else title(im,t); im=im*min(1,t/.35)*min(1,max(0,(END*B-t)/.4)); return (np.clip(im,0,1)*255).astype(np.uint8)
-n=int(round(END*B*FPS)); print(n,'frames',round(END*B,2),'s',{c[2]:(len(src(c[2])),c[3]+round(c[1]*B*FPS)) for c in CUT})
-if ONLY and OUT=='CROP':
+n=int(round(END*B*FPS)); print(n,'frames',round(END*B,2),'s','')
+if OUT=='PLATE':
+    title=lambda im,t:im; os.makedirs('/tmp/l3/ttl/plate',exist_ok=True)
+    for b_ in ONLY:
+        i=int(round(b_*B*FPS)) if b_<100 else int(b_-100); y=int(round(H*.5-8*q)); cv2.imwrite(f'/tmp/l3/ttl/plate/f{i:03d}.png',cv2.cvtColor(frame(i)[y-540:y+540],cv2.COLOR_RGB2BGR))
+elif ONLY and OUT=='CROP':
     cv2.imwrite('/tmp/sp/crt.jpg',cv2.cvtColor(np.concatenate([np.concatenate([frame(int(round(b_*B*FPS)))[760:1100,190:890] for b_ in ONLY[j:j+2]],1) for j in range(0,len(ONLY),2)],0),cv2.COLOR_RGB2BGR),[1,92])
 elif ONLY:
     I=[cv2.resize(frame(int(round(b*B*FPS))),(216,384),interpolation=cv2.INTER_AREA) for b in ONLY]; c=8; I+=[np.zeros_like(I[0])]*(-len(I)%c); cv2.imwrite(OUT,cv2.cvtColor(np.concatenate([np.concatenate(I[j:j+c],1) for j in range(0,len(I),c)],0),cv2.COLOR_RGB2BGR),[1,90])
