@@ -902,3 +902,8 @@ Blender runs here as a Python module (`pip install bpy`). Nazare's own view numb
 - surfreplay.js: replays in the commentary window. surfveil.js: boom and spray from waves she lets go.
 - surfplace.js + surfplants.js: the beach the commentary tent stands in, one per spot; pictures from tools/surf/place_maps.py. surfbooth.js builds a different tent for each.
 - Menu films: tools/surf/picker_films.mjs, then for J-Bay tools/surf/godrays.py (strength .55), then picker_encode.sh. J-Bay's film has its own dawn light, which the ride does not use.
+
+## Small hours of 2 Jan (trailer and waterline sound)
+- Waterline sound (`surfsound.js`, `dipK`): while she waits with the lens half in and half out (Pipeline), the lens height over the real surface (`X.half.seaY`) shuts the air, opens the deep, fades `lap` and fires `glug` / `drip`. New files `lap_1,2`, `glug_1,2`, `drip_1,2`.
+- Trailer: `tools/trailer/cut2/` (edit.py picture, sound.py mix, reel2.mjs films shots, f_*.json the shots). Ending filmed by `tools/surf/picker_films.mjs` with `PAN` and `SLOW`. Logo: `tools/logo/build.py` (white), `sheen.py` (PASS=gold, the passing light; PASS=refl, the beach mirrored).
+- Still to do: the film again at 1080 x 1920 once approved; Buck to re-record Nazaré's opening (`com_1` is still the old British voice).
