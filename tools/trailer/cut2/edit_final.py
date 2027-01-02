@@ -5,20 +5,21 @@ W,H=int(sys.argv[1]),int(sys.argv[2]); OUT=sys.argv[3]; ONLY=[float(x) for x in 
 f=TTFont('/tmp/fnt/node_modules/@fontsource/orbitron/files/orbitron-latin-700-normal.woff2'); f.flavor=None; f.save('/tmp/r2/orb.ttf')
 CUT=[(0,6,'fish',0),(6,2,'nlight',0),(8,2,'jsun',0),(10,2,'tboat',0),(12,2,'ncrowd',0),(14,2,'ntow',2),(16,2,'nscale',1),(18,2,'tail',0),(20,2,'jturn',0),(22,1.6,'jcut',0),(23.6,2.9,'dolph',15),(26.5,2,'ptube',0),(28.5,2,'jtube',0),(30.5,1.5,'nface_b',4),(32,1.6,'tfront',0),(33.6,2,'tpov',4),(35.6,2.4,'air',6),(38,9.75,'ploc4',0)]
 END=47.75
-T=[("UNLOCK\nTHE WORLD'S\nBEST SPOTS",6.25,11.8),("RIDE LIKE\nNEVER BEFORE",18.15,21.5),("FIND\nYOUR FLOW",30.6,35.4)]
+T=[("UNLOCK\nTHE WORLD'S\nBEST SPOTS",6.25,10.0),("RIDE LIKE\nNEVER BEFORE",18.15,21.5),("FIND\nYOUR FLOW",30.6,35.4)]
 FT=ImageFont.truetype('/tmp/r2/orb.ttf',round(43.5*q)); GL='ABCDEFGHJKLMNPRSTUVXYZ0123456789/+=<>'
+def letters(im,i,cy,fade):
+    """the titles in three dimensions (Paul, 2 Jan, morning), made by tools/logo/titles3d.py: white, and gold where the light is"""
+    a=rd_(f'/tmp/l3/ttl/white/f{i:03d}.png',W,int(420*q/1.5))
+    if a is None or fade<=0: return im
+    h=a.shape[0]; gd=rd_(f'/tmp/l3/ttl/gold/f{i:03d}.png',W,h); c=a[...,:3]; l=c.mean(2,keepdims=True); c=c+(1-c)*ss(l,.50,.80)*.80; gl=None # the faces up to a clean white, the sides left alone
+    if gd is not None: G=gd[...,:3]*gd[...,3:]; m=ss(G.max(2,keepdims=True),.06,.62)*.95; deep=np.array([.10,.43,.86],np.float32); c=c*(1-m)+(deep*.55*l+G*.95)*m; hot=ss(G[...,1:2],.62,1.0); c=c+hot*np.array([.55,.85,1.],np.float32)*.30; gl=G*ss(G[...,1:2],.35,.9)
+    y=int(round(cy-h/2)); al=np.zeros((H,W),np.float32); co=np.zeros((H,W,3),np.float32); al[y:y+h]=a[...,3]*fade; co[y:y+h]=c[...,::-1]
+    sh=np.maximum(np.clip(cv2.GaussianBlur(al,(0,0),14*q)*1.4,0,1)*.55,cv2.GaussianBlur(al,(0,0),4*q)*.5); sh=np.roll(sh,int(4*q),0); im=im*(1-sh[...,None]); im=im*(1-al[...,None])+co*al[...,None]
+    if gl is not None: g_=np.zeros((H,W,3),np.float32); g_[y:y+h]=gl[...,::-1]*fade; im=im+cv2.GaussianBlur(g_,(0,0),9*q)*.42+cv2.GaussianBlur(g_,(0,0),sigmaX=42*q,sigmaY=1.1*q)*.28
+    return im
 def title(im,t):
-    """small, in the game's own lettering, and it decodes the way the menu does"""
     for s,i,o in T:
-        a,z=t-i*B,o*B-t
-        if a<0 or z<0: continue
-        L=Image.new('L',(W,H)); d=ImageDraw.Draw(L); n=sum(len(x) for x in s.split('\n')); k=a/.55*n; c=0; nl=s.count(chr(10))+1; y=int(H*.5-(nl*66-20)*q/2-8*q); rnd=random.Random(int(t*FPS)//2)
-        for ln in s.split('\n'):
-            sp=int(6*q); w=sum(d.textlength(ch,font=FT)+sp for ch in ln)-sp; x=(W-w)/2
-            for ch in ln:
-                g=ch if c<k-4 else (rnd.choice(GL) if c<k and ch!=' ' else ' '); d.text((x+(d.textlength(ch,font=FT)-d.textlength(g,font=FT))/2,y),g,font=FT,fill=255); x+=d.textlength(ch,font=FT)+sp; c+=1
-            y+=int(66*q)
-        m=np.array(L).astype(np.float32)/255*min(1,z/.18); sh=np.clip(cv2.GaussianBlur(m,(0,0),14*q)*1.4,0,1)*.55; im=im*(1-sh[...,None])*(1-m[...,None])+m[...,None]
+        if t-i*B>=0 and o*B-t>0: im=letters(im,int(round(t*FPS)),H*.5-8*q,min(1,(o*B-t)/.15))
     return im
 import re
 OFF={}
@@ -49,12 +50,7 @@ def logo(im,t):
 SPOTS=['NAZARÉ','PIPELINE','J-BAY',"TEAHUPO'O"]; S0,S1,SD=40,44,1; B0,BF,BP=44,44.5,46 # names from, to, each; button in, starts to fill, lit
 FS=ImageFont.truetype('/tmp/r2/orb.ttf',round(34*q)); FB=ImageFont.truetype('/tmp/r2/orb.ttf',round(27*q*2)); YEL=np.array([255,225,77],np.float32)/255; INK=np.array([26,16,48],np.float32)/255
 def over(im,m,c): return im*(1-m[...,None])+np.asarray(c,np.float32)*m[...,None]
-def spots(im,b):
-    if not S0<=b<S1+.2: return im
-    j=int((min(b,S1-1e-3)-S0)/SD); a=(b-S0-j*SD)*B; s=SPOTS[j%4]; k=a/.17*(len(s)+2); rnd=random.Random(int(b*B*FPS)); L=Image.new('L',(W,H)); d=ImageDraw.Draw(L); sp=int(7*q); w=sum(d.textlength(c,font=FS)+sp for c in s)-sp; x=(W-w)/2; y=H*.412
-    for i,c in enumerate(s):
-        g=c if i<k-2 else rnd.choice(GL) if i<k else ' '; d.text((x+(d.textlength(c,font=FS)-d.textlength(g,font=FS))/2,y),g,font=FS,fill=255,anchor='ls'); x+=d.textlength(c,font=FS)+sp
-    m=np.array(L).astype(np.float32)/255*min(1,max(0,(S1+.2-b)/.2)); sh=np.clip(cv2.GaussianBlur(m,(0,0),12*q)*1.5,0,1)*.6; return over(over(im,sh,(0,0,0)),m,(1,1,1))
+def spots(im,b): return letters(im,int(round(b*B*FPS)),H*.412-51*.36*q/1.5,min(1,max(0,(S1+.2-b)/.2))) if S0<=b<S1+.2 else im
 def button(im,b):
     if b<B0: return im
     a=(b-B0)*B; z=1+math.exp(-a*9)*-math.cos(a*17)*1.0; z=max(.02,z); p=(b-BP)*B # springs up
@@ -83,7 +79,9 @@ def frame(i):
     if c[2]=='ploc4': im=logo(np.clip(im,0,1),t-LT)
     im=button(spots(title(im,t),b),b) if b>=39 else title(im,t); im=im*min(1,t/.35)*min(1,max(0,(END*B-t)/.4)); return (np.clip(im,0,1)*255).astype(np.uint8)
 n=int(round(END*B*FPS)); print(n,'frames',round(END*B,2),'s',{c[2]:(len(src(c[2])),c[3]+round(c[1]*B*FPS)) for c in CUT})
-if ONLY:
+if ONLY and OUT=='CROP':
+    cv2.imwrite('/tmp/sp/crt.jpg',cv2.cvtColor(np.concatenate([np.concatenate([frame(int(round(b_*B*FPS)))[760:1100,190:890] for b_ in ONLY[j:j+2]],1) for j in range(0,len(ONLY),2)],0),cv2.COLOR_RGB2BGR),[1,92])
+elif ONLY:
     I=[cv2.resize(frame(int(round(b*B*FPS))),(216,384),interpolation=cv2.INTER_AREA) for b in ONLY]; c=8; I+=[np.zeros_like(I[0])]*(-len(I)%c); cv2.imwrite(OUT,cv2.cvtColor(np.concatenate([np.concatenate(I[j:j+c],1) for j in range(0,len(I),c)],0),cv2.COLOR_RGB2BGR),[1,90])
 else:
     p=subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s {W}x{H} -r {FPS} -i - -c:v libx264 -crf 18 -preset medium -pix_fmt yuv420p {OUT}',shell=True,stdin=subprocess.PIPE)
