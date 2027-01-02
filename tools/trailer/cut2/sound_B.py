@@ -14,13 +14,13 @@ def bed(f,b0,b1,lev,ss=0,fo=.12):
 def hit(f,b,pk,off=0,d=None,fo=.1): x=rd(f); put(fx,x,b,10**(pk/20)/np.abs(x).max(),.002,fo,d,off)
 
 # the opening bobs in and out of the water, and the sound with it, as it now does in the game: shut and deep below, laps and drips above
-fb=[.70,.42,.33,.27,.32,.42,.55,.80,.92,.72]; tt=np.arange(n)/SR; dn=np.interp(tt,np.arange(10)*10/24,fb); dn=np.clip((.66-dn)/.24,0,1); dn=(dn*dn*(3-2*dn))[:,None]; gate=(tt<6*B)[:,None]*np.clip(tt/.15,0,1)[:,None]*np.clip((6*B-tt)/.06,0,1)[:,None]
+fb=[.88,.72,.50,.38,.24,.20,.36,.60,.84,.88]; tt=np.arange(n)/SR; dn=np.interp(tt,np.arange(10)*10/24,fb); dn=np.clip((.66-dn)/.24,0,1); dn=(dn*dn*(3-2*dn))[:,None]; gate=(tt<6*B)[:,None]*np.clip(tt/.15,0,1)[:,None]*np.clip((6*B-tt)/.06,0,1)[:,None]
 def loop(f,lev,ss=0): x=rd(f,ss); x=np.concatenate([x]*(int(6*B*SR/len(x))+2))[:int(6*B*SR)]; z=np.zeros((n,2)); z[:len(x)]=x*10**(lev/20)/rms(x); return z
 la=loop('surf/lap_1.mp3',-21,1.2); ll=sosfilt(butter(2,650,'low',fs=SR,output='sos'),la,axis=0); fx+=gate*(la*(1-dn)+ll*dn*.7+loop('surf/calm_1.mp3',-32)*(1-dn)); fx+=gate*dn*(loop('surf/under_1.mp3',-21)+loop('surf/bubbles_1.mp3',-24,1))
-hit('surf/glug_2.mp3',0,-7,.30,fo=.2); hit('surf/drip_2.mp3',0,-7,2.35,fo=.3); hit('surf/drip_1.mp3',0,-9,2.95,d=1.0,fo=.3)
+hit('surf/glug_2.mp3',0,-7,.80,fo=.2); hit('surf/drip_2.mp3',0,-7,2.75,fo=.3); hit('surf/drip_1.mp3',0,-9,3.3,d=.6,fo=.2)
 bed('naz/gale_1.mp3',6,8,-25); bed('surf/dawn_1.mp3',8,10,-24); bed('surf/near_1.mp3',10,12,-22); bed('naz/roar_1.mp3',12,18,-20,1); bed('naz/cheer_1.mp3',12,14,-25); bed('naz/skim_1.mp3',14,18,-23)
-bed('surf/under_1.mp3',18,20,-22,0,.06); bed('surf/bubbles_1.mp3',18,20,-27); bed('surf/rush_1.mp3',20,21.5,-21); bed('surf/rush_2.mp3',21.5,23.6,-22); bed('surf/calm_2.mp3',23.6,26.5,-25); bed('surf/tube_1.mp3',26.5,30.5,-19,1); bed('naz/roar_1.mp3',30.5,32,-19,4); bed('surf/tube_2.mp3',32,35.6,-17); bed('surf/wind_1.mp3',35.6,38,-27); bed('surf/near_2.mp3',38,47.75,-25,0,.5)
-hit('surf/pass_1.mp3',18.5,-9,d=1.1,fo=.3); hit('surf/surface_1.mp3',20,-12); hit('surf/bottom_2.mp3',20.05,-4); hit('surf/slash_1.mp3',21.9,-5); hit('surf/podtalk_1.mp3',23.9,-12,d=1.5,fo=.4); hit('surf/spit_1.mp3',34.3,-5,d=1.3,fo=.5); hit('surf/rail_1.mp3',35.8,-13)
+bed('surf/under_1.mp3',18,20,-22,0,.06); bed('surf/bubbles_1.mp3',18,20,-27); bed('surf/rush_1.mp3',20,22,-20); bed('surf/rush_2.mp3',22,23.6,-22); bed('surf/calm_2.mp3',23.6,26.5,-25); bed('surf/tube_1.mp3',26.5,30.5,-19,1); bed('naz/roar_1.mp3',30.5,32,-19,4); bed('surf/tube_2.mp3',32,35.6,-17); bed('surf/wind_1.mp3',35.6,38,-27); bed('surf/near_2.mp3',38,47.75,-25,0,.5)
+hit('surf/pass_1.mp3',18.5,-9,d=1.1,fo=.3); hit('surf/surface_1.mp3',20,-12); hit('surf/bottom_2.mp3',20.05,-4); hit('surf/slash_1.mp3',22.35,-5); hit('surf/podtalk_1.mp3',23.9,-12,d=1.5,fo=.4); hit('surf/spit_1.mp3',34.3,-5,d=1.3,fo=.5); hit('surf/rail_1.mp3',35.8,-13)
 # Paul, 23:53: whooshes only, no booms, no dinosaur. Mid number 3, and the first two of the deep ones, turn and turn about, a shade higher or lower each time so no two are the same
 K={}; hx=np.zeros((n,2)); duck=np.ones(n); X3='/tmp/h3/'
 def sp_(x,r): i=np.arange(0,len(x)-1,r); return np.stack([np.interp(i,np.arange(len(x)),x[:,c]) for c in (0,1)],1) # r<1 lower and longer
@@ -36,11 +36,11 @@ def dip(b,g,tau): i=int(b*B*SR); t=np.arange(n-i)/SR; duck[i:]*=1-g*np.exp(-t/ta
 def WH(b,f,pk,r=1,lp=None): at_(snd(f,r,lp),b,pk,True,.03,.15)
 def BIGW(b,f,pk,r=1,mp=-9,mr=1): WH(b,f,pk,r); WH(b,'mid3',mp,mr); dip(b,.25,.18) # the larger moments: a deep one with the mid one riding on it
 BIGW(6,'low1',-1,.9); WH(8,'mid3',-10,1.06); WH(10,'low2',-4); BIGW(12,'low1',-3,1,-12,.94); WH(14,'mid3',-13,1.1)
-BIGW(16,'low2',-2,.92,-11,.95); WH(18,'low1',-4,1.1); WH(20,'mid3',-10); WH(21.5,'low2',-4,1.12); WH(23.6,'mid3',-16,.88); BIGW(26.5,'low1',-3,.95,-12,1.05)
+BIGW(16,'low2',-2,.92,-11,.95); WH(18,'low1',-4,1.1); WH(20,'mid3',-10); WH(22,'low2',-4,1.12); WH(23.6,'mid3',-16,.88); BIGW(26.5,'low1',-3,.95,-12,1.05)
 WH(28.5,'mid3',-11,.93); WH(30.5,'low2',-4,1.05); BIGW(32,'low1',-1,.85,-10,.98); WH(33.6,'mid3',-12,1.08); WH(35.6,'low2',-4,.8)
 WH(37.7,'low2',-3,.75); BIGW(38,'low1',0,.75,-7,.9) # the logo: both deep ones, one on the heels of the other, and the mid on top
 for k in range(4): WH(40+k,'mid3',-15,(1.0,1.12,1.06,1.2)[k])
-WH(44,'low1',-8,1.3); WH(46,'low2',-4,1); WH(46,'mid3',-10,1.04); hit('surf/spit_1.mp3',46,-15,d=1.0,fo=.6)
+hit('sfx_ui_unlock.mp3',46,-3.5) # the button lights: the sound of something joining your inventory in Wrong Midnight (Paul, 2 Jan)
 D=54.72; M='/mnt/user-data/uploads/ce429847-gh0stcvnt_m.mp3'; m=rd(M,D-6*B,END); put(mu,m,0,1,.3,1.4,END)
 lp=sosfilt(butter(4,360,'low',fs=SR,output='sos'),mu,axis=0); t=np.arange(n)/SR/B; k=np.interp(t,[0,4.6,5.95,6],[1,1,.25,0])[:,None]; mu=mu*(1-k)+lp*k*.55
 t2=np.interp(t,[17.97,18.03,19.9,20],[0,1,1,0])[:,None]; lp2=sosfilt(butter(2,900,'low',fs=SR,output='sos'),mu,axis=0); mu=mu*(1-t2*.8)+lp2*t2*.85
