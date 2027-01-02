@@ -913,3 +913,9 @@ Blender runs here as a Python module (`pip install bpy`). Nazare's own view numb
 - **Wake** (`surfride.js`, `trail` / `wake`): it used to fade in by TIME (0.1 s), which at tube speed left two metres of bare water behind the board. It is now white from the fins: a live record (`tip`) sits at the tail every frame, `s.z` in the shader is metres behind the tail, the first three metres are torn foam over aerated turquoise, then the old lace takes over.
 - **Trailer titles** are real 3D sea glass: `tools/logo/titles3d.py` (`PASS=white` for shape and mask, `PASS=glass` with `RGH=0.20 COAT=1 TCOL=[0.66,0.97,0.90]`, refracting plates made by `edit_final.py ... PLATE`), put in by `tools/trailer/cut2/edit_final.py` with `LIFT=[0.80,1,0.95,0.30]`. The logo and the four spot names keep the gold light.
 - Her dive in the trailer opens sooner than in the game (`reel_hd_d.mjs`, `OPEN=.30,.60`). Not in the game yet: offered to Paul.
+
+## Snakes' commentary (2 Jan, midday)
+- **Paul's rule:** a funny line about himself first, then something specific about the wave she has just had. He comes up after every second wave, and for the scores at the end.
+- `surf.html` `verdict(w, counts)` reads the contest's own record of the wave and picks: `wearly` `wfall` `wtubefall` (went down in the tube) `wtube` `wdeep` `wturn` `wfloat` `whigh` `wmid` `wlow`, plus a tail for her heat: `cbest` `cout` `cone`. `COM.wave(spot, verdict, tail, short)` says it. The next set is held back to about 21 s for it; Rio and the other two keep quiet while he is on; only her catching a wave cuts him off. Odd waves are left for Buck and Tez's banter.
+- 67 new lines, cut with `tools/surf/cutvoices.py STATUS.json --add` (now numbers on from what is there, and copes with takes that come without word times). He has pasties on his shorts and no hat.
+- Next, as Paul asked: more banter between Buck and Tez.

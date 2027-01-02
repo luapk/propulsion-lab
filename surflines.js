@@ -1135,5 +1135,273 @@ export const LINES = {
 "t_repgood_3": [
 4.23,
 "See her eyes? Straight at the exit. Never looked anywhere else."
+],
+"s_sand_13": [
+5.28,
+"A seagull took my sandwich this morning. And my hat. And honestly? He wears it better."
+],
+"s_sand_14": [
+4.49,
+"I fell asleep with my hand on my chest. So now I've got a hand on my chest."
+],
+"s_sand_15": [
+5.51,
+"They gave me a pass with my photo on it. Security says it's not me. I'm also not sure."
+],
+"s_sand_16": [
+4.86,
+"Somebody buried me last night, up to the neck. Best sleep I've had all week."
+],
+"s_sand_17": [
+4.34,
+"I lost my phone on Thursday. It rang this morning. Inside the goat."
+],
+"s_sand_18": [
+4.02,
+"Everybody here calls me sir, hey. Then they say, you can't sleep there."
+],
+"s_sand_19": [
+4.49,
+"I did yoga at sunrise. I wasn't trying to. I just couldn't get up."
+],
+"s_sand_20": [
+4.49,
+"Breakfast was a coconut. I couldn't open it. We just sat together."
+],
+"s_sand_21": [
+3.32,
+"Somebody asked me what time it is. I said, summer."
+],
+"s_sand_22": [
+4.73,
+"I shook a man's hand this morning, and he kept the glove. I wasn't wearing a glove."
+],
+"s_jbay_4": [
+4.49,
+"I told my ma I was in Portugal. She just walked past. She waved."
+],
+"s_jbay_5": [
+4.7,
+"I went to my old school this morning. They asked me to leave. Same as last time."
+],
+"s_pipeline_4": [
+5.38,
+"I bought a shirt with flowers on it, to blend in. A bee's been following me since Tuesday."
+],
+"s_pipeline_5": [
+4.86,
+"I won a hula competition last night, hey. I was just trying to get a crab out of my shorts."
+],
+"s_wtubefall_1": [
+5.07,
+"So close, hey! She was right in that tube, and the wave just shut the door on her."
+],
+"s_wtubefall_2": [
+5.17,
+"Ag, no! She had the tube, she could see the way out, and then it ate her!"
+],
+"s_wtubefall_3": [
+3.47,
+"That was a lekker tube, my bru. She just forgot to leave."
+],
+"s_wtubefall_4": [
+4.02,
+"She went into that tube as a surfer, hey, and she came out as laundry."
+],
+"s_wfall_1": [
+5.33,
+"Ag, she couldn't hold on to that one. Her feet went one way, and the rest of her had other plans."
+],
+"s_wfall_2": [
+5.72,
+"She's gone over, hey! That's a proper wipeout. I give it a nine. The judges won't."
+],
+"s_wfall_3": [
+5.12,
+"She fell off. I don't want to get too technical. She was on it, and then she wasn't."
+],
+"s_wfall_4": [
+6.4,
+"Eish, that was a heavy one! And you only get half the points if you don't finish. I live on half points."
+],
+"s_wfall_5": [
+3.84,
+"Yoh, did you see her go? That's how I leave most parties."
+],
+"s_wearly_1": [
+4.34,
+"She was hardly up, hey! She stood, she smiled, she was gone."
+],
+"s_wearly_2": [
+4.21,
+"Shortest wave of the day, my bru! I've had sneezes longer than that."
+],
+"s_wearly_3": [
+4.78,
+"That drop was STEEP, hey! She got to the bottom first. The board came later."
+],
+"s_wtube_1": [
+4.44,
+"Did you see that tube? In one side, out the other, like she lives there!"
+],
+"s_wtube_2": [
+4.81,
+"She got barrelled, hey! She went in, had a look around, and came out clean."
+],
+"s_wtube_3": [
+4.57,
+"Lovely tube, that. You can't teach that. I tried. I got a letter."
+],
+"s_wtube_4": [
+4.21,
+"Out of the tube, and still standing! I can't do that with a doorway."
+],
+"s_wdeep_1": [
+3.71,
+"Yoh! She was in that tube so long, I started to miss her!"
+],
+"s_wdeep_2": [
+4.81,
+"How deep was THAT? I lost her completely! I was about to have her lunch!"
+],
+"s_wdeep_3": [
+3.87,
+"What a tube, my bru! She could've had her post sent there!"
+],
+"s_wturn_1": [
+3.47,
+"Look at those turns, hey! She's writing her name on it!"
+],
+"s_wturn_2": [
+4.18,
+"She threw so much spray off that turn, she got me! I'm on the BEACH!"
+],
+"s_wturn_3": [
+3.84,
+"Big turns, my bru! I got dizzy, and I was lying down."
+],
+"s_wturn_4": [
+4.41,
+"That is how you carve a wave! She cut that thing up like a Sunday roast."
+],
+"s_wfloat_1": [
+4.34,
+"She went over the TOP of it, hey! On the roof! Who goes on the roof?"
+],
+"s_wfloat_2": [
+4.15,
+"That floater! She slid along the top like the stairs were broken!"
+],
+"s_whigh_1": [
+5.28,
+"That is a BIG score, my bru! The judges are standing up! Two of them are hugging!"
+],
+"s_whigh_2": [
+4.68,
+"That's the one! That's the WAVE! I screamed so hard, my lip split!"
+],
+"s_whigh_3": [
+4.18,
+"Jislaaik! Did you SEE that? I've got goosebumps on my blisters!"
+],
+"s_whigh_4": [
+3.42,
+"Give her all the points! Give her mine! I've got about four!"
+],
+"s_wmid_1": [
+4.78,
+"Solid wave, hey. Ja, no. Solid. I'd say solid."
+],
+"s_wmid_2": [
+4.65,
+"That's a keeper, my bru. Not the big one. But you'd take it home to your ma."
+],
+"s_wmid_3": [
+6.09,
+"Nice and tidy, that one. The judges are nodding. I think they're nodding. One of them's asleep."
+],
+"s_wlow_1": [
+4.65,
+"Ag, that wave had nothing in it, hey. She was basically surfing a puddle."
+],
+"s_wlow_2": [
+4.36,
+"Small score, hey. She picked the wrong one. I do that with hostels."
+],
+"s_wlow_3": [
+4.44,
+"She stayed on, hey, but it didn't give her much. The judges barely looked up."
+],
+"s_cbest_1": [
+2.3,
+"And that's her best one so far, hey!"
+],
+"s_cbest_2": [
+2.48,
+"That goes straight to the top of her list, my bru!"
+],
+"s_cout_1": [
+3.24,
+"It doesn't count, though. She's got two better. Throw it back!"
+],
+"s_cout_2": [
+5.09,
+"Only her best two count, so that one goes in the bin. I wish they did that with my life."
+],
+"s_cone_1": [
+3.47,
+"That's one on the board, hey. Now she needs another one to go with it."
+],
+"s_res_4": [
+4.26,
+"The scores are in! I had to swap a shoe for them. Not my shoe."
+],
+"s_res_5": [
+4.68,
+"Okay, the scores! A dog had them. I've got them back. Most of them."
+],
+"s_poor_4": [
+5.04,
+"She never found the good one today, hey. It was out there. I saw it. I was waving."
+],
+"s_poor_5": [
+4.96,
+"Bit of a scrappy one, my bru. She'll be back. I'll be here. I'm always here."
+],
+"s_two_1": [
+4.39,
+"Two decent waves, and she's still got all her teeth! That's a good day!"
+],
+"s_two_2": [
+5.02,
+"She picked her waves, and she made them count, hey. I picked a deckchair, and it collapsed."
+],
+"s_great_4": [
+3.92,
+"Those two waves, hey! You could put those two waves in a MUSEUM!"
+],
+"s_great_5": [
+3.76,
+"She surfed that like she was late for something! Beautiful, my bru!"
+],
+"s_best_3": [
+4.49,
+"She's never scored that here before! And I was THERE! I think I was there!"
+],
+"s_sand_23": [
+4.49,
+"These shorts have got pasties on them, hey. At four this morning, I tried to eat one."
+],
+"s_sand_24": [
+3.55,
+"A little kid built a sandcastle next to me. I've moved in."
+],
+"s_sand_25": [
+4.52,
+"I was asleep standing up, hey. Then Buck shouted. I thought I was late for school."
+],
+"s_sand_26": [
+6.01,
+"I asked the lifeguard for help. He said, with what? I said, have a look at me, man. You choose."
 ]
 };
