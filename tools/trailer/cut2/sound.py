@@ -15,8 +15,8 @@ def hit(f,b,pk,off=0,d=None,fo=.1): x=rd(f); put(fx,x,b,10**(pk/20)/np.abs(x).ma
 
 bed('surf/calm_1.mp3',0,6.1,-33); bed('surf/under_1.mp3',0,6,-30,0,.15); bed('surf/bubbles_1.mp3',1.2,4.5,-34)
 bed('naz/gale_1.mp3',6,8,-25); bed('surf/dawn_1.mp3',8,10,-24); bed('surf/near_1.mp3',10,12,-22); bed('naz/roar_1.mp3',12,18,-20,1); bed('naz/cheer_1.mp3',12,14,-25); bed('naz/skim_1.mp3',14,18,-23)
-bed('surf/rush_1.mp3',18,21.5,-21); bed('surf/rush_2.mp3',21.5,23.6,-22); bed('surf/calm_2.mp3',23.6,26.5,-25); bed('surf/tube_1.mp3',26.5,30.5,-19,1); bed('naz/roar_1.mp3',30.5,32,-19,4); bed('surf/tube_2.mp3',32,35.6,-17); bed('surf/wind_1.mp3',35.6,38,-27); bed('surf/near_2.mp3',38,47.5,-25,0,.5)
-hit('surf/bottom_1.mp3',18.3,-9); hit('surf/bottom_2.mp3',20.3,-7); hit('surf/slash_1.mp3',21.9,-5); hit('surf/podtalk_1.mp3',23.9,-12,d=1.5,fo=.4); hit('surf/spit_1.mp3',34.3,-5,d=1.3,fo=.5); hit('surf/rail_1.mp3',35.8,-13); hit('surf/surface_1.mp3',5.75,-10)
+bed('surf/under_1.mp3',18,20,-22,0,.06); bed('surf/bubbles_1.mp3',18,20,-27); bed('surf/rush_1.mp3',20,21.5,-21); bed('surf/rush_2.mp3',21.5,23.6,-22); bed('surf/calm_2.mp3',23.6,26.5,-25); bed('surf/tube_1.mp3',26.5,30.5,-19,1); bed('naz/roar_1.mp3',30.5,32,-19,4); bed('surf/tube_2.mp3',32,35.6,-17); bed('surf/wind_1.mp3',35.6,38,-27); bed('surf/near_2.mp3',38,47.5,-25,0,.5)
+hit('surf/pass_1.mp3',18.5,-9,d=1.1,fo=.3); hit('surf/surface_1.mp3',20,-12); hit('surf/bottom_2.mp3',20.3,-7); hit('surf/slash_1.mp3',21.9,-5); hit('surf/podtalk_1.mp3',23.9,-12,d=1.5,fo=.4); hit('surf/spit_1.mp3',34.3,-5,d=1.3,fo=.5); hit('surf/rail_1.mp3',35.8,-13); hit('surf/surface_1.mp3',5.75,-10)
 # Paul, 23:53: whooshes only, no booms, no dinosaur. Mid number 3, and the first two of the deep ones, turn and turn about, a shade higher or lower each time so no two are the same
 K={}; hx=np.zeros((n,2)); duck=np.ones(n); X3='/tmp/h3/'
 def sp_(x,r): i=np.arange(0,len(x)-1,r); return np.stack([np.interp(i,np.arange(len(x)),x[:,c]) for c in (0,1)],1) # r<1 lower and longer
@@ -39,6 +39,7 @@ for k in range(8): WH(39.5+k*.75,'mid3',-24,1.25 if k%2 else 1.12)
 WH(42.5,'low1',-9,1.3); WH(45.5,'low2',-4,1); WH(45.5,'mid3',-10,1.04); hit('surf/spit_1.mp3',45.5,-15,d=1.0,fo=.6)
 D=54.72; M='/mnt/user-data/uploads/ce429847-gh0stcvnt_m.mp3'; m=rd(M,D-6*B,END); put(mu,m,0,1,.3,1.4,END)
 lp=sosfilt(butter(4,360,'low',fs=SR,output='sos'),mu,axis=0); t=np.arange(n)/SR/B; k=np.interp(t,[0,4.6,5.95,6],[1,1,.25,0])[:,None]; mu=mu*(1-k)+lp*k*.55
+t2=np.interp(t,[17.97,18.03,19.9,20],[0,1,1,0])[:,None]; lp2=sosfilt(butter(2,900,'low',fs=SR,output='sos'),mu,axis=0); mu=mu*(1-t2*.8)+lp2*t2*.85
 mu*=10**(-14.5/20)/rms(mu[int(7*B*SR):int(33*B*SR)])
 OPT={'final':[('/tmp/h2/us_line',.1,0,4)]} # file, when, from, to: 'Well, it is REALLY overhead out there this morning!' Buck, take 2
 # the headland loudspeaker from the game (tannoy in nazsound.js): same filters, drive, slap and bay; WETK is how much of the game's echo is kept

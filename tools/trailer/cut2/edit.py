@@ -3,7 +3,7 @@ from PIL import Image,ImageDraw,ImageFont
 from fontTools.ttLib import TTFont
 W,H=int(sys.argv[1]),int(sys.argv[2]); OUT=sys.argv[3]; ONLY=[float(x) for x in sys.argv[4].split(',')] if len(sys.argv)>4 else None; FPS=24; B=.6671; q=W/720
 f=TTFont('/tmp/fnt/node_modules/@fontsource/orbitron/files/orbitron-latin-700-normal.woff2'); f.flavor=None; f.save('/tmp/r2/orb.ttf')
-CUT=[(0,6,'fish',0),(6,2,'nlight',0),(8,2,'jsun',0),(10,2,'tboat',0),(12,2,'ncrowd',0),(14,2,'ntow',2),(16,2,'nface',0),(18,2,'pbot',0),(20,1.5,'tbot',0),(21.5,2.1,'jcut',0),(23.6,2.9,'dolph',15),(26.5,2,'ptube',0),(28.5,2,'jtube',0),(30.5,1.5,'nface_b',4),(32,1.6,'tfront',0),(33.6,2,'tpov',4),(35.6,2.4,'air',6),(38,9.5,'ploc4',0)]
+CUT=[(0,6,'fish',0),(6,2,'nlight',0),(8,2,'jsun',0),(10,2,'tboat',0),(12,2,'ncrowd',0),(14,2,'ntow',2),(16,2,'nface',0),(18,2,'under',2),(20,1.5,'tbot',0),(21.5,2.1,'jcut',0),(23.6,2.9,'dolph',15),(26.5,2,'ptube',0),(28.5,2,'jtube',0),(30.5,1.5,'nface_b',4),(32,1.6,'tfront',0),(33.6,2,'tpov',4),(35.6,2.4,'air',6),(38,9.5,'ploc4',0)]
 END=47.5
 T=[("UNLOCK\nTHE WORLD'S\nBEST SPOTS",6.25,11.8),("RIDE LIKE\nNEVER BEFORE",18.15,21.5),("FIND\nYOUR FLOW",30.6,35.4)]
 FT=ImageFont.truetype('/tmp/r2/orb.ttf',round(43.5*q)); GL='ABCDEFGHJKLMNPRSTUVXYZ0123456789/+=<>'
