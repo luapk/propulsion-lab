@@ -3,8 +3,8 @@ from PIL import Image,ImageDraw,ImageFont
 from fontTools.ttLib import TTFont
 W,H=int(sys.argv[1]),int(sys.argv[2]); OUT=sys.argv[3]; ONLY=[float(x) for x in sys.argv[4].split(',')] if len(sys.argv)>4 else None; FPS=24; B=.6671; q=W/720
 f=TTFont('/tmp/fnt/node_modules/@fontsource/orbitron/files/orbitron-latin-700-normal.woff2'); f.flavor=None; f.save('/tmp/r2/orb.ttf')
-CUT=[(0,6,'fish',0),(6,2,'nlight',0),(8,2,'jsun',0),(10,2,'tboat',0),(12,2,'ncrowd',0),(14,2,'ntow',2),(16,2,'nface',0),(18,2,'under',2),(20,1.5,'tbot',0),(21.5,2.1,'jcut',0),(23.6,2.9,'dolph',15),(26.5,2,'ptube',0),(28.5,2,'jtube',0),(30.5,1.5,'nface_b',4),(32,1.6,'tfront',0),(33.6,2,'tpov',4),(35.6,2.4,'air',6),(38,9.5,'ploc4',0)]
-END=47.5
+CUT=[(0,6,'fish',0),(6,2,'nlight',0),(8,2,'jsun',0),(10,2,'tboat',0),(12,2,'ncrowd',0),(14,2,'ntow',2),(16,2,'nscale',1),(18,2,'tail',0),(20,1.5,'fan',0),(21.5,2.1,'jcut',0),(23.6,2.9,'dolph',15),(26.5,2,'ptube',0),(28.5,2,'jtube',0),(30.5,1.5,'nface_b',4),(32,1.6,'tfront',0),(33.6,2,'tpov',4),(35.6,2.4,'air',6),(38,9.75,'ploc4',0)]
+END=47.75
 T=[("UNLOCK\nTHE WORLD'S\nBEST SPOTS",6.25,11.8),("RIDE LIKE\nNEVER BEFORE",18.15,21.5),("FIND\nYOUR FLOW",30.6,35.4)]
 FT=ImageFont.truetype('/tmp/r2/orb.ttf',round(43.5*q)); GL='ABCDEFGHJKLMNPRSTUVXYZ0123456789/+=<>'
 def title(im,t):
@@ -26,20 +26,29 @@ def src(n):
         F[n]=sorted(glob.glob('/tmp/r2/nface_b*.jpg')) if n=='nface_b' else sorted(glob.glob(f'/tmp/r2/{n}/f*.jpg')) if n in('jsun','ploc4') else sorted(glob.glob(f'/tmp/r2/{n}_a*.jpg'))
     return F[n]
 LGF=sorted(glob.glob('/tmp/l3/film/f*.png')); LT=38*B
+def ss(x,a,b): x=np.clip((x-a)/(b-a),0,1); return x*x*(3-2*x)
+def rd_(p,w,h): return cv2.resize(cv2.imread(p,-1),(w,h),interpolation=cv2.INTER_AREA if w<1080 else cv2.INTER_LANCZOS4).astype(np.float32)/255 if glob.glob(p) else None
 def logo(im,t):
-    a=cv2.imread(LGF[min(len(LGF)-1,int(round(t*FPS)))],-1); k=W/a.shape[1]; a=cv2.resize(a,(W,int(a.shape[0]*k)),interpolation=cv2.INTER_AREA if k<1 else cv2.INTER_LANCZOS4).astype(np.float32)/255; h=a.shape[0]; cy=.293; y=int(H*cy-h/2); al=np.zeros((H,W),np.float32); co=np.zeros((H,W,3),np.float32); al[y:y+h]=a[...,3]; co[y:y+h]=a[...,2::-1]
+    """white, with the beach faintly in it; and where the gold light is, it is gold (Paul, 2 Jan). film: the white one. refl: a mirror seeing this same shot. sheen: polished gold lit only by the passing light"""
+    i=min(len(LGF)-1,int(round(t*FPS))); h=int(520*W/1080); a=rd_(LGF[i],W,h); rf=rd_(f'/tmp/l3/refl/f{i:03d}.png',W,h); gd=rd_(f'/tmp/l3/sheen/f{i:03d}.png',W,h); c=a[...,:3]; l=c.mean(2,keepdims=True); gl=None
+    if rf is not None: R=cv2.GaussianBlur(rf[...,:3],(0,0),2.2*q); c=c*(1-.11*(1-ss(R.mean(2,keepdims=True),.05,.75))*ss(l,.45,.85))+(R-R.mean(2,keepdims=True))*.16*ss(l,.45,.85)
+    if gd is not None: G=gd[...,:3]*gd[...,3:]; m=ss(G.max(2,keepdims=True),.03,.60)*.95; deep=np.array([.10,.43,.86],np.float32); c=c*(1-m)+(deep*.55*l+G*.95)*m; hot=ss(G[...,1:2],.62,1.0); c=c+hot*np.array([.55,.85,1.],np.float32)*.30; gl=G*ss(G[...,1:2],.35,.9)
+    cy=.293; y=int(H*cy-h/2); al=np.zeros((H,W),np.float32); co=np.zeros((H,W,3),np.float32); al[y:y+h]=a[...,3]; co[y:y+h]=c[...,::-1]
     yy=np.arange(H,dtype=np.float32)[:,None]; v=min(1,t/.5); im=im*(1-.34*v*np.exp(-((yy-H*cy)/(H*.15))**2)[...,None]*np.array([1.,.95,.72],np.float32))
-    sh=np.maximum(cv2.GaussianBlur(al,(0,0),8*q)*.6,cv2.GaussianBlur(al,(0,0),34*q)*.6); sh=np.roll(sh,int(9*q),0); im=im*(1-sh[...,None]*np.array([.9,.9,.72],np.float32)); return im*(1-al[...,None])+co*al[...,None]
-# the ending (Paul, 23:47): the four spots running fast under the logo, and the game's own launch button, which fills as the wave loads and then lights
-SPOTS=['NAZARÉ','PIPELINE','J-BAY',"TEAHUPO'O"]; S0,S1,SD=39.5,45.5,.75; B0,BF,BP=42.5,43,45.5 # names from, to, each; button in, starts to fill, lit
+    sh=np.maximum(cv2.GaussianBlur(al,(0,0),8*q)*.6,cv2.GaussianBlur(al,(0,0),34*q)*.6); sh=np.roll(sh,int(9*q),0); im=im*(1-sh[...,None]*np.array([.9,.9,.72],np.float32)); im=im*(1-al[...,None])+co*al[...,None]
+    if gl is not None: # the light spills off it: a soft glow, and a long thin flare to either side
+        g_=np.zeros((H,W,3),np.float32); g_[y:y+h]=gl[...,::-1]; im=im+cv2.GaussianBlur(g_,(0,0),16*q)*.38+cv2.GaussianBlur(g_,(0,0),sigmaX=70*q,sigmaY=1.6*q)*.30
+    return im
+# the ending (Paul, 23:47): the four spots, once each and on the beat, under the logo, and the game's own launch button, which fills as the wave loads and then lights
+SPOTS=['NAZARÉ','PIPELINE','J-BAY',"TEAHUPO'O"]; S0,S1,SD=40,44,1; B0,BF,BP=44,44.5,46 # names from, to, each; button in, starts to fill, lit
 FS=ImageFont.truetype('/tmp/r2/orb.ttf',round(34*q)); FB=ImageFont.truetype('/tmp/r2/orb.ttf',round(27*q*2)); YEL=np.array([255,225,77],np.float32)/255; INK=np.array([26,16,48],np.float32)/255
 def over(im,m,c): return im*(1-m[...,None])+np.asarray(c,np.float32)*m[...,None]
 def spots(im,b):
-    if not S0<=b<BP+.25: return im
+    if not S0<=b<S1+.2: return im
     j=int((min(b,S1-1e-3)-S0)/SD); a=(b-S0-j*SD)*B; s=SPOTS[j%4]; k=a/.17*(len(s)+2); rnd=random.Random(int(b*B*FPS)); L=Image.new('L',(W,H)); d=ImageDraw.Draw(L); sp=int(7*q); w=sum(d.textlength(c,font=FS)+sp for c in s)-sp; x=(W-w)/2; y=H*.412
     for i,c in enumerate(s):
         g=c if i<k-2 else rnd.choice(GL) if i<k else ' '; d.text((x+(d.textlength(c,font=FS)-d.textlength(g,font=FS))/2,y),g,font=FS,fill=255,anchor='ls'); x+=d.textlength(c,font=FS)+sp
-    m=np.array(L).astype(np.float32)/255*min(1,max(0,(BP+.25-b)/.25)); sh=np.clip(cv2.GaussianBlur(m,(0,0),12*q)*1.5,0,1)*.6; return over(over(im,sh,(0,0,0)),m,(1,1,1))
+    m=np.array(L).astype(np.float32)/255*min(1,max(0,(S1+.2-b)/.2)); sh=np.clip(cv2.GaussianBlur(m,(0,0),12*q)*1.5,0,1)*.6; return over(over(im,sh,(0,0,0)),m,(1,1,1))
 def button(im,b):
     if b<B0: return im
     a=(b-B0)*B; z=1+math.exp(-a*9)*-math.cos(a*17)*1.0; z=max(.02,z); p=(b-BP)*B # springs up
@@ -63,7 +72,7 @@ def button(im,b):
 def frame(i):
     t=i/FPS; b=t/B; c=[c for c in CUT if c[0]<=b+.02][-1]; a=max(0,t-c[0]*B); L=src(c[2]); im=cv2.cvtColor(cv2.imread(L[min(len(L)-1,c[3]+int(round(a*FPS)))]),cv2.COLOR_BGR2RGB)
     if im.shape[1]!=W: im=cv2.resize(im,(W,H),interpolation=cv2.INTER_LANCZOS4 if im.shape[1]<W else cv2.INTER_AREA)
-    zz,dy={'ploc4':(1.22,.108),'tfront':(1.16,.078),'tbot':(1.13,.062),'tpov':(1.06,.028)}.get(c[2],(1,0)); z=zz*(1+.035*math.exp(-a*10) if c[2] not in('fish','ploc4') else 1); im=cv2.warpAffine(im,np.float32([[z,0,W/2*(1-z)],[0,z,H/2*(1-z)+dy*H]]),(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT) if z>1.001 else im
+    zz,dy={'ploc4':(1.22,.108),'tfront':(1.16,.078),'tpov':(1.06,.028)}.get(c[2],(1,0)); z=zz*(1+.035*math.exp(-a*10) if c[2] not in('fish','ploc4') else 1); im=cv2.warpAffine(im,np.float32([[z,0,W/2*(1-z)],[0,z,H/2*(1-z)+dy*H]]),(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT) if z>1.001 else im
     g=cv2.GaussianBlur(im,(0,0),1.3*q); im=np.clip(im.astype(np.float32)*1.25-g*.25,0,255)/255; im=im+math.exp(-a*24)*(.20 if c[0] in(6,38) else .04 if c[0] else 0)
     if c[2]=='ploc4': im=logo(np.clip(im,0,1),t-LT)
     im=button(spots(title(im,t),b),b) if b>=39 else title(im,t); im=im*min(1,t/.35)*min(1,max(0,(END*B-t)/.4)); return (np.clip(im,0,1)*255).astype(np.uint8)
