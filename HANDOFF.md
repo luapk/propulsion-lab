@@ -934,3 +934,4 @@ Blender runs here as a Python module (`pip install bpy`). Nazare's own view numb
 - **Tube poses**: `crouch` everywhere, `behind` at J-Bay and Teahupo'o, `up` at Teahupo'o (with the `barrel` camera, `HU` in surf.html), `grab` at Pipeline and J-Bay; they take turns. `J.api0.show = 'up'` forces one for looking at.
 - **Turns**: yaw rate and roll are second order now (`st.rv`, `st.rlv`), the board's attitude is smoothed (`st.qs`), and letting go of a key eases back to trim. `st.cat` is the lump of water when a rail catches.
 - **Coming up at Nazare / Teahupo'o**: `nazwipe.js` phase `up`; `fall.head`, `bendUp`, `beat`.
+- **Judging**: off the lip is its own thing in `surfcontest.js` (`r.lips`), first one worth 2.0 x power (climb speed, nearness to the curl) against 1.4 for a cutback; it counts as another kind for variety; lost if she falls within .8 s. Also its own row on the counter.
