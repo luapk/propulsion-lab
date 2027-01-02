@@ -41,6 +41,9 @@ CAT = {  # first words of the take: (who, [moments])
  'Look at': ('s', 'wturn wturn wturn wturn wfloat wfloat whigh whigh whigh whigh'),
  'Solid wave': ('s', 'wmid wmid wmid wlow wlow wlow cbest cbest cout cout cone'),
  'The scores': ('s', 'res res poor poor two two great great best'),
+ # fourth session (2 Jan, afternoon): fifteen more exchanges where she takes him apart and he takes it as a compliment (k to y), and five that end by handing over to Snakes (ha to he)
+ 'I never': ('b', 'xk xl xm xn xo xp xq xr'), 'You ever': ('b', 'xs xt xu xv xw xx xy ha hb hc hd he'), "See that's": ('b', 'yk yl ym yn yo yp yq yr ys yt yu yv yw yx yy'),
+ 'No And': ('t', 'xk xl xm xn xo xp xq xr'), 'I picture': ('t', 'xs xt xu xv xw xx xy'), 'And within': ('t', 'ha hb hc hd he'), "Ag it's": ('s', 'ha hb hc hd he'),
  "That's lava": ('t', 'pipeline pipeline pipeline jbay_imp jbay jbay teahupoo teahupoo teahupoo naz_go naz naz naz naz_fall')}
 LOUD = {'shouting': -14.5, 'excited': -15.5, 'alarmed': -16, 'urgently': -17, 'delighted': -17.5, 'whispers': -22.5, 'quietly': -21, 'softly': -20, 'low voice': -19.5}
 d = json.load(open(sys.argv[1])); lines, n = [], {}

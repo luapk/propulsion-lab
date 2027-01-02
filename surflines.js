@@ -1403,5 +1403,245 @@ export const LINES = {
 "s_sand_26": [
 6.01,
 "I asked the lifeguard for help. He said, with what? I said, have a look at me, man. You choose."
+],
+"b_xk_1": [
+2.35,
+"I never forget a face, Tez."
+],
+"b_xl_1": [
+2.82,
+"I don't read much. I like to keep an open mind."
+],
+"b_xm_1": [
+3.55,
+"I give it a hundred and ten percent. Every time."
+],
+"b_xn_1": [
+2.8,
+"I've never lost an argument in my life."
+],
+"b_xo_1": [
+2.8,
+"You know, they broke the mold when they made me."
+],
+"b_xp_1": [
+2.74,
+"My ex-wife said I was one in a million."
+],
+"b_xq_1": [
+2.25,
+"I do all my own thinking, Tez."
+],
+"b_xr_1": [
+2.51,
+"You know, I could've been a brain surgeon."
+],
+"b_xs_1": [
+2.32,
+"You ever wonder what goes on in my head?"
+],
+"b_xt_1": [
+2.14,
+"I peaked in ninety four, Tez."
+],
+"b_xu_1": [
+1.23,
+"I'm an open book."
+],
+"b_xv_1": [
+2.46,
+"People say I light up a room."
+],
+"b_xw_1": [
+2.53,
+"I never make the same mistake twice."
+],
+"b_xx_1": [
+1.93,
+"I don't suffer fools, Tez."
+],
+"b_xy_1": [
+2.25,
+"I'm more the strong, silent type."
+],
+"b_ha_1": [
+4.41,
+"If I had to be stranded on a beach with one person, Tez, I'd pick me."
+],
+"b_hb_1": [
+2.53,
+"They call me the brains of this operation."
+],
+"b_hc_1": [
+2.19,
+"I can read the ocean like a book."
+],
+"b_hd_1": [
+1.88,
+"What's Snakes got that I haven't?"
+],
+"b_he_1": [
+2.85,
+"I have never once been lost for words."
+],
+"b_yk_1": [
+2.93,
+"See, that's the love in this business."
+],
+"b_yl_1": [
+1.38,
+"Never has!"
+],
+"b_ym_1": [
+1.62,
+"You can't give 'em everything!"
+],
+"b_yn_1": [
+3.0,
+"Exactly! I rise ABOVE it!"
+],
+"b_yo_1": [
+1.96,
+"Deliberately PERFECT."
+],
+"b_yp_1": [
+3.29,
+"Eight thousand Bucks! Imagine the PARTY!"
+],
+"b_yq_1": [
+1.65,
+"Self MADE, baby!"
+],
+"b_yr_1": [
+1.44,
+"Fresh pair of hands!"
+],
+"b_ys_1": [
+1.46,
+"Ocean views."
+],
+"b_yt_1": [
+1.7,
+"Blink and you'd MISS it!"
+],
+"b_yu_1": [
+1.59,
+"Couldn't put it DOWN, huh?"
+],
+"b_yv_1": [
+1.8,
+"They want to hold it open for me."
+],
+"b_yw_1": [
+1.18,
+"Always learning."
+],
+"b_yx_1": [
+1.44,
+"Not ONCE."
+],
+"b_yy_1": [
+1.49,
+"Worth the wait, Tez."
+],
+"t_xk_1": [
+3.89,
+"No. And they've all tried so hard to forget yours."
+],
+"t_xl_1": [
+2.4,
+"Well, nothing's ever going to fall out of it."
+],
+"t_xm_1": [
+2.61,
+"You do. It's only the maths you hold back on."
+],
+"t_xn_1": [
+1.7,
+"You'd have to notice you were in one."
+],
+"t_xo_1": [
+2.12,
+"Yes. I'd heard that was deliberate."
+],
+"t_xp_1": [
+4.15,
+"So there are eight thousand of you. That's the bit that keeps me up at night."
+],
+"t_xq_1": [
+3.66,
+"It shows, Buck. You can always tell when somebody's had no help."
+],
+"t_xr_1": [
+1.83,
+"You'd have come to it so fresh."
+],
+"t_xs_1": [
+3.66,
+"I picture a very large room, Buck. Lovely echo."
+],
+"t_xt_1": [
+1.93,
+"It must have been so quick."
+],
+"t_xu_1": [
+2.3,
+"I know. I finished it on the first day."
+],
+"t_xv_1": [
+3.16,
+"You do. You can see everybody looking for the door."
+],
+"t_xw_1": [
+2.59,
+"No. You've got too many new ones to get through."
+],
+"t_xx_1": [
+3.37,
+"No, Buck. I don't think you've ever suffered at all."
+],
+"t_xy_1": [
+1.96,
+"I do look forward to the second half."
+],
+"t_ha_1": [
+6.69,
+"And within the hour, Buck, you'd have voted yourself off. Let's ask a man who knows. Snakes, how's the company?"
+],
+"t_hb_1": [
+6.97,
+"Then we must all pray for the operation. Down to the beach, and a man with no shoes. Snakes, what have you got?"
+],
+"t_hc_1": [
+6.27,
+"Yes. You stare at it, and you wait for somebody to tell you what it says. Snakes, what does it say?"
+],
+"t_hd_1": [
+6.4,
+"He's sunburnt, he's lost, and he hasn't slept since Wednesday. And I'd still let him drive. Snakes?"
+],
+"t_he_1": [
+4.75,
+"No. It's the words I feel sorry for. Let's give them a rest. Snakes?"
+],
+"s_ha_1": [
+4.13,
+"Ag, it's just me and the goat, hey. And the goat's asked for some space."
+],
+"s_hb_1": [
+2.43,
+"I've got no shoes, hey. How did you know?"
+],
+"s_hc_1": [
+4.15,
+"It says, no swimming. Ag, no, sorry. That's the sign."
+],
+"s_hd_1": [
+4.88,
+"I'm not allowed to drive, hey. Not since the golf cart. You can still see it at low tide."
+],
+"s_he_1": [
+3.16,
+"Ja, sorry, I was asleep. Has he stopped?"
 ]
 };
